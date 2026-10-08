@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考核与实战 · 03 结业答辩与晋级标准 🎓 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/06-考核与实战/03-结业答辩与晋级标准.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class=" cur" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="考核与实战-03-结业答辩与晋级标准-">考核与实战 · 03 结业答辩与晋级标准 🎓</h1>
+<hr>
+<h2 id="一结业答辩d6070-分钟-">一、结业答辩（D60，70 分钟） 🎤</h2>
+<h3 id="11-结构">1.1 结构</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>时长</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>陈述</td>
+<td>25 min</td>
+<td>①12 周知识总图讲解（10min，必须体现双平台对照结构）②P2 体检报告要点（8min）③P3 选型结论（7min）</td>
+</tr>
+<tr>
+<td>质询</td>
+<td>30 min</td>
+<td>评审团（导师+2 名资深工程师+经理）轮番提问</td>
+</tr>
+<tr>
+<td>合议</td>
+<td>15 min</td>
+<td>评审团闭门评分 + 反馈面谈 10 min</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12-必问题池评审团从中抽-6-题考生抽-2-题自选展示深度">1.2 必问题池（评审团从中抽 6 题，考生抽 2 题自选展示深度）</h3>
+<ol>
+<li>【系】白板画双平台一帧的旅程，并标出与"卡顿"相关的三个可干预点。</li>
+<li>【系】从点击图标到首帧，任选平台完整复述，并指出启动优化的四个干预层。</li>
+<li>【系】Binder 一次拷贝原理；四大组件如何架在其上。</li>
+<li>【原】GC 与 ARC 的哲学对比；各自引发的工程问题谱系。</li>
+<li>【原】Handler 与 RunLoop 的同构与差异；协程如何架在消息循环之上。</li>
+<li>【原】ANR 与 Watchdog 的机制差异与预防体系。</li>
+<li>【原】RN 旧架构瓶颈与新架构修复清单；哪些修不了？</li>
+<li>【原】KMP 的编译期边界意味着什么（性能/热更/风险三面）？</li>
+<li>【演】"执行模型→进程模型→平台文化"因果链完整口述（大闭环）。</li>
+<li>【演】架构模式四代演进的第一推动力；与你 P3 选型的关联。</li>
+<li>【开】你的选型报告如果团队变成"3 前端 5 原生"，结论变吗？为什么？</li>
+<li>【开】线上 OOM 率翻倍，你的 24 小时处置流程。</li>
+<li>【开】给一个 G3 世代（2016）历史工程制定现代化路线（结合你的画像卡方法论）。</li>
+<li>【开】AI 辅助编码时代，你三个月学的东西哪些会贬值、哪些不会？</li>
+</ol>
+<h3 id="13-评分维度每维-0-4-分均分-28-通过">1.3 评分维度（每维 0-4 分，均分 ≥2.8 通过）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>考察</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原理深度</td>
+<td>能否向下讲两层+系统层证据</td>
+</tr>
+<tr>
+<td>双平台融合</td>
+<td>对照结构是否内化（而非背表）</td>
+</tr>
+<tr>
+<td>工程判断</td>
+<td>开放题的约束分析、取舍与风险意识</td>
+</tr>
+<tr>
+<td>数据素养</td>
+<td>结论是否由数据支撑</td>
+</tr>
+<tr>
+<td>表达与答辩</td>
+<td>结构化表达、被挑战时的诚实与推演</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="二晋级标准l4-l5-的-6-12-个月路径-">二、晋级标准（L4 → L5 的 6-12 个月路径） 🪜</h2>
+<p>结业不是终点。L4（高级预备）→ L5（高级/专家）的晋升档案要求：</p>
+<h3 id="21-硬性项全部满足方可提名">2.1 硬性项（全部满足方可提名）</h3>
+<ol>
+<li>独立交付一个<strong>性能/稳定性专项</strong>：量化收益（如启动 P90 -30%、崩溃率 -50%）+ 防劣化机制落地；</li>
+<li>独立负责一个<strong>中等复杂度业务模块</strong>的完整生命周期（需求评审→设计→上线→迭代），期间零 P0/P1 事故；</li>
+<li>主导一次<strong>技术选型或架构改造</strong>（页面级跨平台引入/模块组件化/构建优化任一），输出决策文档并落地；</li>
+<li>带教一名后续新人（至少完成其 M1 评审）——技术影响力萌芽。</li>
+</ol>
+<h3 id="22-能力项评审团评估">2.2 能力项（评审团评估）</h3>
+<ul>
+<li>六维能力域自评+他评均 ≥L5 水平线（对照《00-总览/03-能力模型》能力矩阵）；</li>
+<li>技术分享 ≥2 次（团队级）；</li>
+<li>一次故障复盘的主笔（根因到机制层，改进到体系层）。</li>
+</ul>
+<h3 id="23-常见失分项提前规避">2.3 常见失分项（提前规避）</h3>
+<ul>
+<li>只有业务交付没有技术纵深（"什么都做过但讲不深"）；</li>
+<li>专项有数据无机制（"快了 30% 但说不清为什么"）；</li>
+<li>影响力停留在执行层（从未让团队因你而改变工作方式）。</li>
+</ul>
+<h2 id="三经理视角本体系的投产参数收尾备忘-">三、经理视角：本体系的投产参数（收尾备忘） 💼</h2>
+<ul>
+<li>总投入：学员 480h + 导师约 40h + 评审团 3×2h；</li>
+<li>产出合格线：三个里程碑全过 + 结业答辩 ≥2.8；</li>
+<li>预期达标率：带教机制健全时 80-90%（低于此值优先排查教学侧而非学员侧）；</li>
+<li>迭代义务：每期结束按《00-总览/04-迭代日志.md》运营期机制复盘更新——<strong>手册本身是这个体系里唯一"永久学员"</strong>。</li>
+</ul>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../06-考核与实战/02-实战项目清单.html">← 上一页：考核与实战 · 02 实战项目清单（P1/P2/</a><a class="pn next" href="../07-附录/01-双平台对照速查表.html">下一页：附录 · 01 双平台对照速查表（15 域大合集 →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️ · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/02-阶段二-核心机制/06-网络-存储-系统能力.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class=" cur" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段二-06-网络存储与系统能力-8hd28-">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段一 02 章（语言基础即可）
+学习目标：掌握双平台网络栈与存储体系的原理层（不只是 API）；理解推送、权限、传感器等系统能力的机制。本章是"日常使用→系统层面"深度的典型样本：每一节先给 API 层速览，再下探协议与实现。</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>这一章表面上是"网络 + 存储 + 系统能力"三块 API 的大杂烩，实际上只讲一件事：<strong>把"日常会用的东西"下沉到系统层去理解</strong>。学完第 1 节，你应该能对任何一个 HTTPS 请求画出它从业务代码到无线电波的完整路径；学完第 2 节，你应该能回答"这条数据放在哪一层、为什么放这层、放错了会出什么事"；第 3、4 节是广度区，理解机制即可，API 自查。</p>
+<p>阅读建议：</p>
+<ul>
+<li><strong>先抓两条主线</strong>：网络主线是"分层"（应用语义 → TLS → TCP → IP，每层解决什么问题、把什么问题留给下一层）；存储主线是"层级"（寄存器 → 内存 → 磁盘 → 网络，层与层差着数量级，所有存储选型都是在这些层级间做权衡，见 图 1-4）。</li>
+<li><strong>双平台对照着读</strong>：OkHttp 与 URLSession、SP/UserDefaults 与 MMKV、Room 与 Core Data——对照阅读的收益不是"记住两套 API"，而是发现<strong>两边殊途同归的收敛点</strong>（mmap、WAL、"给数据不给权限"）。收敛点就是行业的真实共识，比任何单平台文档都值得背下来。</li>
+<li><strong>代码块分两类</strong>：标【基础】的必须亲手敲一遍（Cookbook 是抄进项目的模板）；标【进阶】的先读懂结论，等 Lab 或线上事故（见"常见事故速查表"）把你打回来再深挖源码。</li>
+<li><strong>时间分配</strong>（共 ≈8h）：网络栈 3.5h（含 Lab 13.1 前半）、存储 3h（含 Lab 13.2 横评）、系统能力与音视频广度 1.5h（读机制、不求 API 熟）。</li>
+</ul>
+<p>本章三句话预告：<strong>"先把随机写变成顺序写"（存储）、"缓存判决发生在 Cache 拦截器"（网络）、"先让系统链校验通过再谈 pin"（安全）</strong>——如果只能带走三句话，带走这三句。</p>
+<h2 id="1-网络栈-">1. 网络栈 🌐</h2>
+<h3 id="11-分层与栈对照">1.1 分层与栈对照</h3>
+<pre><code>HTTPS 请求分层： 应用(HTTP 语义) / TLS / TCP / IP / 链路
+Android: OkHttp(连接池/拦截器) → conscrypt(BoringSSL) → Linux socket
+iOS:    URLSession(会话/任务) → Network.framework → Secure Transport→(已淘汰) / **BoringSSL/Apple TLS**
+跨平台事实标准：OkHttp 家族（OkHttp/Retrofit）与 URLSession 之上的 Alamofire；GraphQL/Apollo、gRPC、protobuf 是序列化层选择
+</code></pre>
+<pre><code class="language-text">图 1-1 · 一次 HTTPS 请求的全栈分层（DNS/HttpDNS 分支 + OkHttp 拦截器链竖切）
+
+【App 进程内：你写的代码到框架的边界】
+  Retrofit / 业务层（接口注解 → Request 对象）
+      │
+      ▼  OkHttp 拦截器链（责任链；竖切展开见 图 1-2）
+  应用拦截器 → RetryAndFollowUp → Bridge → Cache → Connect → CallServer
+      │
+      ▼  拿到 socket 文件描述符（fd），从此进入内核协议栈
+──────────────────────────────────────────────────────────────────────
+【内核协议栈：自上而下逐层加头 / 加密】
+  HTTP：应用语义（方法 / 头 / body——语义仍是明文，加密在下一层做）
+      │
+      ▼  TLS 握手先于业务数据：TLS1.2 约 2×RTT、TLS1.3 约 1×RTT（会话复用 0-RTT）
+  TLS 记录层：对称加密 + 完整性校验（证书验证与密钥交换在这里完成）
+      │
+      ▼  TCP 三次握手 1×RTT（连接复用 / 多路复用省的就是它）
+  TCP：可靠传输、拥塞控制——HTTP/2 没解决的队头阻塞就在这层
+      │
+      ▼
+  IP：路由与寻址（把包送到对端网卡）
+      │
+      ▼
+  链路层：Wi-Fi / 蜂窝（无线电——弱网与耗电的物理来源）
+──────────────────────────────────────────────────────────────────────
+【建连前置：域名 → IP（请求发出前的第一跳）】
+  api.example.com
+      ├─▶ 标准 DNS：运营商 LocalDNS（UDP 53）
+      │       └ 弱点：明文无认证，缓存可被劫持/污染 → 广告页、跨网解析慢
+      └─▶ HttpDNS：绕开 LocalDNS，HTTP 直连解析服务拿真实 IP
+              └ 国内 App 标配；配合预解析可砍掉首请求的 DNS 段耗时
+</code></pre>
+<p>读图 1-1 的方法：把"一次请求"理解成<strong>两次付费的旅程</strong>——建连费（DNS + TCP + TLS 的 RTT 叠加）与传输费（数据量 × 带宽）。所有网络优化手段都能挂到这张图上：预连接是提前付建连费，连接复用是免掉重复付，HTTP/2 多路复用是多人拼单，QUIC 是把 TCP 的队头阻塞从图里擦掉，弱网重试是旅程失败后的再出发策略。</p>
+<h3 id="12-okhttp-原理要点android-事实标准读源码性价比最高">1.2 OkHttp 原理要点（Android 事实标准，读源码性价比最高）</h3>
+<ul>
+<li><strong>拦截器链</strong>（责任链模式）：<code>RetryAndFollowUp → Bridge → Cache → Connect → CallServer</code>；应用拦截器（一次请求一次调用）与网络拦截器（含重定向的每次网络交互）两层插入点——<strong>缓存判断发生在哪个拦截器</strong>是必考题（Cache：按 RFC 缓存策略，磁盘缓存 DiskLruCache，HTTP/2 下按地址复用连接）。</li>
+<li><strong>连接池</strong>：5 空闲连接保活 5 分钟；HTTP/2 多路复用（同 host 一个连接并发多流——<strong>队头阻塞在 TCP 层仍存在</strong>，HTTP/3/QUIC 解 UDP 路径——Cronet 库是 Android 侧选项）。</li>
+<li>DNS/CDN 实践：HttpDNS 绕过运营商 LocalDNS 劫持（国内 App 标配）。</li>
+<li>【进阶】<strong>Retrofit</strong> 只是"接口注解 → OkHttp Request"的生成器层（动态代理 <code>Proxy.newProxyInstance</code>——Java 运行时特性，ObjC/Swift 无对应，历史代码常见）。</li>
+</ul>
+<pre><code class="language-text">图 1-2 · OkHttp 拦截器链执行顺序（洋葱模型：请求自外向内，响应自内向外）
+
+  client.newCall(request).execute() / enqueue
+      │
+      ▼
+  [应用拦截器 addInterceptor] ←── 一次调用只经过一次
+      │   职责：加签、公共头、业务日志（看到的是&quot;业务视角&quot;的请求）
+      ▼
+  RetryAndFollowUp ── 失败换路由重试、跟随重定向
+      │                 （重定向/换路重试会从这里再走一遍内层）
+      ▼
+  Bridge ── 补协议头：Content-Length / Cookie / User-Agent / Accept-Encoding(gzip)
+      ▼
+  Cache ── 缓存判决（RFC 语义 + DiskLruCache 磁盘存储）
+      │       命中且新鲜 → 直接向上返回，内层整条链不再执行
+      │       （网络拦截器因此&quot;看不见&quot;缓存命中的请求——见实验代码）
+      ▼
+  Connect ── 从连接池取或新建连接；TLS 握手发生在这一层
+      │
+      ├──▶ [网络拦截器 addNetworkInterceptor] ←── 每次&quot;真实网络往返&quot;都经过
+      │         职责：缓存补头、压缩观测、重定向链路观测（&quot;线路视角&quot;）
+      ▼
+  CallServer ── 真正的 socket I/O：写请求、读响应
+      │
+      ▼
+  响应沿原路自内向外逐层返回（每一层都能改造经过的请求与响应）
+</code></pre>
+<p>读图 1-2 抓一个空间感：<strong>Cache 拦截器是分水岭</strong>——它之外（应用拦截器）看到的是"业务想要什么"，它之内（网络拦截器）看到的是"网络实际发生了什么"。缓存命中时请求止步于 Cache，这就是"应用拦截器被调两次、网络拦截器零调用"实验现象的几何解释。</p>
+<h3 id="13-urlsession-要点">1.3 URLSession 要点</h3>
+<ul>
+<li>会话（<code>URLSession(configuration:)</code>：default/ephemeral/background）与任务（data/upload/download）；<strong>background 会话</strong>：由 <code>nsurlsessiond</code> 守护进程代理传输（App 被杀也继续，完成时唤醒 App 回调——与 iOS 后台哲学一致，工程上大文件下载唯一正解）。</li>
+<li>delegate 链（认证挑战/重定向/指标）；<code>URLCache</code>（磁盘缓存，容量默认极小——需要显式配置）。</li>
+<li>iOS 15+：<code>async/await</code> 原生化 + URLSessionWebSocketTask/WebPush（网页推送）。</li>
+<li><strong>ATS（App Transport Security）</strong>：默认强制 TLS1.2+/前向保密——例外需 Info.plist 声明（<code>NSAllowsArbitraryLoads</code> 会被审核追问）。Android 9 起同样默认禁明文（<code>usesCleartextTraffic=false</code>，networkSecurityConfig 精细化）——<strong>双平台都完成了"明文默认死亡"的安全演进</strong>。</li>
+</ul>
+<h3 id="14-网络优化通识阶段三展开先立靶">1.4 网络优化通识（阶段三展开，先立靶）</h3>
+<p>弱网（丢包/高延迟/劫持）指标：连接成功率、首包时间、请求分位耗时；手段：预连接（启动时 handshake 预热）、HTTP/2 或 QUIC、断点续传、重试退避（exponential backoff+jitter）、同步接口合并/协议降级（protobuf vs JSON 体积）。</p>
+<h3 id="15-okhttp-完整-cookbook基础进阶">1.5 OkHttp 完整 Cookbook【基础→进阶】</h3>
+<p><strong>版本现状（2026-09 核实）</strong>：OkHttp 5.x 已是稳定版（当前 5.5.0），4.12.0 是存量代码主力，两者 API 高度兼容；Retrofit 3.0.0（2.12.0 为 2.x 末代）配 OkHttp 5 使用。<strong>Ktor 与 OkHttp 的关系</strong>：Ktor 是 JetBrains 的多平台异步网络框架，在 Android/JVM 上可用 OkHttp 作为底层引擎（<code>ktor-client-okhttp</code>）——Ktor 管"框架层"（序列化/插件/协程 API），OkHttp 管"传输层"（连接池/TLS/HTTP2），所以"学了 OkHttp 再看 Ktor"只差框架层用法。</p>
+<p><strong>客户端构建（超时/连接池/并发上限/重试）</strong>：</p>
+<pre><code class="language-kotlin">// build.gradle.kts: implementation(&quot;com.squareup.okhttp3:okhttp:5.5.0&quot;)
+val client = OkHttpClient.Builder()
+    // —— 超时族：四层含义不同，缺省 connect=10s read/write=10s call=无限 ——
+    .connectTimeout(5, TimeUnit.SECONDS)   // TCP+TLS 建连（弱网最该收紧又不能太紧）
+    .readTimeout(20, TimeUnit.SECONDS)     // 两次&quot;读到数据&quot;之间的间隔（不是总耗时）
+    .writeTimeout(10, TimeUnit.SECONDS)
+    .callTimeout(30, TimeUnit.SECONDS)     // 整个请求含重定向/重试的总闸
+    // —— 连接池：默认 5 个空闲连接保活 5 分钟 ——
+    .connectionPool(ConnectionPool(5, 5, TimeUnit.MINUTES))
+    // —— Dispatcher：异步请求并发闸（同步请求不走这里）——
+    .dispatcher(Dispatcher().apply {
+        maxRequests = 64            // 全局默认 64
+        maxRequestsPerHost = 5      // 单 host 默认 5——列表页几十张图排队就卡在这
+    })
+    .retryOnConnectionFailure(true) // 默认 true：换路由/换连接重试（不等于业务重试）
+    .cache(Cache(directory = File(cacheDir, &quot;http_cache&quot;),
+                 maxSize = 20L * 1024 * 1024))   // 磁盘 HTTP 缓存 20MB
+    .eventListenerFactory(NetTraceListener.Factory())   // 见下文慢请求监控
+    .build()
+</code></pre>
+<p><strong>HTTP 缓存语义速查（OkHttp <code>Cache</code> 与 iOS <code>URLCache</code> 同一套 RFC 语义）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>响应头</th>
+<th>语义</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cache-Control: max-age=3600</code></td>
+<td>1 小时内新鲜</td>
+<td>期内直接用本地，<strong>不发任何网络请求</strong></td>
+</tr>
+<tr>
+<td><code>no-cache</code></td>
+<td>可缓存但每次须校验</td>
+<td>发条件请求（<code>If-None-Match: &lt;ETag&gt;</code>），304 则复用本地</td>
+</tr>
+<tr>
+<td><code>no-store</code></td>
+<td>禁止落盘</td>
+<td>每次全量拉取（登录/支付类接口必须加）</td>
+</tr>
+<tr>
+<td><code>must-revalidate</code></td>
+<td>过期后禁"凑合"</td>
+<td>过期必须校验成功才能用，不允许启发式放宽</td>
+</tr>
+<tr>
+<td>请求 <code>Cache-Control: only-if-cached</code></td>
+<td>只读缓存</td>
+<td>OkHttp 常量 <code>CacheControl.FORCE_CACHE</code>，无网兜底用</td>
+</tr>
+<tr>
+<td><code>immutable</code></td>
+<td>期限内连校验都省</td>
+<td>静态资源（带 hash 的 CDN URL）适用</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意两个坑：① 服务端<strong>不给 <code>Cache-Control</code> 时 OkHttp 默认不缓存</strong>（可按需在网络拦截器为图片/静态资源补 <code>Cache-Control: public, max-age=...</code>）；② POST/PUT 响应默认不缓存。验证缓存命中的唯一标准：<code>response.cacheResponse != null</code>（命中本地）与 <code>response.networkResponse != null</code>（走过网络）的组合，不要看日志猜。</p>
+<pre><code class="language-text">图 1-3 · HTTP 缓存决策流程（OkHttp Cache / iOS URLCache 共用的 RFC 语义）
+
+  请求进入 Cache 拦截器
+      │
+      ├─ 响应头含 no-store？──是──▶ 禁止落盘，直接走网络（登录/支付类必须加）
+      │
+      ├─ 本地有该缓存条目？──否──▶ 走网络，按响应头决定是否写入缓存
+      │        │是
+      │        ▼
+      ├─ 新鲜度检查（freshness）
+      │        age &lt; max-age ？
+      │        （服务端没给 Cache-Control：OkHttp 默认不缓存；
+      │          启发式 heuristic 仅在有 Last-Modified 等线索时谨慎续命）
+      │        ├─新鲜──▶ 直接用本地（networkResponse==null，零网络）
+      │        └─过期
+      │             ▼
+      ├─ 发条件请求再验证（revalidation）
+      │        If-None-Match: &lt;ETag&gt; 或 If-Modified-Since: &lt;Last-Modified&gt;
+      │        ├─ 304 ──▶ 复用本地 body，仅刷新响应头（&quot;验证命中&quot;，省的是 body 传输）
+      │        └─ 200 ──▶ 使用新响应，并按响应头更新本地缓存
+      │
+      └─ only-if-cached（FORCE_CACHE）？──▶ 只读缓存做无网兜底（未命中抛 504）
+</code></pre>
+<p>读图 1-3 记住两条主干：<strong>新鲜期内零网络、过期后一次轻验证</strong>。SWR（stale-while-revalidate）策略就是把"过期分支"改成"先返回旧值、后台再验证"，Lab 13.1 要实现的就是这棵决策树的业务版。</p>
+<p><strong>应用拦截器 vs 网络拦截器（实验代码）</strong>：</p>
+<pre><code class="language-kotlin">val logger = Interceptor { chain -&gt;
+    val req = chain.request()
+    println(&quot;[${chain.call().request().url.host}] → ${req.url}&quot;)
+    val resp = chain.proceed(req)
+    println(&quot;  ← code=${resp.code} &quot; +
+            &quot;cacheHit=${resp.cacheResponse != null} &quot; +
+            &quot;network=${resp.networkResponse != null}&quot;)
+    resp
+}
+val appClient    = baseClient.newBuilder().addInterceptor(logger).build()          // 一次调用走一次
+val networkClient = baseClient.newBuilder().addNetworkInterceptor(logger).build()  // 每次真实网络交互走一次
+
+// 实验观察（GET 同一 URL 两次，间隔 &lt; max-age）：
+// appClient：两次日志 → 因为它站在 Cache 拦截器&quot;外层&quot;，看不到缓存命中与否的差别
+// networkClient：第一次有日志（真实网络），第二次【零日志】→ 请求在 Cache 拦截器就被拦下直接返回了
+// 结论：改&quot;业务语义&quot;（加签/日志/公共头）用应用拦截器；管&quot;线路层&quot;（缓存补头/压缩/重定向处理）用网络拦截器
+</code></pre>
+<p><strong>EventListener 慢请求监控（线上网络质量分位数据的来源）</strong>：</p>
+<pre><code class="language-kotlin">class NetTraceListener private constructor() : EventListener() {
+    private val marks = HashMap&lt;String, Long&gt;()
+    private var cacheHit = false
+    private fun mark(k: String) { marks[k] = System.nanoTime() }
+    private fun ms(a: String, b: String) = ((marks[b] ?: 0L) - (marks[a] ?: 0L)) / 1_000_000
+
+    override fun callStart(call: Call) { marks.clear(); cacheHit = false; mark(&quot;call&quot;) }
+    override fun dnsStart(call: Call, domain: String) = mark(&quot;dns&quot;)
+    override fun dnsEnd(call: Call, domain: String, addresses: MutableList&lt;InetAddress&gt;) = mark(&quot;dnsE&quot;)
+    override fun connectStart(call: Call, address: InetSocketAddress, proxy: Proxy) = mark(&quot;conn&quot;)
+    override fun secureConnectStart(call: Call) = mark(&quot;tls&quot;)
+    override fun secureConnectEnd(call: Call, handshake: Handshake?) = mark(&quot;tlsE&quot;)
+    override fun connectEnd(call: Call, address: InetSocketAddress, proxy: Proxy, protocol: Protocol?) = mark(&quot;connE&quot;)
+    override fun responseHeadersEnd(call: Call, response: Response) {
+        mark(&quot;hdrE&quot;)
+        cacheHit = response.cacheResponse != null
+    }
+    override fun callEnd(call: Call) {
+        val total = ms(&quot;call&quot;, &quot;hdrE&quot;)
+        val dns = ms(&quot;dns&quot;, &quot;dnsE&quot;); val tls = ms(&quot;tls&quot;, &quot;tlsE&quot;)
+        ApmClient.reportNet(  // 自建上报：host/dns/tls/total + 是否命中缓存
+            host = call.request.url.host, totalMs = total, dnsMs = dns, tlsMs = tls,
+            cacheHit = cacheHit)
+        if (total &gt; 3000) ApmClient.reportSlow(call.request.url.encodedPath, total)
+    }
+    override fun callFailed(call: Call, ioe: IOException) { /* 同样上报：弱网/重试风暴观测点 */ }
+
+    object Factory : EventListener.Factory {
+        override fun create(call: Call) = NetTraceListener()
+    }
+}
+</code></pre>
+<p>【进阶】这套"分段计时（DNS/TLS/首包）+ 分位数"就是双平台 APM 网络模块的全部雏形；iOS 侧对应物是 <code>URLSessionTaskMetrics</code>（<code>delegate didFinishCollecting metrics</code>），字段几乎一一对应。</p>
+<h3 id="16-retrofit-完整样例基础">1.6 Retrofit 完整样例【基础】</h3>
+<pre><code class="language-kotlin">// build.gradle.kts:
+//   implementation(&quot;com.squareup.retrofit2:retrofit:3.0.0&quot;)
+//   implementation(&quot;com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0&quot;)
+//   implementation(&quot;org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3&quot;)
+@Serializable data class User(val id: Long, val name: String)
+
+interface UserApi {
+    @GET(&quot;users/{id}&quot;)
+    suspend fun user(@Path(&quot;id&quot;) id: Long): User            // 20x 直接反序列化，非 20x 抛 HttpException
+
+    @POST(&quot;login&quot;)
+    suspend fun login(@Body body: LoginReq): Response&lt;LoginResp&gt;  // 拿原始 Response 自己判 code
+}
+
+object Network {
+    val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    fun createApi(baseUrl: String, client: OkHttpClient): UserApi = Retrofit.Builder()
+        .baseUrl(baseUrl)                                   // 必须以 / 结尾
+        .client(client)                                     // 重 OkHttpClient，只轻 Retrofit
+        .addConverterFactory(json.asConverterFactory(&quot;application/json&quot;.toMediaType()))
+        .build()
+        .create(UserApi::class.java)
+}
+</code></pre>
+<p><strong>动态 BaseURL 的正确姿势</strong>：不要在运行期改 <code>Retrofit.baseUrl</code>（实例不可变）。两个可抄方案：① 每环境/每域名各建一个 Retrofit 实例，<strong>共享同一个 OkHttpClient</strong>（重资源在 client，Retrofit 实例极轻）；② 按请求维度改 URL——应用拦截器里 <code>chain.proceed(req.newBuilder().url(newUrl).build())</code>（灰度切流常用）。</p>
+<p><strong>统一错误封装（<code>Response&lt;T&gt;</code> + sealed ApiError）</strong>：</p>
+<pre><code class="language-kotlin">sealed interface ApiError {
+    data class Http(val code: Int, val body: String?) : ApiError()   // 4xx/5xx：业务可按 code 分支
+    data class Network(val cause: IOException) : ApiError()          // 断网/DNS/超时：可重试
+    data class Serialize(val cause: SerializationException) : ApiError()
+}
+
+suspend fun &lt;T&gt; safeCall(block: suspend () -&gt; Response&lt;T&gt;): Result&lt;T&gt; = try {
+    val resp = block()
+    if (resp.isSuccessful) Result.success(resp.body()!!)
+    else Result.failure(ApiError.Http(resp.code(), resp.errorBody()?.string()))
+} catch (e: IOException) {
+    Result.failure(ApiError.Network(e))
+} catch (e: SerializationException) {
+    Result.failure(ApiError.Serialize(e))
+}
+
+// 使用：ViewModel 里不分 try/catch，只对 ApiError 分支
+when (val e = result.exceptionOrNull()) {
+    is ApiError.Network -&gt; ui.showRetry()          // 唯一可自动重试的类别
+    is ApiError.Http -&gt; if (e.code == 401) gotoLogin() else ui.toast(e.code)
+    is ApiError.Serialize, null -&gt; Unit
+}
+</code></pre>
+<h3 id="17-urlsession-完整样例基础进阶">1.7 URLSession 完整样例【基础→进阶】</h3>
+<p><strong>async/await 请求 + 超时语义 + URLCache 配置</strong>：</p>
+<pre><code class="language-swift">let config = URLSessionConfiguration.default
+config.timeoutIntervalForRequest = 20     // &quot;两次数据到达之间&quot;的上限（对应 OkHttp readTimeout）
+config.timeoutIntervalForResource = 60    // 整个资源传输总闸（对应 callTimeout）
+config.waitsForConnectivity = true        // 先等网络可用再计时，弱网体验关键
+config.urlCache = URLCache(memoryCapacity: 4 &lt;&lt; 20,
+                           diskCapacity: 100 &lt;&lt; 20, diskPath: &quot;http_cache&quot;)
+config.requestCachePolicy = .useProtocolCachePolicy   // 默认：遵循 HTTP 缓存头（= OkHttp Cache）
+let session = URLSession(configuration: config)
+
+struct User: Decodable { let id: Int; let name: String }
+
+func fetchUser(id: Int) async throws -&gt; User {
+    let (data, response) = try await session.data(from: URL(string: &quot;\(base)/users/\(id)&quot;)!)
+    guard let http = response as? HTTPURLResponse, (200..&lt;300).contains(http.statusCode) else {
+        throw URLError(.badServerResponse)          // 统一错误封装思路与 Android 侧相同
+    }
+    return try JSONDecoder().decode(User.self, from: data)   // 大 body 时挪 Task.detached/后台
+}
+</code></pre>
+<p><strong>重试与指数退避（jitter 防重试风暴）</strong>：</p>
+<pre><code class="language-swift">func fetchWithRetry(url: URL, maxRetries: Int = 3) async throws -&gt; Data {
+    var attempt = 0
+    while true {
+        do { let (data, _) = try await session.data(from: url); return data }
+        catch {
+            attempt += 1
+            guard attempt &lt;= maxRetries, isRetryable(error) else { throw error } // 只重试网络类错误
+            let backoff = pow(2.0, Double(attempt)) * 500          // 1s/2s/4s
+            let jitter = Double.random(in: 0...300)                // 错峰，防&quot;网络恢复瞬间的集体重试&quot;
+            try await Task.sleep(nanoseconds: UInt64((backoff + jitter) * 1_000_000))
+        }
+    }
+}
+func isRetryable(_ error: Error) -&gt; Bool {
+    let ns = error as NSError
+    return ns.domain == NSURLErrorDomain &amp;&amp;
+           [NSURLErrorTimedOut, NSURLErrorNetworkConnectionLost].contains(ns.code)
+}
+</code></pre>
+<p><strong>后台下载（background session + delegate 落盘）</strong>：</p>
+<pre><code class="language-swift">final class DownloadManager: NSObject, URLSessionDownloadDelegate {
+    static let shared = DownloadManager()
+    // identifier 必须恒定：App 被杀后由 nsurlsessiond 续传，重启后用同 id 重建 session 才能接上回调
+    private lazy var session: URLSession = {
+        let config = URLSessionConfiguration.background(withIdentifier: &quot;com.example.bgdownload&quot;)
+        config.isDiscretionary = false           // true 则系统择机（省电优先，时效差）
+        config.sessionSendsLaunchEvents = true   // 完成时唤醒 App（配合 UIBackgroundModes/launch 处理）
+        return URLSession(configuration: config, delegate: self, delegateQueue: nil)
+    }()
+
+    func download(from url: URL, to destPath: String) {
+        let task = session.downloadTask(with: url)
+        task.taskDescription = destPath          // task 元数据只有 taskDescription 可用
+        task.resume()                            // 记住：不 resume 的任务不会开始
+    }
+
+    func urlSession(_ s: URLSession, downloadTask: URLSessionDownloadTask,
+                    didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
+                    totalBytesExpectedToWrite: Int64) {
+        let p = Double(totalBytesWritten) / Double(max(totalBytesExpectedToWrite, 1))
+        NotificationCenter.default.post(name: .init(&quot;DownloadProgress&quot;), object: p)
+    }
+
+    func urlSession(_ s: URLSession, downloadTask: URLSessionDownloadTask,
+                    didFinishDownloadingTo location: URL) {
+        // location 是系统临时文件，本回调返回后即被删除——必须在这里同步搬走
+        let dest = URL(fileURLWithPath: downloadTask.taskDescription ?? &quot;&quot;)
+        try? FileManager.default.removeItem(at: dest)
+        try? FileManager.default.moveItem(at: location, to: dest)
+    }
+
+    func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        guard let ns = error as NSError?, ns.code == NSURLErrorCancelled else { return }
+        // 用户取消/系统打断：downloadTask.downloadResumeData? 保存后 resume(with:) 断点续传
+    }
+}
+</code></pre>
+<p><strong>上传进度（async 变体 + 独立 task delegate）</strong>：</p>
+<pre><code class="language-swift">final class UploadProgress: NSObject, URLSessionTaskDelegate {
+    var onProgress: ((Double) -&gt; Void)?
+    func urlSession(_ s: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+                    totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        onProgress?(Double(totalBytesSent) / Double(max(totalBytesExpectedToSend, 1)))
+    }
+}
+func upload(fileData: Data, to url: URL) async throws {
+    let progress = UploadProgress()
+    progress.onProgress = { print(&quot;upload \($0)&quot;) }
+    var req = URLRequest(url: url)
+    req.httpMethod = &quot;POST&quot;
+    req.setValue(&quot;application/octet-stream&quot;, forHTTPHeaderField: &quot;Content-Type&quot;)
+    let (data, response) = try await session.upload(for: req, from: fileData, delegate: progress)
+    _ = data; _ = response
+}
+</code></pre>
+<h3 id="18-ssl-pinning-双端与失效兜底进阶系统层">1.8 SSL Pinning 双端与失效兜底【进阶→系统层】</h3>
+<p><strong>为什么 pin 公钥（SPKI hash）而不是证书</strong>：证书会轮换，公钥却常被运维复用；pin 证书则每次换证=一次全网事故演练。<strong>铁律：至少 pin 两把钥匙（当前 + 备份密钥），并准备远程开关</strong>——否则下次证书轮换当天，全量用户锁死在门外。</p>
+<p><strong>pin 的生成（双端同一套命令，先拿到 base64）</strong>：</p>
+<pre><code class="language-bash">openssl s_client -connect api.example.com:443 -servername api.example.com &lt;/dev/null 2&gt;/dev/null \
+  | openssl x509 -pubkey -noout \
+  | openssl pkey -pubin -outform DER \
+  | openssl dgst -sha256 -binary | base64
+# 输出形如：AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+# 备份 pin：对即将轮换的新公钥/中间 CA 公钥用同命令预生成
+</code></pre>
+<p><strong>Android（OkHttp CertificatePinner）</strong>：</p>
+<pre><code class="language-kotlin">val pinner = CertificatePinner.Builder()
+    // 当前证书公钥
+    .add(&quot;api.example.com&quot;, &quot;sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=&quot;)
+    // 备选 1：下一张证书的公钥（轮换预案）
+    .add(&quot;api.example.com&quot;, &quot;sha256/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=&quot;)
+    // 备选 2：签发方（中间 CA）公钥——比 pin 叶证书更宽松，仍能挡绝大多数 MITM
+    .add(&quot;api.example.com&quot;, &quot;sha256/CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=&quot;)
+    .build()
+val client = OkHttpClient.Builder().certificatePinner(pinner).build()
+// 校验失败会抛 SSLPeerUnverifiedException——必须全局捕获并降级（见下&quot;兜底&quot;）
+</code></pre>
+<p><strong>iOS（serverTrust 评估 + 本地 pin 对比；或 TrustKit 惯例）</strong>：</p>
+<pre><code class="language-swift">// 思路：先让系统完成标准链校验（绝不能跳过！），再比对叶证书 SPKI SHA256
+final class PinningDelegate: NSObject, URLSessionDataDelegate {
+    let pinnedHashes: Set&lt;String&gt; = [  // base64 形式，含备份
+        &quot;sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=&quot;,
+        &quot;sha256/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=&quot;
+    ]
+    func urlSession(_ s: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -&gt; Void) {
+        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+              let trust = challenge.protectionSpace.serverTrust,
+              challenge.protectionSpace.host == &quot;api.example.com&quot; else {
+            completionHandler(.performDefaultHandling, nil); return
+        }
+        var evalError: CFError?
+        guard SecTrustEvaluateWithError(trust, &amp;evalError) else {   // ① 系统链校验先行
+            completionHandler(.cancelAuthenticationChallenge, nil); return
+        }
+        guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate],
+              let leaf = chain.first else {
+            completionHandler(.cancelAuthenticationChallenge, nil); return
+        }
+        let spki = SecCertificateCopyKey(leaf)          // ② 取叶公钥 → DER → SHA256 → base64
+        // 与 pinnedHashes 比对（CryptoKit/_commonDigest 完成，略去 10 行）
+        // 命中 → .useCredential(URLCredential(trust: trust))；未命中 → .cancelAuthenticationChallenge
+    }
+}
+</code></pre>
+<p>工程上更常用 <strong>TrustKit</strong>（DataTheorem 开源，长期维护，当前 3.0.x）：配置文件声明 pin 域名列表（当前+备选 hash、是否强制、是否上报），它接管 URLSession 的 trust 校验并把失败事件回调给你——省掉上面手写比对，且天然带"pin 失败遥测"。</p>
+<p><strong>失效兜底策略（没有兜底=定时炸弹）</strong>：
+1. <strong>远程开关</strong>：pin 校验失败时读本地缓存的"应急放行域名列表/关闭 pinning"配置（上一次成功启动时拉取的快照），可灰度放量恢复。
+2. <strong>pin 备份密钥</strong>：私钥离线双备份，轮换前先发新版本 App 内置新 pin，再换服务器证书（顺序不能反）。
+3. <strong>WebView 域名不 pin</strong>（证书轮换由站点自理，pin 只保护自家 API 域名）。
+4. 上报 pin 校验失败率：突增=证书轮换事故的最早告警信号。</p>
+<h2 id="2-存储体系-">2. 存储体系 💾</h2>
+<h3 id="21-双平台全景对照">2.1 双平台全景对照</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>键值</td>
+<td>SharedPreferences（XML 全量写）→ <strong>DataStore</strong>（协程+增量/protobuf）→ MMKV（mmap，腾讯开源，双平台都有）</td>
+<td>UserDefaults（plist，启动时全量载入）</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>SQLite（框架内建）→ <strong>Room</strong>（编译期 SQL 校验）</td>
+<td>SQLite（libsqlite3）→ Core Data（ORM+对象图）→ <strong>SwiftData</strong>（2023，宏+Swift 原生）</td>
+</tr>
+<tr>
+<td>文件</td>
+<td>内部存储（/data/data 私有）/外部存储（scoped storage 10+ 沙盒化）</td>
+<td>沙盒 Documents/Library/Caches/tmp</td>
+</tr>
+<tr>
+<td>云同步</td>
+<td>-</td>
+<td>CloudKit/NSPersistentCloudKitContainer</td>
+</tr>
+<tr>
+<td>大对象</td>
+<td>blob 文件+DB 索引（典型实践）</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">图 1-4 · 存储与访问层级阶梯（越靠上越快、越小、越贵；延迟为量级参考）
+
+  快 / 贵 / 小
+  ▲
+  ├─ L0 寄存器 / CPU 缓存 …… ~1ns      无直接 API（编译器与硬件托管）
+  │
+  ├─ L1 内存（RAM）…………… ~100ns    Java/Kotlin 堆、OC/Swift 对象图、
+  │                                    NSCache / LruCache（可驱逐的内存缓存）、
+  │                                    mmap 映射页（MMKV、SQLite 页缓存）
+  │
+  ├─ L2 磁盘（闪存）…………… ~0.1-1ms  SP / DataStore / MMKV 文件、
+  │                                    SQLite（Room/Core Data/SwiftData）、
+  │                                    Keychain、沙盒文件、OkHttp 磁盘缓存
+  │                                    ——所有&quot;持久化&quot;都在这层，fsync 是它的代价
+  │
+  └─ L3 网络 ………………………… ~30-300ms OkHttp / URLSession
+                                      （最慢也最贵的&quot;存储&quot;：别人的磁盘）
+  │
+  └─ 两道关键鸿沟：
+       内存→磁盘差约 3-4 个数量级 —— 一切&quot;主线程 IO&quot;事故的根源
+                                          （事故速查表 #1 / #3）
+       磁盘→网络再差约 2-3 个数量级 —— 一切&quot;缓存&quot;存在的意义
+</code></pre>
+<p>读图 1-4 时把每个存储选型问一遍"住在哪层"：MMKV 看似"内存级"但数据仍在 L2（mmap 只是让访问像内存）；NSCache/LruCache 是 L1 的"可遣散租客"（内存紧张随时被驱逐，调用方必须能重建）；任何带"同步"字样的磁盘 API 跨的都是 3-4 个数量级的鸿沟——这就是"主线程禁 IO"纪律的全部物理基础。</p>
+<h3 id="22-原理深潜进阶">2.2 原理深潜【进阶】</h3>
+<ul>
+<li><strong>SharedPreferences 的性能原罪</strong>：全量 XML 写（commit 同步 fsync / apply 异步但仍全量）+ 首次 getSharedPreferences <strong>同步读盘阻塞</strong> + 跨进程不支持（MODE_MULTI_PROCESS 假支持，已废弃）→ DataStore（Flow 异步、事务化）与 MMKV（<strong>mmap 内存映射文件：写内存即持久（内核异步刷盘），追加式 protobuf 编码，启动全量重放定位 key</strong>）的演进逻辑——<strong>为什么 MMKV 快：把随机写变成内存写+顺序追加</strong>，代价是空间放大（重写整理）。</li>
+<li><strong>UserDefaults 的坑</strong>：plist 全量读写（每次 set 大 key 都整表落盘）；启动时 main() 前有标准库 defaults 读取（影响启动）；跨进程只读缓存不保证一致 → 与 MMKV/自建 mmap 同样演进路径（<strong>双平台键值存储殊途同归到 mmap</strong>）。</li>
+<li><strong>SQLite 优化通则</strong>：WAL 模式（写不阻塞读——mmap + journal 的并发演进）；索引与查询计划（EXPLAIN QUERY PLAN）；批量事务包裹（单条 autocommit 的 fsync 是 100 倍差距）；<strong>Room 的编译期验证与 @Query 返回 Flow</strong> 是"类型安全+响应式"的框架化。</li>
+<li><strong>Scoped Storage 演进【演进】</strong>：Android 4.4 起外部存储权限逐步收紧 → 10.0 Scoped Storage（App 只能自由访问自己 MediaStore 目录；共享文件走 SAF/贡献 URI）→ <strong>演进动力：隐私</strong>（App 乱扫 SD 卡时代终结）。老代码里 Environment.getExternalStorageDirectory() + 清单权限的写法按年代翻译。</li>
+</ul>
+<pre><code class="language-text">图 1-5 · SQLite WAL 模式：为什么&quot;读不阻塞写、写不阻塞读&quot;
+
+【三种文件】
+  app.db        主库文件（checkpoint 之后的最终状态）
+  app.db-wal    写前日志：所有新改动先【追加】在这里（顺序写，快）
+  app.db-shm    共享内存索引：帮读事务快速定位 WAL 里的新页
+
+【写入路径】
+  事务 COMMIT
+      │
+      ▼
+  改动页追加到 -wal 尾部（一帧 = 页数据 + 提交标记）…… 不直接改 app.db
+      │
+      ▼
+  WAL 积累到阈值（默认 auto-checkpoint 1000 页）
+      │
+      ▼
+  checkpoint：把 WAL 中已提交的页【搬回】app.db，WAL 可截断
+      （默认 PASSIVE 模式：有读者还没读完，就先搬到能搬的位置，不强等）
+
+【读写并发：与回滚 journal 模式的差异】
+  journal（回滚）模式：
+      写事务改主库前先备份旧页 → 写期间持排斥锁
+      → 读会被写挡、写会被读挡，并发度低
+  WAL 模式：
+      读事务 = 对（app.db + WAL 截至某提交点）做快照读，不申请写锁
+      → 读不阻塞写、写不阻塞读
+      → 仍互斥的是&quot;写-写&quot;：同一个库同时只允许一个写者
+      → 反过来被读者挡的是 checkpoint（见下）
+
+【代价与坑】
+  ├─ 长读事务挡住 checkpoint → WAL 无限膨胀（列表页一次读 10 万条的经典事故）
+  ├─ -wal / -shm 与库同目录共存：移动 / 备份 .db 文件前先 checkpoint
+  └─ 崩溃恢复：重放 WAL 中已提交的帧 → 天然事务性（性能换来的正确性）
+</code></pre>
+<p>读图 1-5 抓一个反转：传统数据库是"先改数据、日志兜底"，WAL 是"先写日志、择机搬回主库"。读者对着"主库 + 日志的某个提交点"看快照，所以谁也不挡谁——代价是把"合并回主库"这件新活儿（checkpoint）挂在了系统上，而它会被长读事务挡住。理解这个反转，WAL 的所有行为都能推出来。</p>
+<h3 id="23-数据层架构共识">2.3 数据层架构共识</h3>
+<p>双平台官方架构图趋同：<code>ViewModel/View → Repository（唯一数据门面）→ (RemoteDataSource + LocalDataSource)</code>；离线优先（缓存策略：Cache-First / Network-First / Stale-While-Revalidate）；<strong>单一致性与并发写</strong>：本地 DB 作为 single source of truth（网络结果写入 DB，UI 观察 DB 流）——这套模式双平台术语一一对应（Paging3 ↔ NSDiffableDataSourceSnapshot 分页）。</p>
+<h3 id="24-datastore-完整代码preferences-proto-sp-迁移基础">2.4 DataStore 完整代码（Preferences / Proto / SP 迁移）【基础】</h3>
+<p>版本现状（2026-09 核实）：DataStore 稳定版 1.2.1（<code>datastore-preferences</code> 与 <code>datastore</code> 两个 artifact），协程+Flow API 稳定。</p>
+<pre><code class="language-kotlin">// build.gradle.kts: implementation(&quot;androidx.datastore:datastore-preferences:1.2.1&quot;)
+
+// ① 声明：必须放顶层（文件级），保证全进程只有一个实例（DataStore 同名多例会抛异常）
+private val Context.dataStore by preferencesDataStore(name = &quot;settings&quot;)
+
+object SettingsRepo {
+    private val KEY_THEME = intPreferencesKey(&quot;theme&quot;)
+    private val KEY_TOKEN = stringPreferencesKey(&quot;token&quot;)
+
+    // 写：suspend + edit{} 事务化（外部再包 withTimeout 即可实现&quot;主线程不等待&quot;）
+    suspend fun setTheme(ctx: Context, theme: Int) = ctx.dataStore.edit { it[KEY_THEME] = theme }
+
+    // 读：Flow（冷流，订阅者每次变更都收到最新值——与 SP 的 listener 机制对位）
+    fun theme(ctx: Context): Flow&lt;Int&gt; = ctx.dataStore.data
+        .catch { e -&gt; if (e is IOException) emit(emptyPreferences()) else throw e }  // 读文件损坏兜底
+        .map { it[KEY_THEME] ?: 0 }
+}
+</code></pre>
+<p><strong>SharedPreferences → DataStore 迁移（一行接入，双写期常用）</strong>：</p>
+<pre><code class="language-kotlin">private val Context.migratedStore by preferencesDataStore(
+    name = &quot;settings&quot;,
+    produceMigrations = { ctx -&gt;
+        // 只迁移列出的 key；首个订阅发生时自动执行一次
+        listOf(SharedPreferencesMigration(ctx, &quot;legacy_sp&quot;, setOf(&quot;theme&quot;, &quot;token&quot;)))
+    }
+)
+</code></pre>
+<p><strong>Proto DataStore（类型安全版）</strong>：<code>implementation("androidx.datastore:datastore:1.2.1")</code> + protobuf 插件生成 <code>Settings</code> 类，<code>dataStore(fileName = "settings.pb", serializer = SettingsSerializer)</code>——key 拼写错误在编译期暴露，代价是要维护 .proto schema。选型惯例：<strong>少量零散配置用 Preferences，成组/字段多的配置用 Proto</strong>。</p>
+<h3 id="25-mmkv初始化与多进程基础">2.5 MMKV：初始化与多进程【基础】</h3>
+<pre><code class="language-kotlin">// build.gradle.kts: implementation(&quot;com.tencent:mmkv:1.3.14&quot;)
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        // 默认单进程模式；多进程必须显式，且【所有进程】用同一模式初始化
+        MMKV.initialize(this)                                    // = SINGLE_PROCESS_MODE
+        // MMKV.initialize(this, MMKV.MULTI_PROCESS_MODE)
+    }
+}
+// 使用（API 与 SP 相似但同步返回、无 commit/apply 之分）
+val kv = MMKV.defaultMMKV(MMKV.MULTI_PROCESS_MODE, null)   // 多进程实例
+kv.encode(&quot;token&quot;, &quot;xxx&quot;)
+kv.decodeString(&quot;token&quot;)
+kv.remove(&quot;token&quot;)
+
+// iOS 侧（MMKV 同源跨平台）：
+// MMKV.initializeMMKV(); let kv = MMKV.defaultMMKV()
+// kv.set(&quot;xxx&quot;, forKey: &quot;token&quot;); kv.string(forKey: &quot;token&quot;)
+</code></pre>
+<p><strong>多进程模式的真相【进阶】</strong>：MULTI_PROCESS_MODE 在每次读写时走跨进程锁并使该实例的内存缓存对多进程可见——它<strong>只保证 MMKV 自身数据</strong>的一致性；同目录混用 SP/普通文件不受保护。主进程单读、推送/后台进程写的场景（如厂商推送 SDK 回调进程写 token）是它的标准用例；iOS 沙盒无共享，无此概念。另注意：mmap 的空间放大意味着大量删除后文件不缩小，靠 <code>kv.trim()</code> 手工整理。</p>
+<pre><code class="language-text">图 1-6 · 传统 IO 与 mmap 的写路径对比（MMKV 快在哪、险在哪）
+
+【传统 SP / 普通文件写路径】
+  写一个 key
+      │
+      ▼
+  把整表文件读进用户态内存（首次加载）
+      │
+      ▼
+  修改后【整表】序列化
+      │
+      ▼
+  write() 系统调用：用户态 → 内核页缓存（一次拷贝）
+      │
+      ▼
+  fsync()：页缓存 → 磁盘（阻塞到落盘完成——慢的根源）
+  —— 每次写 = 全量序列化 + 系统调用 + 可能的同步落盘
+
+【MMKV 的 mmap 路径】
+  mmap(文件 → 进程地址空间)
+      │
+      ▼
+  直接写映射内存（memcpy 级；缺页时内核按页加载）
+      │
+      ▼
+  追加式编码：新值追加到文件尾部，旧值标记失效
+      │
+      ▼
+  内核择机把脏页刷回磁盘（munmap / 进程退出时也会刷）
+  —— 写路径里没有&quot;整表序列化&quot;，也没有显式 fsync
+
+【收益与风险对照】
+  收益：写延迟从毫秒级（fsync）降到微秒级（内存写）
+  风险：内核刷盘之前的掉电 / 被杀窗口内，最后几笔写会丢
+  代价：追加式 → 空间放大（靠 trim() 手工整理）；
+        启动时全量重放一遍文件，定位每个 key 的最新位置
+</code></pre>
+<p>读图 1-6 的对照记法：SP 的每次写要"过三道门"（全量序列化、系统调用、落盘），mmap 只"改一块内存"。MMKV 用追加式编码绕开了"改中间要移动后面所有字节"的问题——这才是"把随机写变成顺序追加"的完整含义。</p>
+<h3 id="26-room-完整样例entity-dao-flow-migration基础进阶">2.6 Room 完整样例（Entity / DAO / Flow / Migration）【基础→进阶】</h3>
+<p>版本现状（2026-09 核实）：Room 稳定版 2.8.5；<strong>2.7.0 起 KMP 支持 stable</strong>——Entity/DAO 可放 commonMain，iOS/桌面由 Room 生成 SQLite 实现（Android 侧用法不变）。</p>
+<pre><code class="language-kotlin">// build.gradle.kts: ksp(&quot;androidx.room:room-compiler:2.8.5&quot;)
+//                   implementation(&quot;androidx.room:room-runtime:2.8.5&quot;)
+//                   implementation(&quot;androidx.room:room-ktx:2.8.5&quot;)
+
+@Entity(tableName = &quot;orders&quot;,
+    indices = [Index(&quot;userId&quot;)],                          // 外键列必须显式建索引
+    foreignKeys = [ForeignKey(entity = UserEntity::class,
+        parentColumns = [&quot;id&quot;], childColumns = [&quot;userId&quot;], onDelete = ForeignKey.CASCADE)])
+data class OrderEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val userId: Long,
+    @ColumnInfo(name = &quot;created_at&quot;) val createdAt: Long,
+    @Ignore val inMemoryOnly: Boolean = false             // 不落库的过渡字段
+)
+
+@Dao
+interface OrderDao {
+    // 返回 Flow：DB 表变化自动重发——&quot;UI 观察 DB&quot;落地的关键 API
+    @Query(&quot;SELECT * FROM orders WHERE userId = :userId ORDER BY created_at DESC&quot;)
+    fun observeByUser(userId: Long): Flow&lt;List&lt;OrderEntity&gt;&gt;
+
+    @Query(&quot;SELECT * FROM orders WHERE id = :id&quot;)
+    suspend fun byId(id: Long): OrderEntity?              // suspend：Room 自动切 IO 执行
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(items: List&lt;OrderEntity&gt;)
+
+    @Query(&quot;DELETE FROM orders WHERE userId = :userId&quot;)
+    suspend fun deleteByUser(userId: Long)
+
+    @Transaction   // 多语句原子化：网络数据落库的&quot;整表替换&quot;标准写法
+    suspend fun syncFromRemote(userId: Long, remote: List&lt;OrderEntity&gt;) {
+        deleteByUser(userId)
+        upsertAll(remote)
+    }
+}
+
+@Database(entities = [UserEntity::class, OrderEntity::class], version = 2, exportSchema = true)
+abstract class AppDb : RoomDatabase() {                   // exportSchema=true：schema JSON 入库，迁移测试用
+    abstract fun orderDao(): OrderDao
+    companion object {
+        // 迁移：v1→v2 加一列。手写 SQL 是常态；复杂变更用 AutoMigration（需 exportSchema）
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(&quot;ALTER TABLE orders ADD COLUMN remark TEXT NOT NULL DEFAULT ''&quot;)
+            }
+        }
+        fun build(ctx: Context): AppDb = Room.databaseBuilder(ctx, AppDb::class.java, &quot;app.db&quot;)
+            .addMigrations(MIGRATION_1_2)
+            .build()
+            // .fallbackToDestructiveMigration()  // 找不到迁移路径就【清库重建】
+            // ——开发期方便，线上慎用：等于把用户数据删了；真要用，务必配合&quot;重要数据云端可恢复&quot;
+    }
+}
+</code></pre>
+<p>【进阶】三条工程纪律：① 版本号只增不减，每版 schema JSON 提交进仓库；② 迁移必须配 Room <code>MigrationTestHelper</code> 单测（迁移错误 = 下个版本的头号线上崩溃源）；③ 进程内 AppDb 单例（每建一个实例就多一个连接池与缓存）。</p>
+<h3 id="27-ios-数据库swiftdata-与-core-data-最小栈基础进阶">2.7 iOS 数据库：SwiftData 与 Core Data 最小栈【基础→进阶】</h3>
+<p><strong>SwiftData（iOS 17+，宏 + Swift 原生）</strong>：</p>
+<pre><code class="language-swift">@Model                              // 宏展开生成 PersistedModel 实现
+final class User {
+    @Attribute(.unique) var remoteId: Int      // 唯一约束（Upsert 语义依赖它）
+    var name: String
+    @Relationship(.cascade, inverse: \Order.user) var orders: [Order] = []
+    init(remoteId: Int, name: String) { self.remoteId = remoteId; self.name = name }
+}
+@Model
+final class Order {
+    var title: String
+    var createdAt: Date
+    var user: User?                          // 关系两边只在一侧配置 inverse
+    init(title: String, createdAt: Date) { self.title = title; self.createdAt = createdAt }
+}
+
+let container = try ModelContainer(for: User.self, Order.self)   // 默认落 sqlite
+let context = container.mainContext          // 主线程上下文；后台线程必须 new ModelContext(container)
+
+// 后台写入：ModelContext 非线程安全——每条后台任务各建一个 context，container 负责协调
+func upsert(users: [User]) throws {
+    let bg = ModelContext(container)
+    bg.autosaveEnabled = false
+    for u in users {
+        let fd = FetchDescriptor&lt;User&gt;(predicate: #Predicate { $0.remoteId == u.remoteId })
+        if let old = try bg.fetch(fd).first { old.name = u.name } else { bg.insert(u) }
+    }
+    try bg.save()
+}
+</code></pre>
+<p><strong>SwiftData 迁移现状【进阶→演进】</strong>：迁移靠 <code>VersionedSchema</code>（每版模型快照）+ <code>SchemaMigrationPlan</code>（<code>SchemaMigration.lightweight(fromSchema:toSchema:)</code> 覆盖加字段/改默认值；<code>custom</code> 阶段写转换代码）。现状要客观：轻量迁移可用，<strong>custom 迁移在 iOS 17 早期 bug 较多、社区口碑谨慎</strong>，版本快速迭代中——团队实践常见取舍：新项目/数据简单的用 SwiftData；重迁移/复杂对象图仍留 Core Data。真机多版本升级路径必须实测。</p>
+<p><strong>Core Data 最小栈（存量代码主力，必须会读会改）</strong>：</p>
+<pre><code class="language-swift">lazy var container: NSPersistentContainer = {
+    let c = NSPersistentContainer(name: &quot;App&quot;)            // 读 App.momd 模型文件
+    c.loadPersistentStores { desc, error in
+        if let error { fatalError(&quot;CoreData 加载失败: \(error)&quot;) }   // 生产上应上报而非崩溃
+    }
+    c.viewContext.automaticallyMergesChangesFromParent = true  // 后台写入自动同步到主上下文
+    return c
+}()
+
+func saveOrders(_ items: [OrderDTO]) {
+    container.performBackgroundTask { ctx in              // 后台上下文写，别占用 viewContext
+        ctx.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+        for dto in items {
+            let o = OrderMO(context: ctx)                 // NSManagedObject 子类
+            o.title = dto.title; o.createdAt = dto.createdAt
+        }
+        try? ctx.save()                                   // 失败要上报，别静默吞
+    }
+}
+// 读取（主线程）：NSFetchRequest&lt;OrderMO&gt;(entityName: &quot;Order&quot;) + sortDescriptor
+</code></pre>
+<h3 id="28-nscache内存缓存与淘汰行为基础">2.8 NSCache：内存缓存与淘汰行为【基础】</h3>
+<pre><code class="language-swift">final class ImageMemoryCache {
+    private let cache = NSCache&lt;NSString, UIImage&gt;()
+    init() {
+        cache.countLimit = 500                        // 条数上限
+        cache.totalCostLimit = 100 &lt;&lt; 20              // 成本上限（字节），两者先到先淘汰
+    }
+    func set(_ img: UIImage, key: String, cost: Int) {
+        cache.setObject(img, forKey: key as NSString, cost: cost)   // cost=解码后字节数最合理
+    }
+    func get(_ key: String) -&gt; UIImage? { cache.object(forKey: key as NSString) }
+}
+</code></pre>
+<p><strong>与 Dictionary 的本质区别（面试高频）</strong>：① 线程安全（任意线程读写）；② <strong>内存紧张时系统可随时驱逐对象</strong>（淘汰算法未公开，近似按 cost/LRU——所以取值可能为 nil，使用方必须能重建）；③ 不会 copy key。Android 对位物是 <code>LruCache</code>（严格 LRU、<code>trimToSize</code> 主动触发、需要自己算 cost）——<strong>双平台"图片内存缓存"都建立在"可驱逐 + 调用方兜底重建"这个契约上</strong>。</p>
+<h3 id="29-keychain-最小封装基础">2.9 Keychain 最小封装【基础】</h3>
+<pre><code class="language-swift">enum Keychain {
+    private static let service = &quot;com.example.app&quot;
+
+    static func set(_ data: Data, forKey key: String) {
+        let base: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key
+        ]
+        SecItemDelete(base as CFDictionary)                 // 先删旧值（Upsert 语义）
+        var add = base
+        add[kSecValueData as String] = data
+        // accessibility 必须显式给（别依赖默认值）：
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(add as CFDictionary, nil)                // 返回 OSStatus，生产上要检查并上报
+    }
+
+    static func get(_ key: String) -&gt; Data? {
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var out: AnyObject?
+        guard SecItemCopyMatching(query as CFDictionary, &amp;out) == errSecSuccess else { return nil }
+        return out as? Data
+    }
+
+    static func delete(_ key: String) {
+        SecItemDelete([
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key
+        ] as CFDictionary)
+    }
+}
+// 常用糖：set/getString 直接编解码 UTF-8，token/refresh token 存取走这里
+</code></pre>
+<p><strong>accessibility 选择表（决定"什么时候能读 + 是否随备份走"）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>kSecAttrAccessible</th>
+<th>何时可读</th>
+<th>随备份迁移</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WhenUnlockedThisDeviceOnly</code></td>
+<td>解锁状态</td>
+<td>否</td>
+<td>高敏数据（支付操作期 token）</td>
+</tr>
+<tr>
+<td><code>AfterFirstUnlockThisDeviceOnly</code></td>
+<td>首次解锁后（含锁屏期后台任务）</td>
+<td>否</td>
+<td><strong>默认推荐</strong>：推送 token/常规 token</td>
+</tr>
+<tr>
+<td><code>AfterFirstUnlock</code></td>
+<td>同上</td>
+<td><strong>是</strong></td>
+<td>需要换机恢复的数据</td>
+</tr>
+<tr>
+<td><code>AlwaysThisDeviceOnly</code></td>
+<td>任何时刻</td>
+<td>否</td>
+<td>后台静默推送必须读的极少量数据</td>
+</tr>
+</tbody>
+</table></div>
+<p>【进阶】两个高频坑：① iOS 的 Keychain 条目<strong>卸载重装后仍在</strong>——"新装用户拿到旧 token"的经典事故，修复是首启时用 UserDefaults（会被清）里的标记判断是否为全新安装并清理 Keychain；② <code>ThisDeviceOnly</code> 系列 + <code>kSecAttrSynchronizable</code> 默认不同步 iCloud，跨设备需求要显式规划。</p>
+<h2 id="3-系统能力速览机制层理解api-自查-">3. 系统能力速览（机制层理解，API 自查） 🎛️</h2>
+<h3 id="31-权限模型">3.1 权限模型</h3>
+<ul>
+<li>Android：install 时（≤5）/运行时（6.0+ dangerous 权限动态申请）+ 分组；<strong>特殊权限</strong>（后台定位/精确闹钟/悬浮窗 SAW/无障碍）单独申请路径；<code>requestPermissions</code> 流程（权限对话框由系统进程渲染——Binder 驱动的另一现场）。</li>
+<li>iOS：Info.plist <strong>用途声明（NSCameraUsageDescription 等）为强制</strong>（缺失=闪退，而非提示）；运行时申请 + "敏感权限双重弹窗"时代（照片选择器 PHPicker：App 只拿所选——<strong>iOS 的演进方向：给数据不给权限</strong>，Android 也跟进 Photo Picker——记住"最小数据披露"是共同趋势）。</li>
+<li>【进阶】权限被拒后的体验设计是双平台工程必修（分级降级：模糊定位/仅这次允许/引导设置）。</li>
+</ul>
+<h3 id="32-推送平台机制差异最大章">3.2 推送（平台机制差异最大章）</h3>
+<ul>
+<li>Android：<strong>FCM（Google Play 通道）</strong>；国内无 GMS → <strong>厂商通道（华为/小米/OPPO/vivo 推送 SDK）+ 自建长连接兜底</strong>（保活历史战争的前线——6.0 前时代 App 互相拉活，后被系统限制杀死；现代正解：厂商通道聚合（个推/极光类）+ WorkManager 补偿）。</li>
+<li>iOS：<strong>APNs 唯一通道</strong>（长连接由系统维护，App 无感知；token 注册 → 服务端 provider → APNs → 设备→系统弹通知）。<strong>iOS 不允许第三方长连接推送</strong>——与 Android 国内生态形成"开放碎片 vs 封闭统一"的极端对照。</li>
+<li>通知的展现与点击路由（NotificationChannel/通知权限 13+ 的运行时申请 ↔ UNUserNotificationCenter delegate + interruption level）——深链到指定页面是通用工程链路。</li>
+<li>【进阶】<strong>静默推送</strong>（content-available）：后台唤醒刷新（iOS 给 30s 宽限）——与后台任务体系（06 章）联动。</li>
+</ul>
+<h3 id="33-传感器与位置">3.3 传感器与位置</h3>
+<ul>
+<li>传感器框架：Android SensorManager（硬件传感器 HAL 上抽象）/ iOS CoreMotion（传感器融合算法在系统层：加速度+陀螺仪 → 姿态）。高功耗传感器的批量上报（batch/fifo）与采样率权衡。</li>
+<li>位置：GPS/网络定位融合；Android 的 FusedLocationProvider（Google Play Services 层）；后台定位双平台都进入"高门槛"时代（前台服务类型声明 / iOS 的 Always 权限三段式审批 + 地标指示符）。</li>
+<li>相机/音视频：Camera2（管线控制深）/ CameraX（易用抽象）；AVFoundation（AVCaptureSession 管线）。<strong>硬件抽象 HAL 之上，双平台都把"取景-预览-编码"建为管线</strong>。</li>
+</ul>
+<h2 id="4-广度补齐音视频与图形管线速览机制层认知api-自查-">4. 广度补齐：音视频与图形管线速览（机制层认知，API 自查） 🎬</h2>
+<p>移动端三大重资源域之一，即使不做音视频业务，也必须懂管线结构（排查"视频页耗电/发热"必需）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采集</td>
+<td>Camera2（全管线控制）/CameraX（易用）</td>
+<td>AVCaptureSession（输入/输出配置图）</td>
+</tr>
+<tr>
+<td>编解码</td>
+<td>MediaCodec（系统编解码器，异步模式）</td>
+<td>VideoToolbox/AudioToolbox</td>
+</tr>
+<tr>
+<td>渲染</td>
+<td>SurfaceView（独立合成层，视频首选）/TextureView（可变换但走 GPU 拷贝）</td>
+<td>AVPlayerLayer（直接进 CA 合成）/Metal layer</td>
+</tr>
+<tr>
+<td>播放器</td>
+<td>Media3/ExoPlayer（自适应流 DASH/HLS）</td>
+<td>AVPlayer（AVAsset + AVPlayerItem 抽象）</td>
+</tr>
+<tr>
+<td>音频焦点</td>
+<td>AudioFocus（请求/丢失/暂停协议）</td>
+<td>AVAudioSession（category 配置 + 中断通知）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>【进阶】<strong>为什么视频渲染用 SurfaceView 而不是普通 View</strong>：视频解码输出在专用图形缓冲，SurfaceView 拥有独立 Surface 可被 SurfaceFlinger 直接合成（零拷贝路径）；TextureView 需要把缓冲当纹理走 GPU（灵活但有拷贝成本）——这是渲染章 BufferQueue 知识的直接应用。</li>
+<li>【进阶】<strong>音频会话是双平台社交/音视频 App 的兼容性地雷</strong>：通话中播放、后台音乐与语音的焦点抢占协议设计错了，就是"杀后台音乐"类用户投诉的来源。</li>
+<li>【演进】播放器栈收敛：自研 MediaPlayer（深坑）→ ExoPlayer/Media3 与 AVPlayer 各自成为事实标准 → 倍速/SEI/直播协议（RTMP→HLS/LL-HLS/WebRTC）是直播业务的专深方向（本手册点到管线层为止）。</li>
+</ul>
+<h2 id="补充网络诊断实战命令与工具箱基础进阶-">补充·网络诊断实战（命令与工具箱）【基础→进阶】 🌐</h2>
+<p><strong>curl 命令表（电脑/Termux 皆可，联网排查的第一现场）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分段计时（DNS/TCP/TLS/首包/总量）</td>
+<td><code>curl -so /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} size=%{size_download}\n' https://api.example.com/v1/feed</code></td>
+</tr>
+<tr>
+<td>连跑 10 次看抖动（弱网/CDN 不稳）</td>
+<td><code>for i in {1..10}; do curl -so /dev/null -w '%{time_total}\n' https://api.example.com/v1/feed; done</code></td>
+</tr>
+<tr>
+<td>HTTP/1.1 vs HTTP/2 连接行为对比</td>
+<td><code>curl --http1.1 ...</code> 与 <code>curl --http2 ...</code> 各跑一轮，看 tls 握手次数差异</td>
+</tr>
+<tr>
+<td>指定 IP（验证 HttpDNS/切 CDN 源）</td>
+<td><code>curl --resolve api.example.com:443:1.2.3.4 https://api.example.com/v1/feed</code></td>
+</tr>
+<tr>
+<td>只看响应头与缓存指令</td>
+<td><code>curl -sI https://cdn.example.com/img.png</code>（找 Cache-Control/ETag）</td>
+</tr>
+<tr>
+<td>查证书链与过期时间</td>
+<td><code>openssl s_client -connect api.example.com:443 -servername api.example.com &lt;/dev/null 2&gt;/dev/null \| openssl x509 -noout -subject -enddate</code></td>
+</tr>
+<tr>
+<td>重放 POST</td>
+<td><code>curl -X POST -H 'Content-Type: application/json' -d @body.json https://api.example.com/v1/login</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Charles 抓 HTTPS（理解 MITM 的最好实验）</strong>：① 电脑装 Charles，<code>Help → SSL Proxying → Install Charles Root Certificate</code>（钥匙串里设为"始终信任"）；② <code>Proxy → SSL Proxying Settings</code> 启用并对目标 host（如 api.example.com）开解密；③ 手机与电脑同网，Wi-Fi 手动代理指向电脑 IP:8888；④ 手机浏览器访问 <code>chls.pro/ssl</code> 下载安装描述文件；⑤ <strong>平台差异</strong>：iOS 10.3+ 还要在 设置→通用→关于本机→证书信任设置 手动开启；Android 7+ 的 App 默认<strong>不信任用户 CA</strong>，debug 构建需 networkSecurityConfig 放行 <code>&lt;certificates src="user"/&gt;</code>（仅 debug——这正是"系统在替你防 MITM"）。
+【进阶】<strong>自签证书装信任的风险</strong>：装了"始终信任"的 CA 的设备，持有该 CA 私钥的人可解密一切流量——只用于专属测试机，绝不动主力机；这也解释了为什么企业内网抓包方案（公司 CA 下发）本质是受控 MITM，以及 1.8 节 pinning 防的是什么。</p>
+<p><strong>弱网模拟</strong>：
+- iOS：<code>Network Link Conditioner</code>（随 Additional Tools for Xcode 分发，装到 Mac）预设 Very High Latency/3G/Edge/100% Loss；<strong>模拟器流量走宿主网络栈，装 Mac 上即生效</strong>；真机在 设置→开发者→Network Link Conditioner。
+- Android 模拟器：AVD 高级设置的 Network speed（Full/UMTS/Edge…）与 Network latency，等价启动参数 <code>-netdelay edge -netspeed edge</code>。
+- Charles：<code>Proxy → Throttle Settings</code> 按域名限速（预设 3G 带宽+延迟+丢包），适合只拖慢某个接口做回退实验。
+- 物理真机回归：云端真机平台的网络画像（2G/3G 档）做弱网自动化。</p>
+<h2 id="补充常见事故速查表系统层-">补充·常见事故速查表【系统层】 🔧</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>事故</th>
+<th>现象</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>主线程读 SP</strong></td>
+<td>首次 <code>getSharedPreferences</code> 同步读盘 + <code>commit()</code> 同步 fsync → 冷启卡顿/ANR</td>
+<td>迁 DataStore（Flow 异步）或 MMKV；存量代码至少 commit→apply、启动路径不读 SP；严格模式 <code>StrictMode.ThreadPolicy</code> 抓磁盘读</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>明文请求被拒（双平台）</strong></td>
+<td>Android 9+ <code>CleartextNotPermitted</code>；iOS ATS 直接失败（http 图片/老域名）</td>
+<td>全站 HTTPS；过渡期用 networkSecurityConfig 按 debug 域名放行明文、ATS 例外按域名声明（别全局 <code>NSAllowsArbitraryLoads</code>，会被审核追问）</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>大 JSON 主线程解析 OOM/卡顿</strong></td>
+<td>长列表接口 5-10MB JSON，<code>JSONObject</code>/<code>JSONDecoder</code> 在主线程整树反序列化</td>
+<td>解析挪 IO/后台线程；字段裁剪（服务端瘦身）；流式解析（Android <code>JsonReader</code> 逐 token）；超大户改 protobuf</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>证书轮换 pin 锁死全网</strong></td>
+<td>服务器换证书当天，全量请求 SSLPeerUnverifiedException</td>
+<td>见 1.8：pin 公钥+至少一个备选 pin+远程开关+失败率告警；轮换顺序=先发新版内置新 pin，后换服务器证书</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>后台任务没处理 expiration</strong></td>
+<td>iOS <code>beginBackgroundTask</code> 30s 到点被强杀，写库一半丢数据</td>
+<td><code>expirationHandler</code> 里保存断点+结束任务；大文件改 background session（nsurlsessiond 续传）；Android 对位用 WorkManager 而非裸 Service</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Cookie 丢失/不同步</strong></td>
+<td>登录态在 WebView 有、原生接口没有（或反之）；App 重启丢会话</td>
+<td>OkHttp 配持久化 <code>CookieJar</code>（序列化到 DataStore/MMKV）；Android 用 <code>android.webkit.CookieManager</code> 并让 OkHttp 与 WebView 共享同一 cookie 存储；跨进程时走 MMKV 多进程</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>缓存无上限涨内存/磁盘</strong></td>
+<td>NSCache 没设 costLimit 只进不出；OkHttp cache/URLCache 配了超大容量磁盘爆</td>
+<td>NSCache 设 countLimit+totalCostLimit（cost=解码字节）；磁盘缓存定容量并监控剩余空间（<code>cacheDir</code> 会被系统清理要有重建路径）；LruCache 同理</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>多进程 SP 数据不一致</strong></td>
+<td>推送进程写的值，主进程读不到旧值（SP 跨进程无通知，MODE_MULTI_PROCESS 已废弃）</td>
+<td>该 key 改 MMKV 多进程模式；或单点写（ContentProvider/主进程统一持有），其他进程只读广播</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Keychain 卸载重装残留</strong></td>
+<td>iOS 新装用户拿到上次的 token，串号/老配置复活</td>
+<td>首启检查 UserDefaults 标记（卸载会清）判断全新安装 → 清 Keychain；见 2.9</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>以为有缓存其实全打网络</strong></td>
+<td>接口没回 <code>Cache-Control</code>，OkHttp/URLCache 默认不缓存，弱网全是请求</td>
+<td>抓包确认响应头；网络拦截器为可缓存资源补头；或应用层自建 SWR 缓存（Lab 13.1 的意义所在）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="补充深度讲解网络与存储离用户最近的两个资源池-">补充·深度讲解：网络与存储——"离用户最近的两个资源池" 💭</h2>
+<p>把一台手机上的资源按"离用户的远近"排一排，会得到一个很清楚的结构：
+CPU 与内存在你手边（纳秒到百纳秒级），闪存在机器里（百微秒到毫秒级），
+而全世界的服务器都在无线电的另一端（几十到几百毫秒级）。
+网络与存储被放进同一章，不是因为它们恰好都有 API，
+而是因为它们是横跨这三层资源的两座桥：
+存储解决"状态如何跨越进程死亡"（内存 → 磁盘），
+网络解决"状态如何跨越设备边界"（本地 → 远端）。
+一个 App 的全部数据问题，都可以翻译成"状态此刻应该待在哪一层、什么时候搬家"。</p>
+<p>一旦用"资源池 + 搬运成本"的眼光看，本章所有知识点自动归位：
+SharedPreferences 的性能原罪，是改一个 key 也要把整张表搬过内存→磁盘的鸿沟（全量写放大）；
+MMKV 的 mmap，是把磁盘页直接映射进地址空间，让搬运由内核按页懒加载、写内存即持久；
+SQLite 的批量事务，是把 N 次固定的 fsync 成本合并成 1 次；
+HTTP 缓存与连接复用，是让最贵的那次搬运（网络往返）尽量不发生；
+断点续传与后台会话，是把一次巨大的搬运切成可恢复的小搬运并挪出前台。
+所有优化手段归结起来只有三类：
+<strong>少搬</strong>（字段裁剪、压缩、protobuf 换体积）、
+<strong>不重复搬</strong>（缓存、连接复用、索引避免全表扫描）、
+<strong>把搬运动挪出用户感知路径</strong>（异步、预取、background session）。</p>
+<p>双平台的演进史还能再补一刀：SP → DataStore/MMKV 与
+UserDefaults → MMKV 走的是同一条收敛曲线（全量落盘 → mmap 增量）；
+Room 与 SwiftData 都站在 SQLite 肩上做编译期安全；
+OkHttp 的 Cache 与 iOS 的 URLCache 遵守同一套 RFC 缓存语义。
+平台会换代，收敛点不会——因为数量级的鸿沟是物理的，不是平台的。
+读本章时建议反复自问两个问题：
+"这个 API 到底在帮我搬运什么？搬运成本落在了哪条线程、哪个层级上？"
+能回答这两问，阶段三的网络与存储性能专项就只是本章的推论。</p>
+<p>最后给准备答辩与面试的读者一个用法提示：本章的考题极少问"API 怎么调"，
+问的都是"为什么"——为什么缓存判决在 Cache 拦截器、为什么 mmap 快、
+为什么 WAL 读不阻塞写、为什么国内推送长成这样。回答"为什么"的素材
+全在两样东西里：数量级鸿沟（图 1-4）与搬运模型（本节）。
+先把每个考点的答案翻译成"谁在搬运什么、成本落在哪条线程"，
+再补平台细节，答案自然有成段的说服力，而不是零散的 API 冷知识。</p>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<p><strong>Q1【进阶】OkHttp 的应用拦截器和网络拦截器有什么差异？缓存判决发生在哪一层？</strong></p>
+<p>答：应用拦截器加在整条链最外侧，一次请求只回调一次，看到的是"业务视角"——
+加签、公共头、业务日志放这里。网络拦截器加在 Connect 内侧，
+每一次真实的网络往返（含重定向后的再请求）都会回调，
+看到的是"线路视角"——缓存补头、压缩观测放这里。
+缓存判决发生在中间的 Cache 拦截器：命中且新鲜就直接向上返回，
+内层整条链不再执行。所以应用拦截器"看不见"缓存命中
+（两次请求它都被调用），而网络拦截器在缓存命中时一次都不会被调用——
+这是面试里验证你有没有真跑过实验的试金石。</p>
+<p><strong>Q2【进阶】连接复用和 HTTP/2 多路复用各自省掉了什么？收益的边界在哪？</strong></p>
+<p>答：连接复用省的是建连成本：TCP 三次握手 1 个 RTT，TLS1.2 还要再加约 2 个
+RTT——复用池里的连接，这些一次性开销全部免掉，
+所以启动时预连接（提前握手）对首请求收益明显。
+HTTP/2 多路复用在此基础上再省并发连接数：同 host 一个连接上并发多个流。
+但收益有边界：多路复用没解决 TCP 层的队头阻塞——丢一个包，
+这条连接上所有流都得等重传，弱网高丢包下多流挤一条连接反而互相拖累，
+这时 QUIC（HTTP/3）才是解法，Android 侧选项是 Cronet。
+另外 Dispatcher 的 maxRequestsPerHost 默认 5，
+列表页几十张图排队卡的就是这里，不是网络慢。</p>
+<p><strong>Q3【基础】什么是 DNS 劫持？HttpDNS 为什么能绕开？</strong></p>
+<p>答：标准 DNS 走 UDP 53 问运营商 LocalDNS，明文且无认证，
+中间人可以篡改应答——把域名指到广告服务器或错误节点，这就是劫持；
+表现为打开 App 弹广告、某区域用户集体打不开。
+HttpDNS 的思路是绕开这条 UDP 通道：改用 HTTP(S) 直连解析服务查询，
+拿到真实 IP 后直接向该 IP 发 TLS 请求（SNI 与证书校验保证域名正确）。
+因为查询走的是普通 HTTP 通道，LocalDNS 无法在中间伪装应答。
+工程上要配本地缓存与预解析，避免每次请求都多一跳查询；
+这也是国内 App 的标配能力。</p>
+<p><strong>Q4【进阶】弱网重试为什么必须指数退避加 jitter？固定间隔重试会怎样？</strong></p>
+<p>答：重试风暴是弱网里最容易被忽略的二次事故。想象地铁里一千个人同时掉网，
+网络恢复的瞬间，所有人按固定间隔排好的重试同时到达——
+服务端瞬间被打挂，然后一起再重试，雪崩。
+指数退避（1s/2s/4s）解决总量问题：越失败的请求越往后退，给系统喘息窗口；
+jitter（随机抖动）解决对齐问题：把整齐的重试时刻打散，
+避免恢复瞬间的集体冲撞。还有两条纪律：只对网络类错误（超时/断连）
+自动重试，4xx 业务错误重试没有意义；重试要有总闸（maxRetries 或
+callTimeout），否则服务端真挂掉时客户端会变成放大器。</p>
+<p><strong>Q5【进阶】说一说 SharedPreferences 的性能模型，为什么被称为"性能原罪"？</strong></p>
+<p>答：三个问题叠加。第一，写放大：存储是一张整表 XML，改一个 key 也要
+整表序列化落盘——10KB 配置改一个布尔值就是 10KB 写量；
+commit 同步 fsync（主线程调用直接卡死），apply 异步但仍全量写且会排队积压。
+第二，首次读取同步阻塞：getSharedPreferences 第一次调用把整个文件
+同步读进内存，放在启动路径上就是冷启卡顿乃至 ANR 的来源。
+第三，跨进程不支持：MODE_MULTI_PROCESS 是假支持早已废弃，
+推送进程写、主进程读不到新值是经典事故。
+演进方向因此清晰：DataStore 用协程把阻塞挪出主线程并事务化；
+MMKV 用 mmap 把随机写变成内存写加顺序追加。</p>
+<p><strong>Q6【进阶】MMKV 为什么快？讲讲 mmap 原理和它的代价。</strong></p>
+<p>答：mmap 是"把文件按页映射进进程地址空间"的系统调用：映射后读写这段内存，
+缺页时内核才把对应磁盘页加载进来；写内存即视为写入文件，内核择机刷盘。
+于是 MMKV 的写路径变成"改内存 + 追加"，没有显式 read/write 的系统调用
+与用户态内核态来回复制，也不必每次 fsync——
+这就是"把随机写变成内存写 + 顺序追加"的含义。
+数据组织是追加式 protobuf：更新 key 是追加新值并把旧值标记失效，
+所以启动时要全量重放一遍文件定位每个 key 的最新位置；
+删除多了有空间放大，靠 trim() 手工整理。
+代价总结：崩溃掉电的极小窗口仍可能丢最后几笔写、文件只涨不缩、
+启动有一次全量重放——用这些换微秒级写延迟。</p>
+<p><strong>Q7【进阶】SQLite WAL 模式为什么读不阻塞写？</strong></p>
+<p>答：传统回滚 journal 模式下，写事务改主库前先备份旧页，期间持排斥锁，
+读者进不来。WAL 把方向反了过来：先写日志、后动主库——
+新改动先追加到 -wal 文件（顺序写，快），主库暂时不动；
+读事务拿到的是"主库 + WAL 截至某个提交点"的快照，
+读的时候照常读，写的时候照常往 WAL 尾部追加，两边互不申请对方的锁，
+读写并发的来源就在这里。但两个限制要讲清：写与写仍互斥，
+同一个库同时只有一个写者；checkpoint（把 WAL 已提交页搬回主库，
+默认积到 1000 页自动触发）反而会被长读事务挡住——
+一次读 10 万条的大查询会让 WAL 无限膨胀，这是 WAL 自己的经典坑。</p>
+<p><strong>Q8【基础】Room 相比直接用 SQLite，编译期校验到底值多少？</strong></p>
+<p>答：值"把一类线上崩溃消灭在编译期"。裸写 SQL 是字符串：表名拼错、
+列名对不上、语法错误都要运行时才炸，而且往往在低频页面炸。
+Room 的 @Query 在编译期由注解处理器解析：SQL 语法错、表和列不存在
+直接编译失败，返回类型与列的映射不匹配也编译失败。
+再配三件工程配套：@Transaction 让多语句原子化不用手写 begin/commit；
+DAO 返回 Flow 把"表变了通知 UI"变成一行声明；
+exportSchema 导出的 schema JSON 配 MigrationTestHelper 让迁移能跑单测——
+迁移写错历史上是大量线上崩溃的来源，纯 SQLite 时代没有解法。
+代价是注解样板与复杂查询回退 rawQuery。</p>
+<p><strong>Q9【基础】ATS 和 Android 的 cleartext 限制分别是什么？这个演进说明了什么？</strong></p>
+<p>答：iOS 9 起 ATS 默认强制 TLS1.2 以上并要求前向保密，开例外必须在
+Info.plist 显式声明，全放行的 NSAllowsArbitraryLoads 会被审核追问；
+Android 9 起默认 usesCleartextTraffic=false，明文 HTTP 直接抛
+CleartextNotPermitted，放行要用 networkSecurityConfig 按域名精细声明。
+共同点是"明文默认死亡"：安全从"开发者记得用 HTTPS"
+变成"系统默认只允许 HTTPS，例外要显式留痕"。
+工程含义：老代码里的 http 图片域名、http 埋点域名是升 targetSdk/OS
+版本时的高发事故点，要提前盘点；反过来 Android 7 起 App 默认不信任
+用户 CA，"随手抓包"失效——这是系统在替用户防中间人。</p>
+<p><strong>Q10【进阶】为什么国内 Android 推送生态长成了"厂商通道 + 长连接兜底"的样子？</strong></p>
+<p>答：历史成因。Android 官方推送 GCM/FCM 依赖设备上 Google Play services
+的常驻长连接；2010 年谷歌退出中国大陆市场后，国行手机 ROM 逐渐不再
+预装 GMS，官方推送通道在国行设备整体缺位。推送又是刚需（IM、交易通知），
+于是出现三条替代路径：一是 App 自建长连接保活——催生了 6.0 之前
+臭名昭著的保活战争（互相拉活、前台服务常驻），后被系统逐版本限制杀死；
+二是厂商通道——华为/小米/OPPO/vivo 在自家 ROM 里内置系统级推送服务，
+到达率高且不耗 App 进程，成为国内事实标准；三是聚合服务（个推/极光类）
+把各厂商通道统一成一个 SDK，行业也曾推动统一推送联盟。
+现代正解：厂商通道聚合为主、WorkManager 与自建长连接做补偿。
+iOS 没有这个问题，因为 APNs 是系统唯一通道，封闭但全局一致。</p>
+<p><strong>Q11【基础】"给数据不给权限"是什么趋势？双平台的标志性 API？</strong></p>
+<p>答：传统权限模型是"给能力"：授权相册后 App 拿到读整个图库的能力，
+用户想只给一张照片，系统做不到。新模型是"给数据"：App 申请的是
+一次选择的结果，而不是持续的访问能力。标志性 API：iOS 14 的
+PHPicker——系统进程渲染选图界面，App 只拿到用户选中那几张的临时引用，
+全程不需要相册权限；Android 13 的 Photo Picker 同理，
+并经 Google 系统更新向下兼容到旧版本；更早的 SAF（存储访问框架）
+也是同一思想。放在大图里看这不是孤立 API 而是主线：Scoped Storage
+收紧共享存储、"仅这次允许"的一次性权限、模糊定位，都是
+"最小数据披露"——权限粒度从粗到细、从持久到一次性，双平台同步演进。</p>
+<p><strong>Q12【进阶】iOS 的 background session 为什么 App 被杀还能续传？</strong></p>
+<p>答：因为传输根本不是 App 进程在做。background 会话的实际执行者是
+系统守护进程 nsurlsessiond：App 创建 downloadTask 后任务控制权交给
+守护进程，由它连接服务器、写临时文件；App 被杀或崩溃，下载继续。
+完成时系统用 launch events 把 App 拉起（或下次启动时），
+回调给一个系统临时文件路径——注意这个文件在回调返回后就会被删，
+必须在回调里同步搬走。两个工程细节：identifier 必须恒定，
+App 重启后用同一 id 重建 session 才能接上进度；
+用户取消时保存 downloadResumeData，之后 resume(with:) 断点续传。
+这是 iOS 后台哲学的典型样本：后台活儿交给系统进程，
+App 只在关键节点被唤醒。</p>
+<p><strong>Q13【进阶】SSL Pinning 为什么 pin 公钥而不是证书？没有兜底会怎样？</strong></p>
+<p>答：证书会轮换（一年甚至更短就换一张），但运维常复用同一对公私钥——
+pin 证书意味着每次换证都是一次全网事故演练：所有老版本 App 的 pin
+集体失配，用户被锁在门外。pin 公钥（SPKI 的 SHA256）让 pin 在证书
+轮换之间保持有效。但公钥也有换的一天，所以铁律是至少 pin 两把
+（当前 + 备份密钥），并且必须有失效兜底：远程开关（读本地缓存的
+上次配置快照，可灰度关闭 pinning）；轮换顺序必须先发内置新 pin 的
+App 版本、再换服务器证书；pin 失败率上报作为证书事故的最早告警。
+校验失败的异常要全局捕获降级，不能让它变成崩溃；
+WebView 域名不要 pin，证书轮换是站点自己的事。</p>
+<p><strong>Q14【基础】UserDefaults 有哪些坑？为什么说双平台键值存储"殊途同归到 mmap"？</strong></p>
+<p>答：UserDefaults 的坑与 SP 同构：plist 整表读写，set 一个大 key 触发的
+落盘是全量的；启动时标准库在 main() 之前就有 defaults 读取，
+影响启动耗时；跨进程只有只读缓存，一致性不保证。
+于是 iOS 侧的演进与 Android 完全平行：要么系统化封装
+（大对象不走 defaults、启动路径不读），要么换 MMKV/自建 mmap 方案。
+两条路最后都收敛到 mmap，原因是物理性的：键值存储的负载是
+"小而频繁的随机写"，全量落盘的写放大与 mmap 的按页懒加载
+正好是两个极端。判断一个键值方案的前途，就看它把"改一个 key"
+的代价做成了什么。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>常见误解</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>apply() 是异步的，主线程随便调</td>
+<td>apply 只是把序列化挪到单线程队列，仍是全量写盘；首次 getSharedPreferences 的同步读盘与队列积压都会卡主线程；commit 同步 fsync 更是启动 ANR 常客</td>
+</tr>
+<tr>
+<td>2</td>
+<td>MMKV 写内存 = 绝不丢数据</td>
+<td>mmap 写内存后由内核择机刷盘，进程被杀/掉电的窗口内最后几笔仍可能丢；对"必须落盘"的计数类数据要接受这个语义或显式 flush</td>
+</tr>
+<tr>
+<td>3</td>
+<td>上了 HTTP/2 一条连接全能打，连接池不用管</td>
+<td>TCP 层队头阻塞仍在：丢一个包，同连接所有流一起等重传；弱网高丢包下多路复用反而放大相互拖累，边界之外要考虑 QUIC/Cronet</td>
+</tr>
+<tr>
+<td>4</td>
+<td>缓存有没有命中看状态码/看日志</td>
+<td>唯一标准是 cacheResponse/networkResponse 的组合：纯命中时 networkResponse 为 null，304 验证命中时两者皆有；状态码与日志都不可靠</td>
+</tr>
+<tr>
+<td>5</td>
+<td>no-cache 就是不缓存</td>
+<td>no-cache 是"可缓存但每次用前必须条件验证"；真正禁止落盘的是 no-store。把登录/支付接口错标成 no-cache 会白打一堆验证请求</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Room 只是 SQLite 的语法糖</td>
+<td>编译期 SQL/类型校验、Flow 响应式查询、MigrationTestHelper 迁移单测是纯 SQLite 时代没有的能力；当语法糖用会漏掉它一半的价值</td>
+</tr>
+<tr>
+<td>7</td>
+<td>WAL 模式下写永远不会被阻塞</td>
+<td>写-写仍互斥（同库同时一个写者）；长读事务还会挡住 checkpoint 导致 WAL 膨胀。WAL 优化的是"读 vs 写"，不是一切并发</td>
+</tr>
+<tr>
+<td>8</td>
+<td>iOS 推送是 App 自己维持长连接</td>
+<td>APNs 的长连接由系统维护，App 全程无感知；iOS 也不允许第三方推送长连接。这与国内 Android 厂商通道是两个世界的默认设定</td>
+</tr>
+<tr>
+<td>9</td>
+<td>手机抓不了 HTTPS 包是 Charles 版本问题</td>
+<td>Android 7+ 的 App 默认不信任用户 CA，需要 debug 构建显式放行；这是系统在防中间人，不是工具坏了。iOS 10.3+ 还要在设置里手动信任证书</td>
+</tr>
+<tr>
+<td>10</td>
+<td>用户卸载重装 = 全新状态</td>
+<td>iOS 的 Keychain 条目卸载后仍在，新装用户拿到上次的 token 是经典串号事故；要用 UserDefaults 标记（卸载会清）判断全新安装并清理</td>
+</tr>
+<tr>
+<td>11</td>
+<td>DataStore 能替代 MMKV 做跨进程共享</td>
+<td>DataStore 不是跨进程安全的；跨进程键值共享的正解是 MMKV 多进程模式（且所有进程用同一模式初始化）或 ContentProvider 单点写</td>
+</tr>
+<tr>
+<td>12</td>
+<td>后台下载任务创建完就会自动开始</td>
+<td>iOS 的 task 必须显式 resume() 才会启动；完成回调给的是系统临时文件，回调返回后即被删，必须当场搬走</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-lab-与下探-">5. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 13.1（D28）：双平台实现"带磁盘缓存+过期策略+重试退避"的网络层（OkHttp 拦截器实现 SWR 策略 ↔ URLSession + URLCache 手写缓存协议），单测覆盖缓存命中/过期/网络失败回退。</li>
+<li>⌨ Lab 13.2（D28）：键值存储性能横评：SP vs DataStore vs MMKV / UserDefaults vs MMKV，写 1000 次+冷启动读 100 key，出数据表并解释原理差异。</li>
+<li>🔬 下探 1：OkHttp 源码走读（github 公开源码）：拦截器链 proceed 逻辑 + RealConnectionPool 空闲回收，各画一张图。</li>
+<li>🔬 下探 2：抓包对比：HTTP/1.1 vs HTTP/2 同页多请求的连接行为（Charles/mitmproxy，自签名证书+信任分析——顺带理解证书校验的意义，阶段三安全章伏笔）。</li>
+<li>🔬 下探 3：手机开飞行模式再关：观察 App 的重试风暴（若无退避）——用你 Lab 13.1 的日志复现退避必要性。</li>
+</ul>
+<h2 id="6-checkpointd28-答辩要点-">6. Checkpoint（D28 答辩要点） ✅</h2>
+<ol>
+<li>【进阶】MMKV/SharedPreferences/UserDefaults 的性能差异原理（XML 全量 vs mmap 追加）？</li>
+<li>【进阶】OkHttp 缓存判断发生在哪个拦截器？为什么应用拦截器看不到缓存命中？</li>
+<li>【进阶】iOS background session 为什么能后台续传（nsurlsessiond 守护代理）？</li>
+<li>【基础】Scoped Storage 的演进动力与老代码迁移点。</li>
+<li>【进阶】为什么国内 Android 推送生态长成这样？（GMS 缺位 → 厂商通道 + 保活战争史）</li>
+<li>【基础】"给数据不给权限"指什么演进？双平台各自的标志性 API？</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">← 上一页：阶段二 · 05 IPC：Binder 与 Da</a><a class="pn next" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">下一页：阶段三 · 01 性能优化体系总纲 ≈8h（D3 →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

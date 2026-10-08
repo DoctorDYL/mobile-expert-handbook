@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 · 01 双平台对照速查表（15 域大合集） 📚 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/07-附录/01-双平台对照速查表.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>07-附录</summary><ul>
+<li><a class=" cur" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="附录-01-双平台对照速查表15-域大合集-">附录 · 01 双平台对照速查表（15 域大合集） 📚</h1>
+<blockquote>
+<p>用途：日常开发随查随用；也是"对照学习法"的总复习材料。建议每周通读一遍直到肌肉记忆。</p>
+</blockquote>
+<hr>
+<h2 id="1-语言与基础-">1. 语言与基础 🔤</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android/Kotlin</th>
+<th>iOS/Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不可变/可变</td>
+<td>val / var</td>
+<td>let / var</td>
+</tr>
+<tr>
+<td>空类型</td>
+<td>T? / ?. / ?: / !!</td>
+<td>Optional / ?. / ?? / ! / if let</td>
+</tr>
+<tr>
+<td>数据载体</td>
+<td>data class</td>
+<td>struct（值语义）</td>
+</tr>
+<tr>
+<td>受限层级</td>
+<td>sealed class/interface</td>
+<td>enum(关联值)</td>
+</tr>
+<tr>
+<td>扩展</td>
+<td>extension fun（静态）</td>
+<td>extension（静态，协议见证例外）</td>
+</tr>
+<tr>
+<td>单例</td>
+<td>object</td>
+<td>static shared 约定</td>
+</tr>
+<tr>
+<td>惰性</td>
+<td>lazy val（默认同步）</td>
+<td>lazy var（默认无锁！）</td>
+</tr>
+<tr>
+<td>属性观察</td>
+<td>Delegates.observable</td>
+<td>willSet/didSet</td>
+</tr>
+<tr>
+<td>泛型型变</td>
+<td>out/in（声明处）</td>
+<td>使用处（自然型变）/associatedtype</td>
+</tr>
+<tr>
+<td>错误处理</td>
+<td>Result/异常</td>
+<td>throws/try/Result</td>
+</tr>
+<tr>
+<td>反射</td>
+<td>JVM 反射（强大）</td>
+<td>Mirror（只读）/ObjC runtime（@objc）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-ui-基础-">2. UI 基础 🎨</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视图基类</td>
+<td>View/ViewGroup</td>
+<td>UIView</td>
+</tr>
+<tr>
+<td>位置</td>
+<td>left/top + translation</td>
+<td>frame/bounds/center</td>
+</tr>
+<tr>
+<td>布局声明</td>
+<td>XML/Compose</td>
+<td>Auto Layout/XIB/SwiftUI</td>
+</tr>
+<tr>
+<td>约束布局</td>
+<td>ConstraintLayout</td>
+<td>NSLayoutConstraint</td>
+</tr>
+<tr>
+<td>单位</td>
+<td>dp/sp</td>
+<td>pt(scale)</td>
+</tr>
+<tr>
+<td>重绘请求</td>
+<td>invalidate</td>
+<td>setNeedsDisplay</td>
+</tr>
+<tr>
+<td>重排请求</td>
+<td>requestLayout</td>
+<td>setNeedsLayout</td>
+</tr>
+<tr>
+<td>嵌入绘制</td>
+<td>onDraw(Canvas)</td>
+<td>draw(_:)（drawRect）</td>
+</tr>
+<tr>
+<td>视图调试</td>
+<td>Layout Inspector</td>
+<td>View Debugger</td>
+</tr>
+<tr>
+<td>控件</td>
+<td>TextView/Button/ImageView</td>
+<td>UILabel/UIButton/UIImageView</td>
+</tr>
+<tr>
+<td>列表</td>
+<td>RecyclerView(+Adapter/LM)</td>
+<td>UITableView/UICollectionView</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-声明式-ui-">3. 声明式 UI ✨</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Compose</th>
+<th>SwiftUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>状态</td>
+<td>remember+mutableStateOf</td>
+<td>@State</td>
+</tr>
+<tr>
+<td>双向传递</td>
+<td>状态提升</td>
+<td>@Binding</td>
+</tr>
+<tr>
+<td>模型注入</td>
+<td>ViewModel/Hilt + CompositionLocal</td>
+<td>@Observable + @Environment</td>
+</tr>
+<tr>
+<td>副作用</td>
+<td>LaunchedEffect/SideEffect</td>
+<td>.task/.onAppear</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>rememberSaveable</td>
+<td>（系统部分自动）/SceneStorage</td>
+</tr>
+<tr>
+<td>列表</td>
+<td>LazyColumn/LazyRow</td>
+<td>List/LazyVStack</td>
+</tr>
+<tr>
+<td>动画</td>
+<td>animate*AsState/Animatable</td>
+<td>withAnimation/.animation</td>
+</tr>
+<tr>
+<td>diff 机制</td>
+<td>Slot Table+重组</td>
+<td>AttributeGraph+重求值</td>
+</tr>
+<tr>
+<td>性能抓手</td>
+<td>stable/skipping/derivedStateOf</td>
+<td>body 粒度/身份/id</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-生命周期-">4. 生命周期 ♻️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应用入口</td>
+<td>Application</td>
+<td>AppDelegate/SceneDelegate</td>
+</tr>
+<tr>
+<td>页面</td>
+<td>Activity</td>
+<td>UIViewController</td>
+</tr>
+<tr>
+<td>碎片</td>
+<td>Fragment</td>
+<td>child VC</td>
+</tr>
+<tr>
+<td>创建</td>
+<td>onCreate</td>
+<td>viewDidLoad</td>
+</tr>
+<tr>
+<td>可见</td>
+<td>onStart</td>
+<td>viewWillAppear</td>
+</tr>
+<tr>
+<td>前台</td>
+<td>onResume</td>
+<td>viewDidAppear</td>
+</tr>
+<tr>
+<td>失焦</td>
+<td>onPause</td>
+<td>viewWillDisappear</td>
+</tr>
+<tr>
+<td>不可见</td>
+<td>onStop</td>
+<td>viewDidDisappear</td>
+</tr>
+<tr>
+<td>销毁</td>
+<td>onDestroy（不保证）</td>
+<td>deinit（ARC）</td>
+</tr>
+<tr>
+<td>状态保存</td>
+<td>onSaveInstanceState/SavedStateHandle</td>
+<td>SceneStorage/NSUserActivity</td>
+</tr>
+<tr>
+<td>配置变更</td>
+<td>默认重建（可 configChanges）</td>
+<td>不销毁（只重布局）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-后台与进程-">5. 后台与进程 🏭</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>后台任务</td>
+<td>WorkManager/FGS</td>
+<td>BGTaskScheduler</td>
+</tr>
+<tr>
+<td>后台宽限</td>
+<td>无（受限于状态）</td>
+<td>~30s beginBackgroundTask</td>
+</tr>
+<tr>
+<td>进程优先级</td>
+<td>oom_adj 分级</td>
+<td>前台/后台/Suspended</td>
+</tr>
+<tr>
+<td>杀进程</td>
+<td>LMKD</td>
+<td>Jetsam</td>
+</tr>
+<tr>
+<td>低内存回调</td>
+<td>onTrimMemory</td>
+<td>didReceiveMemoryWarning</td>
+</tr>
+<tr>
+<td>多进程</td>
+<td>manifest android:process</td>
+<td>不支持（XPC 系统服务）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-线程与并发-">6. 线程与并发 🧵</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主线程循环</td>
+<td>Looper/Handler</td>
+<td>RunLoop</td>
+</tr>
+<tr>
+<td>空闲阻塞</td>
+<td>nativePollOnce(epoll)</td>
+<td>mach_msg</td>
+</tr>
+<tr>
+<td>队列投递</td>
+<td>handler.post</td>
+<td>DispatchQueue.main.async</td>
+</tr>
+<tr>
+<td>定时</td>
+<td>Handler.postDelayed/Message.when</td>
+<td>Timer（mode 绑定）</td>
+</tr>
+<tr>
+<td>闲时回调</td>
+<td>IdleHandler</td>
+<td>Observer beforeWaiting</td>
+</tr>
+<tr>
+<td>线程池</td>
+<td>ThreadPoolExecutor</td>
+<td>GCD 池/Operation</td>
+</tr>
+<tr>
+<td>异步任务</td>
+<td>suspend/Flow</td>
+<td>async/await/Task</td>
+</tr>
+<tr>
+<td>主线程约束</td>
+<td>Dispatchers.Main</td>
+<td>@MainActor</td>
+</tr>
+<tr>
+<td>取消</td>
+<td>CancellationException</td>
+<td>Task.cancel</td>
+</tr>
+<tr>
+<td>状态隔离</td>
+<td>Mutex</td>
+<td>actor</td>
+</tr>
+<tr>
+<td>锁</td>
+<td>synchronized/ReentrantLock</td>
+<td>NSLock/os_unfair_lock</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-内存-">7. 内存 🧠</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管理</td>
+<td>ART GC（追踪）</td>
+<td>ARC（计数）</td>
+</tr>
+<tr>
+<td>循环引用</td>
+<td>自愈</td>
+<td>weak/unowned 打破</td>
+</tr>
+<tr>
+<td>弱引用</td>
+<td>WeakReference</td>
+<td>weak</td>
+</tr>
+<tr>
+<td>泄漏检测</td>
+<td>LeakCanary/Profiler</td>
+<td>Memory Graph/Leaks</td>
+</tr>
+<tr>
+<td>内存口径</td>
+<td>PSS</td>
+<td>phys_footprint</td>
+</tr>
+<tr>
+<td>OOM</td>
+<td>OutOfMemoryError</td>
+<td>Jetsam kill（无堆栈）</td>
+</tr>
+<tr>
+<td>大对象</td>
+<td>LargeObjectSpace</td>
+<td>VM/纹理</td>
+</tr>
+<tr>
+<td>自动释放池</td>
+<td>无</td>
+<td>autoreleasepool</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-渲染-">8. 渲染 🎨</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帧节拍</td>
+<td>VSync→Choreographer</td>
+<td>VSync→Render Server</td>
+</tr>
+<tr>
+<td>帧回调</td>
+<td>postFrameCallback</td>
+<td>CADisplayLink</td>
+</tr>
+<tr>
+<td>UI 产出</td>
+<td>DisplayList 录制</td>
+<td>CATransaction commit</td>
+</tr>
+<tr>
+<td>渲染线程</td>
+<td>RenderThread</td>
+<td>Render Server(backboardd)</td>
+</tr>
+<tr>
+<td>合成</td>
+<td>SurfaceFlinger+HWC</td>
+<td>Render Server/GPU</td>
+</tr>
+<tr>
+<td>缓冲</td>
+<td>BufferQueue(2-3)</td>
+<td>drawable(3)</td>
+</tr>
+<tr>
+<td>离屏</td>
+<td>saveLayer/clip</td>
+<td>圆角/shadow/mask</td>
+</tr>
+<tr>
+<td>过度绘制</td>
+<td>开发者选项</td>
+<td>Color Blended（混合≠过度绘制）</td>
+</tr>
+<tr>
+<td>掉帧观测</td>
+<td>gfxinfo/JankStats</td>
+<td>Instruments/MetricKit hitch</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-启动与执行-">9. 启动与执行 🚀</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进程来源</td>
+<td>Zygote fork</td>
+<td>launchd spawn</td>
+</tr>
+<tr>
+<td>加载器</td>
+<td>ART（类加载）</td>
+<td>dyld（Mach-O）</td>
+</tr>
+<tr>
+<td>App 钩子</td>
+<td>Application.onCreate</td>
+<td>didFinishLaunching</td>
+</tr>
+<tr>
+<td>预加载</td>
+<td>Zygote preload/ImageSpace</td>
+<td>dyld shared cache</td>
+</tr>
+<tr>
+<td>执行模式</td>
+<td>JIT+AOT(PGO)</td>
+<td>全 AOT</td>
+</tr>
+<tr>
+<td>优化武器</td>
+<td>Baseline Profile</td>
+<td>静态库/重排/PreWarming</td>
+</tr>
+<tr>
+<td>指标</td>
+<td>TTID/TTFD</td>
+<td>App Launch/hitch</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-ipc-与组件通信-">10. IPC 与组件通信 📡</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>底层</td>
+<td>Binder 驱动</td>
+<td>Mach 端口</td>
+</tr>
+<tr>
+<td>拷贝</td>
+<td>1 次（mmap）</td>
+<td>0-1 次（小消息 inline 零拷贝）</td>
+</tr>
+<tr>
+<td>服务发现</td>
+<td>servicemanager</td>
+<td>launchd</td>
+</tr>
+<tr>
+<td>RPC 定义</td>
+<td>AIDL</td>
+<td>NSXPCConnection 协议</td>
+</tr>
+<tr>
+<td>限制</td>
+<td>~1MB 事务</td>
+<td>消息级小限额</td>
+</tr>
+<tr>
+<td>App 间跳转</td>
+<td>Intent/App Links</td>
+<td>URL scheme/Universal Links</td>
+</tr>
+<tr>
+<td>Web 通信</td>
+<td>JSBridge/postMessage</td>
+<td>WKScriptMessageHandler</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="11-存储-">11. 存储 💾</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>键值</td>
+<td>SP→DataStore/MMKV</td>
+<td>UserDefaults/MMKV</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>SQLite/Room</td>
+<td>SQLite/Core Data/SwiftData</td>
+</tr>
+<tr>
+<td>文件沙盒</td>
+<td>内部+外部(scoped)</td>
+<td>container 目录</td>
+</tr>
+<tr>
+<td>安全存储</td>
+<td>Keystore</td>
+<td>Keychain/SE</td>
+</tr>
+<tr>
+<td>云</td>
+<td>Drive/备份规则</td>
+<td>iCloud/CloudKit</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="12-网络与推送-">12. 网络与推送 🌐</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>栈</td>
+<td>OkHttp/Retrofit</td>
+<td>URLSession/Alamofire</td>
+</tr>
+<tr>
+<td>后台传输</td>
+<td>WorkManager 约束</td>
+<td>background session（nsurlsessiond）</td>
+</tr>
+<tr>
+<td>明文限制</td>
+<td>usesCleartextTraffic</td>
+<td>ATS</td>
+</tr>
+<tr>
+<td>推送通道</td>
+<td>FCM/厂商通道+长连接</td>
+<td>APNs 唯一</td>
+</tr>
+<tr>
+<td>推送注册</td>
+<td>token 上报</td>
+<td>APNs token</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="13-构建签名发布-">13. 构建、签名、发布 🏗️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>构建</td>
+<td>Gradle+AGP</td>
+<td>Xcode Build/SPM</td>
+</tr>
+<tr>
+<td>产物</td>
+<td>APK/AAB</td>
+<td>.app→IPA</td>
+</tr>
+<tr>
+<td>签名</td>
+<td>keystore v1-v4</td>
+<td>证书+描述文件</td>
+</tr>
+<tr>
+<td>混淆</td>
+<td>R8+mapping</td>
+<td>无（符号可读）</td>
+</tr>
+<tr>
+<td>拆分</td>
+<td>abi/density split</td>
+<td>App Thinning</td>
+</tr>
+<tr>
+<td>商店审核</td>
+<td>一次性+强 targetSdk</td>
+<td>每次人工</td>
+</tr>
+<tr>
+<td>灰度</td>
+<td>分阶段 rollout</td>
+<td>Phased Release</td>
+</tr>
+<tr>
+<td>回滚</td>
+<td>不可（发新版）</td>
+<td>不可（发新版）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="14-稳定性与调试-">14. 稳定性与调试 🛡️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>崩溃产物</td>
+<td>tombstone</td>
+<td>.ips</td>
+</tr>
+<tr>
+<td>无日志死亡</td>
+<td>LMK/am kill</td>
+<td>Watchdog/Jetsam</td>
+</tr>
+<tr>
+<td>超时机制</td>
+<td>ANR（4 源）</td>
+<td>Watchdog</td>
+</tr>
+<tr>
+<td>符号化</td>
+<td>ndk-stack/R8 retrace</td>
+<td>atos/dSYM</td>
+</tr>
+<tr>
+<td>线上源</td>
+<td>Vitals</td>
+<td>MetricKit/Organizer</td>
+</tr>
+<tr>
+<td>热修</td>
+<td>Tinker/Robust 等</td>
+<td>无（政策）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="15-系统层-">15. 系统层 🔬</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内核</td>
+<td>Linux</td>
+<td>XNU(Mach+BSD)</td>
+</tr>
+<tr>
+<td>服务中枢</td>
+<td>system_server(AMS/WMS/PMS)</td>
+<td>launchd+SpringBoard/backboardd</td>
+</tr>
+<tr>
+<td>隔离</td>
+<td>uid+SELinux+seccomp</td>
+<td>沙盒+seatbelt+entitlements</td>
+</tr>
+<tr>
+<td>运行时</td>
+<td>ART</td>
+<td>ObjC runtime+Swift runtime</td>
+</tr>
+<tr>
+<td>消息机制</td>
+<td>Binder</td>
+<td>Mach msg</td>
+</tr>
+<tr>
+<td>硬件抽象</td>
+<td>HAL(HIDL/AIDL)</td>
+<td>IOKit</td>
+</tr>
+<tr>
+<td>开源</td>
+<td>AOSP 全开</td>
+<td>Darwin 部分</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../06-考核与实战/03-结业答辩与晋级标准.html">← 上一页：考核与实战 · 03 结业答辩与晋级标准 🎓</a><a class="pn next" href="../07-附录/02-移动技术演进年表.html">下一页：附录 · 02 移动技术演进年表（2007-20 →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

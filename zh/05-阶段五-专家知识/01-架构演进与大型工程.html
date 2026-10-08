@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/05-阶段五-专家知识/01-架构演进与大型工程.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class=" cur" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段五-01-架构演进与大型工程治理-16hd51-d52-">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段一 05/06 章 + 阶段三 02 章
+学习目标：讲透 UI 架构模式的四次演进（MVC→MVP→MVVM→MVI/UDF）<strong>为什么发生</strong>（每一步解决上一步的什么痛）；掌握组件化/模块化、依赖注入、路由、多模块仓库治理。学完你能主导一个中型 App 的架构改造设计。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>如果全书只能带走一句话，本章愿意押上这句话：<strong>UI 架构的历史，就是一部"状态同步治理史"</strong>。</p>
+<p>命令式 UI 时代，屏幕是程序员手里的木偶：业务一变，你必须记得同时去拉每一根线——改文本、
+改可见性、刷新列表、关掉加载框。漏拉一根，屏幕与数据脱节，bug 的本质是"同步责任的履行
+靠人"。四代架构模式做的是同一件事：把状态同步的责任，一步步从人手里收走，交给结构、
+交给框架、交给数据流。MVC 把职责切开，但同步仍靠人肉记忆；MVP 把同步收敛成接口契约，
+人换成了契约，可契约要人维护，于是接口爆炸；MVVM 把同步变成观察联动，View 只订阅状态；
+MVI/UDF 更彻底——状态不可变且唯一，UI=f(State)，"同步"这个问题在类型层面被消灭，只剩
+"新状态替换旧状态"一个动作。MVC 人肉同步、MVP 接口同步、MVVM 观察同步、MVI 数据流同步，
+这就是演进的第一推动力：同步责任从人转移到系统。</p>
+<p>这条线索与声明式 UI 的演进是<strong>同一件事的两面</strong>：Compose/SwiftUI 的"UI=f(State)、状态变
+则重绘"之所以能成立，前提是状态被收敛成单一不可变数据——状态治理在先，声明式革命在后；
+而声明式 UI 的普及又把 MVI 从学派推成默认范式，因为纯函数渲染需要一个值得 f 的 State。
+二者互为因果、同源同向，不是两个独立趋势——这是本章答辩时最有分量的一句话。</p>
+<p>本章第二条主线是工程治理：代码结构之外，大型工程的秩序靠物理边界维持——模块化、依赖注入、
+路由、仓库治理，本质都是"用物理边界强制架构约束"，让违规在编译期或 CI 期爆炸，而不是在
+运行期和 code review 期靠自觉。读完第 2、4 节你会理解：判断一种约束是不是真约束，只看
+违规在哪里暴露——运行期暴露的不算约束，编译期暴露的才算。学完后，你应当能独立完成一次
+"架构体检"并给出季度级演进路线，这是 L5 架构师的日常交付物形态。</p>
+<p><strong>阅读地图</strong>：第 1 节沿"为什么演进"读，是答辩燃料（图 1-1/1-2 值得默写到白板上）；第 2 节
+沿"怎么落地"读，路由与 DI 的样例可直接进 Lab 24.1/24.2；第 3 节是双平台统一清单，重点读
+一次性事件（图 1-8）；第 4 节换到工程经理视角，版本目录与环检测是日常工具；第 5 节加图 1-9
+是"架构体检+改造处方"的完整产出物模板，Checkpoint 第 5 题的答案骨架就在那里。</p>
+<hr>
+<h2 id="1-架构模式演进史一部状态同步治理史演进-">1. 架构模式演进史：一部"状态同步治理史"【演进】 🕰️</h2>
+<h3 id="11-四代模式对照双平台统一叙事">1.1 四代模式对照（双平台统一叙事）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>结构</th>
+<th>解决了什么</th>
+<th>留下什么痛</th>
+<th>年代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MVC</td>
+<td>View↔Controller↔Model</td>
+<td>区分职责的起点</td>
+<td>View 与 Controller 边界模糊（Android 的 Activity/God ViewController 千行类就是 MVC 堕落形态）</td>
+<td>远古-2013</td>
+</tr>
+<tr>
+<td>MVP</td>
+<td>Presenter 持 View 接口</td>
+<td>View 被接口化、可测</td>
+<td>接口爆炸；Presenter 与 View 生命周期耦合（onDestroy 泄漏/空指针地狱）</td>
+<td>2013-2017</td>
+</tr>
+<tr>
+<td>MVVM</td>
+<td>ViewModel 暴露状态，View 绑定</td>
+<td><strong>状态单向暴露</strong>（View 不再有命令接口）；生命周期组件化（Android ViewModel/LiveData、iOS 结合 Combine/Rx）</td>
+<td>状态可变、多数据源交织时"状态爆炸"（N 个 LiveData 组合出不可枚举的中间态）</td>
+<td>2017-2021</td>
+</tr>
+<tr>
+<td>MVI/UDF</td>
+<td>单一状态源 + 事件单向流</td>
+<td><strong>状态不可变+唯一</strong>（UI=f(State) 回归数学），与声明式 UI 天作之合</td>
+<td>样板代码；简单页过度设计的成本</td>
+<td>2021-</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>演进的第一推动力</strong>（答辩核心认知）：<strong>"UI 状态的同步责任逐步从人转移到系统"</strong>——MVC 人肉同步、MVP 接口同步、MVVM 观察同步、MVI 把"状态"本身变成不可变数据流。这与命令式 UI→声明式 UI 的演进<strong>是同一件事的两面</strong>（阶段一 05 章伏笔总回收）。</p>
+<pre><code class="language-text">图 1-1  四代 UI 架构演进：状态同步责任从&quot;人&quot;迁移到&quot;数据流&quot;
+
+  ~2013              2013-2017              2017-2021              2021-
+    |                   |                      |                     |
+    v                   v                      v                     v
++----------+      +------------+        +------------+        +------------+
+|   MVC    |      |    MVP     |        |   MVVM     |        |  MVI/UDF   |
++----------+      +------------+        +------------+        +------------+
+| View 与  |      | Presenter  |        | ViewModel  |        |  Intent    |
+| Control- |      | 持有 View  |        | 暴露状态,  |        |    |       |
+| ler 焊死 |  ==&gt; | 接口, 命令 |  ==&gt;   | View 自行  |  ==&gt;   |    v       |
+| God 类,  |      | 式更新它   |        | 订阅渲染   |        |  reduce    |
+| 不可单测 |      |            |        | (Flow/@    |        |    |       |
++----------+      +------------+        | Published) |        |    v       |
+ 留痛: 无边界       留痛: 接口爆炸,       +------------+        | State(唯一 |
+                   生命周期手接           留痛: N 条状态流       |  不可变)   |
+                                         交织出非法中间态       | Effect 侧  |
+                                                               | 通道       |
+    |                  |                      |                +------------+
+    | 同步靠           | 同步靠                | 同步靠            | 同步靠
+    v                  v                      v                 v
+  人肉同步           接口同步                观察同步             数据流同步
+  &quot;记得改 UI&quot;        &quot;契约写明怎么           &quot;状态变自动          &quot;状态不可变,
+   散落各回调          改 UI&quot;, 每种            联动&quot;, View          副作用是流,
+                      状态一个方法            订阅 Flow/Combine    UI=f(State)&quot;
+
+ |&lt;-------------- 同步责任由&quot;人&quot;承担 -------------&gt;| |&lt;-- 由&quot;系统&quot;承担 --&gt;|
+       靠自觉               靠契约                     在类型层面消失
+</code></pre>
+<h3 id="12-双平台实现关键词对照">1.2 双平台实现关键词对照</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ViewModel</td>
+<td>androidx ViewModel（配置变更存活）</td>
+<td>@Observable 模型 / ObservableObject</td>
+</tr>
+<tr>
+<td>状态流</td>
+<td>StateFlow/MutableStateFlow</td>
+<td>Combine/@Published → async streams</td>
+</tr>
+<tr>
+<td>一次性事件</td>
+<td>Channel/SharedFlow(replay=0) 的争议与规范</td>
+<td>continuation/回调</td>
+</tr>
+<tr>
+<td>UI State</td>
+<td>data class UiState（不可变）</td>
+<td>struct UiState（值语义天然不可变——Swift 的先天优势）</td>
+</tr>
+<tr>
+<td>副作用</td>
+<td>LaunchedEffect/SideEffect</td>
+<td>.task/.onAppear</td>
+</tr>
+<tr>
+<td>依赖注入</td>
+<td>Hilt/Koin</td>
+<td>Swinject/工厂（Swift 无官方 DI，社区弱点）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13-现代范式样板能默写">1.3 现代范式样板（能默写）</h3>
+<pre><code class="language-kotlin">// Android MVI 循环
+data class UiState(val items: List&lt;Item&gt; = [], val loading: Boolean = false)
+sealed interface Event { data class Load(val q: String) : Event; object Retry : Event }
+class VM(repo: Repo) : ViewModel() {
+    private val _state = MutableStateFlow(UiState())
+    val state = _state.asStateFlow()
+    fun onEvent(e: Event) = viewModelScope.launch {
+        when (e) { is Event.Load -&gt; { _state.update { it.copy(loading = true) }
+            _state.update { it.copy(items = repo.search(e.q), loading = false) } } /*...*/ }
+    }
+}
+// Compose: val state by vm.state.collectAsStateWithLifecycle()
+</code></pre>
+<h3 id="14-同一个搜索页的四代完整实现代码演进史基础">1.4 同一个"搜索页"的四代完整实现（代码演进史）【基础】</h3>
+<blockquote>
+<p>约定：四代实现共用同一套数据层，只重构 UI 侧——看清楚"架构演进改写的是状态同步代码，而不是业务代码"。</p>
+</blockquote>
+<pre><code class="language-kotlin">// ===== 公共基础设施（四代不变） =====
+data class SearchItem(val id: String, val title: String, val priceYuan: Int)
+
+interface SearchRepo {
+    suspend fun search(keyword: String): List&lt;SearchItem&gt;
+}
+
+class SearchRepoImpl(private val api: SearchApi) : SearchRepo {
+    override suspend fun search(keyword: String): List&lt;SearchItem&gt; =
+        api.search(keyword).items.map { SearchItem(it.id, it.title, it.priceCent / 100) }
+}
+// Swift 对照：模型用 struct（值语义天然不可变），仓库用 protocol + final class 实现，
+// async/await 与 suspend 一一对应——数据层四代同样不动。
+</code></pre>
+<p><strong>第一代 MVC：Activity 兼任 View 与 Controller（上帝类起点）</strong></p>
+<pre><code class="language-kotlin">class SearchActivityMVC : AppCompatActivity() {
+    private lateinit var repo: SearchRepo
+    private lateinit var input: EditText
+    private val adapter = SearchAdapter()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        repo = ServiceLocator.searchRepo          // 无 DI：全局定位器取依赖（隐式耦合）
+        setContentView(R.layout.activity_search)
+        input = findViewById(R.id.input)
+        findViewById&lt;RecyclerView&gt;(R.id.list).adapter = adapter
+        input.doOnTextChanged { text, _, _, _ -&gt;  // 输入即触发：控制逻辑与 View 焊死
+            lifecycleScope.launch {
+                runCatching { repo.search(text?.toString().orEmpty()) }
+                    .onSuccess { adapter.submitList(it) }              // 渲染散落在各回调
+                    .onFailure { Toast.makeText(this@SearchActivityMVC, &quot;失败&quot;, Toast.LENGTH_SHORT).show() }
+            }
+        }
+    }
+}
+// 【痛】不可单测（依赖 Android 框架类）；渲染/请求/跳转/生命周期全在一个类；
+// Swift 同病：Cocoa MVC 里 UIViewController 同时承担 Controller 与 View 出口（IBOutlet/IBAction 钉死两端）。
+</code></pre>
+<p><strong>第二代 MVP：把"命令式更新 View"收敛成接口</strong></p>
+<pre><code class="language-kotlin">interface SearchContract {
+    interface View {
+        fun showLoading(show: Boolean)
+        fun showResults(items: List&lt;SearchItem&gt;)
+        fun showError(msg: String)               // 每多一种 UI 状态就多一个方法 → 接口爆炸
+    }
+    interface Presenter {
+        fun search(keyword: String)
+        fun attach(view: View)
+        fun detach()                             // 生命周期手动接线，忘调 = 泄漏
+    }
+}
+
+class SearchPresenter(private val repo: SearchRepo) : SearchContract.Presenter {
+    private var view: SearchContract.View? = null
+    private var job: Job? = null
+
+    override fun attach(view: SearchContract.View) { this.view = view }
+    override fun detach() { view = null; job?.cancel() }
+
+    override fun search(keyword: String) {
+        view?.showLoading(true)
+        job = CoroutineScope(Dispatchers.IO).launch {          // 自管作用域是旧时代写法
+            runCatching { repo.search(keyword) }
+                .onSuccess { r -&gt; withContext(Dispatchers.Main) { view?.showResults(r) } }
+                .onFailure { e -&gt; withContext(Dispatchers.Main) { view?.showError(e.message ?: &quot;error&quot;) } }
+        }
+    }
+}
+// 【解决】View 接口化 → Presenter 可在 JVM 直接单测（Mock 接口即可）。
+// 【仍痛】异步回来时 View 可能已销毁（view? 判空是补丁不是方案）；Swift 用 weak var view 缓解内存问题，
+//        但&quot;每个状态一个接口方法&quot;的爆炸依旧。
+</code></pre>
+<p><strong>第三代 MVVM：状态单向暴露，生命周期交给框架</strong></p>
+<pre><code class="language-kotlin">class SearchViewModel(private val repo: SearchRepo) : ViewModel() {
+    val loading = MutableStateFlow(false)
+    val results = MutableStateFlow&lt;List&lt;SearchItem&gt;&gt;(emptyList())
+    val error = MutableStateFlow&lt;String?&gt;(null)  // 三条独立可变流 = 组合爆炸温床
+
+    fun onKeywordChange(kw: String) {
+        viewModelScope.launch {                   // 框架管理取消：onDestroy 自动清
+            loading.value = true; error.value = null
+            runCatching { repo.search(kw) }
+                .onSuccess { results.value = it }
+                .onFailure { error.value = it.message }
+            loading.value = false
+        }
+    }
+}
+// View（Compose 或 XML+Flow）自行观察渲染——&quot;View 接口&quot;消失了。
+// 【解决】ViewModel + viewModelScope 把生命周期从Presenter 手里接走；观察替代命令。
+// 【仍痛】loading/results/error 三流交织可构造出&quot;loading=true 且有结果&quot;等 2^N 非法中间态；
+// Swift 对照：@Observable（iOS 17+）或 ObservableObject+@Published 等价，同样要防多状态源打架。
+</code></pre>
+<p><strong>第四代 MVI/UDF：唯一不可变状态 + 单向事件流</strong></p>
+<pre><code class="language-kotlin">data class SearchUiState(
+    val keyword: String = &quot;&quot;,
+    val loading: Boolean = false,
+    val results: List&lt;SearchItem&gt; = emptyList(),
+    val error: String? = null,
+) {
+    val canRetry: Boolean get() = error != null &amp;&amp; !loading   // 派生态也是纯函数
+}
+
+sealed interface SearchIntent {
+    data class KeywordChanged(val kw: String) : SearchIntent
+    data object Retry : SearchIntent
+}
+
+class SearchViewModelMvi(private val repo: SearchRepo) : ViewModel() {
+    private val _state = MutableStateFlow(SearchUiState())
+    val state: StateFlow&lt;SearchUiState&gt; = _state.asStateFlow()
+
+    fun onIntent(intent: SearchIntent) {
+        when (intent) {
+            is SearchIntent.KeywordChanged -&gt; {
+                _state.update { it.copy(keyword = intent.kw) }
+                search(intent.kw)
+            }
+            is SearchIntent.Retry -&gt; search(_state.value.keyword)
+        }
+    }
+
+    private fun search(kw: String) = viewModelScope.launch {
+        _state.update { it.copy(loading = true, error = null) }
+        runCatching { repo.search(kw) }
+            .onSuccess { r -&gt; _state.update { it.copy(loading = false, results = r) } }
+            .onFailure { e -&gt; _state.update { it.copy(loading = false, error = e.message) } }
+    }
+}
+// 【解决】非法中间态在类型层面无法构造（copy 是唯一迁移方式）；UI = f(state) 可整体 diff 渲染。
+// 【代价】样板变多——这是&quot;简单页过度设计&quot;争议的来源（3.1 给出完整工业级样板与取舍）。
+// Swift 差异注释：UiState 是 struct，赋值即副本——&quot;不可变&quot;由语言保证而非纪律；
+// 事件用 enum，副作用走 async stream（见 3.1 Swift 版）。
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>代际</th>
+<th>核心代码形态</th>
+<th>解决上一代的痛</th>
+<th>自己留下的痛</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MVC</td>
+<td>Activity/VC 里直接改 View</td>
+<td>职责分化的起点</td>
+<td>View-Controller 焊死、不可测</td>
+</tr>
+<tr>
+<td>MVP</td>
+<td>Presenter→View 接口</td>
+<td>可 JVM 单测</td>
+<td>接口爆炸、生命周期手接</td>
+</tr>
+<tr>
+<td>MVVM</td>
+<td>VM 暴露 StateFlow/@Published</td>
+<td>观察替代命令、生命周期框架化</td>
+<td>多状态源交织出非法中间态</td>
+</tr>
+<tr>
+<td>MVI/UDF</td>
+<td>UiState+Intent+reduce</td>
+<td>状态唯一且不可变</td>
+<td>样板成本、简单页过度设计</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">图 1-2  MVI 单向数据流：State 向下、Intent 向上、Effect 走侧通道
+
+                        +---------------------------+
+                        |        用户 / UI 层        |
+                        |    (Compose / SwiftUI)    |
+                        +---------------------------+
+                        |  ^                     |  ^
+      渲染: UI = f(State)  |                     |  |  发意图: onIntent(Intent)
+       (State 向下)        |                     |  |  (Intent 向上)
+                          v |                   |  v
+                        +---------------------------+
+                        |      ViewModel/Model      |
+                        |     reduce: (S,I) -&gt; S'   |
+                        +---------------------------+
+                           |                     |
+              副作用请求    |                     |  一次性事件
+              (网络/写盘)  |                     |  (toast/导航)
+                           v                     v
+                   +---------------+    +------------------------+
+                   |  Repo 数据源  |    |  Effect 侧通道          |
+                   |  (构造注入)   |    |  Channel / AsyncStream  |
+                   +---------------+    |  发送即缓存, 消费即消失   |
+                           ^            +------------------------+
+                           |  结果经 reduce 回填 State           |
+                           +------------------------------------+
+
+  两条铁律（答辩护身）:
+  ① State 是唯一真相, 渲染只看 State——不许再有第二条&quot;命令式通道&quot;;
+  ② &quot;要做一件事&quot;(Effect) 与&quot;处于某状态&quot;(State) 严格分通道,
+     防止旋转屏幕/进程恢复时把 toast、导航&quot;再放一次&quot;
+</code></pre>
+<h2 id="2-组件化与模块化大厂工程骨架-">2. 组件化与模块化（大厂工程骨架） 🧩</h2>
+<h3 id="21-为什么要拆而不是一个-module">2.1 为什么要拆（而不是一个 module）</h3>
+<p>单模块膨胀的痛点：构建时间线性恶化、依赖关系失控（循环依赖）、团队边界不清（谁都能改谁）、无法并行。→ 拆分的本质是<strong>用物理边界强制架构约束</strong>。</p>
+<p><strong>深度讲解：模块化的本质是"用物理边界强制架构约束"</strong></p>
+<p>架构规范为什么总是失败？因为写在 wiki 里的规则靠自觉执行，而自觉会在 deadline 面前破产。
+单模块工程里，"分层清晰""不许多依赖"全是道德约束：任何人可以 import 任何东西，违规零成本，
+腐化只是时间函数——不是团队不优秀，是系统没有把规则变成墙。模块化做的事情，是把道德约束
+翻译成物理约束：Gradle 的依赖声明是显式的、可枚举的、可被 CI 脚本检查的；implementation
+不把依赖传染给消费者；feature 之间的调用必须经过 service-api 的接口——不是"不应该直连"，
+而是"物理上连不通"。</p>
+<p>判断一种"架构"是不是真架构，就看违规的成本在哪里暴露：运行期暴露的不算（用户替你买单），
+code review 期暴露的是弱约束（靠人盯），编译期/CI 期暴露的才是强约束（机器替你守）。MVP
+的接口纪律靠 review 守，MVI 的状态约束靠编译器守，组件化的边界靠构建系统守——本章所有
+话题反复出现的只有这一个主题：<strong>把治理成本前移，前移到机器替你守</strong>。也正因此，拆模块只是
+手段的一半，另一半是 4.3 的环检测、4.4 的 owner 声明、CI 门禁这些"守墙人"机制——没有
+强制手段的分层图，只是一张更好看的 PPT。</p>
+<p>一个可操作的自查：把团队的架构规范逐条标注暴露时机——review 期、编译期、CI 期、运行期。
+如果大多数条目落在 review 期及以后，这份规范的实际约束力约等于倡议书；把哪怕三条最关键的
+（禁同层互依、禁 View 直连网络、禁字面量版本号）推进到 CI 期，架构腐化的速度就会立刻换挡。
+这就是"物理边界"四个字在管理语言上的翻译：不是更多文档，是更早爆炸。</p>
+<h3 id="22-拆分方法论可操作版">2.2 拆分方法论（可操作版）</h3>
+<pre><code>分层维度：
+  基础层：base/utlis/ui-components/network/storage（无业务）
+  中间层：service-interfaces（接口化能力：账号/支付/推送的抽象）
+  业务层：feature-a / feature-b（只依赖中间层接口与基础层）
+  壳层：app（组装 + 路由注册）
+规则：
+  ①依赖只能向下，禁止同层互依（静态检查强制：dependency guard / lint）
+  ②业务间通信走&quot;接口 + 路由&quot;，不直依赖实现（编译隔离）
+  ③数据层下沉：公共模型/网络归 base，业务数据随 feature
+  ④每个 feature 可独立编译运行（壳工程或独立 demo app）
+</code></pre>
+<ul>
+<li><strong>对照 iOS</strong>：Cocoa 没有模块级隔离的官方方案——Swift Package 模块化 + 访问控制（internal/public）+ 工具链强制（Periphery/SwiftLint 依赖规则）；大厂用本地 SPM 包做"伪模块化"（构建隔离弱于 Gradle，这是双平台工程能力的现实差距之一）。</li>
+</ul>
+<pre><code class="language-text">图 1-3  组件化分层依赖图：依赖只能向下，同层禁止互依
+
+              +--------------------------------------+
+              |        app（壳层：只做组装）         |
+              |  Application / 路由注册 / 初始化/签名 |
+              +--------------------------------------+
+                 |               |              |
+                 v               v              v
+          +-------------+ +-------------+ +---------------+
+          |   feature:  | |   feature:  | |   feature:    |
+          |   search    | |   detail    | |   account     |
+          | (VM+UI+业务)| | (VM+UI+业务)| | (VM+UI+业务+  |
+          +-------------+ +-------------+ |  ServiceImpl) |
+                 |               |        +-------+-------+
+                 |  同层互依是红线      |                |
+          .-----[X] feature:search --&gt; feature:detail [X]--.
+                 |               |                |
+                 v               v                v
+          +----------------------------------------------+
+          |       common:service-api（契约层）            |
+          |   AccountService 等接口 + 跨模块数据模型      |
+          |   纯 Kotlin/纯 Swift, 物理摸不到平台 API      |
+          +----------------------------------------------+
+                               |
+                               v
+          +----------------------------------------------+
+          |  base 层: ui / network / storage / utils      |
+          |  无业务语义, 可开源可复用的能力箱              |
+          +----------------------------------------------+
+
+  依赖方向自上而下; 跨 feature 取能力 = 只依赖契约层接口,
+  实现类由实现方 feature 提供, 壳层在启动时装配(2.6 的注册表/DI)。
+</code></pre>
+<h3 id="23-路由层组件化的血管">2.3 路由层（组件化的血管）</h3>
+<ul>
+<li>功能：URL/协议 → 目标页/服务；跨模块跳转解耦（编译期不感知）；拦截器（登录态/风控埋点统一注入）。</li>
+<li>Android：ARouter（编译期注解生成映射表——<strong>apt 生成代码是 Java 生态特有武器</strong>）/ 官方 Navigation 深链整合；iOS：无统一事实标准（自建协议注册表/URL scheme 路由；JLRouter 等历史库）。</li>
+<li>【进阶】路由表的三种实现：注解生成（编译期）、运行时注册（启动耗时换灵活）、URI 配置下发（服务端动态——<strong>混合架构"容器无关"的关键</strong>，阶段四 05 章呼应）。</li>
+</ul>
+<pre><code class="language-text">图 1-4  路由分发流程：URL -&gt; 拦截器链 -&gt; 路由表 -&gt; 目标页/服务
+
+  调用方(任意模块, 编译期不知道目标是谁)         目标方(feature 私有)
+       |                                              ^
+       |  RouteRequest(&quot;app://search/results?kw=x&quot;)   |
+       v                                              |
+  +-----------+    +--------------+    +---------+    |
+  | 路由门面  | -&gt; | 拦截器链     | -&gt; | 路由表  |----+
+  +-----------+    +--------------+    +---------+ 按前缀/正则匹配
+       |                |                  |      handler -&gt; 导航/取服务
+       |                |                  v
+       |                |           未命中任何 pattern
+       |                |                -&gt; RouteResult.NotFound
+       |                v
+       |     1.登录拦截: 未登录? --&gt; 改发 app://account/login
+       |        (extras 带 redirect=原地址, 登录后回跳)
+       |     2.埋点/风控: 记录后 chain.proceed() 放行
+       |     3.改写/灰度: 改写 request 再放行(如按标签分流)
+       |     4.终止: return RouteResult.Blocked(reason)
+       v
+  跨模块导航的横切关注点(登录/埋点/风控/灰度)
+  全部在链上统一收口——这是路由真正的价值, 跳转只是顺带
+</code></pre>
+<h3 id="24-依赖注入di">2.4 依赖注入（DI）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译期</td>
+<td><strong>Hilt/Dagger2</strong>（注解处理生成依赖图；编译期校验环依赖）</td>
+<td>无成熟等价（Source Generator 类：swift-dependencies/工厂）</td>
+</tr>
+<tr>
+<td>运行时</td>
+<td>Koin（Service Locator，无代码生成）</td>
+<td>Swinject（同思路）</td>
+</tr>
+<tr>
+<td>价值</td>
+<td>可测性（mock 注入）+ 依赖显式化（构造器即文档）</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>- 【进阶】Dagger 的"编译期图论"与 Koin 的"运行时 map"是<strong>安全-性能 vs 灵活-简单</strong>的取舍；Hilt 把 Android 生命周期组件预置进图（@HiltViewModel 等）——理解它只是"把样板收敛"。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="25-多模块工程落地三层模板可直接抄基础">2.5 多模块工程落地：三层模板（可直接抄）【基础】</h3>
+<pre><code class="language-kotlin">// ===== settings.gradle.kts =====
+pluginManagement {
+    repositories { google { content { includeGroupByRegex(&quot;com\\.android.*&quot;); includeGroupByRegex(&quot;com\\.google.*&quot;) } }
+                   mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)   // 禁止模块私自加仓库
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = &quot;SearchApp&quot;
+include(&quot;:app&quot;, &quot;:feature:search&quot;, &quot;:feature:detail&quot;,
+        &quot;:base:ui&quot;, &quot;:base:network&quot;, &quot;:common:service-api&quot;)
+</code></pre>
+<pre><code class="language-kotlin">// ===== app/build.gradle.kts（壳层：只做组装/初始化/签名） =====
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
+    // AGP 9.0 起 Kotlin 已内置（android.builtInKotlin=true），不再声明 org.jetbrains.kotlin.android
+}
+android {
+    namespace = &quot;com.acme.searchapp&quot;
+    compileSdk = 36                                // 2026-09：AGP 9.4 支持到 API 37
+    defaultConfig { minSdk = 24; targetSdk = 36 }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile(&quot;proguard-android-optimize.txt&quot;), &quot;proguard-rules.pro&quot;)
+        }
+    }
+}
+dependencies {
+    implementation(project(&quot;:feature:search&quot;))     // 壳只依赖 feature 与契约层
+    implementation(project(&quot;:feature:detail&quot;))
+    implementation(project(&quot;:common:service-api&quot;))
+    implementation(libs.hilt.android); ksp(libs.hilt.compiler)
+}
+</code></pre>
+<pre><code class="language-kotlin">// ===== feature/search/build.gradle.kts（业务层模板） =====
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
+}
+android {
+    namespace = &quot;com.acme.feature.search&quot;
+    compileSdk = 36
+    defaultConfig { minSdk = 24 }
+    buildFeatures { compose = true }               // 只在用到 Compose 的模块开
+}
+dependencies {
+    implementation(project(&quot;:base:ui&quot;))            // 只能向下依赖
+    implementation(project(&quot;:base:network&quot;))
+    implementation(project(&quot;:common:service-api&quot;)) // 跨模块只依赖接口
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    // 违规红线：implementation(project(&quot;:feature:detail&quot;)) —— 同层互依，CI 直接拒绝（见 4.3）
+}
+</code></pre>
+<pre><code class="language-kotlin">// ===== common/service-api/build.gradle.kts（契约层：纯 Kotlin 库，物理上摸不到 Android API） =====
+plugins { alias(libs.plugins.kotlin.jvm) }
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+// 只有 interface 与数据类。改动它 = 改跨模块契约，review 必须带上所有消费方 owner。
+</code></pre>
+<p><strong>路由方案选型表（2026-09 现状核实）【进阶】</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>形态</th>
+<th>优势</th>
+<th>风险/现状</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Navigation Compose（官方）</td>
+<td>类型安全路由（Serializable 目的地）、编译期校验</td>
+<td>官方长期维护；深链/返回栈/与 Compose 深度整合</td>
+<td>只覆盖 Compose 栈；复杂拦截链要自建；无服务端动态下发</td>
+<td>中小型全 Compose 应用</td>
+</tr>
+<tr>
+<td>ARouter（社区）</td>
+<td>APT 编译期生成映射表</td>
+<td>久经考验、资料最多</td>
+<td>维护明显放缓（末版 1.5.2，后续更新以兼容修复为主，新版 README 提及 AndroidX/KSP 兼容工作）；API 偏 Java 风格</td>
+<td>存量大型工程（迁移成本主导）</td>
+</tr>
+<tr>
+<td>TheRouter（货拉拉开源）</td>
+<td>编译期+运行时结合</td>
+<td>官方提供 ARouter 一键迁移工具；远程路由表下发、跨模块初始化编排（FlowTaskExecutor）、编译期环检测；Android/HarmonyOS/iOS 多端统一</td>
+<td>社区规模小于 ARouter；动态能力引入额外安全面（需自评估）</td>
+<td>新大型工程、需要动态路由的混合栈</td>
+</tr>
+<tr>
+<td>自研注册表</td>
+<td>纯 Kotlin 手写</td>
+<td>零依赖、行为完全可控、极易测试</td>
+<td>拦截器/类型安全/注解生成都要自己写</td>
+<td>强控场景与学习（下文全量实现）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>路由协议设计与拦截器（自研最小可用版，零依赖）</strong></p>
+<pre><code class="language-kotlin">// 契约放 common:service-api —— 所有模块可见，不引任何实现
+data class RouteRequest(
+    val uri: String,                               // 形如 app://search/results?keyword=x
+    val extras: Map&lt;String, Any?&gt; = emptyMap(),
+)
+
+sealed interface RouteResult {
+    data class Completed(val handled: Boolean = true) : RouteResult
+    data object NotFound : RouteResult
+    data class Blocked(val reason: String) : RouteResult   // 拦截器终止链（如未登录）
+}
+
+interface RouteInterceptor {
+    fun intercept(chain: Chain): RouteResult
+    interface Chain {
+        val request: RouteRequest
+        fun proceed(request: RouteRequest): RouteResult    // 放行或改写后放行
+    }
+}
+</code></pre>
+<pre><code class="language-kotlin">// app 侧：注册表 + 责任链（OkHttp 拦截器思想——工程师一看就懂）
+object Router {
+    private val handlers = linkedMapOf&lt;String, (RouteRequest) -&gt; RouteResult&gt;()
+    private val interceptors = mutableListOf&lt;RouteInterceptor&gt;()
+
+    fun register(pattern: String, handler: (RouteRequest) -&gt; RouteResult) { handlers[pattern] = handler }
+    fun addInterceptor(i: RouteInterceptor) { interceptors += i }
+
+    fun route(request: RouteRequest): RouteResult {
+        var index = -1
+        fun next(req: RouteRequest): RouteResult =
+            if (++index &lt; interceptors.size)
+                interceptors[index].intercept(object : RouteInterceptor.Chain {
+                    override val request get() = req
+                    override fun proceed(r: RouteRequest) = next(r)
+                })
+            else handlers.entries.firstOrNull { req.uri.startsWith(it.key) }
+                ?.value?.invoke(req) ?: RouteResult.NotFound
+        return next(request)
+    }
+}
+// 各 feature 在被壳调用的初始化入口里注册：
+// Router.register(&quot;app://search/results&quot;) { req -&gt; navController.navigate(...); RouteResult.Completed() }
+</code></pre>
+<pre><code class="language-kotlin">// 登录拦截器：路由层统一收口&quot;哪些页面要登录&quot;，而不是每个页面自己判
+class LoginInterceptor(private val account: () -&gt; AccountService) : RouteInterceptor {
+    override fun intercept(chain: RouteInterceptor.Chain): RouteResult {
+        val req = chain.request
+        val needLogin = req.extras[&quot;needLogin&quot;] as? Boolean ?: true
+        return if (needLogin &amp;&amp; !account().isLoggedIn())
+            Router.route(RouteRequest(&quot;app://account/login&quot;,
+                mapOf(&quot;redirect&quot; to req.uri)))            // 拦下并转登录页，登录后回跳
+        else chain.proceed(req)
+    }
+}
+</code></pre>
+<h3 id="26-模块间通信接口下沉模式api-模块-serviceloader手动注册进阶">2.6 模块间通信：接口下沉模式（api 模块 + ServiceLoader/手动注册）【进阶】</h3>
+<pre><code class="language-kotlin">// ① 契约下沉到 common:service-api（只有接口，无实现）
+interface AccountService {
+    fun isLoggedIn(): Boolean
+    fun userId(): String?
+}
+
+// ② 实现留在 feature:account（构造器注入自己的依赖）
+class AccountServiceImpl(private val store: TokenStore) : AccountService {
+    override fun isLoggedIn() = store.token != null
+    override fun userId() = store.token?.userId
+}
+
+// ③ 发现方式 A：ServiceLoader 自动发现（JDK 内建，零框架）
+//    文件：feature/account/src/main/resources/META-INF/services/com.acme.service.AccountService
+//    内容：com.acme.feature.account.AccountServiceImpl
+val account: AccountService = ServiceLoader.load(AccountService::class.java)
+    .firstOrNull() ?: error(&quot;缺少 AccountService 实现，检查 feature:account 是否参与组装&quot;)
+</code></pre>
+<pre><code class="language-kotlin">// ④ 发现方式 B：手动注册表（装配点显式，错误前置到启动冒烟）
+object ServiceRegistry {
+    private val services = mutableMapOf&lt;KClass&lt;*&gt;, Any&gt;()
+    fun &lt;T : Any&gt; put(cls: KClass&lt;T&gt;, impl: T) { services[cls] = impl }
+    @Suppress(&quot;UNCHECKED_CAST&quot;)
+    fun &lt;T : Any&gt; get(cls: KClass&lt;T&gt;): T = services[cls] as? T
+        ?: error(&quot;未注册 ${cls.simpleName}：请在 App.onCreate 装配&quot;)
+}
+// Application.onCreate：ServiceRegistry.put(AccountService::class, AccountServiceImpl(tokenStore))
+// 取舍：ServiceLoader 解耦彻底但缺实现时错误在第一次调用才爆；手动注册啰嗦但一眼看清全貌。
+// 大厂常见折中：编译期注解生成注册代码——正是 ARouter/TheRouter 在做的事（下探 1 呼应）。
+</code></pre>
+<pre><code class="language-text">图 1-5  循环依赖：怎么温水煮青蛙地产生，怎么用接口下沉解开
+
+ 产生过程(没人故意作恶, 每一步都&quot;合理&quot;):
+   1. order 页要显示&quot;用户昵称&quot;     --&gt; order 依赖 user(直接调最快)
+   2. user 页要显示&quot;订单数角标&quot;    --&gt; user 依赖 order(就一行代码)
+   3. Gradle 对项目互相依赖直接报错 --&gt; 有人改用事件总线/单例/反射&quot;绕过去&quot;
+   4. 编译期看不见的隐式环        --&gt; 运行时初始化顺序 bug 的温床
+
+        +--------+   依赖(要昵称)   +--------+
+        |  order | --------------&gt; |  user  |
+        +--------+ &lt;-------------- +--------+
+                    依赖(要角标)         环!
+
+ 解环: 把&quot;对方需要的能力&quot;抽象成接口, 下沉到契约层, 谁需要谁提供实现:
+
+   +--------+ --实现 UserService--&gt; +---------------+ &lt;--实现 OrderService-- +--------+
+   |  order |                       |  service-api  |                       |  user  |
+   +--------+ &lt;----- 只依赖接口 ----|  (只有接口,    |---- 只依赖接口 ------&gt; +--------+
+                                       双方都不依赖对方)
+   原有两条跨模块依赖边, 变成四条全部指向下沉层的边: 图恢复无环。
+
+ 附带收益: 两个模块从此可独立编译、可并行开发、可各自替换实现;
+ 本质: 环几乎总能靠&quot;再抽一层抽象&quot;解开——解不开的环说明该合成一个模块。
+</code></pre>
+<h3 id="27-di-完整样例hilt-与-koin-实现同一依赖图进阶">2.7 DI 完整样例：Hilt 与 Koin 实现同一依赖图【进阶】</h3>
+<p><strong>Hilt 版（编译期，2026-09 稳定线 2.60.x；注意 2.60 起 Hilt minSdk=23）</strong></p>
+<pre><code class="language-kotlin">// 根工程：alias(libs.plugins.hilt) apply false；app/feature 各自 alias(libs.plugins.hilt) + ksp
+@HiltAndroidApp
+class SearchApp : Application()                    // 触发依赖图生成；别在此写业务
+
+// —— 你没有源码的类型用 @Provides 造 ——
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+    @Provides @Singleton
+    fun okHttp(): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .addInterceptor(HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC })
+        .build()
+
+    @Provides @Singleton
+    fun searchApi(client: OkHttpClient): SearchApi = Retrofit.Builder()
+        .baseUrl(&quot;https://api.example.com/&quot;)       // 演示占位，真实值走 BuildConfig 注入
+        .client(client)
+        .addConverterFactory(MoshiConverterFactory.create())
+        .build()
+        .create(SearchApi::class.java)
+}
+
+// —— 有源码的类型优先 @Binds（配合构造器注入，几乎零样板） ——
+// class SearchRepoImpl @Inject constructor(private val api: SearchApi) : SearchRepo
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepoModule {
+    @Binds @Singleton
+    abstract fun bindSearchRepo(impl: SearchRepoImpl): SearchRepo
+}
+
+@HiltViewModel                                    // VM 进图：配置变更后仍是同一实例
+class SearchViewModel @Inject constructor(private val repo: SearchRepo) : ViewModel() { /* 1.4 代码 */ }
+</code></pre>
+<pre><code class="language-kotlin">// —— 测试替换：生产绑定整体替换为 fake，不改任何生产代码 ——
+@Module
+@TestInstallIn(components = [SingletonComponent::class], replaces = [RepoModule::class])
+object FakeRepoModule {
+    @Provides @Singleton
+    fun fakeRepo(): SearchRepo =
+        FakeSearchRepo(listOf(SearchItem(&quot;1&quot;, &quot;iPhone 15&quot;, 3999)))
+}
+// @HiltAndroidTest + HiltAndroidRule() 的集成测试里注入拿到的就是 fake；
+// 纯 JVM 单测更简单：SearchViewModel(FakeSearchRepo()) 直接构造。
+// 认知点：DI 可测性收益的本质是&quot;构造器注入&quot;，框架只是消灭装配样板。
+</code></pre>
+<p><strong>Koin 对照版（运行时 Service Locator，BOM 统一版本）</strong></p>
+<pre><code class="language-kotlin">// gradle：implementation(platform(libs.koin.bom))；implementation(libs.koin.android)
+//         VM DSL 来自 koin-androidx-viewmodel（BOM 内）
+val appModule = module {
+    single { OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).build() }   // ≈ @Provides @Singleton
+    single {
+        Retrofit.Builder().baseUrl(&quot;https://api.example.com/&quot;).client(get())
+            .addConverterFactory(MoshiConverterFactory.create()).build()
+    }
+    single { get&lt;Retrofit&gt;().create(SearchApi::class.java) }
+    single&lt;SearchRepo&gt; { SearchRepoImpl(get()) }       // ≈ @Binds：get() 即解析依赖
+    viewModel { SearchViewModel(get()) }               // ≈ @HiltViewModel
+}
+
+class SearchApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        startKoin { androidContext(this@SearchApp); modules(appModule) }   // 运行时装配
+    }
+}
+// 短板补救：用 Koin Annotations + KSP 可获得编译期校验/启动验证（verify），
+// 弥补&quot;类型错了运行时才爆&quot;的经典痛点。
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Hilt</th>
+<th>Koin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>依赖错误发现时机</td>
+<td>编译期（生成代码校验图）</td>
+<td>运行时（首次解析抛异常）</td>
+</tr>
+<tr>
+<td>构建成本</td>
+<td>kapt/KSP 处理器开销</td>
+<td>几乎无</td>
+</tr>
+<tr>
+<td>生命周期组件集成</td>
+<td>内置（@HiltViewModel/@AndroidEntryPoint）</td>
+<td>DSL 提供，语义要自己守</td>
+</tr>
+<tr>
+<td>学习曲线</td>
+<td>陡（组件/作用域概念）</td>
+<td>平（一小时上手）</td>
+</tr>
+<tr>
+<td>大仓建议</td>
+<td>默认选 Hilt；KSP 已成熟（kapt 是维护态）</td>
+<td>中小工程/多平台共享模块时选 Koin</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>iOS 侧：无官方 DI 的工程惯例（手写组装器 + Environment 注入）【系统层】</strong></p>
+<pre><code class="language-swift">// Swift 无官方 DI：惯例 = 协议 + 构造注入 + 一个集中的&quot;组装器&quot;
+protocol SearchRepoProtocol {
+    func search(_ keyword: String) async throws -&gt; [SearchItem]
+}
+final class SearchRepoImpl: SearchRepoProtocol {
+    private let api: SearchAPI
+    init(api: SearchAPI) { self.api = api }            // 依赖即文档
+}
+
+struct AppEnvironment {                                // 唯一&quot;知道所有实现&quot;的地方（≈手写 Component）
+    let searchRepo: SearchRepoProtocol
+    let accountService: AccountServiceProtocol
+
+    static func live() -&gt; AppEnvironment {
+        let api = SearchAPI(client: URLSession.shared)
+        return .init(searchRepo: SearchRepoImpl(api: api),
+                     accountService: AccountServiceImpl(store: KeychainTokenStore()))
+    }
+    static func mock() -&gt; AppEnvironment {             // 测试/预览一键切换
+        .init(searchRepo: FakeSearchRepo(), accountService: FakeAccountService())
+    }
+}
+
+// SwiftUI 注入：environment 是官方的&quot;作用域&quot;原语
+private struct DependencyKey: EnvironmentKey {
+    static let defaultValue: AppEnvironment = .mock()  // 预览默认 mock
+}
+extension EnvironmentValues {
+    var dependency: AppEnvironment {
+        get { self[DependencyKey.self] } set { self[DependencyKey.self] = newValue }
+    }
+}
+// App 场景：.environment(\.dependency, AppEnvironment.live())
+// View 里：@Environment(\.dependency) private var deps
+// 惯例结论：小团队手写组装器足够；强运行时替换需求才引入 Swinject；
+// 社区新方向（如 swift-dependencies 的宏方案）本质仍是&quot;可测试的构造注入&quot;，不必神化。
+</code></pre>
+<pre><code class="language-text">图 1-6  构造器依赖有向图：Hilt 在编译期验证的就是这张图
+
+   @HiltViewModel                  @Singleton                 @Singleton
+ +------------------+          +----------------+        +----------------+
+ | SearchViewModel  |          | SearchRepoImpl |        |  OkHttpClient  |
+ | (repo)           |          | (api)          |        +----------------+
+ +------------------+          +----------------+               ^
+        |                            ^      ^                   |
+        |  @Inject constructor       |      |                   | @Provides
+        +----------------------------+      |                   | searchApi(client)
+                                             |                   |
+                                        +----------------+  +----------------+
+                                        |   SearchApi    |  | Retrofit/Moshi |
+                                        |  (Retrofit接口) |  +----------------+
+                                        +----------------+
+
+ 图的性质(答辩三句话):
+ ① 有向无环图(DAG): Hilt 编译期做拓扑排序, 出环/缺绑定直接编译失败;
+    Koin 把同一张图存成运行时 map, 首次解析才报错——差异全在这。
+ ② 边 = 构造器参数: 依赖关系不用翻代码, 图本身就是文档。
+ ③ 可测性收益的本质是构造注入: 任何节点都能换 Fake, 框架只负责消灭装配样板。
+</code></pre>
+<h2 id="3-状态管理深水区跨平台统一清单-">3. 状态管理深水区（跨平台统一清单） 🌉</h2>
+<ol>
+<li><strong>单一状态源 vs 分布式状态</strong>：页面级单一（MVI）合理；App 级单一（Redux 全局 store）对大 App 是负担——<strong>分层状态</strong>（页内状态/会话状态/全局配置）是工程正解。</li>
+<li><strong>一次性事件（MVI 最大争议）</strong>：toast/导航这类"消耗型"事件放状态流会导致重复消费 bug——方案：事件 ID 化/Channel/侧通道（双平台同题）。</li>
+<li><strong>状态恢复</strong>（阶段一 06 章）：UiState 的可序列化子集（SavedStateHandle/SceneStorage）进恢复轨道。</li>
+<li><strong>跨容器状态</strong>（混合架构）：H5/RN 页与原生的状态同步协议（登录态/购物车）——路由+事件总线+版本化 schema。</li>
+</ol>
+<pre><code class="language-text">图 1-7  分层状态：页内状态 / 会话状态 / 全局配置各归其位
+
+ +--------------------------------------------------------------+
+ | 全局配置与身份层(App 级, DI 图内单例)                         |
+ |   登录态 / 主题 / 灰度开关 / 用户资料                         |
+ |   变化频率低, 跨页面共享, DataStore / UserDefaults 承载        |
+ |   消费方少而关键: 路由拦截器、开关 SDK                        |
+ +--------------------------------------------------------------+
+                            ^ 只有少数关键方订阅(变化通知要克制)
+ +--------------------------------------------------------------+
+ | 会话状态层(导航栈级 / Tab 级持有)                             |
+ |   购物车草稿 / 搜索历史 / 多步表单的中间数据                  |
+ |   与页面销毁解耦, 与导航入口绑定, 进程恢复可选进轨道           |
+ +--------------------------------------------------------------+
+                            ^
+ +--------------------------------------------------------------+
+ | 页内状态层(MVI: 每屏一个 UiState)                             |
+ |   keyword / loading / results / error                        |
+ |   变化频率最高, 随屏幕销毁; 可序列化子集进 SavedStateHandle   |
+ +--------------------------------------------------------------+
+
+ 反例: 全局 Redux 单一 Store 直管每一屏字段 -&gt; 任何小改动波及全局订阅,
+       Action 类型爆炸, 大 App 不可维护;
+ 正解: 不是&quot;更纯粹的单一状态源&quot;, 而是按生命周期与变化频率分层——
+       每一层内部才是 MVI 的&quot;单一状态源&quot;。
+</code></pre>
+<h3 id="31-mvi-工业级完整样板uistate-event-reduce-副作用通道双端进阶">3.1 MVI 工业级完整样板：UiState + Event + reduce + 副作用通道（双端）【进阶】</h3>
+<p><strong>契约层（与实现分离，可独立单测 reduce 的纯函数性）</strong></p>
+<pre><code class="language-kotlin">data class SearchUiState(
+    val keyword: String = &quot;&quot;,
+    val loading: Boolean = false,
+    val results: List&lt;SearchItem&gt; = emptyList(),
+    val error: String? = null,
+)
+
+sealed interface SearchIntent {                    // 意图：UI 发生的&quot;用户做了什么&quot;
+    data class KeywordChanged(val kw: String) : SearchIntent
+    data object Retry : SearchIntent
+    data class OpenDetail(val item: SearchItem) : SearchIntent
+}
+
+sealed interface SearchEffect {                   // 副作用：&quot;要做一件事&quot;而非&quot;处于某状态&quot;
+    data class NavigateToDetail(val id: String) : SearchEffect
+    data class Toast(val msg: String) : SearchEffect
+}
+</code></pre>
+<p><strong>Android ViewModel（reduce 收敛状态迁移；副作用走独立通道）</strong></p>
+<pre><code class="language-kotlin">@HiltViewModel
+class SearchViewModel @Inject constructor(private val repo: SearchRepo) : ViewModel() {
+    private val _state = MutableStateFlow(SearchUiState())
+    val state: StateFlow&lt;SearchUiState&gt; = _state.asStateFlow()
+
+    // 副作用通道：Channel 保证&quot;发送即缓存、消费即移除&quot;——天然的一次性语义
+    private val _effect = Channel&lt;SearchEffect&gt;(capacity = Channel.BUFFERED)
+    val effect: Flow&lt;SearchEffect&gt; = _effect.receiveAsFlow()
+
+    fun onIntent(intent: SearchIntent) {
+        when (intent) {
+            is SearchIntent.KeywordChanged -&gt; { reduce { it.copy(keyword = intent.kw) }; search(intent.kw) }
+            is SearchIntent.Retry -&gt; search(_state.value.keyword)
+            is SearchIntent.OpenDetail -&gt; sendEffect(SearchEffect.NavigateToDetail(intent.item.id))
+        }
+    }
+
+    private fun reduce(reducer: (SearchUiState) -&gt; SearchUiState) = _state.update(reducer)
+
+    private fun search(kw: String) = viewModelScope.launch {
+        reduce { it.copy(loading = true, error = null) }
+        runCatching { repo.search(kw) }
+            .onSuccess { items -&gt; reduce { it.copy(loading = false, results = items) } }
+            .onFailure { e -&gt;
+                reduce { it.copy(loading = false, error = e.message ?: &quot;未知错误&quot;) }
+                sendEffect(SearchEffect.Toast(&quot;搜索失败，请重试&quot;))
+            }
+    }
+
+    private fun sendEffect(e: SearchEffect) = viewModelScope.launch { _effect.send(e) }
+}
+</code></pre>
+<p><strong>一次性事件的两种方案（团队必须二选一并写进规范）</strong></p>
+<pre><code class="language-kotlin">// 方案 A：Channel（上面已用）
+// 语义：事件无消费者时缓冲不丢（BUFFERED），被一个消费者取走即消失——最贴近&quot;一次性&quot;直觉。
+// 注意：别用 SharedFlow(replay=0) 模拟——无订阅者期间发送的事件会直接丢；
+//      也别把 toast/navigation 塞进 UiState——旋转屏幕重放状态时会&quot;再响一次&quot;。
+
+// 方案 B：事件 ID 化进状态（与进程恢复兼容）
+data class OneShotEvent(val id: Long, val payload: SearchEffect)
+data class SearchUiStateB(
+    val keyword: String = &quot;&quot;, val loading: Boolean = false,
+    val results: List&lt;SearchItem&gt; = emptyList(),
+    val pendingEvent: OneShotEvent? = null,
+)
+fun onEventConsumed() { reduce { it.copy(pendingEvent = null) } }   // View 渲染后必须回执
+// View 侧：
+// LaunchedEffect(state.pendingEvent?.id) {
+//     state.pendingEvent?.let { handle(it); vm.onEventConsumed() }
+// }
+// 取舍：方案 B 的 pendingEvent 可进 SavedStateHandle 恢复轨道（进程被杀后事件不丢），
+// 代价是&quot;忘记回执&quot;会变成可重放事件——用 lint 模板强制配对调用。
+</code></pre>
+<pre><code class="language-text">图 1-8  一次性事件：为什么不能放进 State，两种方案的取舍一览
+
+ bug 复现路径（事件放 State 的翻车现场）:
+
+   点击下单 --reduce--&gt; State(navigateTo = OrderSuccess)
+                                     |
+   旋转屏幕 --重组/重放 State--------&gt;|  navigateTo 还在 State 里
+                                     v
+                              又导航了一次（用户: 我没点！）
+
+   根因: State 是&quot;持续型&quot;语义(重放合法), 事件是&quot;消耗型&quot;语义(发生即消失),
+         把消耗型塞进持续型容器, 语义冲突无解, 只能换通道。
+
+ 方案 A: Channel 侧通道                  方案 B: 事件 ID 化进 State
+ +----------------------------------+  +----------------------------------+
+ | _effect.send(e)                  |  | State.pendingEvent = Event(id=n) |
+ |  发送即缓存, 消费即移除            |  | View 渲染后必须回调 onEventConsumed|
+ |  代码少, 语义最贴近&quot;一次性&quot;        |  |  (id 变化触发 LaunchedEffect)     |
+ +----------------------------------+  +----------------------------------+
+ | 进程被杀: 缓冲事件丢失             |  | 可进 SavedStateHandle, 杀进程不丢  |
+ | 忘记消费: 无害(下个订阅者才收到)    |  | 忘记回执: 退化为可重放事件(lint 兜底)|
+ | 适合: toast/日志类高频轻事件       |  | 适合: 导航/支付结果等不可丢事件     |
+ +----------------------------------+  +----------------------------------+
+
+ 团队规范: 二选一写进文档, 按事件等级混用(重要=ID 化, 轻量=Channel)也可,
+ 但必须成文——&quot;每个人自己选&quot;就是事故之源。
+</code></pre>
+<p><strong>Compose 与 VM 的绑定模板</strong></p>
+<pre><code class="language-kotlin">@Composable
+fun SearchScreen(vm: SearchViewModel = hiltViewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()   // 生命周期感知：后台不收集
+    val snackbar = remember { SnackbarHostState() }
+    val navController = rememberNavController()
+
+    LaunchedEffect(Unit) {                                // 副作用唯一消费入口（单一出口便于埋点）
+        vm.effect.collect { effect -&gt;
+            when (effect) {
+                is SearchEffect.NavigateToDetail -&gt; navController.navigate(&quot;detail/${effect.id}&quot;)
+                is SearchEffect.Toast -&gt; snackbar.showSnackbar(effect.msg)
+            }
+        }
+    }
+    SearchLayout(state = state, onIntent = vm::onIntent, snackbarHost = { SnackbarHost(snackbar) })
+    // SearchLayout 是纯函数组件：只接收 state 与意图回调——可 @Preview 直接渲染任意状态
+}
+</code></pre>
+<p><strong>Swift 版 MVI（@MainActor 模型 + AsyncStream 副作用流）</strong></p>
+<pre><code class="language-swift">struct SearchUiState: Equatable {
+    var keyword = &quot;&quot;
+    var loading = false
+    var results: [SearchItem] = []
+    var error: String? = nil
+}
+
+enum SearchIntent {
+    case keywordChanged(String)
+    case retry
+    case openDetail(id: String)
+}
+
+enum SearchEffect {
+    case navigateToDetail(id: String)
+    case toast(String)
+}
+
+@MainActor
+final class SearchModel: ObservableObject {
+    @Published private(set) var state = SearchUiState()
+    private let repo: SearchRepoProtocol
+    private var effectCont: AsyncStream&lt;SearchEffect&gt;.Continuation?
+    private(set) lazy var effectStream = AsyncStream&lt;SearchEffect&gt; { effectCont = $0 }
+
+    init(repo: SearchRepoProtocol) { self.repo = repo }
+
+    func send(_ intent: SearchIntent) {
+        switch intent {
+        case .keywordChanged(let kw):
+            state.keyword = kw                            // struct 赋值即副本 = 天然 reduce
+            Task { await search(kw) }
+        case .retry:
+            Task { await search(state.keyword) }
+        case .openDetail(let id):
+            effectCont?.yield(.navigateToDetail(id: id))
+        }
+    }
+
+    private func search(_ kw: String) async {
+        state.loading = true; state.error = nil
+        do {
+            state.results = try await repo.search(kw)
+            state.loading = false
+        } catch {
+            state.loading = false
+            state.error = error.localizedDescription
+            effectCont?.yield(.toast(&quot;搜索失败&quot;))
+        }
+    }
+}
+
+// SwiftUI 绑定：
+// struct SearchView: View {
+//     @StateObject private var model: SearchModel
+//     var body: some View {
+//         SearchLayout(state: model.state) { model.send($0) }
+//             .task { for await e in model.effectStream { handle(e) } }   // 结构化并发消费副作用
+//     }
+// }
+// 注意：AsyncStream 默认非缓冲——高频事件需 buffering: .bufferingNewest(1) 防积压；
+// 一次性事件消费后即从流中移除，与 Android Channel 语义对齐。
+</code></pre>
+<h2 id="4-多模块仓库治理工程经理视角-">4. 多模块仓库治理（工程经理视角） 🗄️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>议题</th>
+<th>方案要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>构建时间</td>
+<td>模块并行、增量、配置缓存（阶段五 02 章深挖）、远端缓存命中率的"钱的视角"</td>
+</tr>
+<tr>
+<td>版本策略</td>
+<td>版本目录（libs.versions.toml）统一依赖版本；API/实现依赖分离（api vs implementation）控制编译传染</td>
+</tr>
+<tr>
+<td>单仓 vs 多仓</td>
+<td>Monorepo（多数团队最优：原子提交/统一版本）vs 多仓发版（超大规模/多团队节奏独立）；移动端主流是"单仓多模块"</td>
+</tr>
+<tr>
+<td>代码边界强制</td>
+<td>Android: 依赖检查插件/constraint；iOS: SPM+访问控制+CI 检查</td>
+</tr>
+<tr>
+<td>拆分粒度</td>
+<td>经验值：模块构建 &lt;2 分钟、团队 ownership 清晰、按业务域（不是按技术层切业务！）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="41-版本目录完整样例libsversionstoml基础">4.1 版本目录完整样例（libs.versions.toml）【基础】</h3>
+<pre><code class="language-toml"># gradle/libs.versions.toml —— 全仓唯一版本事实源（Gradle 7.4+ 内置支持）
+[versions]
+agp = &quot;9.4.0&quot;                # 2026-09 稳定线：要求 Gradle 9.6+ / JDK 17（见构建章匹配表）
+kotlin = &quot;2.2.10&quot;            # AGP 9.0 起内置 Kotlin，默认 KGP 2.2.10
+ksp = &quot;2.2.10-2.0.2&quot;         # KSP 版本前缀必须与 Kotlin 严格一致（以官方发布列表为准）
+hilt = &quot;2.60.1&quot;              # 2.60 起 Hilt minSdk=23（multidex 支持移除）
+koin-bom = &quot;4.1.1&quot;
+compose-bom = &quot;2026.09.00&quot;   # BOM 按月滚动，升级时以官方 BOM 页当前值为准
+coroutines = &quot;1.10.2&quot;
+retrofit = &quot;2.11.0&quot;
+moshi = &quot;1.15.2&quot;
+
+[libraries]
+compose-bom = { module = &quot;androidx.compose:compose-bom&quot;, version.ref = &quot;compose-bom&quot; }
+compose-ui = { module = &quot;androidx.compose.ui:ui&quot; }                  # 版本交给 BOM
+compose-material3 = { module = &quot;androidx.compose.material3:material3&quot; }
+hilt-android = { module = &quot;com.google.dagger:hilt-android&quot;, version.ref = &quot;hilt&quot; }
+hilt-compiler = { module = &quot;com.google.dagger:hilt-compiler&quot;, version.ref = &quot;hilt&quot; }
+koin-bom = { module = &quot;io.insert-koin:koin-bom&quot;, version.ref = &quot;koin-bom&quot; }
+koin-android = { module = &quot;io.insert-koin:koin-android&quot; }
+retrofit = { module = &quot;com.squareup.retrofit2:retrofit&quot;, version.ref = &quot;retrofit&quot; }
+retrofit-moshi = { module = &quot;com.squareup.retrofit2:converter-moshi&quot;, version.ref = &quot;retrofit&quot; }
+coroutines-test = { module = &quot;org.jetbrains.kotlinx:kotlinx-coroutines-test&quot;, version.ref = &quot;coroutines&quot; }
+junit = { module = &quot;junit:junit&quot;, version = &quot;4.13.2&quot; }
+
+[plugins]
+android-application = { id = &quot;com.android.application&quot;, version.ref = &quot;agp&quot; }
+android-library = { id = &quot;com.android.library&quot;, version.ref = &quot;agp&quot; }
+kotlin-jvm = { id = &quot;org.jetbrains.kotlin.jvm&quot;, version.ref = &quot;kotlin&quot; }
+hilt = { id = &quot;com.google.dagger.hilt.android&quot;, version.ref = &quot;hilt&quot; }
+ksp = { id = &quot;com.google.devtools.ksp&quot;, version.ref = &quot;ksp&quot; }
+</code></pre>
+<p>使用规则：模块里写 <code>alias(libs.plugins.android.application)</code>、<code>implementation(libs.hilt.android)</code>、<code>implementation(platform(libs.compose.bom))</code>；命名把 <code>-</code> 折叠成 <code>.</code>（hilt-android→libs.hilt.android）。<strong>禁止</strong>：模块 build.gradle 里出现字面量版本号（CI 用 grep 检查 <code>implementation(".*:\\d</code> 拦截）。</p>
+<h3 id="42-apiimplementation-使用规则表进阶">4.2 api/implementation 使用规则表【进阶】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>正确写法</th>
+<th>违反后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认 implementation</td>
+<td><code>implementation(project(":base:network"))</code></td>
+<td>用 api：消费者编译类路径被传染，网络层改一个类 → 全仓重编</td>
+</tr>
+<tr>
+<td>只有"公开签名出现的类型"才 api</td>
+<td>service-api 模块 <code>api(project(":base:ui"))</code>（接口参数用到了 UiModel）</td>
+<td>该 api 的没 api → 消费方编译错误（好消息：立即暴露，不算隐患）</td>
+</tr>
+<tr>
+<td>编译期可见性检查</td>
+<td><code>./gradlew :feature:search:dependencies --configuration compileClasspath</code></td>
+<td>compileClasspath 里出现"没直接依赖的东西" = 有人在用 api 传染</td>
+</tr>
+<tr>
+<td>运行时才需要</td>
+<td><code>implementation(libs.retrofit)</code></td>
+<td>误用 compileOnly → 运行时 ClassNotFound</td>
+</tr>
+<tr>
+<td>依赖健康审计</td>
+<td>dependency-analysis 插件 <code>./gradlew buildHealth</code></td>
+<td>used-undeclared（偷用传递依赖）在依赖裁剪时突然编译失败</td>
+</tr>
+</tbody>
+</table></div>
+<p>一句话答辩版：<strong>api 出现在消费者编译类路径、implementation 只进运行时类路径</strong>——所以 api 是"承诺"，默认 implementation 是"私有"。</p>
+<h3 id="43-循环依赖自动检测自包含任务零插件系统层">4.3 循环依赖自动检测（自包含任务，零插件）【系统层】</h3>
+<pre><code class="language-kotlin">// 根 build.gradle.kts —— 配置期收集项目依赖图，执行期只做 DFS（对 Configuration Cache 友好：
+// 任务只持有 Map&lt;String, List&lt;String&gt;&gt;，不持有 Project 引用）
+val moduleGraph: Map&lt;String, List&lt;String&gt;&gt; = run {
+    val map = mutableMapOf&lt;String, MutableList&lt;String&gt;&gt;()
+    gradle.projectsEvaluated {
+        subprojects.forEach { p -&gt;
+            val deps = p.configurations
+                .filter { it.name in setOf(&quot;implementation&quot;, &quot;api&quot;, &quot;compileOnly&quot;) }
+                .flatMap { cfg -&gt; cfg.dependencies.withType&lt;ProjectDependency&gt;() }
+                .map { it.dependencyProject.path }   // Gradle 9 若该访问器调整，以 DSL 文档等价 API 替换
+            if (deps.isNotEmpty()) map.getOrPut(p.path) { mutableListOf() }.addAll(deps)
+        }
+    }
+    map
+}
+
+tasks.register(&quot;checkModuleCycles&quot;) {
+    group = &quot;verification&quot;
+    description = &quot;模块依赖环检测：发现即 fail&quot;
+    doLast {
+        val visited = mutableSetOf&lt;String&gt;()
+        val stack = ArrayDeque&lt;String&gt;()
+        fun dfs(node: String) {
+            check(node !in stack) { &quot;模块循环依赖：${stack.joinToString(&quot; -&gt; &quot;)} -&gt; $node&quot; }
+            if (!visited.add(node)) return
+            stack.addLast(node)
+            moduleGraph[node]?.forEach(::dfs)
+            stack.removeLast()
+        }
+        moduleGraph.keys.forEach(::dfs)
+        logger.lifecycle(&quot;checkModuleCycles: OK（${moduleGraph.size} 个模块声明了项目依赖）&quot;)
+    }
+}
+// 挂进 CI：./gradlew checkModuleCycles assembleDebug —— 环在 PR 阶段就死，不等架构腐化
+</code></pre>
+<p>重炮选项（顺带解决 4.2 的审计）：<code>com.autonomousapps.dependency-analysis</code> 插件（settings 里 <code>plugins { id("com.autonomousapps.dependency-analysis") version "&lt;以插件发布页为准&gt;" }</code>），<code>./gradlew buildHealth</code> 输出每模块的 used-undeclared/unused-declared/should-be-api 报告，<code>issues { all { onAny { fail() } } }</code> 可升级为门禁。</p>
+<h3 id="44-模块-owner-声明惯例基础">4.4 模块 owner 声明惯例【基础】</h3>
+<pre><code class="language-yaml"># feature/search/OWNING.yaml —— 约定大于配置：工具链（CI/脚本）与 CODEOWNERS 联动读取
+owner: search-platform
+slack: &quot;#search-team&quot;
+reviewers: [alice, bob]
+tier: business            # base | service-api | business | shell——对应 2.2 分层
+ci: { independent_build: true }
+</code></pre>
+<pre><code class="language-text"># .github/CODEOWNERS —— 平台层强管控，业务层团队自治（PR 自动找对人 review）
+/base/            @acme/mobile-infra
+/common/          @acme/mobile-infra
+/feature/search/  @acme/search-team
+</code></pre>
+<p>配套惯例：新模块 PR 必须带 OWNING.yaml（CI 检查缺失即拒绝）；<code>tier: base</code> 的改动需要 infra 团队 approve；季度用 OWNING.yaml 生成"模块-团队"热力图，识别无人认领的孤儿模块。</p>
+<h2 id="5-架构评审能力专家输出物-">5. 架构评审能力（专家输出物） 🏛️</h2>
+<p>拿到任意工程做"架构体检"的 checklist：
+1. 依赖图是否成环/是否超三层？（工具导出依赖图）
+2. 是否存在 God Class（&gt;1000 行的 Activity/VC）？
+3. 状态管理是否一致（团队内至少统一一种范式）？
+4. 路由是否统一（还是 startActivity/直接 push 散落）？
+5. 数据层是否收敛到 Repository（还是 View 直连网络）？
+6. 模块能否独立编译（构建系统是否支持并行迭代）？
+7. 测试分层是否合理（单测在逻辑层，不在 View 层）？
+输出物：《架构现状图 + 痛点 Top3 + 演进路线（季度级）》——这是 L5 的日常交付物形态。</p>
+<p><strong>深度讲解：改造处方的方法论——先止血，再造血，最后换血</strong></p>
+<p>拿到"Activity 3000 行、单模块、View 直连网络"的 App，专家与新手开出的药方差别不在技术清单，
+在顺序。原则是先止血：把增量腐化拦住（规范+静态检查+CI 门禁），这一步不动存量代码，成本
+最低、收益最快；再造血：在新规范下按触达频率迁移存量（改得最多的页面先迁，冷页面永远别迁
+——改不动的地方重写毫无意义）；最后才考虑换血级别的动作（跨端框架、Bazel 级基建），且必须
+有量化前置条件。反例是"大版本重构"：双轨期超过业务耐心，最后新旧并存永久化——架构师交付的
+是路线图和止损点，不是革命宣言。</p>
+<pre><code class="language-text">图 1-9  三个月改造处方：从体检到可执行路线（Checkpoint 第 5 题的答题骨架）
+
+ 第 0-2 周: 体检与止血(不动业务代码)
+   体检脚本化(5.1 的 16 条跑一遍) --&gt; 痛点 Top3 定级
+   依赖环检测进 CI / api 比例门禁 / 版本目录统一
+        |
+        v
+ 第 3-6 周: 物理拆分(高风险动作前置, 但先拆&quot;骨头&quot;不拆&quot;肉&quot;)
+   base/network 先行 --&gt; service-api 契约层 --&gt; 路由门面统一入口
+   每个 feature 可独立编译; 存量代码原样搬进模块(不重构!)
+        |
+        v
+ 第 7-10 周: 状态治理(按触达频率挑 2-3 个热页面)
+   God Activity 按&quot;渲染/状态/数据源&quot;三职责拆
+   热页面立 MVI/MVVM 规范模板, DI 构造注入替换 ServiceLocator
+        |
+        v
+ 第 11-12 周: 固化与度量
+   架构体检脚本季度化(趋势图) / 构建时间与门禁时长进周报
+   输出下一季度路线(冷页面明确&quot;不迁&quot;, 写进文档同样是决策)
+
+ 排序原则: 止血 &gt; 边界 &gt; 状态 &gt; 度量; 每一步都可独立验收,
+   每一步都给业务留退路——这是&quot;处方&quot;与&quot;愿望清单&quot;的区别。
+</code></pre>
+<p><strong>处方验收指标（没有数字的处方不是处方）</strong>：止血期看 CI 违规拦截数（从有到零）；拆分期看
+可独立编译模块占比与全量构建时长（降三成是合理预期）；状态治理期看热页面单测覆盖与最大类
+行数（3000 行量级降到 500 行量级）；固化期看体检脚本趋势图连续两季向好。每期锚定一个数字、
+写进季度目标——架构师的处方和医生的处方一样，要有剂量，也要有复诊。</p>
+<h3 id="51-架构体检-checklist-完整版16-条怎么查-发现问题的处理系统层">5.1 架构体检 checklist 完整版（16 条：怎么查 + 发现问题的处理）【系统层】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>检查项</th>
+<th>怎么查（工具/命令/阈值）</th>
+<th>发现问题的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>模块依赖成环</td>
+<td><code>./gradlew checkModuleCycles</code>（4.3 任务）；0 环是硬指标</td>
+<td>接口下沉解环（2.6 模式），禁止用反射绕过</td>
+</tr>
+<tr>
+<td>2</td>
+<td>依赖层数超限</td>
+<td><code>./gradlew :app:dependencies --configuration releaseRuntimeClasspath</code> 导出，脚本算最深路径（阈值 ≤3 层）</td>
+<td>滥用的"中间层"合并；把跨层直达改为逐层收敛</td>
+</tr>
+<tr>
+<td>3</td>
+<td>God Class</td>
+<td><code>find . -name "*.kt" -o -name "*.swift" | xargs wc -l | sort -n | tail -20</code>；阈值：&gt;500 行警示、&gt;1000 行报警</td>
+<td>按"渲染/状态/数据源"三职责拆；先拆最大的一个（示范效应）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>架构范式一致性</td>
+<td>统计 <code>ViewModel(</code>、<code>MutableStateFlow</code>、<code>@Observable</code> 出现频次 vs 团队规范外范式占比（阈值 &lt;5%）</td>
+<td>列迁移清单进季度路线图，不搞运动式重写</td>
+</tr>
+<tr>
+<td>5</td>
+<td>路由是否统一</td>
+<td><code>grep -rn "startActivity(Intent" --include="*.kt" feature/ | wc -l</code>；跨模块出现 = 违规；iOS 看 <code>NavigationLink</code>/<code>pushViewController</code> 散落度</td>
+<td>收敛到统一 Router 门面（2.5），拦截器重写埋点</td>
+</tr>
+<tr>
+<td>6</td>
+<td>View 直连网络</td>
+<td>feature 模块 <code>dependencies</code> 报告里搜 retrofit/URLSession（应为 0）</td>
+<td>下沉 Repository；feature 只留 VM+UI</td>
+</tr>
+<tr>
+<td>7</td>
+<td>api 传染</td>
+<td><code>grep -rn "^\s*api(" --include="*.kts"</code> 统计 api/implementation 比例（阈值 &lt;20%）</td>
+<td>逐个降级 implementation 跑编译验证</td>
+</tr>
+<tr>
+<td>8</td>
+<td>模块可独立编译</td>
+<td><code>./gradlew :feature:search:assembleDebug</code> 逐模块计时（阈值 &lt;2 分钟）</td>
+<td>超时模块再拆（按业务子域，不按技术层）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>测试金字塔</td>
+<td>jacoco 覆盖率：Repository/VM 层 &gt;60%，View 层不强制</td>
+<td>缺口最大的逻辑层补测（DI 样板让它便宜）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>依赖健康</td>
+<td><code>./gradlew buildHealth</code>：unused-declared/used-undeclared = 0</td>
+<td>显式声明 + 清理进 PR 门禁</td>
+</tr>
+<tr>
+<td>11</td>
+<td>重复类/包体</td>
+<td>dexcount 插件或 bundletool 分析；重复坐标用 <code>dependencies</code> 找双路径</td>
+<td>版本目录 constraints 收敛到单一版本</td>
+</tr>
+<tr>
+<td>12</td>
+<td>状态恢复覆盖</td>
+<td>关键页面 <code>SavedStateHandle</code>/<code>SceneStorage</code> 使用核对（抽查 5 个核心流程杀进程恢复）</td>
+<td>把可序列化子集进恢复轨道（3 章 第 3 条）</td>
+</tr>
+<tr>
+<td>13</td>
+<td>硬编码配置</td>
+<td><code>grep -rn "http://\|https://" --include="*.kt" --include="*.swift" | grep -v BuildConfig | grep -v xcconfig</code> 应为 0</td>
+<td>收敛到 BuildConfig/xcconfig 环境注入</td>
+</tr>
+<tr>
+<td>14</td>
+<td>owner 全覆盖</td>
+<td>新模块缺 OWNING.yaml 即 CI 拒绝（4.4）</td>
+<td>补认领或归档孤儿模块</td>
+</tr>
+<tr>
+<td>15</td>
+<td>CI 分模块门禁</td>
+<td>全量 PR 管线时长（阈值 &lt;15 分钟）；受影响模块才构建</td>
+<td>开远程缓存 + 按变更路径过滤 job（构建章 3.1）</td>
+</tr>
+<tr>
+<td>16</td>
+<td>iOS 死代码/越界访问</td>
+<td>Periphery 扫描 unused；SwiftLint import 规则限制跨包 import</td>
+<td>public 面积瘦身；违规 import 进 lint 门禁</td>
+</tr>
+</tbody>
+</table></div>
+<p>执行建议：每条都是可脚本化的（一次性写成 <code>arch-audit.sh</code> 进仓库），季度跑一次出趋势图——体检的价值在<strong>趋势</strong>而非单点。</p>
+<h2 id="补充ios-模块化实操spm-本地包拆分步骤样例系统层-">补充·iOS 模块化实操：SPM 本地包拆分（步骤+样例）【系统层】 🍎</h2>
+<p><strong>第 1 步：在仓库内建包</strong></p>
+<pre><code class="language-bash">mkdir -p Packages/CoreKit &amp;&amp; cd Packages/CoreKit
+swift package init --name CoreKit --type library
+# 产物：Package.swift + Sources/CoreKit/CoreKit.swift + Tests/
+# 与业务无关的能力（网络/存储/工具）先进第一个包——迁移风险最低
+</code></pre>
+<p><strong>第 2 步：Package.swift 样例（双 target，演示包内分层与资源）</strong></p>
+<pre><code class="language-swift">// swift-tools-version:6.1
+import PackageDescription
+
+let package = Package(
+    name: &quot;CoreKit&quot;,
+    defaultLocalization: &quot;zh-Hans&quot;,        // 有本地化资源时必须声明
+    platforms: [.iOS(.v17)],               // 本地包必须显式声明最低平台，且 ≤ App 部署目标
+    products: [
+        .library(name: &quot;CoreKit&quot;, targets: [&quot;CoreKit&quot;]),
+        .library(name: &quot;DesignSystem&quot;, targets: [&quot;DesignSystem&quot;]),
+    ],
+    targets: [
+        .target(name: &quot;CoreKit&quot;, dependencies: []),
+        .target(
+            name: &quot;DesignSystem&quot;,
+            dependencies: [&quot;CoreKit&quot;],     // 包内依赖同样单向（SPM 检测到环直接编译失败）
+            resources: [.process(&quot;Resources/Icons.xcassets&quot;)]
+        ),
+        .testTarget(name: &quot;CoreKitTests&quot;, dependencies: [&quot;CoreKit&quot;]),
+    ]
+)
+</code></pre>
+<p><strong>第 3 步：主工程引用本地包</strong></p>
+<ul>
+<li>Xcode 菜单：File → Add Package Dependencies… → 右下 Add Local… → 选择 <code>Packages/CoreKit</code> 目录 → 勾选 CoreKit/DesignSystem 加入 App target；</li>
+<li>也可把 <code>Packages</code> 目录直接拖入工程导航器（Xcode 15+ 识别为本地包文件夹）；</li>
+<li>命令行/CI 等价物：<code>xcodebuild -resolvePackageDependencies -scheme Acme</code>（配合 <code>-scmProvider system</code> 更适合无交互环境）；</li>
+<li>验证：<code>import CoreKit</code> 能编译，且 CoreKit 内 internal 类型在 App 工程不可见（见第 4 步）。</li>
+</ul>
+<p><strong>第 4 步：访问控制边界实践</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>实践</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>internal 是默认，public 是承诺</td>
+<td>跨包消费才 public；public 面积 = API 承诺，评审重点（"这个 public 真的需要吗"）</td>
+</tr>
+<tr>
+<td>编译器替你守边界</td>
+<td>App/其他包看不见 CoreKit 的 internal——这是 SPM 相对 CocoaPods 的核心增益（Pods 源码默认全 public）</td>
+</tr>
+<tr>
+<td>依赖单向靠 SPM 保证</td>
+<td>包依赖成环直接构建失败，不需要自建检查（对比 Gradle 侧 4.3 的自研任务）</td>
+</tr>
+<tr>
+<td>实验性 API 隔离</td>
+<td>放独立 target（如 CoreKitExperimental）或用访问级别 + availability 注明，避免污染稳定面</td>
+</tr>
+<tr>
+<td>边界审计</td>
+<td>Periphery 找未使用的 public；SwiftLint 自定义 import 白名单（业务包禁 import 网络实现包等）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第 5 步：与 CocoaPods 共存期注意事项【进阶】</strong></p>
+<ol>
+<li>结构认知：共存期 App 工程同时挂 Pods 工程与 SPM 包，两者进同一构建图——<code>pod deintegrate</code> 逐 Pod 迁出，不要一次性大爆炸。</li>
+<li>迁移顺序：先叶子第三方（纯 Swift 的、无资源/脚本的），再自研业务模块，最后是带 script phase 的老组件。</li>
+<li>双锁文件：Podfile.lock 与 Package.resolved 都要进库；CI 缓存 key 必须同时包含两者哈希（构建章 3.1 的 yaml 已示范）。</li>
+<li>符号冲突红线：同一个库绝不允许 Pod 与 SPM 同时引入（重复符号/重复模块）——迁一个删一个。</li>
+<li>解析时机：<code>pod install</code> 不解析 SPM，但 Xcode 打开工程会自动 resolve；CI 上先 <code>pod install</code> 再显式 <code>xcodebuild -resolvePackageDependencies</code>，避免构建中途拉源码超时。</li>
+<li>验收指标：每迁出一个模块，记录 <code>xcodebuild -scheme &lt;模块&gt; build</code> 单独耗时与全量增量耗时——用数据决定下一个迁谁。</li>
+</ol>
+<p><strong>认知定位（回扣 2.2）</strong>：SPM 本地包的隔离是"访问控制+依赖单向"的软隔离，Gradle 是"独立编译单元+api/implementation"的硬隔离——iOS 工程师要承认并管理这个现实差距（用 Periphery/SwiftLint/CI 检查补硬约束）。</p>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<h3 id="q1进阶四代架构演进的第一推动力是什么请完整论证不要背对照表">Q1.【进阶】四代架构演进的第一推动力是什么？请完整论证，不要背对照表。</h3>
+<p>答：一句话：UI 状态的同步责任从人逐步转移到系统。MVC 时代同步靠人，业务变了要记得手动刷各处 UI，漏一处就是界面与数据脱节的 bug；MVP 把"怎么改 UI"收敛成 View 接口，同步从自觉变成契约，但契约本身要人维护，于是接口爆炸、生命周期手动接线；MVVM 让 View 订阅状态，同步变成自动联动，人只管迁移状态，但多条独立状态流会交织出非法中间态，等于把同步问题转移成了状态组合问题；MVI 把状态收敛成唯一不可变数据，UI=f(State)，copy 是唯一迁移方式，同步问题在类型层面消失。所以演进不是审美更替，而是同一个问题——"谁来保证屏幕和数据一致"——的四次答案升级。</p>
+<h3 id="q2基础mvp-的接口爆炸具体长什么样">Q2.【基础】MVP 的"接口爆炸"具体长什么样？</h3>
+<p>答：具体形态是"每种 UI 状态一个 View 接口方法"：showLoading、hideLoading、showResults、showError、showEmpty、showKeywordHint、enableRetry……一个中等页面轻松二十多个方法。每个方法都要在 Activity 里实现一遍，Presenter 与 View 接口一一绑定无法跨页面复用；新增一个下拉刷新状态，要同时改接口、Presenter、Activity 三个文件。最后接口退化成"UI 变更清单"——产品改个交互就是一次接口重写。再叠加 attach/detach 生命周期手动接线、异步回来 view 判空的空指针地狱，爆炸就从方法数蔓延到整个调用链。这直接催生了"能不能不定义命令接口"的 MVVM。</p>
+<h3 id="q3进阶mvvm-的状态爆炸能举个具体案例吗">Q3.【进阶】MVVM 的"状态爆炸"能举个具体案例吗？</h3>
+<p>答：可以，就用搜索页。三条独立可变流 loading、results、error，合法状态组合 2 的 3 次方共 8 种，其中"loading=true 且有 results""error 非 null 且有 results"这类是业务上非法的中间态。典型 bug 场景：用户快速输入"手机"再改成"手机壳"，第一次请求慢、第二次快，旧响应后到覆盖新响应——因为 results 是独立流，框架不管语义先后。另一个是轮询页 error 置位后某条路径忘了把 loading 复位，界面永远转圈。根因是多数据源各自为政，View 侧要人肉穷举组合——同步问题换了身衣服又回来了。MVI 把三条流合成一个不可变 UiState，非法组合在类型层面构造不出来。</p>
+<h3 id="q4进阶mvi-的一次性事件为什么不能放进-state两种方案怎么选">Q4.【进阶】MVI 的一次性事件为什么不能放进 State？两种方案怎么选？</h3>
+<p>答：因为 toast、导航这类是"消耗型"语义——发生一次就该消失；而 State 是"持续型"语义，配置变更（旋转屏幕）时 State 会重放，把导航事件放 State 里就会"再跳一次"。方案 A 是 Channel 侧通道：发送即缓存、消费即移除，最贴近一次性直觉，代码也少，但进程被杀时缓冲的事件会丢。方案 B 是事件 ID 化进 State：pendingEvent 带 id，View 渲染后回调 onEventConsumed 清空，好处是能进 SavedStateHandle 恢复轨道，进程复活事件不丢，代价是忘了回执就退化成可重放事件，要用 lint 模板强制配对。团队必须二选一并写进规范，混用是事故之源。</p>
+<h3 id="q5进阶组件化的三条核心规则是什么靠什么强制">Q5.【进阶】组件化的三条核心规则是什么？靠什么强制？</h3>
+<p>答：三条规则：依赖只能向下、禁止同层互依；跨模块通信只走接口+路由，不直接依赖实现；数据层下沉 base、每个 feature 可独立编译运行。强制手段对应三条：静态检查（依赖规则插件/自建环检测任务进 CI，违规 PR 直接红）；编译隔离（契约层 service-api 是纯接口模块，业务方物理摸不到实现，编译期就隔离）；独立编译验证（feature 模块单独 assemble 进 CI 门禁，保证拆分不是纸面上的）。核心思想是让违规在编译期或 CI 期爆炸，而不是靠 review 自觉——没有强制手段的分层规范只是建议。</p>
+<h3 id="q6进阶api-和-implementation-的差异是什么为什么会传染">Q6.【进阶】api 和 implementation 的差异是什么？为什么会"传染"？</h3>
+<p>答：一句话：api 出现在消费者的编译类路径，implementation 只进运行时类路径。如果 base:network 用 api 依赖了 OkHttp，那么依赖它的 feature 在编译时也能看到 OkHttp 的类——网络层改一个实现细节，全仓所有下游模块的 compileClasspath 都变化，全部重编。implementation 把依赖藏成私有，下游编译看不见，传染链被切断。规则就一条：只有"公开签名里出现的类型"才用 api，其余一律 implementation。检查手段是看 compileClasspath 报告里有没有"没直接声明却看得见"的东西，或用 buildHealth 审计 should-be-api / used-undeclared。答辩点：api 是承诺，implementation 是私有。</p>
+<h3 id="q7进阶循环依赖是怎么产生的怎么解">Q7.【进阶】循环依赖是怎么产生的？怎么解？</h3>
+<p>答：产生是温水煮青蛙：order 页要显示用户昵称就依赖 user，后来 user 页要订单角标又依赖 order，Gradle 对项目互相依赖会直接报错，于是有人用事件总线、单例、反射"绕过去"，形成编译期不可见的隐式环，最后在运行时以初始化顺序 bug 的形式爆雷。解法是接口下沉：把对方需要的能力抽象成接口放进 service-api 契约层，谁需要谁提供实现，跨模块的两条边变成四条全部指向下沉层的边，图恢复无环；解不开的环说明两个模块本来就是一体的，应该合并。强制手段是依赖环检测任务进 CI（4.3 的 DFS 零插件实现），让环在 PR 阶段就死。</p>
+<h3 id="q8系统层hilt-的编译期图论和-koin-的运行时-map怎么取舍">Q8.【系统层】Hilt 的"编译期图论"和 Koin 的"运行时 map"怎么取舍？</h3>
+<p>答：Hilt 在编译期解析注解，把依赖关系建成一张有向图，做拓扑排序并生成装配代码——有环、缺绑定、作用域错误都是编译失败，错误前置到最便宜的时刻，代价是 KSP/kapt 的构建开销和较陡的学习曲线。Koin 把定义存进运行时的 map，DSL 一小时上手、零代码生成，但类型错误要等到首次解析才抛异常，等于把发现时机推迟到运行时；可以用启动时 verify 和 Koin Annotations+KSP 补编译期校验，但那是往 Hilt 的方向走。我的取舍：中大型 Android 团队默认 Hilt，因为大仓里"错误前置"的价值远超学习成本；中小工程或 Kotlin 多平台共享模块选 Koin 更轻。</p>
+<h3 id="q9系统层ios-为什么一直没有官方-di社区惯例是什么">Q9.【系统层】iOS 为什么一直没有官方 DI？社区惯例是什么？</h3>
+<p>答：历史与文化原因：Swift 没有注解处理与运行时反射生成代码的传统，Apple 的框架哲学偏好显式初始化器而不是容器；Swift 的值语义让很多"可变共享状态"问题在源头就比 Java 少，DI 的刚需被削弱；再加上 SwiftUI 的 environment 本身就提供了官方的"作用域注入"原语，官方一直没有补这个位。社区惯例是：协议 + 构造器注入 + 一个集中的组装器（AppEnvironment，提供 live/mock 两个工厂），SwiftUI 里用 environment key 分发——本质是手写 Hilt 生成的那些装配代码。强运行时替换需求才上 Swinject；swift-dependencies 这类宏方案是新方向，但本质仍是可测试的构造注入，不必神化。</p>
+<h3 id="q10基础模块拆分粒度有什么经验值什么时候该拆什么时候不该">Q10.【基础】模块拆分粒度有什么经验值？什么时候该拆、什么时候不该？</h3>
+<p>答：三条经验值：单模块独立构建时间控制在两分钟以内，超了说明该拆；一个模块对应一个清晰的 owner 团队，ownership 说不清就先别拆；按业务域切而不是按技术层切业务——MVC 式的 ui 层/data 层模块化会把一个业务撕到三个模块，改需求跨三处。反过来，不要为了拆而拆：拆分引入配置成本、依赖图复杂度和版本协调成本，模块数应该跟着团队规模和业务边界长，而不是跟着架构审美长。宁可先粗后细，因为模块合并几乎总要还债，而继续拆分永远可以做。</p>
+<h3 id="q11进阶给一个陌生工程做架构体检你查哪些维度">Q11.【进阶】给一个陌生工程做"架构体检"，你查哪些维度？</h3>
+<p>答：我按七个维度查：依赖图健康（是否成环、层级深度是否超过三层）；God Class（超千行的 Activity/VC）；状态管理范式是否统一（团队内至少收敛到一种）；路由是否统一（还是 startActivity/push 散落各处）；数据层是否收敛到 Repository（还是 View 直连网络）；模块能否独立编译（构建系统是否支持并行迭代）；测试分层是否合理（单测在逻辑层还是 View 层）。每一条都可脚本化，最后输出"现状图 + 痛点 Top3 + 季度演进路线"。要强调体检的价值在趋势：同一套脚本季度跑，环比比单点重要得多。</p>
+<h3 id="q12开放大仓-monorepo-和多仓怎么选">Q12.【开放】大仓 Monorepo 和多仓怎么选？</h3>
+<p>答：先看收益：单仓支持原子提交（一个 PR 同时改 app 和公共库）、统一版本目录、大重构便宜，代价是必须自建基建——远程缓存、分模块门禁、代码所有权机制，否则规模一大全仓构建就是灾难。多仓天然权限隔离、各团队发版节奏独立，但跨仓改动要走版本发布协调，公共库升级是漫长战役，容易出现版本地狱。移动端的主流答案是"单仓多模块"，因为 App 的发布单元天然是一个整体。我的判断标准：团队规模在同一个发布火车上、共享大量公共库，选单仓；多个 App、公共库按 SDK 独立发版给外部，才值得多仓。基建成熟度不够时，先用单仓+模块化把边界立起来。</p>
+<h3 id="q13基础为什么-mvc-在-android-和-ios-上都会堕落成-god-activityviewcontroller">Q13.【基础】为什么 MVC 在 Android 和 iOS 上都会堕落成 God Activity/ViewController？</h3>
+<p>答：因为两大框架给 MVC 的起点就是残缺的：Cocoa MVC 里 Controller 同时是 View 的出口（IBOutlet/IBAction 全钉在 VC 上）和数据消费者，"Controller 管 Model、View 只展示"的边界从来没有物理约束；Android 的 Activity 更进一步，它既是 View（setContentView 持有布局）又是 Controller（处理输入发起逻辑），还没有强制的 Model 概念。框架把"每屏一个入口类"设为默认，业务代码自然往入口堆积——MVC 不是设计错误，而是一个没有防线的起点，防线要靠后续模式一层层补：MVP 补了 View 接口防线，MVVM 补了生命周期防线，MVI 补了状态防线。</p>
+<h3 id="q14进阶路由表的三种实现注解生成运行时注册服务端下发各有什么取舍">Q14.【进阶】路由表的三种实现（注解生成/运行时注册/服务端下发）各有什么取舍？</h3>
+<p>答：注解生成是编译期方案：APT/KSP 扫注解生成映射表类，零启动开销、类型相对安全，ARouter/TheRouter 是代表，代价是构建链复杂、和 AGP/KSP 版本要跟着升。运行时注册是各 feature 在初始化入口手写注册，零依赖、行为完全可控，代价是启动耗时随注册量增长、漏注册是运行时才爆。URI 配置下发是服务端动态路由：灵活性最高，能不发版改跳转目标，是混合架构"容器无关"的关键，但引入了安全面——URL 被劫持或配置错误直接打开任意页面，需要签名校验和白名单兜底。大厂常见组合是"骨架编译期生成 + 少量动态路由下发"，而不是三选一。</p>
+<h3 id="q15演进为什么说-mvi-与声明式-ui-是天作之合">Q15.【演进】为什么说 MVI 与声明式 UI 是"天作之合"？</h3>
+<p>答：因为两边的模型严丝合缝。Compose/SwiftUI 的渲染模型就是 UI=f(State)：状态变了 diff 重绘，它天然需要一个"值得 f 的 State"——单一、不可变、可整体比较；MVI 恰好提供这个：UiState 是不可变 data class/struct，equals 一次就能判断要不要重渲染，Intent 是唯一的输入口，Effect 与渲染分离正好对应 LaunchedEffect/.task 这类一次性副作用入口。反过来在 XML 时代，MVI 的收益是打折的——状态收敛了，最后还是要手动把 State 逐字段绑回 View，同步链只是变短没有消失。所以准确的说法是：声明式 UI 让 MVI 从"学派"变成"默认"，MVI 让声明式 UI 有料可渲——互为前提，同一次革命的两面。</p>
+<blockquote>
+<p>答辩提示：本节 15 问覆盖本章 Checkpoint 的口试面。标准答题节奏是三段式——先一句结论，
+再讲机制（用图 1-1 到 1-9 之一当白板），最后主动交取舍与适用边界。能自己说出"什么场景
+不适用"的候选人，才被视为真的懂了这个话题。</p>
+</blockquote>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<ol>
+<li>
+<p><strong>"MVI 比 MVVM 先进，老项目应该全面重写成 MVI。"</strong> 范式是取舍不是版本号。MVI 的代价是样板代码和心智成本，表单页、设置页这类简单页用 MVVM 甚至更少的状态就能干净解决；盲目统一重写的迁移风险远大于收益。正确做法是新页面立规范、老页面按触达逐步迁，永远不做运动式重写。</p>
+</li>
+<li>
+<p><strong>"MVVM 是 Google 官方钦定的架构。"</strong> Google 的架构指南（guide to app architecture）是指导性建议，明确说"由你决定"；官方推荐的核心是"关注点分离、数据驱动 UI、单一数据源"，ViewModel 只是工具箱里的一件工具。把指南当圣旨，或拿"官方推荐"当架构决策的全部论据，都是答辩减分项。</p>
+</li>
+<li>
+<p><strong>"MVVM 的 ViewModel 就是 androidx 的 ViewModel 类。"</strong> 混淆了模式与框架类。MVVM 是"View 观察状态"的模式概念，iOS 没有 androidx.ViewModel 一样做 MVVM；androidx.ViewModel 的价值是"配置变更存活 + 生命周期感知的作用域"，是模式在 Android 上的工程支撑。纯 JVM 的普通类 + StateFlow 也完全可以是 ViewModel。</p>
+</li>
+<li>
+<p><strong>"组件化就是多建几个 Gradle module。"</strong> 拆 module 只是物理动作，没有契约层（service-api）、没有依赖规则检查、没有 owner 声明，拆出来的只是"更多目录的混乱"：同层互依照样发生、公共代码照样乱放。组件化 = 物理拆分 + 边界强制 + 治理机制，三者缺一不可。</p>
+</li>
+<li>
+<p><strong>"模块拆得越多越先进。"</strong> 模块数不是 KPI。每个模块带来配置成本、依赖声明成本、发布协调成本；粒度应服从团队边界与构建时间（单模块独立构建 &lt;2 分钟），而不是架构审美。把一个团队维护的业务拆成八个模块，只会让每次改动跨八个 OWNERS。</p>
+</li>
+<li>
+<p><strong>"api 和 implementation 只是代码风格差异，效果一样。"</strong> 编译结果一样，传染性天差地别：api 把依赖放进所有消费者的编译类路径，底层库一个改动引发全仓重编；implementation 切断传染。把它当风格问题处理的团队，会在构建时间上付出真金白银（阶段五 02 章呼应）。</p>
+</li>
+<li>
+<p><strong>"用了 DI 框架（Hilt/Koin）就等于做了依赖注入。"</strong> DI 的本质是构造器注入带来的可测性与显式依赖，框架只负责消灭装配样板。手写的 AppEnvironment 组装器同样是合格的 DI；反过来，在 Hilt 图里塞满 ServiceLocator 式的全局单例获取，框架再先进也不是 DI。</p>
+</li>
+<li>
+<p><strong>"Koin 性能差，大厂不能用。"</strong> Koin 的开销主要在首次解析（毫秒级 map 查找），对绝大多数 App 不构成可感知瓶颈；它的真短板是错误发现时机在运行时。用 Koin Annotations+KSP 和启动 verify 补上编译期校验后，中小工程和多平台共享模块选 Koin 是完全正当的工程决策——按团队与场景取舍，别按鄙视链。</p>
+</li>
+<li>
+<p><strong>"路由框架就是为了页面跳转。"</strong> 跳转只是路由表最表层的功能；真正的价值是拦截器链把登录、风控、埋点、灰度这些横切关注点从每个页面收口到一处，以及让跨模块调用只依赖契约不依赖实现。只把路由当"startActivity 的花哨包装"的团队，通常也没用上拦截器。</p>
+</li>
+<li>
+<p><strong>"循环依赖 Gradle 会报错，所以不用额外防。"</strong> Gradle 只能拦"直接的项目互相依赖"；通过事件总线、单例、反射、路由回调形成的隐式环它看不见，而这恰恰是最危险的一类——编译期全绿，运行时初始化顺序随机爆炸。需要自建环检测任务进 CI（4.3），并配合"接口下沉"的解环纪律。</p>
+</li>
+<li>
+<p><strong>"iOS 做不了真正的模块化，所以架构治理只能靠自觉。"</strong> SPM 的隔离确实弱于 Gradle（访问控制软隔离 vs 独立编译单元硬隔离），但 Periphery 扫 public 面积、SwiftLint 限制 import、CI 依赖规则检查可以把大部分约束自动化。差距是现实，结论不该是躺平，而是承认差距并用工具链补齐硬约束。</p>
+</li>
+<li>
+<p><strong>"状态应该全部放进一个全局 Store，最干净。"</strong> 全局单一 Store 是 Redux 给小 App 的答案，在大 App 是负担：Action 类型爆炸、任何小字段变化波及全局订阅、团队在同一个 store 上互相踩脚。工程正解是分层状态——页内/会话/全局各归其位，每一层内部才是"单一状态源"（3 章第 1 条与图 1-7）。</p>
+</li>
+<li>
+<p><strong>"单仓多模块 = Monorepo 治理已经完成。"</strong> 多模块只是物理形态；没有 CODEOWNERS/OWNING.yaml、没有分模块 CI 门禁、没有版本目录统一依赖，"单仓"只是把多仓的混乱装进一个 git 地址，构建时间与权限治理反而更糟。大仓的价值全部来自配套基建。</p>
+</li>
+<li>
+<p><strong>"架构改造的正确姿势是一次性大版本重写。"</strong> 大重写的成功率与团队规模成反比：双轨期长得超过业务耐心，最后新旧并存永久化。正确姿势是体检定级 + 季度演进路线 + 绞杀者模式逐步替换——先立新规范拦住增量腐化，再按触达频率迁移存量。架构师交付的是路线图，不是革命宣言。</p>
+</li>
+<li>
+<p><strong>"接口下沉是多此一举，直接依赖实现类更快。"</strong> 短期确实快一行代码，长期付三笔利息：编译耦合（实现改动引爆下游全量重编）、循环依赖（互调实现必然成环）、团队耦合（改接口要拉上所有消费方 owner）。接口下沉买的不是抽象美感，是编译隔离与解环的物理能力——契约层那一个 interface，是全模块最便宜的保险。</p>
+</li>
+<li>
+<p><strong>"kapt 和 KSP 只是两种写法，效果一样。"</strong> 都是给注解处理用的，但 kapt 要先生成 Java stub 再跑 javac 处理器，无真增量且吃 daemon 内存；KSP 直接在 Kotlin 前端处理，更快且支持增量，kapt 已处于维护态。新工程一律 KSP，老工程把它排进构建优化的固定动作（阶段五 02 章 Q13 展开）。</p>
+</li>
+<li>
+<p><strong>"上了 Compose/SwiftUI，就不需要架构模式了。"</strong> 恰恰相反：声明式 UI 消灭的是"渲染同步"，消灭不了"状态从哪来、事件往哪去、副作用怎么管"。Compose 只是 View 层的 f，f 之外的 State/Intent/Effect 照样要有人治理——官方自己也在 ViewModel 之上继续推荐 UDF。认为框架替你做了架构，等于认为电饭煲替你做了农业。</p>
+</li>
+<li>
+<p><strong>"组件化的终点是所有 feature 完全独立、任意拼装发版。"</strong> 理论上的乐高愿景在业务上有边界：feature 之间总有共享的账号/风控/设计系统，"任意拼装"会把这些共享物复制 N 份。现实的最优解通常是"壳固定、feature 可替换、契约层强治理"——组合的自由度是手段，不是目标，别为了架构洁癖牺牲一致性。</p>
+</li>
+</ol>
+<h2 id="6-lab-与下探-">6. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 24.1（D51）：把 P2 App 重构为组件化：拆 base/network/feature-list/feature-detail/app 五模块 + ARouter 路由跳转 + 依赖规则静态检查（dependency guard 配置成功拦截一次违规依赖）。</li>
+<li>⌨ Lab 24.2（D52）：DI 改造：P2 的网络/存储/VM 全部构造器注入（Hilt 版本），写一个替换假实现的单测证明可测性收益。</li>
+<li>⌨ Lab 24.3（D52）：架构体检报告：对一个开源中大型 App（如 GitHub 1w star 的 Kotlin/ Swift 项目）按第 5 节 checklist 输出体检报告。</li>
+<li>🔬 下探 1：读 ARouter 注解处理器源码结构：注解 → Map 生成 → 运行时按 path 查表反射实例化；对比"运行时注册"的启动成本。</li>
+<li>🔬 下探 2：对照阅读 Hilt 生成的代码（app/build/generated），找到 Component 聚合与 ViewModel 的工厂绑定。</li>
+<li>🔬 下探 3：画你们公司（或假设的）App 模块依赖图，标出循环依赖风险点与解环方案。</li>
+</ul>
+<h2 id="7-checkpointd52-答辩要点-">7. Checkpoint（D52 答辩要点） ✅</h2>
+<ol>
+<li>【进阶】四次架构模式演进各自的"解决什么/留下什么"完整口述；第一推动力是什么？</li>
+<li>【进阶】组件化拆分的分层规则与三条强制手段（静态检查/路由/独立编译）。</li>
+<li>【进阶】api 与 implementation 依赖的编译传染差异？为什么默认用 implementation？</li>
+<li>【进阶】MVI 一次性事件问题的成因与两种解法。</li>
+<li>【开放】给一个"Activity 3000 行、模块单工程、直连网络"的 App 开出三个月改造处方（排优先级）。</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">← 上一页：阶段四 · 05 框架横向对比与选型方法论 ≈8</a><a class="pn next" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">下一页：阶段五 · 02 构建系统深度：Gradle 与 →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

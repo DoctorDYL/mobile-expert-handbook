@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/03-阶段三-核心难点/04-安全-签名与隐私.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class=" cur" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段三-04-安全签名校验加固与隐私合规-8hd36-">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段一 07 章（签名体系地基）
+学习目标：从攻击者视角理解移动 App 的攻击面；掌握双平台签名校验链（阶段一 07 章的深化）、代码保护、数据与传输安全、以及合规时代（个人信息保护法/GDPR）的工程要求。安全是专家区别于高级的另一块拼图——看得懂攻防边界。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p><strong>一条主线</strong>：先想清楚防谁（第 1 节威胁模型），再看攻击从哪里进来（静态逆向 / 动态注入 / 网络 / 本地数据四象限），
+然后把每条防线放回它该在的位置——客户端只负责"提高攻击成本"，服务端负责"真正止损"。
+全章反复出现的判断句只有一句："客户端永远可被完全控制"；所有手段的度量单位都是攻击成本，不是绝对安全。</p>
+<p><strong>两种读法</strong>：首刷顺读 1→5 节（原理到实操，与第 6 节 Lab 同步推进）；
+复习与答辩前夜建议倒读——先看文末"补充·攻防对照全景表"，带着"这一行的服务端兜底在哪"的问题回头翻对应小节。</p>
+<p><strong>图索引</strong>：图 1 攻击面分层与防线（第 1 节末）；图 2 Android 签名验证链、图 3 iOS 完整信任链（2.2 节末）；
+图 4 "密钥不出硬件"的签名旅程（3.5 节末）；图 5 TLS+Pinning 握手时序（3.6 节末）；图 6 隐私数据流四环节合规（4.1 节末）。</p>
+<p><strong>与阶段一 07 章的分工</strong>：07 章讲"签名是什么、怎么打签名"（格式与工具层）；
+本章讲"系统如何验签、攻击者如何绕、我们如何补救"（攻防层）——两章合起来才是签名体系的完整闭环。</p>
+<p><strong>时间分配</strong>：静态分析面（含 Keystore / Keychain 实战）约 2h，pinning 实操与隐私门控各约 1h，
+威胁模型与攻防对照表合计 1h 通读，其余按 Lab 节奏推进——本章实验密度大，代码时间要预留给 3.4 / 3.5 / 3.6 三节。</p>
+<p><strong>名词速查</strong>：TEE / StrongBox / Secure Enclave（三块安全硬件的称谓，共同点是"密钥不出硬件"）；
+pin / pin-set（锁定的公钥哈希 / 哈希集合）；proof-of-rotation（v3 签名里的密钥轮换谱系）；
+Required Reason API（iOS 隐私清单中"用了就要声明原因"的 API 类别）。</p>
+<hr>
+<h2 id="1-威胁模型先想清楚防谁-">1. 威胁模型：先想清楚防谁 🔐</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>攻击者</th>
+<th>能力</th>
+<th>典型攻击</th>
+<th>防线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通用户</td>
+<td>Root/越狱设备 + 工具（Frida/Objection）</td>
+<td>动态 hook、抓包、协议重放</td>
+<td>检测对抗、协议签名、风控服务端化</td>
+</tr>
+<tr>
+<td>竞对/灰产</td>
+<td>反编译 + 自动化脚本</td>
+<td>爬接口、薅羊毛、外挂</td>
+<td>限流/设备指纹/行为风控（服务端为主）</td>
+</tr>
+<tr>
+<td>中间人</td>
+<td>网络劫持（公共 WiFi/运营商）</td>
+<td>窃听、篡改、劫持注入</td>
+<td>TLS+证书校验（pinning）</td>
+</tr>
+<tr>
+<td>恶意 App</td>
+<td>同设备其他应用</td>
+<td>拖数据（备份/剪贴板/通知读取）</td>
+<td>沙盒配置、最小暴露</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第一性认知：客户端永远可被完全控制，核心防线必须在服务端</strong>——客户端安全工程的目标是"提高攻击成本 + 缩短响应时间"，不是"绝对安全"。</p>
+<pre><code class="language-text">图 1 · 攻击面分层图：四类攻击 × 各自防线（谁在打你，你在哪挡）
+
++=============================================================+
+| A. 静态逆向面 —— 不运行你的 App，只读包                      |
+|    工具：jadx / class-dump / Hopper / Ghidra                |
+|    目标：密钥、算法、协议、隐藏功能                          |
+|    防线：混淆 → 加固 → Native 化（层层加价，没有一层是墙）   |
++=============================================================+
+| B. 动态注入面 —— 运行时改你的 App                            |
+|    工具：Frida / Objection / 重打包再签名                    |
+|    目标：改价格、绕校验、伪造环境（root/模拟器/群控）        |
+|    防线：环境检测上报 + 关键逻辑下沉 + 服务端决策            |
++=============================================================+
+| C. 网络面 —— 劫持你与服务器之间的信道                        |
+|    工具：自签 CA + Charles / mitmproxy / 恶意热点            |
+|    目标：窃听、篡改、重放请求                                |
+|    防线：TLS + pinning + 请求签名/nonce（应用层再包一层）    |
++=============================================================+
+| D. 本地数据面 —— 拿到设备或备份就能翻                        |
+|    路径：adb backup / iTunes 备份 / 同设备恶意 App / root    |
+|    目标：拖 token、拖库、嗅探剪贴板与公开目录                |
+|    防线：Keystore/Keychain 加密 + 备份面关闭 + 最小落盘      |
++=============================================================+
+
+读图法（两个维度）：
+- 按&quot;攻击对象&quot;分：A/B 打的是&quot;代码&quot;，C 打的是&quot;信道&quot;，D 打的是&quot;数据&quot;
+  ——三类资产、四条进来路径；安全评审时逐格自问&quot;这格我有没有防线、防线在第几层&quot;。
+- 按&quot;防线层级&quot;读：每格里的客户端手段都只是&quot;加价器&quot;，真正的止损开关
+  （封号 / 限流 / 吊销 token / 下架）全部在服务端——正是第 1 节表格上方那句第一性认知。
+</code></pre>
+<h3 id="延伸讲解安全是提高攻击成本的经济学">延伸讲解｜安全是提高攻击成本的经济学</h3>
+<p>把安全想成一门经济学，很多"选型疑惑"会自动消解。攻击者也是理性经济人：投入是时间、工具与被识破的风险，产出是数据、流量或金钱。当你的防御让他"定制一套攻击方案的成本高于收益"，攻击就会转移到别家——防御从来不是让攻击不可能，而是让攻击不划算。这门经济学有三个推论。</p>
+<p>推论一：防御强度不必无限堆。对抗脚本小子与对抗职业灰产的成本差着数量级，先回到第 1 节表格确认"我防的是哪一行"，再决定花多少钱——对着"普通用户 + Frida"的威胁模型上 VMP 加固，是花导弹的钱防小偷。</p>
+<p>推论二：客户端每一层防御都是"加价器"而非"防火墙"。混淆、加固、检测、pinning 的价值是把攻击者从"下载现成工具"逼到"雇佣逆向工程师定制"，这一步过滤掉绝大多数灰产；但每层都有持续的维护成本（兼容性、启动耗时、误伤），买多少层要用账算，不是越多越好。</p>
+<p>推论三：真正"让攻击归零"的开关在服务端。封号、限流、吊销凭证这些动作成本几乎为零且必然生效，所以客户端安全工程的终点永远是"把信号送回服务端"，而不是"在端上打赢"。另外还有个常被忽略的预算项——响应时间：日志脱敏后的异常上报、pin 失败 5 分钟触达值班、补丁崩溃率独立看板，都是在买"缩短响应时间"，和提高攻击成本同价。面试里能把"我加这层防御，攻击者要付出什么新成本、我们付出什么维护成本、值不值"讲成一笔账，就是专家级回答。</p>
+<p>汇报视角还有第四个推论：安全投入要能被"翻译"。给管理层讲"我们上了 VMP"没有信息量；讲"脱壳成本从一台脚本机涨到一名
+资深逆向工程师两周，覆盖灰产九成作案路径，我们付出的是冷启动加慢与季度适配人日"就是一笔能拍板的账。高级工程师把防御
+做出来，专家把防御的性价比讲清楚——这条分野在安全领域比在任何领域都明显，因为安全预算永远在和功能预算竞争。</p>
+<h2 id="2-静态分析面你的-app-有多裸奔-">2. 静态分析面：你的 App 有多裸奔 🔍</h2>
+<h3 id="21-反编译现实d36-实验核心">2.1 反编译现实（D36 实验核心）</h3>
+<ul>
+<li>Android：<code>jadx-gui</code> 直接把 release APK 反编译回近似源码（R8 混淆只是改名，逻辑可读）；资源/manifest 完全可见；<code>frida</code> 运行时 hook 任意 Java/Native 方法（动态分析之王，安全研究标配）。</li>
+<li>iOS：无混淆（Swift 符号可读，class-dump/Hopper/Ghidra 分析 Mach-O）；越狱+ Frida/Theos 插件 hook；未越狱可用脱壳 dump（frida-ios-dump）。</li>
+<li><strong>结论与对策</strong>：密钥/算法不要硬编码（越狱检测到的一切字符串都视同公开）；Native so 层提高门槛（但 IDA/Ghidra 同样能读）；真正的秘密走服务端签发（token/临时凭证）。</li>
+</ul>
+<h3 id="22-代码保护手段对照">2.2 代码保护手段对照</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>Android</th>
+<th>iOS</th>
+<th>效果边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>混淆</td>
+<td>R8（改名/优化）+ 资源混淆（AndResGuard）</td>
+<td>无系统混淆；Swift 符号 mangled 可读</td>
+<td>提高阅读成本，不改变逻辑可见性</td>
+</tr>
+<tr>
+<td>加固（壳）</td>
+<td>DEX 加密（360/腾讯乐固/梆梆）：启动时解密 dex → InMemoryDexClassLoader 加载；so 加壳；防调试 ptrace</td>
+<td>应用无官方加固生态；企业级用 LLVM Obfuscator（ollvm）自编译</td>
+<td><strong>可被脱壳（FRIDA-DEXDump）</strong>，对抗持续性有限</td>
+</tr>
+<tr>
+<td>完整性校验</td>
+<td>签名校验（PackageManager.GET_SIGNATURES 比对）+ dex CRC 校验（防二次打包）</td>
+<td>系统签名链已强校验（越狱才可绕）</td>
+<td>校验代码本身可被 patch，需多层+服务端联动</td>
+</tr>
+<tr>
+<td>反调试/反注入</td>
+<td>ptrace self、检测 frida 端口/线程名、root 检测（su/Magisk 特征）</td>
+<td>越狱检测（dylib 列表/cydia 子进程/沙盒逃逸特征）</td>
+<td>军备竞赛，永远在被绕过边缘</td>
+</tr>
+</tbody>
+</table></div>
+<p>【进阶】<strong>加固原理一句话</strong>：把 DEX 加密存放，壳 Application 在 attachBaseContext 里解密并 <strong>InMemoryDexClassLoader</strong>（8.0+ 内存加载 dex，避免落盘被 dump）——理解这个你就理解了"加固 App 启动更慢"的成本来源（解密+二次加载）。<strong>历史演进</strong>：一代壳（落盘解密）→ 二代（内存加载）→ 三代（VMP/指令抽取，Java 方法体抽空 native 化）。</p>
+<pre><code class="language-text">图 2 · Android 安装时签名验证链（PackageManager 视角）
+
++===============================================================+
+|  安装请求（PackageManagerService：INSTALL_PACKAGE）            |
++----------------------+----------------------------------------+
+| ① 选择签名方案（取设备与 APK 都支持的最高版）                  |
+|    v1：META-INF/*.SF/.RSA，逐 zip 条目校验                     |
+|        → 只护&quot;文件内容&quot;，ZIP 结构与元数据是盲区（4.4- 时代）   |
+|    v2：APK Signing Block（位于 ZIP 中央目录之前）              |
+|        → 对&quot;整个文件&quot;分段哈希，ZIP 元数据一并纳入保护（7.0+）  |
+|    v3：Signing Block + proof-of-rotation 谱系（9.0+）          |
+|        → 记录&quot;旧证书→新证书&quot;的轮换链，支持换钥不换身份         |
+|    v3.1：谱系条目带 targetSdk 属性（13+）                      |
+|        → 解决多 target APK 场景下轮换谱系与分包签名的冲突      |
++----------------------+----------------------------------------+
+| ② 用证书中的公钥验签 → 得到&quot;签名者身份&quot;（证书指纹）            |
++----------------------+----------------------------------------+
+| ③ 与已装同包名 App 比对证书：                                  |
+|    不同证书 → INSTALL_FAILED_UPDATE_INCOMPATIBLE（拒绝覆盖）  |
+|    相同证书（或被 v3 谱系认可的新钥）→ 允许作为更新安装         |
++----------------------+----------------------------------------+
+| ④ 注意：开发者证书是&quot;自签身份卡&quot;，不是 CA 体系签发的           |
+|    Android 不验证&quot;证书背后是谁&quot;，只验证&quot;两次签名是不是         |
+|    同一把钥匙&quot;——所以证书丢了就无法再更新，只能换包名重来       |
++===============================================================+
+
+读图法：把②③连起来看就是&quot;防二次打包&quot;的系统侧原理——灰产反编译改完
+逻辑必须重签名，而它没有你的私钥，重签后的证书指纹必然不同。但系统
+只在&quot;安装/覆盖&quot;时比对；已安装的 App 运行期不再验，所以 2.2 表里的
+&quot;应用内自校验（GET_SIGNATURES 比对 + dex CRC）&quot;是运行期的补位——
+它自己又可能被 patch 掉，于是回到&quot;多层 + 服务端联动&quot;的老结论。
+</code></pre>
+<pre><code class="language-text">图 3 · iOS 完整信任链：从 Apple Root CA 到设备校验点
+
++===============================================================+
+| Apple Root CA（预埋于每台设备的只读信任锚，用户不可增删）       |
++----------------------+----------------------------------------+
+|        签发 ↓                                                 |
+| WWDR 中间 CA（Apple Worldwide Developer Relations）            |
++----------------------+----------------------------------------+
+|        签发 ↓（开发者年费订阅时）                              |
+| 开发者证书（Development / Distribution）+ 私钥                 |
+|   → 私钥保管在开发者 Mac 钥匙串（可云同步，泄露=他人可冒签）   |
++----------------------+----------------------------------------+
+|        配对 ↓                                                  |
+| 描述文件 provisioning profile                                  |
+|   = 开发者证书 + App ID + 设备列表(开发/Ad Hoc) + entitlements |
+|   描述文件本身由 Apple 签名——伪造不了，只能申请                |
++----------------------+----------------------------------------+
+|        打包时 ↓（codesign 签 mach-O / 资源 / 框架，形成密封）  |
+| App（.ipa）                                                    |
++----------------------+----------------------------------------+
+| 设备侧校验点：                                                 |
+|  App Store 线：Apple 重签（换成 Apple 自己的证书分发），       |
+|    启动时校验代码完整性与签名链（越狱才可能绕开）              |
+|  开发 / Ad Hoc 线：设备校验描述文件签名 → 证书链回溯到         |
+|    Apple Root → 本机 UDID 在描述文件内 → entitlements 匹配     |
+|  企业线（In-House）：同一链路，但分发面不受控，被滥用即        |
+|    吊销企业证书——企业证书&quot;随时可能全体失效&quot;是架构性风险       |
++===============================================================+
+
+读图法：与图 2 对照记忆两点差异。其一，身份模型不同：Android 是
+&quot;自签身份卡&quot;（系统只认&quot;同一把钥匙&quot;），iOS 是完整 CA 链（Apple 是
+根，开发者身份可被追溯与吊销）。其二，校验时机不同：Android 集中在
+安装期，iOS 从安装贯穿到每次启动。理解了第二点，就理解了&quot;iOS 上
+改包即失效，Android 上改包+重签可安装但身份变了&quot;的攻防差异。
+</code></pre>
+<h3 id="23-反调试与环境检测完整代码要点与只是提高成本的自觉">2.3 反调试与环境检测：完整代码要点与"只是提高成本"的自觉</h3>
+<p>【进阶】检测代码本身也是攻击目标。所有检测结论只做<strong>风控信号</strong>（加密、低频上报，由服务端聚合决策），<strong>不要"检测到即闪退"</strong>——闪退给攻击者一个精确的爆破靶点（定位到是哪行检测命中），还误伤 root 的正常用户。</p>
+<p><strong>Android root/Magisk 检测</strong>（每一项都可被绕过——检测的意义是提高成本）：</p>
+<pre><code class="language-kotlin">object RootDetector {
+    private val SU_PATHS = listOf(
+        &quot;/system/bin/su&quot;, &quot;/system/xbin/su&quot;, &quot;/sbin/su&quot;,
+        &quot;/data/local/xbin/su&quot;, &quot;/data/local/bin/su&quot;,
+        &quot;/system/app/Superuser.apk&quot;, &quot;/system/etc/init.d/99SuperSUDaemon&quot;
+    )
+    private val MAGISK_TRACES = listOf(
+        &quot;/sbin/magisk&quot;, &quot;/data/adb/magisk&quot;, &quot;/data/adb/magisk.db&quot;,
+        &quot;/system/bin/magiskpolicy&quot;, &quot;/cache/magisk.log&quot;
+    )
+
+    fun suspicious(): Boolean {
+        (SU_PATHS + MAGISK_TRACES).forEach { if (File(it).exists()) return true }
+        // which su 兜底（部分机型/安装器把 su 放非常规路径）
+        return try {
+            val p = Runtime.getRuntime().exec(arrayOf(&quot;which&quot;, &quot;su&quot;))
+            p.inputStream.readBytes().isNotEmpty().also { p.waitFor() }
+        } catch (e: Exception) { false }
+    }
+
+    // 编译/运行环境特征：作为加权信号随请求上报
+    fun buildSignals(): Map&lt;String, String&gt; = mapOf(
+        &quot;tags&quot; to Build.TAGS,                    // 正式机 = release-keys；test-keys 可疑
+        &quot;debuggable&quot; to (System.getProperty(&quot;ro.debuggable&quot;) ?: &quot;0&quot;),
+        &quot;emulatorHits&quot; to listOf(
+            Build.FINGERPRINT.contains(&quot;generic&quot;),
+            Build.MODEL.contains(&quot;Emulator&quot;) || Build.MODEL.contains(&quot;sdk_gphone&quot;),
+            Build.HARDWARE.contains(&quot;ranchu&quot;) || Build.HARDWARE.contains(&quot;goldfish&quot;)
+        ).count { it }.toString()
+    )
+}
+</code></pre>
+<p><strong>Frida 检测</strong>（端口 + 线程名 + so 装载痕迹三板斧）：</p>
+<pre><code class="language-kotlin">fun fridaSignals(): List&lt;String&gt; {
+    val hits = mutableListOf&lt;String&gt;()
+    // 1) 默认端口：frida-server 默认监听 127.0.0.1:27042
+    try {
+        java.net.Socket().use { s -&gt;
+            s.connect(java.net.InetSocketAddress(&quot;127.0.0.1&quot;, 27042), 200)
+            hits += &quot;port:27042&quot;
+        }
+    } catch (_: Exception) { /* 连不上 = 未命中该信号 */ }
+    // 2) 线程名：frida-gum 注入后会创建 gum-js-loop / gmain / pool-frida-* 线程
+    File(&quot;/proc/self/task&quot;).listFiles()?.forEach { t -&gt;
+        val comm = runCatching { File(t, &quot;comm&quot;).readText().trim() }.getOrNull() ?: return@forEach
+        if (comm.contains(&quot;gum-js-loop&quot;) || comm.contains(&quot;gmain&quot;) || comm.contains(&quot;frida&quot;))
+            hits += &quot;thread:$comm&quot;
+    }
+    // 3) /proc/self/maps：被注入 so 的装载痕迹
+    runCatching {
+        File(&quot;/proc/self/maps&quot;).readLines().forEach { l -&gt;
+            if (l.contains(&quot;frida&quot;) || l.contains(&quot;libgum&quot;)) hits += &quot;map:${l.substringAfterLast('/')}&quot;
+        }
+    }
+    return hits
+}
+// 输出样例（测试机被 attach 时上报内容）：
+// hits = [thread:gum-js-loop, map:frida-agent-64.so]
+</code></pre>
+<p><strong>iOS 越狱检测</strong>（dyld 列表法 + 子进程法）：</p>
+<pre><code class="language-objc">#import &lt;mach-o/dyld.h&gt;
+#import &lt;sys/wait.h&gt;
+#import &lt;unistd.h&gt;
+
+// 法一：遍历已装载镜像，找注入 dylib 的路径特征
+static BOOL dyldSuspicious(void) {
+    uint32_t count = _dyld_image_count();
+    for (uint32_t i = 0; i &lt; count; i++) {
+        const char *name = _dyld_get_image_name(i);
+        if (strstr(name, &quot;MobileSubstrate&quot;) || strstr(name, &quot;TweakInject&quot;) ||
+            strstr(name, &quot;SubstrateLoader&quot;) || strstr(name, &quot;/Library/Frameworks/Cydia&quot;))
+            return YES;
+    }
+    return NO;
+}
+
+// 法二：子进程法。正常沙盒内 fork 出的子进程会被内核立刻杀死（SIGKILL），
+// 越狱（禁用沙盒/注入）后 fork 能&quot;活着退出&quot;—— 用子进程能否存活判断环境
+static BOOL forkSuspicious(void) {
+    pid_t pid = fork();
+    if (pid == 0) { _exit(0); }               // 子进程：直接退出
+    if (pid &lt; 0) return NO;                   // fork 失败 = 未越狱（沙盒拦截）
+    int status = 0;
+    waitpid(pid, &amp;status, 0);
+    return WIFEXITED(status) &amp;&amp; WEXITSTATUS(status) == 0;   // 正常退出 = 可疑
+}
+</code></pre>
+<p><strong>局限性对照表</strong>（对军备竞赛保持诚实）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>检测手段</th>
+<th>典型绕过方式</th>
+<th>工程结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>su 路径 / Magisk 特征文件</td>
+<td>Zygisk DenyList 按进程挂载隔离、改名安装</td>
+<td>单一信号无意义，多信号加权</td>
+</tr>
+<tr>
+<td><code>which su</code></td>
+<td>清理 PATH / 自编译改名 su</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Frida 默认端口 27042</td>
+<td><code>frida-server -l 0.0.0.0 -p 任意端口</code></td>
+<td>改端口即失效，只挡脚本小子</td>
+</tr>
+<tr>
+<td>gum-js-loop 等线程名</td>
+<td>重编译 frida-gum 改线程名</td>
+<td>提高"定制攻击"的成本</td>
+</tr>
+<tr>
+<td>/proc/self/maps so 名</td>
+<td>定制 gadget、去符号 strip</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>iOS dyld 注入列表</td>
+<td>Choicy/liberty 按进程屏蔽注入</td>
+<td>越狱工具箱成熟：检测是筛子不是墙</td>
+</tr>
+<tr>
+<td>iOS fork 子进程法</td>
+<td>不禁用沙盒的越狱方式</td>
+<td>漏报型信号，只能做加分项</td>
+</tr>
+</tbody>
+</table></div>
+<p>【系统层】以上信号的正确用法：本地上报 → 服务端风控画像聚合——单设备命中率与行为序列（请求频率、轨迹规律、传感器熵）联合判定。攻击者绕过客户端单点检测，也过不了服务端行为画像；这才是"检测服务端联动"的含义。</p>
+<h2 id="3-数据安全-">3. 数据安全 🔐</h2>
+<h3 id="31-密钥存储">3.1 密钥存储</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系统级密钥库</td>
+<td><strong>Android Keystore</strong>（硬件支持 TEE/StrongBox，密钥不可导出，白盒不可达）</td>
+<td><strong>Keychain</strong>（SecItem API；Secure Enclave 可生成不可导出的 EC 密钥 P-256）</td>
+</tr>
+<tr>
+<td>简单 KV 加密</td>
+<td>EncryptedSharedPreferences（AEAD，密钥在 Keystore）</td>
+<td>Keychain kSecAttrAccessible</td>
+</tr>
+<tr>
+<td>通用加密</td>
+<td>AES-GCM（密钥协商 ECDH）、数据分块</td>
+<td>CommonCrypto/CryptoKit（更现代：ChaChaPoly/AEAD）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>工程铁律</strong>：密钥不出安全硬件（生成在 Keystore/SE 内，签名/解密在硬件内完成）；本地敏感数据加密且密钥与数据分离存储；日志脱敏（密钥/token/身份证永不落日志——多起大厂事故的教训）。</p>
+<h3 id="32-传输安全">3.2 传输安全</h3>
+<ul>
+<li><strong>证书锁定（Certificate Pinning）</strong>：内置证书公钥哈希，拒绝其他证书（对抗系统信任库被塞 CA 与中间人代理）——OkHttp <code>CertificatePinner</code> / URLSession delegate（自实现 SPKI 公钥哈希比对）或 TrustKit。<strong>代价</strong>：证书轮换失误=全网不可用，需备份 pin + 远程开关（工程上真实事故多由 pinning 自身引起）。</li>
+<li>双向校验（mTLS）、请求签名（防重放：时间戳+nonce+HMAC）——<strong>把"攻击成本"从"改客户端"提升到"逆向协议+风控对抗"</strong>。</li>
+<li>ATS/cleartext 禁用（阶段二网络章伏笔回收）。</li>
+</ul>
+<h3 id="33-备份与导出面">3.3 备份与导出面</h3>
+<ul>
+<li>Android：<code>allowBackup</code> 关闭（或 backup rules 精细化）——<strong>adb backup 可拖走未保护数据</strong>（老项目经典疏漏）；debuggable 永远 false 发布版。</li>
+<li>iOS：iTunes/访客备份加密；<code>UIFileSharingEnabled</code>/<code>LSSupportsOpeningDocumentsInPlace</code> 默认关闭；剪贴板敏感内容 iOS 16+ 系统弹提示（读剪贴板行为被用户可见——合规敏感点）。</li>
+</ul>
+<h3 id="34-android-keystore-完整实战生成签名验签别名管理">3.4 Android Keystore 完整实战（生成/签名/验签/别名管理）</h3>
+<pre><code class="language-kotlin">import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.security.keystore.StrongBoxUnavailableException
+import java.security.KeyPairGenerator
+import java.security.KeyStore
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+
+object KeystoreManager {
+    private const val PROVIDER = &quot;AndroidKeyStore&quot;
+    private const val ALIAS_PAY = &quot;pay_ec_v1&quot;
+
+    /** 生成 EC P-256 签名密钥对；优先 StrongBox（独立安全芯片，API 28+），不可用则降级 TEE */
+    fun ensureKeyPair() {
+        val ks = KeyStore.getInstance(PROVIDER).apply { load(null) }
+        if (ks.containsAlias(ALIAS_PAY)) return
+
+        fun spec(strongBox: Boolean) = KeyGenParameterSpec.Builder(
+            ALIAS_PAY, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_VERIFY
+        )
+            .setAlgorithmParameterSpec(ECGenParameterSpec(&quot;secp256r1&quot;))
+            .setDigests(KeyProperties.DIGEST_SHA256)
+            .setUserAuthenticationRequired(false)     // true = 用钥需先解锁/生物特征（支付场景可开）
+            .apply { if (strongBox) setIsStrongBoxBacked(true) }
+            .build()
+
+        val kpg = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, PROVIDER)
+        try {
+            kpg.initialize(spec(strongBox = true)); kpg.generateKeyPair()
+        } catch (e: StrongBoxUnavailableException) {
+            kpg.initialize(spec(strongBox = false)); kpg.generateKeyPair()   // 降级：普通 TEE
+        }
+    }
+
+    fun sign(payload: ByteArray): ByteArray {
+        val entry = KeyStore.getInstance(PROVIDER).apply { load(null) }
+            .getEntry(ALIAS_PAY, null) as KeyStore.PrivateKeyEntry
+        // 私钥不可导出：entry.privateKey 只是硬件句柄，
+        // entry.privateKey.getEncoded() 返回 null —— 签名运算在 TEE/StrongBox 芯片内完成
+        val sig = Signature.getInstance(&quot;SHA256withECDSA&quot;)
+        sig.initSign(entry.privateKey)
+        sig.update(payload)
+        return sig.sign()
+    }
+
+    fun verify(payload: ByteArray, signature: ByteArray): Boolean {
+        val cert = KeyStore.getInstance(PROVIDER).apply { load(null) }.getCertificate(ALIAS_PAY)
+        val sig = Signature.getInstance(&quot;SHA256withECDSA&quot;)
+        sig.initVerify(cert.publicKey)
+        sig.update(payload)
+        return sig.verify(signature)
+    }
+
+    /** 别名管理：枚举 / 删除 / 轮换（新别名先就绪并通过业务验证，再删旧别名） */
+    fun aliases(): List&lt;String&gt; =
+        KeyStore.getInstance(PROVIDER).apply { load(null) }.aliases().toList().sorted()
+
+    fun delete(alias: String) {
+        KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(alias)
+    }
+}
+</code></pre>
+<p>调用与输出样例：</p>
+<pre><code class="language-kotlin">KeystoreManager.ensureKeyPair()
+val sig = KeystoreManager.sign(&quot;order-9527&quot;.toByteArray())
+Log.i(&quot;KS&quot;, &quot;aliases=${KeystoreManager.aliases()}&quot;)
+Log.i(&quot;KS&quot;, &quot;verify=${KeystoreManager.verify(&quot;order-9527&quot;.toByteArray(), sig)}&quot;)
+// Logcat 输出：
+// I/KS: aliases=[pay_ec_v1]
+// I/KS: verify=true
+</code></pre>
+<p>【进阶】<strong>Keystore 密钥的三个特性与两个坑</strong>：①生成即入硬件，明文永不出芯片（dump 内存也拿不到私钥）；②可用策略约束用途（<code>setUserAuthenticationRequired</code> 绑生物特征；<code>setInvalidatedByBiometricEnrollment(true)</code> 指纹重录即作废——用钥前要 catch <code>UserNotAuthenticatedException</code>）；③坑一：系统升级/清除锁屏凭据可使密钥失效，必须实现"密钥失效→重新生成→数据重加密"恢复路径（大厂真实事故来源）；坑二：别把"密钥在 Keystore"当成"加密了配置就安全"——密钥能签名的调用方仍是整个 App 进程，被 hook 后攻击者可驱使密钥签名任意数据，<strong>敏感操作要配合服务端挑战应答</strong>。</p>
+<p><strong>EncryptedSharedPreferences 迁移现状（如实注明）</strong>：<code>androidx.security:security-crypto</code> 已被官方<strong>废弃</strong>（1.1.0-alpha 系为最后迭代；官方理由：采用率低、平台已有更好方案），Google 建议直接基于 Keystore 自管密钥（或 DataStore 上自实现加密层）。最小可用替代——Keystore 内生成 AES-GCM 主密钥，加密任意 KV/文件：</p>
+<pre><code class="language-kotlin">object AesGcmVault {
+    private const val PROVIDER = &quot;AndroidKeyStore&quot;
+    private const val ALIAS = &quot;kv_master&quot;
+
+    private fun masterKey(): SecretKey {
+        val ks = KeyStore.getInstance(PROVIDER).apply { load(null) }
+        (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
+        val kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
+        kg.init(
+            KeyGenParameterSpec.Builder(
+                ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build()
+        )
+        return kg.generateKey()
+    }
+
+    /** 输出布局：iv(12B) + ciphertext+tag(16B) */
+    fun encrypt(plain: ByteArray): ByteArray {
+        val c = Cipher.getInstance(&quot;AES/GCM/NoPadding&quot;)
+        c.init(Cipher.ENCRYPT_MODE, masterKey())
+        return c.iv + c.doFinal(plain)
+    }
+
+    fun decrypt(blob: ByteArray): ByteArray? = runCatching {
+        val c = Cipher.getInstance(&quot;AES/GCM/NoPadding&quot;)
+        c.init(Cipher.DECRYPT_MODE, masterKey(), GCMParameterSpec(128, blob.copyOfRange(0, 12)))
+        c.doFinal(blob.copyOfRange(12, blob.size))
+    }.getOrNull()   // null = 密钥失效或数据被篡改 → 走&quot;重新生成密钥+重加密&quot;恢复路径
+}
+</code></pre>
+<h3 id="35-ios-keychain-完整封装与-secure-enclave">3.5 iOS Keychain 完整封装与 Secure Enclave</h3>
+<pre><code class="language-swift">import Security
+
+struct KeychainStore {
+    let service: String = Bundle.main.bundleIdentifier ?? &quot;com.example.app&quot;
+
+    // MARK: 增（SecItemAdd）
+    func set(_ data: Data, forKey key: String) -&gt; OSStatus {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key,
+        ]
+        SecItemDelete(query as CFDictionary)        // 先删旧值，避免 errSecDuplicateItem(-25299)
+        var attrs = query
+        attrs[kSecValueData as String] = data
+        attrs[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        return SecItemAdd(attrs as CFDictionary, nil)
+    }
+
+    // MARK: 查（SecItemCopyMatching）
+    func data(forKey key: String) -&gt; Data? {
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &amp;item)
+        guard status == errSecSuccess else { return nil }   // errSecItemNotFound(-25300) = 没有这条
+        return item as? Data
+    }
+
+    // MARK: 改（SecItemUpdate：只改值，不动查询属性）
+    func update(_ data: Data, forKey key: String) -&gt; OSStatus {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key,
+        ]
+        let updates: [String: Any] = [kSecValueData as String: data]
+        return SecItemUpdate(query as CFDictionary, updates as CFDictionary)
+    }
+
+    // MARK: 删（SecItemDelete；errSecItemNotFound 也当成功处理，保持幂等）
+    func delete(forKey key: String) -&gt; OSStatus {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key,
+        ]
+        return SecItemDelete(query as CFDictionary)
+    }
+}
+</code></pre>
+<p><code>kSecAttrAccessible</code> 取值表（选型就靠它）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>取值</th>
+<th>何时可读</th>
+<th>随备份迁移到新设备</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WhenUnlocked</td>
+<td>解锁后</td>
+<td>是</td>
+<td>一般业务数据</td>
+</tr>
+<tr>
+<td>AfterFirstUnlock</td>
+<td>首次解锁后（锁屏仍可读）</td>
+<td>是</td>
+<td>后台任务要用的 token</td>
+</tr>
+<tr>
+<td>WhenUnlockedThisDeviceOnly</td>
+<td>解锁后</td>
+<td>否</td>
+<td>本机绑定敏感数据（<strong>首选默认</strong>）</td>
+</tr>
+<tr>
+<td>AfterFirstUnlockThisDeviceOnly</td>
+<td>首次解锁后</td>
+<td>否</td>
+<td>本机绑定 + 后台可用（推送扩展）</td>
+</tr>
+<tr>
+<td>Always / AlwaysThisDeviceOnly</td>
+<td>任何时候</td>
+<td>—</td>
+<td>已废弃，禁用</td>
+</tr>
+<tr>
+<td>WhenPasscodeSetThisDeviceOnly</td>
+<td>仅设备设置了密码时</td>
+<td>否</td>
+<td>配合生物特征的高敏数据</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Secure Enclave 生成密钥要点</strong>（<code>kSecAttrTokenID</code> 指定安全隔区；只支持 EC P-256）：</p>
+<pre><code class="language-swift">// 私钥在 SE 芯片内生成、永不离开；App 只拿到一个 Keychain 引用
+let attributes: [String: Any] = [
+    kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+    kSecAttrKeySizeInBits as String: 256,
+    kSecAttrTokenID as String: kSecAttrTokenIDSecureEnclave,   // 关键：交给 Secure Enclave
+    kSecPrivateKeyAttrs as String: [
+        kSecAttrIsPermanent as String: true,                   // 私钥引用存入 Keychain
+        kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        kSecAttrAccessControl as String: SecAccessControlCreateWithFlags(
+            nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+            .privateKeyUsage, nil)!,
+    ] as [String: Any],
+]
+var error: Unmanaged&lt;CFError&gt;?
+guard let key = SecKeyCreateRandomKey(attributes as CFDictionary, &amp;error) else {
+    fatalError(&quot;SE keygen failed: \(error!.takeRetainedValue())&quot;)
+}
+// 签名同样在 SE 内完成（外部只能发起请求）：
+let sig = SecKeyCreateSignature(
+    key, .ecdsaSignatureMessageX962SHA256, Data(&quot;order-9527&quot;.utf8) as CFData, &amp;error
+)
+// 注意：SE 密钥只能由创建它的 App 进程使用——共享场景要改走 Keychain 普通密钥
+</code></pre>
+<p>【进阶】双平台对照记忆：Android Keystore（TEE/StrongBox）≈ iOS Secure Enclave——都是"密钥不出硬件、运算在硬件内"；iOS Keychain ≈ Android 的私有目录 + Keystore 加密（Android 没有系统级"跨进程安全 KV"对标 Keychain，这是 iOS 工程的舒适区）。</p>
+<pre><code class="language-text">图 4 · &quot;密钥不出硬件&quot;如何达成：一次 Keystore 签名的完整旅程
+
++===============================================================+
+| App 进程（可被逆向 / hook 的世界）                              |
+|   ① 发起生成请求（KeyGenParameterSpec / SecKeyCreateRandomKey）|
+|      —— App 从头到尾没有接触过随机数与私钥材料                 |
++----------------------+----------------------------------------+
+| Keystore 服务（system 侧）                                     |
+|   ② 别名登记：App UID ↔ 密钥句柄（登记的是&quot;遥控器&quot;不是钥匙）   |
++----------------------+----------------------------------------+
+| TEE（可信执行环境）/ StrongBox（独立安全芯片，28+）             |
+|   ③ 硬件内 RNG 生成私钥 → 写入防篡改存储                       |
+|   ④ 签名时：payload 哈希送入 TEE，私钥在硬件内完成             |
+|      ECDSA / RSA 运算，只送出签名结果                          |
+|   ⑤ App 侧 entry.privateKey.getEncoded() 返回 null            |
+|      ——拿到的是句柄，不是密钥本体                              |
++===============================================================+
+| iOS 同构：Secure Enclave 内生成 P-256 私钥，App 只持有         |
+| Keychain 里的引用；SecKeyCreateSignature 把请求送进 SE，       |
+| 签名在隔区内完成——dump 主内存永远拿不到私钥本体。              |
++===============================================================+
+
+攻击者视角读图：他 hook 不到&quot;密钥材料&quot;（根本不在 App 内存里），
+但能 hook 你的代码&quot;驱使&quot;密钥签名任意数据（3.4 节的两个坑之一）。
+所以这套机制把泄漏半径从&quot;永久失守&quot;缩小到&quot;进程存活期内&quot;，
+高敏操作仍要配服务端挑战应答——硬件管的是&quot;拿不走&quot;，不管&quot;被滥用&quot;。
+</code></pre>
+<p>读图补充：这张图也解释了 3.4 节"坑一"的来龙去脉——密钥失效不是硬件坏了，而是硬件在忠实执行
+安全策略（锁屏凭据变更、系统升级触发失效约束）；"重新生成密钥 + 数据重加密"的恢复路径必须
+作为正式需求实现并测试，而不是异常分支里顺手 catch 一下。</p>
+<h3 id="36-证书锁定实操pin-计算备份-pin远程开关与失效演练">3.6 证书锁定实操：pin 计算、备份 pin、远程开关与失效演练</h3>
+<p><strong>第一步：计算 pin（openssl 命令，双平台通用）</strong>：</p>
+<pre><code class="language-bash"># OkHttp/CertificatePinner 用的 SPKI pin：取证书公钥(SPKI) DER 的 sha256，Base64 编码
+openssl s_client -servername api.example.com -connect api.example.com:443 &lt; /dev/null 2&gt;/dev/null \
+  | openssl x509 -pubkey -noout \
+  | openssl pkey -pubin -outform DER \
+  | openssl dgst -sha256 -binary | openssl base64
+# 输出样例（44 字符 Base64）：
+# 9n1kLp8PmSXTZGkq3wVrYbC1hJ0aXz5eF2QsD7uN4M=
+</code></pre>
+<p><strong>Android：OkHttp CertificatePinner（主 pin + 备份 pin + 远程开关）</strong>：</p>
+<pre><code class="language-kotlin">object ApiClients {
+    // pin 的是&quot;证书链上任一层的公钥&quot;：pin 中间 CA 公钥 = 该 CA 换叶证书无需发版
+    private val pinned: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .certificatePinner(
+                CertificatePinner.Builder()
+                    .add(&quot;api.example.com&quot;, &quot;sha256/9n1kLp8PmSXTZGkq3wVrYbC1hJ0aXz5eF2QsD7uN4M=&quot;) // 主 pin
+                    .add(&quot;api.example.com&quot;, &quot;sha256/GR8xUq2mBc4dE6fH8iJ0kL2nO4pQ6rS8tU0vW2xY4=&quot;) // 备份 pin
+                    .build()
+            )
+            .build()
+    }
+    private val plain: OkHttpClient by lazy { OkHttpClient.Builder().build() }
+
+    // 兜底开关：默认 true（安全优先）。开关本身必须从&quot;另一个未 pin 的域名&quot;下发，
+    // 否则 pin 失效时开关也拉不到 = 全网锁死。仅用于人工确认轮换事故后的降级
+    fun get(): OkHttpClient =
+        if (SwitchClient.bool(&quot;tls_pin_enabled&quot;, default = true)) pinned else plain
+}
+// pin 失败时 OkHttp 抛 SSLPeerUnverifiedException —— 监听它并上报（见下方演练第 2 步）
+</code></pre>
+<p><strong>iOS：URLSession delegate 手写 serverTrust 评估（先链校验、再 pin 比对）</strong>：</p>
+<pre><code class="language-swift">import CryptoKit
+
+class PinnedSessionDelegate: NSObject, URLSessionDelegate {
+    // iOS 侧这里 pin 整证书 DER 的 sha256（计算命令见下）；
+    // 与 OkHttp 的 SPKI pin 不是同一套数值——想双端统一粒度就用 TrustKit（SPKI）
+    static let pins: Set&lt;String&gt; = [
+        &quot;vPT62mGc0k1B5w7yD9fH1jK3lM5nO7pQ9rS1tU3vW=&quot;,   // 主
+        &quot;aB2cD4eF6gH8iJ0kL2mN4oP6qR8sT0uV2wX4yZ6A8=&quot;,   // 备份
+    ]
+
+    func urlSession(_ s: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -&gt; Void) {
+        guard let trust = challenge.protectionSpace.serverTrust else {
+            completionHandler(.cancelAuthenticationChallenge, nil); return
+        }
+        // 第一关：系统默认链校验（过期/未受信直接拒绝——绝不能为了 pin 跳过链校验）
+        var error: CFError?
+        guard SecTrustEvaluateWithError(trust, &amp;error) else {
+            completionHandler(.cancelAuthenticationChallenge, nil); return
+        }
+        // 第二关：链上任一证书的哈希命中 pin 集即通过
+        let count = SecTrustGetCertificateCount(trust)
+        for i in 0..&lt;count {
+            if let cert = SecTrustGetCertificateAtIndex(trust, i),
+               let der = SecCertificateCopyData(cert) as Data?,
+               Self.pins.contains(Data(SHA256.hash(data: der)).base64EncodedString()) {
+                completionHandler(.useCredential, URLCredential(trust: trust)); return
+            }
+        }
+        completionHandler(.cancelAuthenticationChallenge, nil)
+    }
+}
+let session = URLSession(configuration: .default, delegate: PinnedSessionDelegate(), delegateQueue: nil)
+</code></pre>
+<pre><code class="language-bash"># iOS 侧整证书 pin 的计算命令（DER 的 sha256，Base64）：
+openssl s_client -servername api.example.com -connect api.example.com:443 &lt; /dev/null 2&gt;/dev/null \
+  | openssl x509 -outform DER | openssl dgst -sha256 -binary | base64
+</code></pre>
+<p><strong>TrustKit 集成惯例</strong>（SPKI pin、与 OkHttp 同粒度、支持失败上报；仓库未归档仍可用，iOS 12+）：</p>
+<pre><code class="language-swift">let config = [
+    kTSKSwizzleNetworkDelegates: true,          // 无侵入接管 URLSession 代理
+    kTSKPinnedDomains: [
+        &quot;api.example.com&quot;: [
+            kTSKEnforcePinning: true,           // true=硬失败；灰度期可 false 只上报
+            kTSKIncludeSubdomains: false,
+            kTSKPublicKeyHashes: [              // SPKI sha256 Base64：主 + 备份
+                &quot;9n1kLp8PmSXTZGkq3wVrYbC1hJ0aXz5eF2QsD7uN4M=&quot;,
+                &quot;GR8xUq2mBc4dE6fH8iJ0kL2nO4pQ6rS8tU0vW2xY4=&quot;,
+            ],
+        ],
+    ],
+] as [String: Any]
+TrustKit.initSharedInstance(withConfiguration: config)
+// 惯例：kTSKReportUri 配一个上报端点，pin 校验失败时上报——证书被换/pin 过期的第一现场
+</code></pre>
+<p><strong>失效演练步骤（每季度做一次，写进值班手册）</strong>：
+1. 预发环境把 pin 配成随机值 → 验证客户端全量请求 <code>SSLPeerUnverifiedException</code>（iOS 为挑战被取消），确认"真的锁得住"。
+2. 确认 pin 失败上报 5 分钟内触达值班（TrustKit report / OkHttp EventListener 上报通道）。
+3. 灰度打开远程开关 1%→100% → 流量切到无 pin 兜底 client → 服务恢复，记录 MTTR。
+4. 复盘：备份 pin 若指向备用密钥或中间 CA，本可"自动免疫"这次轮换——把结论写回轮换流程（换证书前先查 pin 是否覆盖新链）。
+5. 每月定时任务拉线上证书重算 pin，与 App 内置值比对，不一致提前告警。</p>
+<pre><code class="language-text">图 5 · TLS 握手 + 证书锁定时序：链校验点与 pin 比对的位置
+
+   客户端 App                          服务端 api.example.com
+       │ ── ClientHello ─────────────────────────────────────► │
+       │ ◄──────────── ServerHello ──────────────────────────── │
+       │ ◄═══ Certificate ［叶证书 → 中间 CA → 根 CA 链］═══     │
+       │                                                       │
+  ┌────▼───────────────────────────────────────────────────┐
+  │ 校验点 A：系统默认链校验（绝不能为了 pin 跳过它）         │
+  │   有效期 / 域名匹配 / 密钥用途 / 能否链回受信根           │
+  │   → 挡住：自签证书、过期证书、域名不符的证书              │
+  ├─────────────────────────────────────────────────────────┤
+  │ 校验点 B：pin 比对（pinning 新增的第二关）                │
+  │   对链上每一层证书算 SPKI（或整证书）的 sha256，           │
+  │   命中内置 pin 集合（主 pin + 备份 pin）任一层即通过       │
+  │   → 挡住：系统信任库被塞 CA、用户安装的抓包 CA、           │
+  │     甚至被入侵 CA 签出的&quot;形式合法&quot;证书                    │
+  └────┬───────────────────────────────────────────────────┘
+       │ ── 密钥协商 / Finished ──────────────────────────────► │
+       │ ◄═══ 应用数据（对称加密通道）══════════════════════════ │
+
+事故注脚：pin 比对发生在握手期——证书轮换没覆盖 pin 集时，连接在
+应用层开始之前就死亡，且没有任何降级提示。备份 pin（指向备用密钥
+或 pin 中间 CA）、pin-set 过期时间、远程开关（从未 pin 的域下发）
+是三条救命索；缺任何一条，轮换事故就是全网锁死。
+</code></pre>
+<p>读图补充：校验点 A 与 B 的顺序不可颠倒——先完整链校验、再比 pin，防止出现"为了让 pin 比对
+简单而放宽系统校验"的实现错误。OkHttp 的 CertificatePinner 与手写 URLSession delegate 都
+遵循这个顺序；自研网关层或跨平台网络库时，这是最容易写反的一处。</p>
+<h3 id="37-networksecurityconfig-完整样例与-ats-例外">3.7 networkSecurityConfig 完整样例与 ATS 例外</h3>
+<pre><code class="language-xml">&lt;!-- res/xml/network_security_config.xml --&gt;
+&lt;network-security-config&gt;
+    &lt;!-- 1) 默认策略：全站禁明文 + 只信系统 CA --&gt;
+    &lt;base-config cleartextTrafficPermitted=&quot;false&quot;&gt;
+        &lt;trust-anchors&gt;
+            &lt;certificates src=&quot;system&quot;/&gt;
+        &lt;/trust-anchors&gt;
+    &lt;/base-config&gt;
+
+    &lt;!-- 2) 仅 debug 构建信任用户安装的 CA（联调抓包用；不影响 release） --&gt;
+    &lt;debug-overrides&gt;
+        &lt;trust-anchors&gt;
+            &lt;certificates src=&quot;user&quot;/&gt;
+        &lt;/trust-anchors&gt;
+    &lt;/debug-overrides&gt;
+
+    &lt;!-- 3) pin-set：主 pin + 备份 pin + 过期时间（过期后放行，防&quot;锁死全网&quot;的最后兜底） --&gt;
+    &lt;domain-config&gt;
+        &lt;domain includeSubdomains=&quot;true&quot;&gt;api.example.com&lt;/domain&gt;
+        &lt;pin-set expiration=&quot;2027-06-01&quot;&gt;
+            &lt;pin digest=&quot;SHA-256&quot;&gt;9n1kLp8PmSXTZGkq3wVrYbC1hJ0aXz5eF2QsD7uN4M=&lt;/pin&gt;
+            &lt;pin digest=&quot;SHA-256&quot;&gt;GR8xUq2mBc4dE6fH8iJ0kL2nO4pQ6rS8tU0vW2xY4=&lt;/pin&gt;
+        &lt;/pin-set&gt;
+    &lt;/domain-config&gt;
+
+    &lt;!-- 4) 明文白名单：仅限确不支持 TLS 的存量设备/局域网域 --&gt;
+    &lt;domain-config cleartextTrafficPermitted=&quot;true&quot;&gt;
+        &lt;domain&gt;ota.local-iot.example.com&lt;/domain&gt;
+    &lt;/domain-config&gt;
+&lt;/network-security-config&gt;
+&lt;!-- AndroidManifest.xml：&lt;application android:networkSecurityConfig=&quot;@xml/network_security_config&quot; ...&gt; --&gt;
+</code></pre>
+<pre><code class="language-xml">&lt;!-- iOS Info.plist：ATS 例外（逐域精确放行，总开关保持关闭） --&gt;
+&lt;key&gt;NSAppTransportSecurity&lt;/key&gt;
+&lt;dict&gt;
+    &lt;key&gt;NSAllowsArbitraryLoads&lt;/key&gt;&lt;false/&gt;
+    &lt;key&gt;NSAllowsLocalNetworking&lt;/key&gt;&lt;true/&gt;          &lt;!-- 本地网络 http（自家局域网设备） --&gt;
+    &lt;key&gt;NSExceptionDomains&lt;/key&gt;
+    &lt;dict&gt;
+        &lt;key&gt;cdn.partner.example.com&lt;/key&gt;
+        &lt;dict&gt;
+            &lt;key&gt;NSExceptionAllowsInsecureHTTPLoads&lt;/key&gt;&lt;true/&gt;  &lt;!-- 允许该域 http --&gt;
+            &lt;key&gt;NSExceptionMinimumTLSVersion&lt;/key&gt;&lt;string&gt;TLSv1.1&lt;/string&gt;
+            &lt;key&gt;NSIncludesSubdomains&lt;/key&gt;&lt;true/&gt;
+            &lt;key&gt;NSTemporaryExceptionRequiresForwardSecrecy&lt;/key&gt;&lt;false/&gt; &lt;!-- 老网关不支持 FS --&gt;
+        &lt;/dict&gt;
+    &lt;/dict&gt;
+&lt;/dict&gt;
+</code></pre>
+<p><strong>何时允许使用</strong>（逐项放行的纪律）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>何时允许</th>
+<th>何时禁止</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>debug-overrides 信任用户 CA</td>
+<td>仅 debug 构建自动生效</td>
+<td>release 抓包需求（一律拒绝，改走预发+系统内证书）</td>
+</tr>
+<tr>
+<td>cleartextTrafficPermitted=true（单域）</td>
+<td>存量硬件/局域网域名，且备案退役时间表</td>
+<td>公网域名、SDK 默认域</td>
+</tr>
+<tr>
+<td>pin-set expiration</td>
+<td>必须设置（锁死兜底）且留备份 pin</td>
+<td>只放一个 pin 且无过期</td>
+</tr>
+<tr>
+<td>NSAllowsArbitraryLoads=true</td>
+<td>等价全站关 ATS，审核需书面理由</td>
+<td>业务 App 一律不用</td>
+</tr>
+<tr>
+<td>NSExceptionMinimumTLSVersion 降级</td>
+<td>已知老网关且限期整改</td>
+<td>长期降级不治理</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-隐私合规中国-app-的生死线-">4. 隐私合规（中国 App 的生死线） 🔐</h2>
+<h3 id="41-法规框架工程必知">4.1 法规框架（工程必知）</h3>
+<ul>
+<li>《个人信息保护法》（PIPL，2021）/《网络安全法》/《数据安全法》+ 工信部通报机制；海外 GDPR/CCPA。</li>
+<li><strong>核心工程义务</strong>：最小必要收集、明示同意（单独同意场景：个性化推荐/敏感个人信息）、可撤回（账号注销）、可携带、儿童信息特殊处理。</li>
+</ul>
+<pre><code class="language-text">图 6 · 隐私数据流四环节合规检查点（采集 → 传输 → 存储 → 共享）
+
++===============================================================+
+| ① 采集（Collect）                                              |
+|   检查点：最小必要？政策逐项列明？同意门控（启动编排两拍）？    |
+|   敏感个人信息 / 个性化推荐 / SDK 清单是否单独同意             |
+|   高危信号：启动即采集、申请与功能无关权限、静默读剪贴板        |
++----------------------+----------------------------------------+
+| ② 传输（Transit）                                              |
+|   检查点：全程 TLS + 禁明文；实际传输清单与政策申报一致；       |
+|   字段级脱敏（手机号 / 身份证 / 坐标）；数据出境单独评估        |
++----------------------+----------------------------------------+
+| ③ 存储（Store）                                                |
+|   检查点：敏感数据加密 + 密钥分离（Keystore / Keychain）；      |
+|   日志脱敏（token / 坐标永不落盘）；保留期限与注销删除策略      |
++----------------------+----------------------------------------+
+| ④ 共享（Share）                                                |
+|   检查点：第三方 SDK 清单与&quot;委托处理 vs 独立共享&quot;定性；         |
+|   共享需单独告知；广告 ID 用途与商店表单一致；                  |
+|   注销后可级联删除所有下游副本                                  |
++===============================================================+
+
+读图法：一次通报 / 整改几乎总能定位到某个环节的某个检查点缺失。
+把四个环节的检查点做成 CI 规则（权限扫描、SDK 清单比对、日志
+脱敏审查、商店表单核对），合规就从&quot;人肉 remember&quot;变成&quot;机器
+remember&quot;——这与 4.5 的兜底自动化是同一件事的两个视角。
+</code></pre>
+<p>读图补充：做 Lab 17.2 / 17.3 时把这张图当验收清单——四环节各挑一个检查点落成可观测指标
+（同意前采集次数 = 0、明文请求计数 = 0、日志脱敏抽查通过、SDK 清单与政策 diff 为空），
+用指标验收比"人工看一遍"强一个量级，也是把合规做成功能的具体形态。</p>
+<h3 id="延伸讲解合规是产品功能不是负担">延伸讲解｜合规是产品功能，不是负担</h3>
+<p>把隐私合规当"上架前填的表"是大多数事故的起点。工程视角下，合规是一组贯穿数据生命周期的功能需求：同意门控是启动编排功能，撤回与注销是数据删除功能，最小化采集是字段裁剪功能，商店表单是配置生成的产物——它们和登录、支付一样有状态机、有边界条件、有测试用例，出了 bug 一样要修，只不过修不好时罚的不是崩溃率而是通报下架。</p>
+<p>当功能做还有第二个好处：它可以被自动化。人工维护"政策写了什么 vs 代码采集了什么"的一致性必错——SDK 升级悄悄多带一个权限、新同事图省事读了次剪贴板，都是必然事件。把一致性交给 CI（manifest 权限扫描、SDK 清单比对、隐私注解生成表单草稿），人只做规则制定与例外审批，才守得住。反过来说，一个把同意态、SDK 初始化编排、数据删除路径都做成显式模块的团队，应对政策变化的成本是"改配置"，没做的团队是"全链路翻代码"。</p>
+<p>趋势也在奖励这种工程观：iOS 隐私清单要求 SDK 结构化声明 API 使用理由，Android Data safety 表单与权限声明做强制关联校验——两端的共同方向是"隐私声明的机器可读、可交叉验证"。提前把采集行为收敛进显式清单的团队，填表只是导出；反之每次商店新政都是一次全公司加班。合规做到位的产品体验也更好：权限要得少、弹窗少、剪贴板不被偷读，用户感知到的"干净"本身就是留存资产。</p>
+<p>最后一个现实提醒：合规功能的"完成定义"要包含证据链——同意记录（何时、何政策版本、何入口触发）、删除请求的处理留痕、
+SDK 清单的变更历史。通报申诉与诉讼场景里，能拿出证据的合规才是合规；只有代码没有记录，等于把辩护权预先交了出去。
+这也是"合规是产品功能"的最后一层含义：功能不只是"做了"，还要"可证明做过"。</p>
+<h3 id="42-双平台系统级的隐私工程演进近年最重要的趋势线">4.2 双平台系统级的隐私工程演进（近年最重要的趋势线）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>权限最小化</td>
+<td>运行时权限→一次性权限（10+）→Photo Picker（给数据不给权限）</td>
+<td>照片选择器 PHPicker、模糊定位、麦克风/相机指示器</td>
+</tr>
+<tr>
+<td>数据披露</td>
+<td>Data safety 表单（Play 强制）</td>
+<td><strong>隐私清单 Privacy Manifest / 隐私 nutrition label</strong>（第三方 SDK 的 API 使用原因声明 Required Reason API）</td>
+</tr>
+<tr>
+<td>追踪限制</td>
+<td>Advertising ID 可重置/删除</td>
+<td><strong>ATT（App Tracking Transparency）</strong>：跨 App 追踪需弹窗授权（IDFA 归零时代）</td>
+</tr>
+<tr>
+<td>剪贴板/传感器</td>
+<td>剪贴板读取提示（12+）</td>
+<td>粘贴板横幅、陀螺仪等传感器访问无感知面收紧</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>工程落点（P2 必做）</strong>：隐私政策同意门控（不同意不初始化采集 SDK——"启动即采集"是通报重灾区）；SDK 清单与最小化（合并功能重复的采集类 SDK）；合规检测自动化（CI 扫描 manifest 权限与 SDK 声明比对）。</p>
+<h3 id="43-隐私政策门控同意前不初始化任何采集-sdk初始化编排代码模式">4.3 隐私政策门控：同意前不初始化任何采集 SDK（初始化编排代码模式）</h3>
+<p>【基础】"启动即采集"是工信部通报重灾区。正确姿势是把 SDK 初始化拆成两拍：<strong>首启只读本地同意态 → 同意后才初始化采集类 SDK</strong>。</p>
+<pre><code class="language-kotlin">// ---------- 同意态存储（本身不联网、不上传） ----------
+object ConsentStore {
+    private const val FILE = &quot;consent.json&quot;
+    data class Consent(
+        val agreed: Boolean = false,
+        val policyVersion: Int = 0,      // 政策版本号：政策更新需重新弹窗
+        val personalizedAds: Boolean = false,
+        val push: Boolean = false,       // 推送等单独同意项
+        val ts: Long = 0
+    )
+    fun read(ctx: Context): Consent = runCatching {
+        JSONObject(File(ctx.filesDir, FILE).readText()).let {
+            Consent(it.getBoolean(&quot;agreed&quot;), it.optInt(&quot;v&quot;),
+                it.optBoolean(&quot;ads&quot;), it.optBoolean(&quot;push&quot;), it.optLong(&quot;ts&quot;))
+        }
+    }.getOrDefault(Consent())
+
+    fun save(ctx: Context, c: Consent) {
+        File(ctx.filesDir, FILE).writeText(
+            JSONObject().put(&quot;agreed&quot;, c.agreed).put(&quot;v&quot;, c.policyVersion)
+                .put(&quot;ads&quot;, c.personalizedAds).put(&quot;push&quot;, c.push).put(&quot;ts&quot;, c.ts).toString()
+        )
+    }
+}
+
+// ---------- Application：第一拍 ----------
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        val consent = ConsentStore.read(this)
+        if (consent.agreed) initCollectors(consent)     // 只有同意后才进这里
+        // 未同意期：崩溃收集等只能走&quot;不涉个人信息的自建最小通道&quot;，且在政策中声明
+    }
+
+    private fun initCollectors(consent: ConsentStore.Consent) {
+        AnalyticsSDK.init(this, personalized = consent.personalizedAds)
+        PushSDK.init(this, channel = if (consent.push) &quot;agreed&quot; else &quot;off&quot;)
+    }
+}
+
+// ---------- 政策页&quot;同意&quot;按钮回调：第二拍（补齐初始化，无需重启） ----------
+fun onUserAgreed(activity: Activity, policyVersion: Int) {
+    val c = ConsentStore.Consent(
+        agreed = true, policyVersion = policyVersion,
+        personalizedAds = adsCheckbox.isChecked, push = pushCheckbox.isChecked,
+        ts = System.currentTimeMillis()
+    )
+    ConsentStore.save(activity, c)
+    SdkBootstrap.initAll(activity)     // 补齐全部采集 SDK 初始化；进程重启后走 onCreate 正常路径
+}
+</code></pre>
+<p>编排三要点：①同意态带<strong>政策版本</strong>，政策内容更新要重新征求；②撤回入口（设置页）调用 <code>delete(ctx 对应数据)</code> + 停用 SDK（<code>AnalyticsSDK.disable()</code>），不只是"不再上报"；③把"哪些 SDK 在什么条件下初始化"做成<strong>启动编排清单</strong>（代码评审时对着隐私政策逐条勾）。</p>
+<h3 id="44-ios-privacy-manifest-样例与商店表单填写要点">4.4 iOS Privacy Manifest 样例与商店表单填写要点</h3>
+<p><strong>PrivacyInfo.xcprivacy 完整样例</strong>（2024-05-01 起 App Store 强制：使用 Required Reason API 的 App/SDK 必须声明；Xcode 15+ 会合并 App 与各 SDK 的清单）：</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+    &lt;!-- 是否跨 App 追踪（配合 ATT） --&gt;
+    &lt;key&gt;NSPrivacyTracking&lt;/key&gt;&lt;false/&gt;
+    &lt;!-- 追踪发生时才需要列追踪域；非追踪留空 --&gt;
+    &lt;key&gt;NSPrivacyTrackingDomains&lt;/key&gt;&lt;array/&gt;
+    &lt;!-- 收集的数据类型（App 隐私标签的结构化版） --&gt;
+    &lt;key&gt;NSPrivacyCollectedDataTypes&lt;/key&gt;
+    &lt;array&gt;
+        &lt;dict&gt;
+            &lt;key&gt;NSPrivacyCollectedDataType&lt;/key&gt;&lt;string&gt;NSPrivacyCollectedDataTypeUserID&lt;/string&gt;
+            &lt;key&gt;NSPrivacyCollectedDataTypeLinked&lt;/key&gt;&lt;true/&gt;          &lt;!-- 是否关联到身份 --&gt;
+            &lt;key&gt;NSPrivacyCollectedDataTypeTracking&lt;/key&gt;&lt;false/&gt;       &lt;!-- 是否用于追踪 --&gt;
+            &lt;key&gt;NSPrivacyCollectedDataTypePurposes&lt;/key&gt;
+            &lt;array&gt;&lt;string&gt;NSPrivacyCollectedDataTypePurposeAppFunctionality&lt;/string&gt;&lt;/array&gt;
+        &lt;/dict&gt;
+    &lt;/array&gt;
+    &lt;!-- Required Reason API 声明：类别 + 原因代码 --&gt;
+    &lt;key&gt;NSPrivacyAccessedAPITypes&lt;/key&gt;
+    &lt;array&gt;
+        &lt;dict&gt;
+            &lt;key&gt;NSPrivacyAccessedAPIType&lt;/key&gt;
+            &lt;string&gt;NSPrivacyAccessedAPICategoryUserDefaults&lt;/string&gt;
+            &lt;key&gt;NSPrivacyAccessedAPITypeReasons&lt;/key&gt;
+            &lt;array&gt;&lt;string&gt;CA92.1&lt;/string&gt;&lt;/array&gt;   &lt;!-- 访问自家 App 写入的数据 --&gt;
+        &lt;/dict&gt;
+        &lt;dict&gt;
+            &lt;key&gt;NSPrivacyAccessedAPIType&lt;/key&gt;
+            &lt;string&gt;NSPrivacyAccessedAPICategoryFileTimestamp&lt;/string&gt;
+            &lt;key&gt;NSPrivacyAccessedAPITypeReasons&lt;/key&gt;
+            &lt;array&gt;&lt;string&gt;C617.1&lt;/string&gt;&lt;/array&gt;   &lt;!-- 用户明确请求的文件操作内的时间戳 --&gt;
+        &lt;/dict&gt;
+    &lt;/array&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+</code></pre>
+<p>要点：①原因代码<strong>按类别选对</strong>（UserDefaults 自有数据=CA92.1、App Group 数据=1C8F.1、SDK 场景另有 C56D/AC6B 系列；其余类别的合法代码以 Apple 开发者文档《Privacy manifest files》为唯一权威，勿凭记忆编）；②SDK 的清单打进 SDK bundle，Xcode 构建时自动合并，缺声明会收到构建/上传告警邮件；③别过度声明（声明的会直接体现在隐私标签上）。</p>
+<p><strong>Android Data safety 表单填写要点</strong>：①"收集"与"分享"的定义先吃透（传输给独立第三方=分享；委托处理/服务商不算，但要在政策里写清）；②数据与用途一一对应，宁可少填也不要"全勾"（表单与实际行为不符=下架风险）；③第三方 SDK 的收集项<strong>并入 App 表单</strong>（所以 4.3 的 SDK 清单治理是它的前置）；④声明了 AD_ID 权限的包要在表单中体现广告 ID 的收集与用途（Play 已强制关联校验）。</p>
+<h3 id="45-剪贴板传感器本地能力最小化清单">4.5 剪贴板/传感器/本地能力最小化清单</h3>
+<ul>
+<li>剪贴板读取：Android 12+ 系统对读取弹提示（用户可见），iOS 16+ 粘贴横幅——<strong>只在用户主动触发"粘贴"手势时读</strong>；检测"剪贴板里有没有文本"用存在性 API（iOS <code>UIPasteboard.general.hasStrings</code>）代替直接读取。</li>
+<li>传感器：不申请就不用（Android 高版本对后台传感器有系统限制，iOS 后台基本不可用）；计步/摇一摇等前台能力在政策里按"设备信息"评估必要性。</li>
+<li>本地网络：iOS 的本地网络权限弹窗（NSLocalNetworkUsageDescription）只在真的发现/控制局域网设备时申请；App Tracking Transparency 弹窗只在真做跨 App 追踪时弹（弹了不用的"顺手申请"是审核与通报双重雷区）。</li>
+<li>Android 权限侧：<code>QUERY_ALL_PACKAGES</code>（读已装应用列表）仅在核心功能必需时申请且 Play 需视频说明；照片选择用 Photo Picker/PHPicker 替代宽相册权限；定位优先"仅这次"引导。</li>
+<li>兜底自动化：CI 扫描 manifest/权限声明与 SDK 清单比对，多出的权限直接挂构建失败（把合规从"人肉 remember"变成"机器 remember"）。</li>
+</ul>
+<h2 id="5-攻防实操认知防御视角的红队一日-">5. 攻防实操认知（防御视角的"红队一日"） ⚔️</h2>
+<p>在<strong>自有测试 App</strong> 上体验攻击链（合规！只用自己写的 demo）：
+1. <code>jadx</code> 打开自己的 release 包 → 找到硬编码 key（自己埋的）。
+2. Frida attach：hook 一个校验函数让它恒真（体验"客户端校验可被绕"）。
+3. Charles/mitmproxy 抓自家 App 的 https（自签 CA 装入测试设备）→ 观察加 pinning 前后差异。
+4. <code>objection</code> 一键绕越狱检测/SSL pinning（感受"现成工具箱"的存在 → 理解为什么"检测要服务端联动"）。</p>
+<h2 id="补充服务端联动风控请求签名防重放设备指纹边界-">补充·服务端联动风控（请求签名、防重放、设备指纹边界） 🛡️</h2>
+<p>【进阶】客户端所有校验都可被绕过，但"协议+服务端"的对抗成本高一个数量级。请求签名是标配动作：</p>
+<pre><code class="language-kotlin">object RequestSigner {
+    /**
+     * 会话级 HMAC 密钥：登录后服务端随 token 下发（token 失效即失效），不落明文盘
+     * （持久化用 3.4 的 AesGcmVault 加密）。排序规则与服务端约定一致。
+     */
+    fun sign(params: Map&lt;String, String&gt;, secret: ByteArray): Map&lt;String, String&gt; {
+        val ts = System.currentTimeMillis() / 1000
+        val nonce = UUID.randomUUID().toString().replace(&quot;-&quot;, &quot;&quot;)
+        // 1) 参数按 key 字典序拼接成规范化串（服务端按同规则重算）
+        val canonical = params.toSortedMap().entries.joinToString(&quot;&amp;&quot;) { &quot;${it.key}=${it.value}&quot; }
+        val payload = &quot;$canonical&amp;ts=$ts&amp;nonce=$nonce&quot;
+        // 2) HMAC-SHA256（放在 OkHttp Interceptor 里对每个请求统一处理）
+        val mac = javax.crypto.Mac.getInstance(&quot;HmacSHA256&quot;)
+        mac.init(javax.crypto.spec.SecretKeySpec(secret, &quot;HmacSHA256&quot;))
+        val sign = android.util.Base64.encodeToString(
+            mac.doFinal(payload.toByteArray()), android.util.Base64.NO_WRAP
+        )
+        return mapOf(&quot;ts&quot; to ts.toString(), &quot;nonce&quot; to nonce, &quot;sign&quot; to sign)
+    }
+}
+</code></pre>
+<p><strong>服务端校验三步（防重放的完整闭环）</strong>：①按同规则重算 HMAC 比对（防篡改）；②<code>|now - ts| &gt; 300s</code> 拒绝（防重放窗口）；③<code>nonce</code> 写 Redis <code>SETNX</code> + 300s TTL，已存在即拒绝（窗口内重放也挡住）。三者缺一：只签名不查 nonce，抓到的请求在 5 分钟内可无限重放。</p>
+<p><strong>设备指纹采集的合规边界</strong>（PIPL 语境）：①IMEI/MAC/传感器序列号等<strong>设备标识符属个人信息</strong>，需在隐私政策列明、经同意后采集（Android 10+ 系统 API 已收紧，各厂商 OAID 也要走声明）；②"最小必要"不是口号：先用不可重置标识（少收集）能否满足风控，再考虑稳定标识；③指纹数据只用于风控/安全用途并单独存储，禁止混入用户画像倒卖式共享；④采集频率与上报量控制（每次请求全量上报 50 个字段的"指纹"既不合规也浪费）。</p>
+<h2 id="补充攻防对照全景表攻击手法-客户端缓解-服务端兜底-">补充·攻防对照全景表（攻击手法 → 客户端缓解 → 服务端兜底） ⚔️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>攻击手法</th>
+<th>典型场景</th>
+<th>客户端缓解（提高成本）</th>
+<th>服务端兜底（真防线）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>抓包（自装 CA + Charles/mitmproxy）</td>
+<td>协议分析、参数篡改</td>
+<td>pinning + 禁明文 + debug 包才信用户 CA</td>
+<td>敏感字段应用层再加密 + 请求签名校验</td>
+</tr>
+<tr>
+<td>2</td>
+<td>重打包（反编译→改逻辑→重签名分发）</td>
+<td>破解会员/去广告/植入恶意代码</td>
+<td>签名校验（多 dex 分散）+ 加固</td>
+<td>下发前校验包签名摘要；异常签名设备封号+法务</td>
+</tr>
+<tr>
+<td>3</td>
+<td>运行时 hook（Frida/Objection 绕校验）</td>
+<td>改价格、绕风控函数</td>
+<td>2.3 检测上报 + 关键逻辑下沉 native</td>
+<td>价格/风控决策<strong>只在服务端</strong>算，客户端只展示</td>
+</tr>
+<tr>
+<td>4</td>
+<td>模拟器/群控农场</td>
+<td>薅羊毛、刷量</td>
+<td>传感器熵/电池/性能特征检测上报</td>
+<td>设备指纹聚类 + 行为频控 + 人机验证升级</td>
+</tr>
+<tr>
+<td>5</td>
+<td>内存 dump（脱壳、内存抠密钥）</td>
+<td>拖 Keystore 外的明文密钥</td>
+<td>密钥只存 Keystore/SE，用后即擦、不常驻</td>
+<td>密钥短时效化（token/临时凭证），泄漏可吊销</td>
+</tr>
+<tr>
+<td>6</td>
+<td>协议逆向 + 脚本仿冒</td>
+<td>爬接口、批量下单</td>
+<td>协议混淆、编码下沉 native</td>
+<td>请求签名 + nonce 防重放 + 行为画像（打码/限流）</td>
+</tr>
+<tr>
+<td>7</td>
+<td>短信嗅探 + 社工（钓鱼/补卡）</td>
+<td>盗号、支付欺诈</td>
+<td>不把短信验证码当唯一因子；敏感操作 App 内二次确认</td>
+<td>异地/新设备登录挑战、交易风控规则、异地告警</td>
+</tr>
+<tr>
+<td>8</td>
+<td>备份提取（adb backup / iTunes 不加密备份）</td>
+<td>换机/取证场景拖库</td>
+<td><code>allowBackup=false</code> 或 backup rules 白名单；iOS 引导用户开加密备份</td>
+<td>登录态短时效 + refresh 轮换（拖走的 token 快过期）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>恶意 App 同设备读取</td>
+<td>剪贴板/公开目录嗅探</td>
+<td>剪贴板最小化（4.5）；敏感数据不落外部存储</td>
+<td>一次性链接/验证码（读到了也过期）</td>
+</tr>
+</tbody>
+</table></div>
+<p>【系统层】读表方法：每一行"客户端缓解"都只是把攻击者从"用现成工具"逼到"定制逆向"；真正让攻击不划算的永远是右列。安全评审时先问"这行的服务端兜底在哪"，答不上来就是设计缺口。</p>
+<h2 id="补充高频考点问答面试口语体-">补充·高频考点问答（面试口语体） ❓</h2>
+<p><strong>Q1｜【基础】"签名是不是就是把包加密了？别人是不是看不到内容？"</strong>
+不是，这是最优先要纠正的误解。签名提供的是完整性加身份：对内容做哈希、用私钥对哈希签名，接收方用公钥验签，任何一比特被改哈希就对不上；
+同时只有私钥持有者能产生合法签名，所以它还证明"这个包是谁出的"。但从头到尾没有发生任何加密——APK / ipa 的内容对所有人都是明文，
+jadx 一开，代码、字符串、资源全在里面。一句话总结：签名防"改"不防"看"；防"看"靠混淆加固，而且也只是提高阅读成本，不是保密。</p>
+<p><strong>Q2｜【进阶】讲讲 v2、v3 签名方案的演进动机，v3 的密钥轮换是怎么做的？</strong>
+v1 是 JAR 签名，签的是 ZIP 里的一个个文件条目，ZIP 结构本身是盲区，校验也慢。v2 在 Android 7.0 引入，把整个 APK 文件分段哈希、
+写进 ZIP 中央目录之前的 APK Signing Block，动机就是补完整性的盲区——全文件覆盖、校验更快。v3 在 9.0 引入，动机是密钥轮换：
+私钥用久了可能泄漏或想换托管，但 Android 靠"证书一致"识别更新，换钥匙等于换身份。v3 在签名块里加了 proof-of-rotation 谱系结构，
+一条"旧证书签名认可新证书"的链，安装器沿链回溯验证，新钥匙就能以同一身份发更新。Android 13 的 v3.1 又给谱系条目加了 targetSdk
+属性，解决多 target APK 下轮换谱系与按 SDK 分包签名冲突的问题。加分点：轮换是一次性、要提前规划的动作，日常更新仍靠同一把钥匙。</p>
+<p><strong>Q3｜【进阶】R8 混淆之后，代码算安全吗？</strong>
+不算。混淆的定位是提高阅读成本，不是加密。R8 做的是改名、去无用代码、做优化，方法逻辑的控制流还是原样，有经验的逆向者重命名一遍
+就能继续读。它的真实价值是抬高自动化成本：灰产脚本靠特征字符串和固定类名批量扫包，混淆后特征消失，批量脚本失效，必须上人工。
+所以工程结论是：混淆是必开的地板，但密钥、风控规则、价格逻辑这些真正的秘密从来不能指望混淆保护——要么下沉服务端，要么放
+native 再叠加固，每一层都只是加价，没有一层是墙。</p>
+<p><strong>Q4｜【进阶】为什么加固的 App 启动更慢？分代讲一下。</strong>
+因为加固的成本全落在启动路径上。原理是 DEX 加密存放，壳 Application 在 attachBaseContext 里先解密再加载。一代壳解密后落盘再加载，
+多一次完整 IO 和优化；二代用 InMemoryDexClassLoader 内存加载，省了落盘但解密的 CPU 和合成时的内存峰值还在；三代 VMP / 指令抽取把
+方法体抽空 native 化，运行时还要额外解释执行，是持续性的性能税。所以启动变慢不是实现瑕疵，是"解密 + 二次加载 + 校验"的固有成本，
+选型时是拿启动时长换保护强度的显式交易，而且低端机上的差值最大，要用分机型数据说话。</p>
+<p><strong>Q5｜【进阶】Keystore / Keychain 的"密钥不出硬件"到底怎么做到的？签名在哪完成？</strong>
+关键在生成和使用都不经过你的进程。发起生成请求后，随机数与私钥的生成、落盘都在 TEE / StrongBox（Android）或 Secure Enclave（iOS）
+里完成，App 通过 KeyStore / SecItem 拿到的只是绑定到自己 UID 的句柄。签名时也不是把私钥取出来算——私钥根本不出芯片——而是把待签
+数据的哈希送进安全硬件，运算在硬件内完成，只返回签名结果。可以自己验证：Android 侧 privateKey.getEncoded() 返回 null。两个推论：
+dump 内存拿不到私钥本体，泄漏半径从"永久失守"缩到"进程存活期内"；但 hook 你的进程仍能"驱使"密钥签任意数据，所以高敏操作要配
+服务端挑战应答，不能以为密钥在硬件里就一劳永逸。</p>
+<p><strong>Q6｜【进阶】证书锁定的收益很清楚，风险在哪？怎么防"锁死全网"？</strong>
+收益是对抗两类中间人：用户或攻击者往系统信任库塞 CA，以及被入侵的 CA 给攻击者签出"形式合法"的证书——pin 之后这两条路都断了。
+风险是单边的：pin 写死在客户端，服务端证书一换（轮换、换 CA、事故迁移）而新证书不在 pin 集里，全网用户握手失败，且失败发生在
+连接层没有任何降级提示，用户只能卸载重装。现实里 pinning 自己引起的事故比它挡下的攻击多。防锁死三件套：备份 pin（指向备用密钥
+或直接 pin 中间 CA 公钥，换叶证书不用发版）、pin-set 过期时间做最后兜底、远程开关从另一个未 pin 的域下发。再配每季度失效演练，
+把 MTTR 变成已知数字而不是赌运气。</p>
+<p><strong>Q7｜【进阶】Root / 越狱检测为什么永远在追赶？那检测的意义是什么？</strong>
+本质是军备竞赛的不对称：检测靠特征——su 路径、Magisk 文件、frida 端口、线程名、dylib 列表——而绕过方控制着运行环境，可以改特征
+本身：Magisk 有 DenyList 按进程隐藏挂载，frida 改个端口改个线程名就能过，越狱工具箱有按进程屏蔽注入的开关。你发一个特征，对方
+下个版本就针对性抹掉，单点检测的半衰期以周计。检测的意义有两个：把不会定制的脚本小子过滤掉；把信号加密低频上报给服务端，与请求
+频率、行为序列联合画像——攻击者骗得过客户端单点，很难长期伪装行为。所以正确用法是"检测即信号，决策在云端"，意义在提高成本与
+积累画像，不在"挡住"。</p>
+<p><strong>Q8｜【基础】隐私合规的三大工程义务是什么？"启动即采集"为什么是重灾区？</strong>
+三大义务按 PIPL 的工程翻译：一是最小必要，收的字段要与功能直接相关；二是明示同意，政策讲清收什么干什么，敏感信息和个性化推荐
+这类场景还要单独同意；三是可撤回，注销账号、撤回同意后要有路径把数据处理状态对齐。启动即采集的问题在于：采集类 SDK 在
+Application 里一初始化就上报设备标识，而这发生在用户点同意之前——监管认定"未经同意收集"，与政策写得漂不漂亮无关。整改姿势是把
+初始化拆两拍：首启只读本地同意态，同意后才初始化采集类 SDK；同意态要带政策版本号，政策更新要重新征求。</p>
+<p><strong>Q9｜【进阶】怎么看 ATT 和隐私清单这条趋势线？</strong>
+方向是"标识符治理 + SDK 透明化"。ATT 把跨 App 追踪从默认开变成默认关，IDFA 大面积归零，广告归因被逼向 SKAdNetwork 这类聚合级
+方案；隐私清单再把治理推进到组件市场：用了哪些 Required Reason API、收了哪些数据、有没有追踪域，SDK 必须结构化声明，Xcode 自动
+合并，与商店表单对不上就卡你。对工程团队的含义是：第三方 SDK 从"黑盒依赖"变成"合规责任的传导链"——引入前先看它的清单，因为
+出事时是你的表单在为它的采集背书。Android 侧 Data safety 表单加 AD_ID 权限强制关联校验是同一逻辑。终局大概率是隐私声明机器可读、
+CI 可校验，人工填表的时代在结束。</p>
+<p><strong>Q10｜【基础】客户端安全的定位边界到底在哪？为什么总说"服务端兜底"？</strong>
+边界来自一个物理事实：代码运行在用户控制的设备上，内存可读、指令可改、系统可换，任何客户端校验逻辑本身就在攻击者的显微镜下。
+所以客户端安全的定位是"提高攻击成本 + 缩短响应时间"，不是"阻止"。真正的防线在服务端：价格和风控决策只在服务端算，客户端只展示；
+异常签名设备服务端封号；token 短时效、可吊销。评审一个安全设计就问一句："这个校验被绕过之后，还有什么挡着？"如果答案是"没有"，
+那就是把命门放在了客户端，是设计缺口。</p>
+<p><strong>Q11｜【进阶】"检测到 root / 越狱就闪退"为什么是反模式？</strong>
+三个理由。第一，闪退是精确的爆破靶点：攻击者反复跑包，哪次闪退就知道哪个检测命中，二分定位到特征然后抹掉，等于免费告诉他改哪。
+第二，误伤真实用户：开发机、需要 root 的正常技术人群、特征重叠的厂商 ROM 都会命中，把正常用户挡在门外还落个"App 老闪退"的口碑。
+第三，浪费信号价值：正确姿势是命中后照常运行，把信号加密、低频、混在常规遥测里上报，服务端聚合后分级处置。闪退的本质是把"风控
+信号"错用成"访问控制"，层级用错了。</p>
+<p><strong>Q12｜【进阶】请求签名防重放的三件套，缺一个会怎么被攻击？</strong>
+三件套是签名、时间戳、nonce。只签名不查时间戳和 nonce：攻击者原样重放整个请求，签名当然合法，服务端照办，下单、投票、领券全部
+可重放。签名加时间戳没 nonce：在容忍窗口（比如 5 分钟）内仍可无限次重放同一请求。都有但窗口太大：重放窗口线性放大。完整闭环是：
+服务端按同规则重算 HMAC 比对防篡改；时间偏差超窗拒绝，压缩重放窗口；nonce 写 Redis SETNX 加 TTL，保证窗口内一次性。另外密钥要
+会话级——登录后服务端随 token 下发；静态内置的签名密钥反编译即得，等于没有。</p>
+<p><strong>Q13｜【基础】allowBackup 和 debuggable 这两个老配置，风险到底是什么？</strong>
+allowBackup 为 true 时（老项目默认值），adb backup 可以把 App 私有目录整体拖出来，token、数据库、缓存里的敏感内容一锅端，等于
+给取证和偷数据开了官方通道；正确做法是关掉或用 backup rules 精细化白名单。debuggable 为 true 的包更危险：可调试意味着任何人都
+能 attach 调试器、读内存、hook 逻辑，安全措施形同虚设，部分加固和支付 SDK 会直接拒绝运行。这两个都属于"一行配置的事故敞口"，
+应该在 CI 里直接挂构建失败，而不是靠 code review 记忆。</p>
+<p><strong>Q14｜【基础】密钥"硬编码 + 混淆 + 加固 + 藏 native"，层层防护为什么还是救不了？</strong>
+因为这四层的度量单位都是"阅读成本"，不是"保密性"。混淆后字符串常量还在，搜特征就能定位；加固可被脱壳，FRIDA-DEXDump 一类工具
+专门干这个；native so 在 IDA / Ghidra 面前只是门槛更高；而且密钥总要进内存才能参与运算，dump 一次就到手。可靠的路只有两条：
+能不下发的就不下发——秘密放服务端，客户端用 token / 临时凭证；必须端侧持有的（签名密钥），生成在 Keystore / Secure Enclave，
+私钥永不出硬件。硬编码的正确用途只有一个：放"公开也无害"的标识，比如第三方 SDK 的 appKey 类配置。</p>
+<p><strong>Q15｜【开放】让你给团队定《移动端安全检查单》，前五条给什么？</strong>
+我按"事故概率乘修复成本"排序。第一条密钥管理：全仓扫描硬编码密钥，秘密一律服务端签发或入 Keystore。第二条日志脱敏：token、
+手机号、身份证、坐标永不落日志，上线前用流量回放抽查。第三条组件暴露面：exported 逐个审视，debuggable / allowBackup 关死并挂
+CI。第四条传输：全站禁明文，核心域 pinning 且必配备份 pin 和远程开关。第五条备份与导出面：备份规则、文件共享开关、剪贴板最小化。
+再加一条软性的：安全需求进需求评审，别等出事再补。核心原则是每条都配自动化检查，让检查单自我执行，而不是躺在文档里发霉。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<p><strong>误解 1｜签名就是加密，签过名的包别人看不到内容。</strong>
+澄清：签名只提供完整性与身份，不做任何加密。APK / ipa 的代码与资源对所有人是明文可读的；混淆和加固也只是提高阅读成本。把"签名"
+当"加密"会直接导致"密钥藏在客户端、以为签名能保住"这类设计错误。</p>
+<p><strong>误解 2｜上了加固 / 混淆，代码就安全了。</strong>
+澄清：加固可被脱壳（FRIDA-DEXDump 是标准动作），混淆只是改名。它们的定位是过滤批量脚本、抬高人工逆向成本，不是保密边界；
+真正的秘密仍然只能放服务端或安全硬件。</p>
+<p><strong>误解 3｜密钥放进 Keystore / Keychain 就高枕无忧。</strong>
+澄清：硬件保的是"密钥材料拿不走"，不保"密钥不被驱使"。进程被 hook 后攻击者仍能驱动密钥对任意数据签名 / 解密；高敏操作必须配
+服务端挑战应答，且要处理密钥随系统升级或锁屏凭据变更而失效的恢复路径。
+另外坑一是系统行为而非故障：密钥失效说明硬件在忠实执行策略——"重生成 + 重加密"要当正式需求实现并测试。</p>
+<p><strong>误解 4｜用了 HTTPS 就不需要 pinning。</strong>
+澄清：HTTPS 信任的是"系统信任库里的所有 CA"。用户手动装入的抓包 CA、被入侵的 CA 给攻击者签发的证书，在标准校验下都是合法的。
+pinning 把信任收窄到你 pin 的那几个公钥，才挡得住这两类；代价是必须做好轮换预案。</p>
+<p><strong>误解 5｜pin 的域名越多、越严就越安全。</strong>
+澄清：pin 是单边风险——收益是挡中间人，风险是证书轮换失误导致全网不可用，而且历史上 pinning 自身引发的事故更多。正确姿势是只
+pin 核心域、必配备份 pin 与过期时间、远程开关走独立域，并定期演练失效路径。
+灰度期还可先用"只上报不拦截"的软模式（如 TrustKit 的 enforcePinning=false）量真实命中，再收紧为硬拦截。</p>
+<p><strong>误解 6｜检测到风险环境立即闪退是最强的防御。</strong>
+澄清：闪退给攻击者一个精确的爆破靶点（定位到哪行检测命中），还误伤 root 的正常用户。正确用法是把检测结论作为加密低频的风控信号
+上报，由服务端聚合决策。
+如果端上一定要有拦截（如支付前强校验），用多信号加权加随机延迟，别给攻击者一个稳定的爆破信号源。</p>
+<p><strong>误解 7｜root / 越狱检测能挡住灰产和外挂。</strong>
+澄清：检测与绕过是军备竞赛，Magisk DenyList、改名安装、定制 frida 都能针对性绕过单点检测。检测的价值在"提高定制成本 + 供给服务端
+画像"，在"缩短响应时间"，不在"挡住"这个动作本身。</p>
+<p><strong>误解 8｜隐私合规是法务和运营的事，开发只管上架前填表。</strong>
+澄清：同意门控、撤回删除、SDK 编排、最小化采集全是代码里的功能模块，有状态机和边界条件；表单只是这些行为的申报。行为与申报不符
+本身就是下架风险，合规的落点在启动编排与 CI 自动化，不在文档。
+开发者侧最有效的检查点是启动编排清单："哪些 SDK 在什么条件下初始化"，代码评审时对着隐私政策逐条勾。</p>
+<p><strong>误解 9｜用户点了同意，就能随便收集。</strong>
+澄清：同意解决的是"知情授权"，最小必要是独立义务——收了但功能用不到的字段，同意了也违规。敏感个人信息、个性化推荐、向第三方
+提供还要"单独同意"，不能用一揽子勾选覆盖。
+儿童信息是叠加义务：年龄判定、监护人同意、更严的最小化，缺一环就是独立违规项，不因已获普通同意而豁免。</p>
+<p><strong>误解 10｜崩溃日志和埋点不算个人信息。</strong>
+澄清：设备标识、IP、崩溃时的页面路径都可能关联到个人，属于个人信息；SDK 在用户同意前就上报崩溃同样构成"未经同意收集"。未同意期
+的崩溃收集只能走"不涉个人信息且政策已声明"的最小自建通道。
+同理剪贴板也是个人信息：iOS 14 起系统向用户展示读取行为，iOS 16 起程序化读取升级为需用户授权（Allow Paste）。</p>
+<p><strong>误解 11｜密钥藏在 native so 里就安全了。</strong>
+澄清：so 只是把门槛从"jadx 打开"提高到"IDA / Ghidra 打开"，字符串和运算逻辑照样可读可 dump；而且密钥参与运算时必然出现在内存。
+native 化是加价器，不是保险箱，"密钥不出硬件 / 不下发"才是保密边界。</p>
+<p><strong>误解 12｜安全是上线前做一次的收尾工作。</strong>
+澄清：对抗是持续过程——依赖爆出新漏洞、证书到期轮换、检测特征被绕过、法规更新表单要求，都会把"做完"打回"没做"。安全工程的正确
+形态是常态化预算：依赖升级、证书日历、检测特征迭代、预案演练，一次性投入买不来持续安全。
+预算方法上给安全留固定比例（如每季一个专项迭代），比"出事再突击"便宜一个数量级。</p>
+<h2 id="6-lab-与下探-">6. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 17.1（D36）：Android：给自己的 App 做一次"安全体检"：jadx 检查暴露面（日志/密钥/组件导出）→ 修三类问题（exported 收紧、密钥入 Keystore、日志脱敏）→ 加签名校验（并讨论其被 patch 的风险）。</li>
+<li>⌨ Lab 17.2（D36）：iOS：Keychain 存 token（kSecAttrAccessible 属性选型注释）+ SecItem CRUD 封装；阅读自家 App 的 Privacy Manifest 与第三方 SDK required reason 声明。</li>
+<li>⌨ Lab 17.3（D36）：传输：OkHttp/URLSession 双端实现证书 pinning + 失败兜底开关；用代理工具验证拦截效果；写"pinning 轮换事故预案"。</li>
+<li>🔬 下探 1：对（自己写的）加固演示 APK 用 FRIDA-DEXDump 尝试脱壳，记录对抗过程（理解"加固不是保险箱"）。</li>
+<li>🔬 下探 2：Android Keystore 生成 RSA 密钥并签名，验证"私钥不可导出"（getKey 只返回引用）；iOS 用 Secure Enclave P-256 同实验。</li>
+<li>🔬 下探 3：读工信部某次通报整改公告（公开信息），归纳"高频违规点 Top5"进笔记。</li>
+</ul>
+<h2 id="7-checkpointd36-答辩要点-">7. Checkpoint（D36 答辩要点） ✅</h2>
+<ol>
+<li>【基础】四大攻击者模型与各自的核心防线；"客户端防线"的定位边界。</li>
+<li>【进阶】加固的原理分代（落盘/内存/VMP）与成本（启动）？</li>
+<li>【进阶】证书 pinning 的原理、收益、风险与工程预案。</li>
+<li>【进阶】Keystore/Keychain/Secure Enclave 的"密钥不可导出"如何达成？签名在哪完成？</li>
+<li>【基础】隐私合规的三大工程义务与"启动即采集"问题。</li>
+<li>【开放】如果让你给团队制定《移动端安全检查单》，前 5 条是什么？（答案应包含：密钥管理/日志脱敏/组件导出/证书校验/备份面）</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">← 上一页：阶段三 · 03 稳定性：Crash、ANR 与</a><a class="pn next" href="../03-阶段三-核心难点/05-动态化与热修复.html">下一页：阶段三 · 05 动态化与热修复 ≈8h（D37 →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈8h（D56） 🧠 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class=" cur" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段五-05-运行时与编译art-与-swiftobjc-runtime-8hd56-">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈8h（D56） 🧠</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段二 02/04 章 + 阶段三 05 章
+学习目标：收束全书的"执行模型"主线：ART 的解释/JIT/AOT/PGO 混合执行体系；Swift 静态编译与 ObjC runtime 的消息机制；理解"为什么两平台进程模型与启动特性如此不同"的最终答案。</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章是全书"执行模型"主线的收官。前几个阶段反复埋下的疑问——为什么 Android 新装 App 首日偏卡、为什么 Debug 包的性能数据不可信、为什么 iOS 的进程说拉起就拉起——都将在本章得到运行时层面的最终解释。读完第 1、2 节，你手里应当多出两张底牌：ART 的"解释器+JIT+AOT+PGO"混合执行体系，与 iOS 的"静态编译+极薄运行时+消息机制"。</p>
+<p>阅读建议走三遍。第一遍通读 1.1 的演进表与 2.2 的 objc_msgSend 五步，建立两端"代码到底靠什么跑起来"的最小模型；第二遍对照 1.4 的命令面板亲手做 Lab 28.1，用 dumpsys 与 cmd package compile 切换编译滤镜，把表格变成可复现的实验；第三遍回到第 3 节对照表与文末的深度讲解，把零散机制串成"执行模型决定进程模型、进程模型塑造平台文化"的因果链——这条链是全书的验收标志，也是结业答辩 P3 环节的压轴武器。</p>
+<p>图示索引：图 1-1 执行模式演进三阶段 / 图 1-2 类加载与 deopt 安全网 / 图 1-3 dexopt 滤镜状态迁移 / 图 2-1 Swift 三条分发路径 / 图 2-2 objc_msgSend 五步流程 / 图 2-3 swizzling 时序基准 / 图 3-1 全书大闭环 / 图 3-2 PGO 数据流闭环。</p>
+<h2 id="1-art-执行体系android-">1. ART 执行体系（Android） 🤖</h2>
+<h3 id="11-编译执行三模式演进演进">1.1 编译执行三模式演进【演进】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>时代</th>
+<th>模式</th>
+<th>安装时</th>
+<th>运行时</th>
+<th>痛点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dalvik</td>
+<td>JIT</td>
+<td>无</td>
+<td>全解释+JIT</td>
+<td>每次启动都冷（JIT 缓存随进程消失）</td>
+</tr>
+<tr>
+<td>5.0-6.0 ART</td>
+<td><strong>全 AOT</strong></td>
+<td>dex2oat 全量编译（安装慢、占空间翻倍）</td>
+<td>纯机器码</td>
+<td>安装数分钟；存储翻倍</td>
+</tr>
+<tr>
+<td>7.0+</td>
+<td><strong>JIT+AOT 混合（PGO）</strong></td>
+<td>快速安装（无 AOT 或少量）</td>
+<td>先 JIT 跑，<strong>后台根据 profile 静默 dex2oat 热点方法</strong></td>
+<td>复杂但两全</td>
+</tr>
+<tr>
+<td>9+ Cloud Profiles</td>
+<td>云端画像聚合</td>
+<td>安装时拉全网画像预 AOT</td>
+<td>覆盖冷启动路径</td>
+<td>需 Google Play 通道（国内弱化）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>核心机制：profile-guided optimization（PGO）</strong>——运行时统计热点（方法/分支），按画像编译。<strong>Baseline Profile（阶段二 04 章伏笔回收）= 开发者主动提供画像</strong>（启动/滚动路径标注），把"全网自然积累"变"定向供给"。</p>
+<pre><code class="language-text">图 1-1 ART 执行模式演进三阶段：安装 / 存储 / 运行时三轴的摆动史
+
+ [阶段一] Dalvik JIT           [阶段二] 5.0-6.0 全 AOT        [阶段三] 7.0+ 混合（现行）
+ (2008-2014)                   (2014-2016)                   (2016-今，随版本持续演进)
+ ────────────────────         ────────────────────          ────────────────────
+ 安装：快（只落 dex）           安装：慢（dex2oat 全量，         安装：快（verify /
+                                    大 App 数分钟）                speed-profile 起步）
+ 存储：省                       存储：DEX+OAT 近似翻倍          存储：只编画像热点，
+                                                                 增量可控
+ 运行：解释执行 + 进程内 JIT    运行：纯机器码                  运行：解释器 + JIT + OAT
+                                                                 机器码三层协作
+ 痛点：JIT 缓存随进程消失，     痛点：装机等数分钟 + 存储        痛点：复杂度（画像采集/
+     每次启动都从冷开始，           翻倍，用户升级意愿暴跌，        后台调度/deopt），
+     旗舰机也显卡顿                6.0 被迫回调                    但安装与运行&quot;两全&quot;
+ ────────────────────         ────────────────────          ────────────────────
+ 押注：押&quot;动态&quot;——赌运行时       押注：押&quot;静态&quot;——赌构建期        押注：不再二选一——用
+     能学到一切；赌输了              信息已够；赌输了分布            画像数据收敛不确定性：
+     体验（学费随进程清零）          （冷路径编了也白编）            热点 AOT、其余 JIT 兜底
+</code></pre>
+<p>三阶段不是替换关系而是叠加关系：阶段三仍保留解释器（保语义与安全网）与 JIT（接住画像外的新热点）——每一代都在为上一代的赌错打补丁。9.0 之后的云画像与 Android 16 起的云编译，则是把"画像从哪来、编译在哪做"继续向云端延伸，见本章末图 3-2 的延伸快照。</p>
+<h3 id="12-运行时内部够用的深读清单">1.2 运行时内部（够用的深读清单）</h3>
+<ul>
+<li>dex 字节码：<strong>寄存器架构</strong>（对比 JVM 栈架构——指令少、解释快、编译到机器码路径短）；</li>
+<li>执行流水：解释器（mterp，汇编级解释循环）→ 热点阈值 → JIT（代码缓存）→ profile → AOT（OAT 文件）；<strong>去优化（deoptimization）机制</strong>：AOT 假设被打破（类加载变化/调试器 attach）→ 回落解释执行——<strong>保证"编译优化永不改变语义"的安全网</strong>，也是热修复（阶段三 05 章）与 ART 校验问题的连接点。</li>
+<li>GC（阶段二已深潜，此处定位：并发复制收集器是 ART 的执行体系组成部分）。</li>
+</ul>
+<pre><code class="language-text">图 1-2 类加载与 deoptimization：AOT 的乐观假设与安全网
+
+  dex2oat 编译时（基于画像做乐观假设）
+     假设 H：此类此刻无子类/未被加载 → 可去虚化、可内联
+     假设 P：分支大概率按画像方向走 → 冷路径可少编或不编
+                    │
+                    ▼
+  ┌──────────────────────────────────────────┐
+  │  运行期：AOT 机器码全速执行                 │
+  │ （类加载器在每个关键点校验假设是否仍成立）    │
+  └──────────────────────────────────────────┘
+        │                      │
+   假设仍成立              假设被打破
+   （绝大多数时候）        （反射加载&quot;不存在&quot;的类 /
+        │                 运行时注入子类 / 热修补丁 /
+        ▼                 调试器 attach 要求逐语句执行）
+   继续跑机器码                  │
+   （快路径）                    ▼
+                      deoptimization（去优化）
+                      ① 作废建立在假设上的机器码
+                      ② 把执行状态翻译回解释器栈帧
+                      ③ 回解释执行（慢但正确），JIT 可重新预热
+                                │
+                                ▼
+                      语义保证：优化永不改变程序行为——
+                      机器码与解释器必须&quot;算出同一个答案&quot;。
+                      没有这张网，AOT 的激进优化就是定时炸弹；
+                      有了它，热修复（阶段三 05 章）才可能与
+                      AOT 共存（改了类结构，触发 deopt 而非崩溃）
+</code></pre>
+<h3 id="13-对工程的解释力为什么值得懂">1.3 对工程的解释力（为什么值得懂）</h3>
+<ul>
+<li>"新装 App 首日卡、越用越流畅"= JIT→AOT 演进的自然结果；</li>
+<li>"Debug 版性能不代表 Release"= JIT profile 失真 + 可调试性 flag 关闭优化；</li>
+<li>国内无 Play 通道 → 云画像缺位 → <strong>Baseline Profile 的自建/厂商通道价值放大</strong>——工程决策背后的运行时根据。</li>
+</ul>
+<h3 id="14-dexopt-实操手册编译滤镜查看与强制编译基础">1.4 dexopt 实操手册：编译滤镜、查看与强制编译【基础】</h3>
+<p><strong>编译滤镜（compiler filter）对照表</strong>——dex2oat 按滤镜决定"编译到什么程度"：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>滤镜</th>
+<th>含义</th>
+<th>产物</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assume-verified</code></td>
+<td>跳过校验（信任来源）</td>
+<td>无代码</td>
+<td>系统预置组件等受限场景</td>
+</tr>
+<tr>
+<td><code>verify</code></td>
+<td>只做字节码校验，不编译</td>
+<td>仅校验信息</td>
+<td>安装时快速就绪；等待后台补编译</td>
+</tr>
+<tr>
+<td><code>quicken</code></td>
+<td>校验+快速解释支持（已弃用）</td>
+<td>少量</td>
+<td>Android 8-10 时代产物，新版本并入 verify，仅历史兼容</td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td>全方法 AOT</td>
+<td>完整 OAT</td>
+<td>性能对照基准；厂商对白名单 App 的特殊照顾</td>
+</tr>
+<tr>
+<td><code>speed-profile</code></td>
+<td>只 AOT profile 命中的方法</td>
+<td>部分 OAT</td>
+<td><strong>现代默认</strong>：安装/后台 dexopt 主力</td>
+</tr>
+<tr>
+<td><code>everything</code></td>
+<td>连极少执行的路径也全编</td>
+<td>最大 OAT</td>
+<td>实验性，体积代价大，日常不用</td>
+</tr>
+<tr>
+<td><code>space</code> / <code>extract</code></td>
+<td>空间优先（历史滤镜）</td>
+<td>—</td>
+<td>已弃用，新版本不可用</td>
+</tr>
+</tbody>
+</table></div>
+<p>版本提示（以实机为准）：Android 12 起后台编译由 ART Service（artd）调度，<code>bg-dexopt</code> 默认 <code>speed-profile</code>；有云画像通道时安装期同样走 <code>speed-profile</code>。</p>
+<p><strong>查看 App 当前编译状态的命令与输出</strong>：</p>
+<pre><code class="language-bash"># 查单个包（不同 Android 版本字段措辞有差异，以实机为准）
+adb shell dumpsys package com.example.app | grep -i -A3 dexopt
+# 代表性输出（示意）：
+#   dexopt status:
+#     [arm64]: compilation_filter=speed-profile, compilation_reason=bg-dexopt
+#     [arm]:   compilation_filter=verify,        compilation_reason=install
+
+# 全局扫一遍哪些包已被 AOT、用什么滤镜
+adb shell dumpsys package | grep -B2 compilation_filter | head -40
+</code></pre>
+<p><strong><code>cmd package compile</code> 用法</strong>（强制编译 / 清画像做对照实验）：</p>
+<pre><code class="language-bash">adb shell cmd package compile -m speed -f com.example.app          # 强制全量 AOT（编译耗时数十秒）
+adb shell cmd package compile -m speed-profile -f com.example.app  # 按当前 profile 编译
+adb shell cmd package compile -m verify -f com.example.app         # 降到&quot;仅校验&quot;（模拟新装首日）
+adb shell cmd package compile --reset com.example.app              # 清 profile+滤镜还原（实验前先跑）
+</code></pre>
+<p>命令回显只有一行 <code>Success</code>，编译在后台进行；紧接着再 <code>dumpsys</code> 查看滤镜即已切换——这一对命令就是做 1.5 节实验的"开关面板"。</p>
+<p><strong>oat / profile 文件位置速查</strong>（userdebug/root 机可见；目录层级随版本略有差异，以实机为准）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/data/app/*/com.example.app-*/oat/arm64/base.odex</code></td>
+<td>该 App 的 AOT 产物（OAT 文件：ELF 外壳内嵌原 DEX+机器码）</td>
+</tr>
+<tr>
+<td><code>/data/misc/profiles/cur/&lt;user&gt;/&lt;pkg&gt;/primary.prof</code></td>
+<td>当前运行时采集的画像（二进制，profman 可解析）</td>
+</tr>
+<tr>
+<td><code>/data/misc/profiles/ref/&lt;user&gt;/&lt;pkg&gt;/primary.prof</code></td>
+<td>参考画像：cur 合并+云画像+baseline 都汇入这里，dexopt 只编这里的方法</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ProfileInstaller（androidx.profileinstaller）的作用</strong>：把随 APK 打包的 baseline profile（<code>assets/dexopt/baseline.prof</code>，可读版 <code>baseline.txt</code>，由库作者/AGP 插件生成）在"更新后首次启动"时搬运安装到上面 ref 位置——<strong>没有它，App 自带的画像无人搬运，后台 dex2oat 只会用系统自然采集的部分</strong>。它还负责跨 ART 版本的 profile 格式转码。接入一行：<code>implementation("androidx.profileinstaller:profileinstaller:1.4.1")</code>（版本号示例，用新不旧）。</p>
+<pre><code class="language-text">图 1-3 dexopt 编译滤镜状态迁移：一台设备上 App 的真实生命周期
+
+  新装 / 更新（无画像可用时）
+     └─→ [verify] 只校验、秒级就绪 ──首启──→ 解释执行起步，JIT 接新热点
+                │                                      │
+                │ 使用积累画像（cur 合并进 ref）          │
+                │                                      ▼
+                │            artd 后台任务（夜间/空闲/充电）
+                └──────────────────→ [speed-profile] 只编画像方法
+                                          ▲
+                                          ├── ref 画像三来源：
+                                          │    本机 cur 合并
+                                          │    Play 云画像（国内缺位）
+                                          │    Baseline Profile 首启搬运
+                                          │
+              实验强制：cmd package compile -m speed -f
+                                          ▼
+                                     [speed] 全方法 AOT（对照基准）
+                                          │
+              实验还原：compile --reset（清画像+滤镜回落）
+                                          ▼
+                                     回到 [verify]，可从零重新积累
+
+  观察窗口：dumpsys package &lt;pkg&gt; | grep -i -A3 dexopt
+  每个状态都带 compilation_reason（install / bg-dexopt / cmd…）
+  ——reason 字段就是&quot;谁动了滤镜&quot;的审计日志，做实验时先看它
+</code></pre>
+<h3 id="15-执行模式对比实验完整步骤进阶lab-281-的可照抄版">1.5 执行模式对比实验完整步骤【进阶】（Lab 28.1 的可照抄版）</h3>
+<p><strong>测试代码</strong>（放 Release 变体；Debug 安装仅作对照组）：</p>
+<pre><code class="language-kotlin">object Bench {
+    @JvmStatic fun compute(iters: Int): Long {
+        var acc = 0L
+        var i = 0
+        while (i &lt; iters) {
+            // 故意制造对象分配+数组运算，给 JIT/AOT 留出优化差异空间
+            val box = longArrayOf(i.toLong(), i * 2L, i * 3L)
+            acc += box.sum()
+            i++
+        }
+        return acc
+    }
+}
+
+// MainActivity 启动路径直接调用（保证它进入启动画像）：
+val t0 = System.nanoTime()
+val r = Bench.compute(5_000_000)
+Log.i(&quot;Bench&quot;, &quot;result=$r cost=${(System.nanoTime() - t0) / 1_000_000}ms&quot;)
+</code></pre>
+<p><strong>操作序列</strong>：</p>
+<pre><code class="language-bash"># ① Debug 安装：debuggable=true 会让 ART 收紧优化（对照组）
+./gradlew installDebug
+adb shell am start -n com.example.app/.MainActivity    # 记 cost，重复 3 次取中位数
+
+# ② Release 首跑（无画像 → 解释执行起步，JIT 逐步接管）
+./gradlew installRelease
+adb shell cmd package compile --reset com.example.app   # 清画像，模拟全新安装
+adb shell am start -n com.example.app/.MainActivity    # 记 3 次
+
+# ③ 预热后：强制按画像 AOT，再冷启测量
+adb shell cmd package compile -m speed-profile -f com.example.app
+adb shell am force-stop com.example.app
+adb shell am start -n com.example.app/.MainActivity    # 记 3 次
+</code></pre>
+<p><strong>典型结果与解释</strong>（示意量级，随机型/版本浮动）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>相对耗时</th>
+<th>如何解释差异</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Debug</td>
+<td>100%（基准）</td>
+<td>debuggable 标志直接改变 ART 优化策略+JIT profile 失真——"Debug 不代表 Release"的可复现证据</td>
+</tr>
+<tr>
+<td>Release 首跑</td>
+<td>~70-90%</td>
+<td>前几秒仍是解释执行，越过 JIT 阈值后热点被即时编译</td>
+</tr>
+<tr>
+<td>speed-profile 后</td>
+<td>~40-70%</td>
+<td>启动路径方法已是 AOT 机器码，免去"解释+JIT 预热"两段成本</td>
+</tr>
+<tr>
+<td>speed（可加测）</td>
+<td>与 speed-profile 接近</td>
+<td>本 benchmark 全是热点；冷路径多的真实 App 才拉开差距</td>
+</tr>
+</tbody>
+</table></div>
+<p>报告里至少写清两行因果：首跑慢=「解释执行直到 JIT 阈值」；预热收益=「画像内方法被 AOT」。这两行就是 1.1/1.2 理论的实证闭环。</p>
+<h3 id="16-dex-与反汇编工具箱基础">1.6 DEX 与反汇编工具箱【基础】</h3>
+<p><strong>javap -c：读 JVM 字节码（栈机证据）</strong>。最小样例：</p>
+<pre><code class="language-java">public class Add {
+    public static int add(int a, int b) { return a + b; }
+}
+</code></pre>
+<pre><code class="language-bash">javac Add.java &amp;&amp; javap -c Add
+</code></pre>
+<p>输出（注释为逐行解读）：</p>
+<pre><code>public static int add(int, int);
+  Code:
+     0: iload_0       // 局部变量 0（参数 a）压栈
+     1: iload_1       // 局部变量 1（参数 b）压栈
+     2: iadd          // 弹出栈顶两个 int 相加，结果压回栈
+     3: ireturn       // 弹出栈顶作为返回值
+</code></pre>
+<p>四条指令有三条在"搬运栈"——栈机的直观成本一目了然。</p>
+<p><strong>dexdump：读 DEX（寄存器机证据）</strong>：</p>
+<pre><code class="language-bash"># d8/dexdump 都在 $ANDROID_HOME/build-tools/&lt;ver&gt;/ 下
+d8 Add.class --output .                       # 先得到 classes.dex
+dexdump -d classes.dex | sed -n '/add/,/^$/p' # 节选 add 方法
+</code></pre>
+<p>代表性输出（示意）：</p>
+<pre><code>name          : 'add'
+registers     : 0002      // 本方法总寄存器数（静态方法：v0/v1 即参数 a/b）
+ins           : 0002      // 参数占 2 个寄存器
+  0x0000: add-int v0, v0, v1   // v0 = v0 + v1：一条指令完成取数+运算+写回
+  0x0001: return v0
+</code></pre>
+<p><strong>寄存器机 vs 栈机（各 5 行伪代码）</strong>，计算 <code>c = a + b</code>：</p>
+<pre><code>栈机（JVM 字节码风格）：c = a + b        寄存器机（Dalvik 风格）：c = a + b
+iload_1     ; 局部变量 a 压栈             add-int v2, v0, v1  ; v2 = v0 + v1（一条顶四条）
+iload_2     ; 局部变量 b 压栈             ; 无需搬运——操作数本来就在 v0/v1
+iadd        ; 弹 2 压 1                  ; 无需存回——结果已在寄存器 v2
+istore_3    ; 弹出存入 c                 ; 后续指令直接读 v2
+return      ; 4 条指令+隐式栈状态         ; 1 条指令，无隐式状态
+</code></pre>
+<p>结论与 1.2 节互证：栈机指令短小、二进制紧凑；寄存器机指令少而宽，<strong>解释轮次少、翻译成机器码的路径短</strong>——移动端运行时要的是后两者。工具链补齐：<code>baksmali</code>（smali 反汇编/回编，热修与逆向的事实标准）、AS 的 Analyze APK（图形化浏览 DEX）。</p>
+<h2 id="2-ios-执行体系-">2. iOS 执行体系 🍎</h2>
+<h3 id="21-swift全静态编译">2.1 Swift：全静态编译</h3>
+<pre><code>Swift 源码 → swiftc 前端（SIL：Swift 中间语言，类型检查/优化/ ARC 优化都在这层）
+  → LLVM IR → 后端机器码（-O/-Osize）
+运行时依赖：swift runtime 库（metadata、协议见证表、ARC 调用——链接器可静态合入）
+</code></pre>
+<ul>
+<li><strong>Swift runtime 仍存在的"动态性"</strong>：类型元数据（反射/Mirror）、协议见证表（阶段一 02 章伏笔回收：协议方法的动态分发）、@objc 互操作桥——<strong>Swift 不是"零运行时"，是"运行时极薄且编译期已知"</strong>。</li>
+<li>【进阶】ARC 的优化层级：编译器在 SIL 层做 retain/release 归并与省略（"swift 代码不写 weak 有时也不泄漏"的优化真相——引用计数被合并/消除，但语义等价不保证省略）。</li>
+</ul>
+<pre><code class="language-text">图 2-1 Swift 方法的三条分发路径：静态直调 / 见证表 / ObjC 桥
+
+  同一段 Swift 调用，编译器按&quot;编译期可知性&quot;选择路径：
+
+  ① 静态直调（static dispatch）——默认
+     final 类 / 非 @objc 的普通方法 / 已特化的泛型
+     调用点 ──直接跳转指令──→ 编译期确定的函数地址
+     最快：可内联，甚至把整个调用优化消失
+
+  ② 协议见证表（witness table）——协议存在类型 any P
+     值类型装进存在容器，方法实现登记在该类型自己的
+     见证表槽里
+     调用点 ──一层查表──→ 表结构编译期已知，指向谁
+     运行期才定
+     中速：多一层间接，换来&quot;协议多态&quot;而无需继承
+
+  ③ ObjC 消息桥（objc_msgSend）——@objc / dynamic /
+     继承 NSObject 的可覆写方法
+     调用点 ──objc_msgSend──→ 缓存→方法表→父类链
+     （完整流程见图 2-2）
+     相对最慢：换来运行时可替换——swizzle / KVO /
+     IMP 替换都只在这条路径上成立
+
+  SwiftUI 备注：View 的 body 与内部逻辑尽量走①②
+  （编译期把 diff 与重绘优化到极致），但与 UIKit、
+  系统服务交界处大量过③号桥——&quot;声明式上层&quot;依然建在
+  &quot;消息机制地基&quot;上，三条路径并存而非互斥。
+  性能调优的常见动作，就是把热路径上的③改写成①
+  （加 final / 去动态），与 2.1 节结论互为印证
+</code></pre>
+<h3 id="22-objc-runtimeios-动态性的心脏系统层">2.2 ObjC Runtime（iOS 动态性的心脏）【系统层】</h3>
+<pre><code>消息发送 objc_msgSend：
+  1. 缓存查（类的方法缓存，哈希桶，汇编实现——比 C 调用只多几条指令）
+  2. 方法表查（class_rw_t，二分）
+  3. 沿父类链上行
+  4. 未命中 → 消息转发三段（resolveInstanceMethod → forwardingTarget → forwardInvocation）
+  5. 全失败 → doesNotRecognizeSelector 崩溃
+</code></pre>
+<ul>
+<li><strong>isa 与对象模型</strong>：对象=isa+ivars；类也是对象（isa 指向元类；类结构 class_rw_t（运行时可写：category 添加方法写这里）/class_ro_t（只读原始））——<strong>category 为什么能给类加方法（写 rw_t）但不能加实例变量（ro_t 不可变）</strong>的底层答案。</li>
+<li>KVO 实现：运行时动态创建子类（NSKVONotifying_X）重写 setter + isa 交换——<strong>isa-swizzling 是 ObjC 动态性的经典应用</strong>（知道它，你就知道 KVO 为什么"对属性才有效"、为什么 deinit 前要移除观察者）。</li>
+<li>method swizzling（方法交换）：利用 dispatch table 可写性——灰产/JSPatch/无埋点方案的公共底座（阶段三安全与动态化两章的底层回响）。</li>
+<li><strong>Swift/ObjC 互操作的性能边界</strong>：@objc 桥接方法走消息机制（慢于 Swift 直调）；dynamic 修饰强制动态分发——<strong>Swift 的默认 static dispatch 正是去动态化换性能的设计</strong>。</li>
+</ul>
+<pre><code class="language-text">图 2-2 objc_msgSend 五步流程：快路径 → 慢路径 → 转发三段 → 崩溃
+
+  [receiver, selector]（arm64 约定：x0=接收者, x1=SEL）
+        │
+        ▼
+  ① 缓存查找 cache_t（每类一张哈希桶，入口为手写汇编）
+        │ 命中（绝大多数调用）→ 跳转 imp ──→ 执行
+        │ 未命中
+        ▼
+  ② 本类方法表 class_rw_t 查找（方法已排序，二分）
+        │ 命中 → 回填缓存（下次回到①）→ 执行
+        │ 未命中
+        ▼
+  ③ 沿 super_class 链逐级上行，对每个父类重复 ①②
+        │ 到根类（NSObject）仍未命中
+        ▼
+  ④ 消息转发三段（动态化的最后机会，逐级加码）
+     4a resolveInstanceMethod: —— 类级补救：动态注册实现
+         （适合&quot;实现懒加载&quot;，返回 YES 后系统重走查找）
+     4b forwardingTargetForSelector: —— 换接收者：
+         &quot;我不处理，但我知道谁能&quot;（多委托/代理转发的
+         低成本方案，一次只换人不改消息）
+     4c methodSignatureForSelector:
+        + forwardInvocation: —— 完全控制权：改参数、
+         打包 NSInvocation 暂存或吞掉（undo 栈、消息
+         桥接、线上崩溃防护的落点）
+        │ 三段全部放弃
+        ▼
+  ⑤ doesNotRecognizeSelector: → unrecognized selector 崩溃
+</code></pre>
+<p>源码对照提示（已核实，2026-09 检索）：objc4 开源仓库的 tag 已发布至 951 系列（如 objc4-951.7，对应 macOS 15 时代系统；更晚的 tag 以仓库发布为准，待验证）。入口汇编 objc-msg-arm64.s 与 LOOKUP 宏仍是必读两站——图 2-2 的五步就是它们的结构图，lldb 里 disassemble -n objc_msgSend 看到的开头十几条指令对应①号快路径。</p>
+<h3 id="23-sil-实操亲眼看见-arc-与优化进阶">2.3 SIL 实操：亲眼看见 ARC 与优化【进阶】</h3>
+<pre><code class="language-swift">// bench.swift
+final class Box { var text: String; init(_ t: String) { text = t } }
+func take(_ b: Box) -&gt; String { return b.text + &quot;!&quot; }
+</code></pre>
+<pre><code class="language-bash">xcrun swiftc -emit-silgen bench.swift | sed -n '/take/,/^$/p'    # 未优化 SIL（前端刚生成的原始形态）
+xcrun swiftc -emit-sil -O bench.swift   | sed -n '/take/,/^$/p'  # 优化后 SIL（含 ARC 优化/内联/特化）
+</code></pre>
+<p>未优化 SIL 的看点（节选示意；寄存器编号随编译器版本变化，注释为笔者所加）：</p>
+<pre><code>bb0(%0 : $Box):
+  %1 = ref_element_addr %0 : $Box, #Box.text   // 取 ivar 地址
+  strong_retain %0                              // ① 读属性前保活对象（引用计数 +1）
+  ... load %1 / 字符串拼接 ...
+  strong_release %0                             // ② 作用域结束（引用计数 -1）
+</code></pre>
+<p><strong><code>-O</code> 前后差异的三个看点</strong>：① <code>strong_retain/release</code> 明显减少甚至消失——ARC 归并与省略，正是 2.1 节"不写 weak 有时也不泄漏"的编译期证据；② 小函数整体被内联（<code>take</code> 可能消失，指令展开进调用点）；③ 泛型/协议调用出现特化，见证表查表变直调。把两份 SIL 存文件后 diff，是理解"Swift 性能来自编译期"的最短路径。</p>
+<p><strong>swift-demangle</strong>——把崩溃日志与符号表里 <code>$s</code> 开头的名字翻译回人话：</p>
+<pre><code class="language-bash">echo '$s4main5helloyyF' | xcrun swift-demangle
+# 输出：main.hello() -&gt; ()
+nm -U build/Products/Demo.app/Demo | grep ' s4main' | head | xcrun swift-demangle  # 批量还原符号
+</code></pre>
+<h3 id="24-objc_msgsend-观察实验系统层">2.4 objc_msgSend 观察实验【系统层】</h3>
+<p>任意 ObjC 工程 + lldb（真机或模拟器均可）：</p>
+<pre><code>(lldb) breakpoint set -n &quot;-[ViewController viewDidLoad]&quot;   # 先停在熟悉的时机
+(lldb) run
+# 命中后看一次真实消息调用的两个关键寄存器（arm64 约定）：
+(lldb) register read x0 x1
+#      x0 = 0x00006000020c8000   ← receiver：消息接收者（self）
+#      x1 = 0x000000010000b2f8   ← SEL：方法名的 C 字符串地址（_cmd）
+(lldb) po (char *)$x1
+# &quot;viewDidLoad&quot;
+(lldb) disassemble -n objc_msgSend   # 反汇编消息入口
+</code></pre>
+<p>反汇编入口（指令随 runtime 版本有差异）里能辨认出的结构：<strong>开头几条从 isa 取 cache 掩码 → 掩码哈希定位 bucket → 加载 bucket 中的 imp 并比对 SEL → 命中即 <code>br</code> 跳转</strong>——"缓存命中比 C 调用只多几条指令"的实证。未命中跳 <code>_objc_msgSend_uncached</code>，进入 2.2 节的"方法表二分查找+沿父类链上行"。对照源码读：objc4 开源（Apple 开源发行版仓库 apple-oss-distributions/objc4，随 OS 大版本发 tag，如 objc4-880/906/951 系列——2026-09 检索：最新已至 objc4-951.7，更晚 tag 以仓库发布为准），重点文件 <code>objc-msg-arm64.s</code> 与 <code>LOOKUP</code> 宏——即下探 2 的路线图。</p>
+<h3 id="25-method-swizzling-安全模板进阶">2.5 method swizzling 安全模板【进阶】</h3>
+<pre><code class="language-objc">// UIViewController+Telemetry.m —— 无埋点方案的标准底座
+#import &lt;objc/runtime.h&gt;
+
+static dispatch_once_t onceToken;
+
+@implementation UIViewController (Telemetry)
+
++ (void)load {   // ① 只在 +load 做：时机确定（类加载即执行）、子类同样覆盖、不会像
+                 //    +initialize 那样&quot;没人用就不触发&quot;
+    dispatch_once(&amp;onceToken, ^{   // ② 幂等：即使 category 被重复引入也只交换一次
+        Class cls = [self class];
+        SEL originalSel = @selector(viewDidLoad);
+        SEL swizzledSel = @selector(tlm_viewDidLoad);
+        Method original = class_getInstanceMethod(cls, originalSel);
+        Method swizzled = class_getInstanceMethod(cls, swizzledSel);
+        // ③ 防御：若本类并未实现 viewDidLoad（继承自父类），class_addMethod 会把
+        //    swizzled 实现添到本类 originalSel 上，再把原实现挂到 swizzledSel——
+        //    避免直接 exchange 污染父类、波及整棵继承树
+        BOOL didAdd = class_addMethod(cls, originalSel,
+                                      method_getImplementation(swizzled),
+                                      method_getTypeEncoding(swizzled));
+        if (didAdd) {
+            class_replaceMethod(cls, swizzledSel,
+                                method_getImplementation(original),
+                                method_getTypeEncoding(original));
+        } else {
+            method_exchangeImplementations(original, swizzled);
+        }
+    });
+}
+
+- (void)tlm_viewDidLoad {   // ④ 名字加前缀防撞；下面这行&quot;看似递归&quot;，实现已交换，实际调的是原实现
+    [self tlm_viewDidLoad];
+    // ...注入逻辑：埋点上报等...
+}
+@end
+</code></pre>
+<p><strong>时序与禁忌清单</strong>：必须在 <code>+load</code> 交换（太晚会漏掉最早的调用）；hook 系统类影响全进程，先灰度再全量；已被第三方 hook 过的方法要先检测再追加（前缀+<code>dispatch_once</code> 双保险）；Swift 方法必须 <code>@objc dynamic</code> 才可 hook（默认 static dispatch 连方法指针都不暴露）；不要 hook <code>dealloc</code> 等运行时敏感入口。</p>
+<pre><code class="language-text">图 2-3 method swizzling 的时序基准：为什么必须在 +load 交换
+
+  dyld 加载类（含 category）
+     │
+     ▼
+  +load ─── 类一加载即执行，时机确定 ←── 安全区：在此完成交换
+     │      dispatch_once 保证幂等（重复引入 category 也只换一次）
+     │      class_addMethod 先探路，防止把父类实现换坏
+     ▼
+  main() → AppDelegate → 首个 ViewController 生命周期
+     │
+     ▼
+  第一次调用 viewDidLoad ──→ 走的已是新实现（埋点从第 1 次就生效）
+     │
+     └─ 若交换发生在这之后（错误示范）：
+          之前的调用 → 原实现（漏埋点）
+          之后的调用 → 新实现（数据断层）
+          时序错误不崩溃、只脏数据——比崩溃更难发现
+
+  对照 +initialize：首次向类发消息才触发，&quot;没人用就不执行&quot;
+  且子类/父类触发顺序有坑——时机不确定性使它不适合 swizzle。
+  2.5 节模板选 +load 的理由就一条：时机确定性压倒一切。
+</code></pre>
+<h3 id="26-手写-kvoisa-swizzling-复刻系统层">2.6 手写 KVO：isa-swizzling 复刻【系统层】</h3>
+<p>系统 KVO 的原理（2.2 节）可以亲手实现一遍，核心二十行：</p>
+<pre><code class="language-objc">#import &lt;objc/runtime.h&gt;
+
+static void kvo_setter(id self, SEL _cmd, id newValue) {
+    // 1. 从 _cmd 反推 key：set&lt;Key&gt;: → key
+    NSString *sel = NSStringFromSelector(_cmd);
+    NSString *key = [sel substringWithRange:NSMakeRange(3, sel.length - 4)];
+    key = [key stringByReplacingCharactersInRange:NSMakeRange(0, 1)
+                withString:[[key substringToIndex:1] lowercaseString]];
+    id oldValue = [self valueForKey:key];           // KVC 取旧值
+    // 2. 沿超类链调&quot;原 setter&quot;：isa 已被换成子类，super_class 仍指向原类
+    struct objc_super sup = { self, class_getSuperclass(object_getClass(self)) };
+    void (*msgSendSuper)(struct objc_super *, SEL, id) =
+        (void (*)(struct objc_super *, SEL, id))objc_msgSendSuper;
+    msgSendSuper(&amp;sup, _cmd, newValue);             // 真实实现还需处理标量类型签名
+    // 3. 通知观察者（系统实现还管理观察者列表与 NSKeyValueChange 字典）
+    NSLog(@&quot;MiniKVO: %@ %@ -&gt; %@&quot;, key, oldValue, newValue);
+}
+static Class kvo_class(id self, SEL _cmd) {   // 伪装 -class 返回原类
+    return class_getSuperclass(object_getClass(self));
+}
+
+@implementation NSObject (MiniKVO)
+- (void)miniKVO_observe:(NSString *)keyPath {
+    Class cls = object_getClass(self);
+    NSString *subName = [@&quot;MiniKVO_&quot; stringByAppendingString:NSStringFromClass(cls)];
+    Class sub = NSClassFromString(subName);
+    if (!sub) {   // ① 动态建子类：同类所有实例只建一次
+        sub = objc_allocateClassPair(cls, subName.UTF8String, 0);
+        SEL setter = NSSelectorFromString(
+            [@&quot;set&quot; stringByAppendingString:keyPath.capitalizedString]);
+        Method m = class_getInstanceMethod(cls, setter);   // 拷贝原类型签名
+        class_addMethod(sub, setter, (IMP)kvo_setter, method_getTypeEncoding(m));
+        class_addMethod(sub, @selector(class), (IMP)kvo_class, &quot;#@:&quot;);  // ② 伪装类名
+        objc_registerClassPair(sub);
+    }
+    object_setClass(self, sub);   // ③ isa 交换：isa-swizzling 本尊就这一行
+}
+@end
+</code></pre>
+<p>跑 <code>object_getClass(obj)</code>（注意不是 <code>[obj class]</code>，后者已被伪装）应看到 <code>MiniKVO_Person</code>——系统 KVO 里 <code>NSKVONotifying_XXX</code> 的手工复刻。<strong>KVO 使用 checklist</strong>：① 添加与移除观察者必须成对，<code>dealloc</code> 前移除（否则对象再触发通知时向野指针发消息崩溃）；② 只对"有 setter 的属性"有效——原理就在上面：它靠重写 setter 截获变化；③ 手动触发须配对 <code>willChangeValueForKey:</code>/<code>didChangeValueForKey:</code>；④ Swift 属性默认不可 KVO，要 <code>@objc dynamic</code> 开启动态分发；⑤ 回调线程=变更发生线程，跨线程观察需自行调度。</p>
+<h3 id="27-三平台反射能力对照表进阶">2.7 三平台反射能力对照表【进阶】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Java/Kotlin 反射</th>
+<th>Swift Mirror</th>
+<th>ObjC runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读什么</td>
+<td>类/方法/字段/注解（泛型部分保留）</td>
+<td>实例存储属性树（含继承层级、Display 样式）</td>
+<td>ivar/method/property/protocol 全量（含私有）</td>
+</tr>
+<tr>
+<td>能否写行为</td>
+<td><code>setAccessible</code> 后可调私有成员</td>
+<td><strong>只读</strong>，没有任何写入口</td>
+<td>method swizzle/关联对象/运行时建类——全可写</td>
+</tr>
+<tr>
+<td>入口 API</td>
+<td><code>Class.forName</code> / <code>obj.javaClass</code> / <code>::class</code></td>
+<td><code>Mirror(reflecting: instance)</code></td>
+<td><code>object_getClass</code> / <code>class_copyMethodList</code> 等 C API</td>
+</tr>
+<tr>
+<td>性能量级</td>
+<td>直调的数十倍（安全检查+装箱+无法内联）</td>
+<td>构造遍历树，中等，不可上热路径</td>
+<td>swizzle 一次性开销，之后仍走消息机制，近乎无损</td>
+</tr>
+<tr>
+<td>混淆/加固影响</td>
+<td>R8/ProGuard 改名即 <code>NoSuchMethod</code>，需 keep 规则</td>
+<td>元数据随二进制保留，基本不受影响</td>
+<td>selector 是字符串，加固改 SEL 名会连锁崩</td>
+</tr>
+</tbody>
+</table></div>
+<p>这张表解释两个工程现象：Android 混淆必须为反射调用维护 keep 白名单（崩溃治理常客）；iOS 加固很少动方法名——ObjC 的动态性是系统级依赖，动它等于动系统。</p>
+<h2 id="3-双平台执行模型终极对照-">3. 双平台执行模型终极对照 ⚖️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Android/ART</th>
+<th>iOS/LLVM+Runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交付格式</td>
+<td>字节码（DEX）</td>
+<td>机器码（Mach-O）</td>
+</tr>
+<tr>
+<td>运行时厚度</td>
+<td>厚（GC/JIT/解释器/类加载）</td>
+<td>薄（ARC/元数据/消息）</td>
+</tr>
+<tr>
+<td>方法分发</td>
+<td>虚方法表/接口表（ART 内部）+ invoke-* 指令</td>
+<td>Swift 静态直调 + ObjC objc_msgSend</td>
+</tr>
+<tr>
+<td>优化时机</td>
+<td>运行时持续（JIT+后台 AOT/PGO）</td>
+<td>全在编译期</td>
+</tr>
+<tr>
+<td>启动成本</td>
+<td>VM 已随 Zygote 预热；类加载惰性</td>
+<td>dyld 重定位+runtime init</td>
+</tr>
+<tr>
+<td>动态性</td>
+<td>类加载/反射/热修容忍</td>
+<td>ObjC 消息机制强，但 Swift 收紧+政策封死</td>
+</tr>
+<tr>
+<td>进程模型根源</td>
+<td><strong>VM 预热共享 → Zygote</strong></td>
+<td><strong>静态快启 → launchd 直拉</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>全书大闭环</strong>：执行模型的差异（VM vs AOT）→ 决定进程模型（Zygote vs 直接拉起）→ 影响 IPC/启动/内存特征 → 最终塑造两平台全部工程文化。<strong>这条因果链是"专家水平"的验收标志</strong>——结业答辩 P3 环节请主动展示它。</p>
+<pre><code class="language-text">图 3-1 全书大闭环：执行模型 → 进程模型 → 系统机制 → 平台文化
+
+  执行模型（根）
+    Android：交付字节码，VM 厚（解释器+JIT+AOT+GC）
+    iOS：交付静态机器码，运行时薄（ARC+元数据+消息）
+        │ 决定
+        ▼
+  进程模型
+    Android：VM 冷启动贵 → Zygote 预孵化，进程 fork 而来
+             → 进程廉价：可多、可杀、可重启
+    iOS：无 VM 负担 → launchd 直接拉起
+             → 进程昂贵：少而长命，Extension 是受控例外
+        │ 塑造
+        ▼
+  系统机制特征
+    Android：跨进程是日常（Binder / 组件化），后台被杀
+             是常态，动态性被容忍（热修/插件化的土壤）
+    iOS：进程间几乎隔离，后台是稀缺的受管资源，
+         稳定靠编译期保障 + 审核门禁
+        │ 沉淀为
+        ▼
+  平台工程文化
+    Android：开放 / 兼容 / 多厂商博弈
+    iOS：封闭 / 静态 / 体验一致性强迫症
+        │
+        └── 反身效应：文化又反过来推动运行时演进——
+             Android 用 PGO 把热点慢慢&quot;静态化&quot;，
+             Apple 用 Swift 把动态性慢慢&quot;收紧&quot;
+             （两条路相向而行，但谁也不放弃自己的根基）
+</code></pre>
+<h2 id="补充pgo-数据流全链从点击到机器码系统层-">补充·PGO 数据流全链（从点击到机器码）【系统层】 🔬</h2>
+<p>把 1.1-1.4 串成一张全链文字图（答辩时可直接在白板上画）：</p>
+<pre><code>【采集】App 运行
+   ART 解释器/JIT 记录热点（方法级+分支方向）
+        │  进程退出/定时 flush 落盘
+        ▼
+   /data/misc/profiles/cur/.../primary.prof（当前画像，二进制）
+        │  dexopt 前经 profman 剪枝合并（去冷项、多进程归并）
+        ▼
+【聚合】参考画像 /data/misc/profiles/ref/.../primary.prof
+   三个来源在此汇合：
+   ① cur 合并上来（本机用户自然使用积累）
+   ② Cloud Profile：Play 通道下发的全网聚合画像，安装时合并（国内缺位）
+   ③ Baseline Profile：APK 内 assets/dexopt/baseline.prof
+        └─ ProfileInstaller 在&quot;更新后首启&quot;搬运安装（见 1.4 节）
+        │
+【编译】安装期/后台 dex2oat（artd 调度：夜间+空闲+充电触发）
+   滤镜 speed-profile：只把参考画像里的方法 AOT 进 base.odex
+        │  画像外的新热点运行时仍由 JIT 兜底
+        ▼
+【执行】解释器 + JIT + OAT 机器码三层协作
+   安全网：deoptimization——画像假设被打破（类加载变化/调试器 attach）
+   时回退解释器，保证&quot;编译优化永不改变语义&quot;（呼应 1.2 节）
+</code></pre>
+<p><strong>Baseline Profile 在链条中的定位一句话</strong>：它是唯一由开发者<strong>主动注入</strong>的画像来源——把"等全网跑出来"（云画像）或"等本机用户跑出来"（cur）变成"发版即生效"。这也正是无 Play 通道的国内环境下，baseline profile 自建/厂商通道价值被放大的系统层根据（1.3 节结论的底层闭环）。</p>
+<p><strong>面试/答辩追问预备</strong>：为什么 ART 不干脆全量 AOT（speed）？——编译时间与存储换来的收益集中在画像方法（冷路径编了也几乎不执行），PGO 是"编译成本-收益"的最优分配；而 iOS 全量 AOT 成立，因为安装不发生在设备上（App Store 服务端已编译），两平台分发链路的差异再次回到 3 节对照表。</p>
+<pre><code class="language-text">图 3-2 PGO 数据流闭环：从一次点击到下一次安装的机器码
+
+  ┌─ 采集（每台设备、每次运行都在发生）─────────────┐
+  │ 解释器/JIT 记录热点方法与分支方向 → cur 画像      │
+  │ （进程退出/定时 flush 落盘，二进制格式，profman   │
+  │   负责剪枝与多进程归并）                          │
+  └─────────────────┬────────────────────────────┘
+                    ▼
+  ┌─ 聚合（ref 参考画像：三源汇合）──────────────────┐
+  │ ① 本机 cur 合并（这台设备的用户自然使用积累）      │
+  │ ② Cloud Profile（Play 通道全网聚合；国内缺位）    │
+  │ ③ Baseline Profile（APK 自带，ProfileInstaller   │
+  │    在更新后首启搬运——唯一由开发者主动注入的来源）  │
+  └─────────────────┬────────────────────────────┘
+                    ▼  artd 调度（夜间/空闲/充电触发）
+  ┌─ 编译（安装期 / 后台 dex2oat）───────────────────┐
+  │ speed-profile：只把 ref 命中的方法编入 base.odex │
+  │ 画像外的新热点，运行时仍由 JIT 兜底               │
+  └─────────────────┬────────────────────────────┘
+                    ▼
+  ┌─ 执行（三层协作）───────────────────────────────┐
+  │ OAT 机器码（画像内）+ JIT（新热点）+ 解释器（兜底）│
+  │ 安全网：deopt——画像假设被打破即回解释器（图 1-2） │
+  └─────────────────┬────────────────────────────┘
+                    └── 新的使用产生新画像 → 回到&quot;采集&quot;
+                        （&quot;越用越流畅&quot;的机制学解释；
+                         闭环任何一环断裂都有名有姓，
+                         见文末高频问答 Q3）
+</code></pre>
+<p><strong>延伸快照（已核实，2026-09）</strong>：这条闭环仍在延长——Android 16（2025 年发布）起引入"云编译"，安装期的编译可在 Google 云端完成后直接下发产物，进一步压缩中低端机的安装耗时；其前提仍是 Play 通道与云画像体系（配套的 dex metadata 分发同样走 Play），国内环境依旧缺位（厂商侧是否有对应实现，待验证）。PGO 的思想没有变，变的只是"编译发生在哪台机器上"。</p>
+<h2 id="补充深度讲解两篇-">补充·深度讲解（两篇） 💭</h2>
+<h3 id="篇一编译策略是在已知与未知之间下注">篇一：编译策略，是在已知与未知之间下注</h3>
+<p>编译器做的一切优化，本质都在回答同一个问题：在还不知道这段程序将被如何使用的时候，现在愿意花多少成本，去换多快的未来？</p>
+<p>这个问题之所以难，是因为信息是分阶段到达的。构建期你知道类型与控制流，但不知道设备与用户；安装期你知道设备了，但不知道使用方式；运行时你终于知道使用方式了，可进程随时会死，学费可能白交。三种执行模式，其实是三种下注方式。</p>
+<p>AOT 押的是静态。它赌"我在安装时刻掌握的信息已经足够"，于是把全部筹码一次押上：装机即编译，装完就是纯机器码。这一注在 iOS 上赢了——因为安装发生在 App Store 的服务器上，设备只是下载现成产物，编译成本用户根本看不见。同一注在 Android 5.0 上输了——安装发生在设备上，用户盯着进度条等数分钟，存储还翻了倍。赌注本身没错，错的是赌桌的位置。</p>
+<p>JIT 押的是动态。它赌"未来会告诉我答案"，于是边跑边学：热点即时编译，越用越快。Dalvik 押了六年多，输在一个结构性缺陷上——学习成果存在进程内存里，而 Android 的进程说死就死，每次重启学费重交。这不是实现不够努力，是"把优化结果放在哪"的选址错误。</p>
+<p>7.0 之后的混合体系，聪明之处在于不再赌，改为"用数据收敛不确定性"。PGO 把"这个 App 会被怎么用"从猜测变成统计事实：画像说启动路径热，就编启动路径；画像说某分支从不走，就敢不编。AOT 负责存量确定性（画像内的方法一次编好放磁盘），JIT 负责增量不确定性（新热点运行时接住），deopt 是对冲工具——允许编译器押注，赌错了有退路，退回去的解释执行和原来一模一样正确。</p>
+<p>这套组合拳像极了一个成熟的投资组合：AOT 是长线仓位，JIT 是灵活现金流，画像是风控数据，deopt 是止损线。5.0 的全 AOT 像全仓梭哈，Dalvik 的纯 JIT 像只做日内——历史用两次失败教会系统设计者同一件事：不要用一次性决策去对抗分布未知的未来，要用持续反馈去逼近它。</p>
+<p>这个视角值得你带走，因为它不只在编译器里成立。缓存策略是在"数据会不会被再次访问"上下注，预加载是在"用户会不会走到那一步"上下注，离线优先是在"网络会不会坏"上下注。架构决策的质量，不取决于你押得多准，而取决于三件事：注下得多小（灰度）、反馈收得多快（打点与画像）、退路留得多稳（回滚与降级）。编译器的演进史，是一部"如何与不确定性共处"的工程史——它给你打了个样。</p>
+<h3 id="篇二运行时的厚薄决定平台的性格">篇二：运行时的厚薄，决定平台的性格</h3>
+<p>把第 3 节的对照表再压缩一步，只剩一句话：Android 的运行时厚，iOS 的运行时薄。这一厚一薄，是两条技术路线的第一因，后面的一切差异几乎都能从中推导出来。</p>
+<p>厚运行时意味着什么？意味着每个进程都要背着虚拟机的全部行李：GC、类加载、解释器、JIT 代码缓存。VM 冷启动太贵，于是有了 Zygote——系统预孵化一个装好运行时的母体，所有 App 进程 fork 自它，进程因此变得廉价。进程一廉价，系统就敢于奢侈地用进程：组件跨进程通信、后台进程说杀就杀、杀完还能拉起来。跨进程成为日常，Binder 才会成为一等公民；后台被杀成为常态，状态保存与恢复才刻进了每个 Android 工程师的肌肉记忆。开放的、兼容的、多厂商博弈的文化，都是从"进程便宜"这个物理事实里长出来的。</p>
+<p>薄运行时则意味着进程轻装上阵：没有 VM 要预热，launchd 直接拉起二进制就能跑。启动既然不疼，就不需要 Zygote 式的共享，也就没有理由把进程做得廉价——iOS 的进程昂贵而长命，进程间几乎不说话，每个 App 是自己领地里的国王。隔离换来安全与稳定，后台成为被严格配给的稀缺资源。既然运行时在运行期几乎无事可做，质量的门禁就前移到编译器与审核——封闭的、静态的、体验一致性强迫症的文化，同样是"进程贵"这个物理事实的沉淀。</p>
+<p>所以平台性格不是某位设计师的哲学宣言，而是运行时物理特性的文化投影。你读到的每一句"Android 开放、iOS 封闭"，背后都站着一行可以指认的机制：fork 还是 exec、共享还是隔离、运行时优化还是编译期优化。</p>
+<p>最有意思的是结局的走向：两边正在相向而行。Android 用 PGO 把热点一点点静态化，越来越像 iOS；Apple 用 Swift 把动态性一点点收紧， ArkTS 在鸿蒙上做的"禁动态换 AOT"（下一章 3.1 节）是同一种取舍的第三次登场。但没有谁放弃自己的根基——分发链路与生态承诺早已锁死了最初那笔"厚薄"的投资。理解了这一点，再看到"某平台要变成另一个平台"的新闻，你能自己判断哪部分是真趋势、哪部分是修辞。</p>
+<p>对个人的方法论价值是：进入任何一个新平台（鸿蒙、车机、以及未来出现的新系统），第一件事不是背 API，而是问三个问题——它的运行时有多厚？交付物是什么格式？进程从哪里来？这三个问题答完，这个平台一半的"为什么"会自动有答案。</p>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<p><strong>Q1【基础】Dalvik 时代为什么"每次启动都冷"？这暴露了什么结构性问题？</strong></p>
+<p>答：Dalvik 只有解释器和 JIT，而 JIT 的产物放在进程自己的代码缓存里，进程一死就清零。
+Android 上进程被杀是常态，下次启动又得从解释执行重新预热，旗舰机也躲不开"越用越顺、重启归零"。
+结构性问题出在优化结果的"存放位置"：放内存则随进程消失，放磁盘才有积累。
+5.0 的全 AOT 和 7.0 的画像 AOT 都是在回答这个选址问题，区别只是"全放"还是"挑热的放"。</p>
+<p><strong>Q2【进阶】为什么 Android 5.0 的全 AOT 被放弃了？（高频考点）</strong></p>
+<p>答：全 AOT 运行时确实快，但它把成本挪到了安装时刻：dex2oat 全量编译让装一个大 App 要数分钟，
+且 DEX 加 OAT 让存储占用近似翻倍——那是 16GB 存储当旗舰的年代，用户和应用商店都无法接受，6.0 起回调、7.0 定型为混合。
+要强调的是"失败的不是 AOT 技术，而是'全量'这个赌注"：它赌所有代码都值得编，实际冷路径编了也几乎不执行。
+PGO 就是把"哪些值得编"交给数据回答。能把"安装时间-存储-运行性能"三角在三个阶段的摆动讲清楚，这题就是满分结构。</p>
+<p><strong>Q3【进阶】PGO 闭环的每一环是什么？断在任何一环会怎样？</strong></p>
+<p>答：五环：采集（解释器/JIT 记录热点与分支方向，落盘 cur 画像）→ 聚合（本机 cur、云画像、Baseline Profile 三源汇成 ref）
+→ 编译（安装期或后台由 artd 调度 dex2oat，speed-profile 只编画像方法）→ 执行（OAT+JIT+解释器三层协作）→ 再采集，闭环滚动。
+断环各有名字：没有画像的 AOT 就是 5.0 的盲目；没有云聚合就是国内环境，只剩本机与 baseline 两源；
+没有后台编译等于闭环没闭合，App 永远停在解释+JIT 段位；没有 deopt 则优化不敢做任何激进假设。
+按环拆问题的能力，是这题真正的考点——图 3-2 就是答题的板书。</p>
+<p><strong>Q4【进阶】Baseline Profile 在闭环中的位置？为什么说它是"唯一主动注入"？</strong></p>
+<p>答：它汇入聚合环：把启动与关键路径的方法清单在发版时就打进 APK，ProfileInstaller 在更新后首次启动搬运到 ref 位置，参与下一次 dexopt。
+说它"唯一主动注入"，是因为另外两源都是被动等待——云画像要等全网用户跑出来，本机画像要等这台设备的用户跑出来，baseline 是"发版即生效"，消掉了时间变量。
+国内没有 Play 云画像通道，这个价值进一步放大，所以有条件的团队会自建画像聚合回传，或走厂商通道。
+顺带一句：库作者只能标注框架路径，启动链路上的业务方法必须业务自己标——不标，画像里就没有你的首页。</p>
+<p><strong>Q5【基础】dexopt 编译滤镜级别怎么分？怎么查看与强制切换？</strong></p>
+<p>答：记四个常用级：verify 只校验不编译（新装起步态）、quicken 是 8-10 时代产物已并入 verify、speed 全方法 AOT（性能对照基准）、speed-profile 只编画像方法（现代默认）。
+查看用 dumpsys package 加包名过滤 dexopt 字段，能看到每个指令集架构的 compilation_filter 与 compilation_reason。
+强制切换用 cmd package compile -m 滤镜 -f 包名，--reset 清画像还原实验环境。
+这一对命令就是 Lab 28.1 的开关面板——答这题最好带一句"我用它做过什么实验"，立刻从背书变成经验。</p>
+<p><strong>Q6【进阶】Debug 包为什么慢？"Debug 性能不代表 Release"的两层根据？</strong></p>
+<p>答：第一层是 debuggable 标志：ART 看到它会主动收紧优化、保留断点与变量观察所需的信息，等于换了一套执行策略，这是系统行为不是玄学。
+第二层是画像失真：调试时走的代码路径与真实用户差异巨大，采集到的 profile 是脏的，后台 dexopt 按脏画像编译，Release 的行为无法在 Debug 里复现。
+结论是纪律性的：Debug 只验功能对错，性能数据一律 Release 采集。
+追问预备：Release 首跑与预热后还差一段"JIT 预热成本"，性能报告要注明测量时的编译滤镜状态，否则数据不可比。</p>
+<p><strong>Q7【系统层】deoptimization 什么时候触发？为什么说它是"安全网"？</strong></p>
+<p>答：典型触发三类：类加载打破编译假设（反射或热修注入了编译期"不存在"的类或子类，使去虚化与内联失效）、调试器 attach（必须能退到逐语句执行）、画像的分支假设被打破。
+机制是作废相关机器码、把执行状态翻译回解释器帧、回解释执行，之后 JIT 可重新预热。
+说它是安全网，因为它保证"优化永不改变语义"——编译器因此敢押激进假设，赌错有退路；热修复也正是靠这张网才能与 AOT 共存。
+没有 deopt 的 AOT 是定时炸弹——这句话在面试里说出来，就是系统层的水平线。</p>
+<p><strong>Q8【进阶】Swift 是不是"零运行时"？</strong></p>
+<p>答：不是，准确说是"运行时极薄且编译期已知"。它仍负责三件事：类型元数据（Mirror 反射读的就是这棵树）、协议见证表（协议方法的动态分发靠查表）、ARC 的引用计数调用。
+与 ObjC 的区别不在有无，在厚薄与可写性：Swift 的运行时结构编译期定型、可被特化内联；ObjC 的方法表运行时可写、可被 swizzle。
+一个反证就能终结争论：如果 Swift 真是零运行时，Mirror 和 any P 的存在都无法解释。
+延伸：正因为默认静态分发，Swift 方法默认无法被 hook——这直接决定了无埋点方案在 Swift 类上的失效边界（见 2.5 节）。</p>
+<p><strong>Q9【系统层】objc_msgSend 五步流程？缓存命中为什么快？</strong></p>
+<p>答：五步：缓存查、方法表查、父类链上行、消息转发三段、doesNotRecognizeSelector 崩溃。
+快在第一步的工程设计：cache_t 是类上的哈希桶，入口用汇编写死，SEL 经掩码定位 bucket、比对、命中即跳转，全程十几条指令，与一次 C 调用加虚表同量级。
+慢路径只在未命中时走，且回填缓存后下次又回到快路径——热方法在稳态下几乎不再付慢路径成本。
+所以"ObjC 消息慢"是流传最广的误解：慢的是无节制的动态性（转发、反射、滥用 hook），不是消息发送本身。</p>
+<p><strong>Q10【系统层】消息转发三段各自的用途是什么？</strong></p>
+<p>答：三段是逐级加码的补救机会。resolveInstanceMethod 是类级补救，适合"实现还没就绪"的懒加载，动态注册实现后系统重走查找。
+forwardingTargetForSelector 是换接收者："我不处理，但我知道谁能"，多委托与代理转发的低成本方案，一次只换人、不改消息。
+methodSignatureForSelector 加 forwardInvocation 是完全控制权：可以改参数、打包 NSInvocation 暂存或吞掉，undo 栈、消息桥接、线上崩溃防护都落在这段。
+三段全部放弃才走崩溃。能各举一个工程用例，这题就答活了——纯背顺序只能拿一半分。</p>
+<p><strong>Q11【系统层】KVO 的 isa-swizzling 是怎么回事？由此能推出哪些使用约束？</strong></p>
+<p>答：addObserver 时运行时动态创建 NSKVONotifying_ 子类，重写被观察属性的 setter（以及 class、dealloc 等方法），再把实例的 isa 指向这个子类；此后属性赋值走重写的 setter，串起 willChange/原 setter/didChange 的通知链。
+由此可推出三条约束：只对有 setter 的属性有效（没有 setter 就没有截获点）；观察必须成对移除、deinit 前移除（对象释放后属性再变，通知发向野指针）；[obj class] 被伪装返回原类，验证真实类要用 object_getClass。
+手写 MiniKVO（2.6 节）把这二十行核心复刻一遍，面试能讲出压箱底的细节，比如为什么要伪装 class 方法。</p>
+<p><strong>Q12【进阶】method swizzling 的时序风险在哪里？安全实践有哪些？</strong></p>
+<p>答：核心风险是"换晚了"：交换必须发生在目标方法第一次被调用之前，否则之前的调用走原实现、之后走新实现，埋点就漏、行为就不一致。
+所以标准做法是在 +load 里 dispatch_once 完成——+load 时机确定（类加载即执行），先于任何实例方法调用。
+其余纪律：先 class_addMethod 防止把父类实现换坏波及继承树；方法名加前缀防撞；hook 系统类影响全进程，先灰度再全量；Swift 方法必须 @objc dynamic 才有方法表可换。
+一句话总结：swizzle 的风险几乎全是时序风险，不是功能风险——这句判断本身就是面试得分点。</p>
+<p><strong>Q13【基础】category 为什么能加方法、不能加实例变量？</strong></p>
+<p>答：类结构分两层：class_ro_t 是编译期定死的只读层，实例变量的偏移量布局在这里——运行时改布局会让所有已创建实例的内存错位，所以永不可变。
+class_rw_t 是运行时可写层，category attach 时把方法写进这张表。规则的本质是"内存布局不可变、行为表可变"。
+顺带解释了关联对象为什么能变相加属性——它存外部关联表，不动对象布局。
+也解释了 KVO 为什么用"动态建子类"而不是"改原类"来重写 setter——改原类方法表会影响所有实例包括未来实例，建子类只影响被观察的那个。</p>
+<p><strong>Q14【系统层】请完整口述"执行模型→进程模型→平台文化"因果链（全书验收标志）。</strong></p>
+<p>答：给一个三十秒版本。Android 交付字节码、靠 VM 执行，VM 冷启动贵，所以系统预孵化 Zygote、进程 fork 而来，进程因此廉价；
+进程廉价，系统就敢多进程组件化、后台随便杀，Binder 成为一等公民，开放与兼容成为文化。
+iOS 交付静态机器码、运行时薄，启动不需要 VM，launchd 直拉进程；进程昂贵而长命，进程间几乎隔离，后台是受管的稀缺资源，稳定靠编译期与审核保障，封闭与静态成为文化。
+收尾补一句：近年两边相向而行——Android 用 PGO 渐进静态化，Apple 用 Swift 收紧动态性——说明这条链不是静态标签，而是持续博弈的均衡点。
+答辩时配合图 3-1 在白板画出，再从任一环节被追问时能向下钻到机制（如"进程廉价"钻到 Zygote fork 的 COW 共享），就是完整的专家级展示。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<ul>
+<li><strong>误解：ART 就是 AOT。</strong>
+  澄清：ART 是一套混合执行体系——解释器、JIT、AOT、PGO 同时在岗，AOT 只是其中一层；现代默认滤镜 speed-profile 下多数方法根本没被编译。把 ART 认成 AOT，等于把主角团认成了客串。</li>
+<li><strong>误解：机器码一定比字节码快，所以全量 AOT 是理想态。</strong>
+  澄清：被编译的方法确实快，但"全量"意味着为从不执行的冷路径支付编译时间与存储——5.0 已用装机数分钟和存储翻倍证明此路不通；收益集中在画像方法，PGO 才是成本收益的最优分配。</li>
+<li><strong>误解：iOS 全 AOT 成功、Android 失败，说明苹果技术更强。</strong>
+  澄清：差异在分发链路而非技术——iOS 的安装发生在 App Store 服务器，编译成本用户不可见；Android 的安装发生在设备上，成本直接砸在用户体验上。同样的赌注，赌桌位置不同。</li>
+<li><strong>误解：Baseline Profile 是框架作者的事，业务团队不用管。</strong>
+  澄清：库作者能贡献框架路径的画像，但启动链路上的业务代码（首页、首屏数据路径）只有业务能标注；且画像需要 ProfileInstaller 搬运才生效。不标注，画像里就没有你的启动路径。</li>
+<li><strong>误解：Debug 慢是因为日志多、没开混淆。</strong>
+  澄清：根本原因是 debuggable 标志让 ART 主动收紧优化、保留调试信息，且调试期采集的画像是脏的。日志与混淆只是放大器，执行策略的切换才是主因。</li>
+<li><strong>误解：deopt 是异常路径，出 bug 才会触发。</strong>
+  澄清：deopt 是设计好的语义保证机制——编译器靠它才敢做激进假设，调试器 attach 也依赖它。它不是错误的信号，而是"优化赌错后的正常退路"。</li>
+<li><strong>误解：Swift 是零运行时语言。</strong>
+  澄清：Swift 有极薄的运行时——类型元数据、协议见证表、ARC 调用都在。区别于 ObjC 的不是"有无"，是"厚薄与运行时可写性"。</li>
+<li><strong>误解：objc_msgSend 很慢，所以 ObjC 天生低效。</strong>
+  澄清：缓存命中路径是十几条汇编指令，与 C 调用加虚表同量级；慢的是无节制的动态性（转发、反射、滥用 hook），不是消息发送本身。</li>
+<li><strong>误解：消息转发只是崩溃前的挣扎，实际开发用不上。</strong>
+  澄清：转发三段是正经的动态化能力——懒加载实现、多委托代理、消息桥接、线上崩溃防护都在用；它是 ObjC 动态性落地的最后一环，不是装饰。</li>
+<li><strong>误解：KVO 是系统黑魔法，原理不可知。</strong>
+  澄清：原理就是 isa-swizzling——动态建子类重写 setter，二十行核心代码可手工复刻（2.6 节）。知道原理，"只对有 setter 的属性有效""deinit 前必须移除"这些约束全都变成推论而非背诵。</li>
+<li><strong>误解：swizzle 想什么时候换就什么时候换。</strong>
+  澄清：交换必须早于目标方法第一次调用，晚了行为就不一致、埋点就漏；标准做法是 +load 里 dispatch_once（见图 2-3）。swizzle 的风险几乎全是时序风险。</li>
+<li><strong>误解：Swift 方法都能被 runtime hook。</strong>
+  澄清：Swift 默认静态分发，连方法指针都不暴露；必须 @objc dynamic 走消息机制才可 hook。这也是无埋点方案对 Swift 类经常失效的原因。</li>
+<li><strong>误解：寄存器架构只是 Dalvik 的口味偏好。</strong>
+  澄清：寄存器机指令少而宽、解释轮次少、翻译到机器码的路径短，正中移动端"解释执行占比高、内存带宽贵"的两个痛点；栈机的紧凑优势在移动端不值这个价（1.6 节有四条指令对一条指令的实证）。</li>
+<li><strong>误解：国内没有云画像，只是性能提升慢一点。</strong>
+  澄清：缺的是整条聚合链路——画像无法跨设备共享，新装设备只能从零积累。这直接改变了 baseline profile 的价值权重（从锦上添花变成必做项），也催生了厂商通道与自建画像聚合。同一机制在不同分发环境里权重完全不同。</li>
+</ul>
+<h2 id="4-lab-与下探-">4. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 28.1（D56）：执行模式实验：同一段计算密集代码，对比：①Debug 安装 ②Release 首次运行 ③预热（多次运行后 AOT 生效）三方性能数据；<code>dumpsys package &lt;pkg&gt; | grep -A3 dexopt</code> 查看编译滤镜状态。</li>
+<li>⌨ Lab 28.2（D56）：ObjC runtime 实验（iOS 工程）：①method exchange 后行为观察 ②手写一个"消息转发"类（resolveInstanceMethod 动态添加实现）③KVO 子类证据（runtime 打印 isa 链）。</li>
+<li>🔬 下探 1：<code>javap -c</code> 或 AS 反汇编看 DEX 指令风格（寄存器式：<code>v0/v1</code>），与 x86 栈机直觉对照。</li>
+<li>🔬 下探 2：读 objc4 开源（Apple github）：objc_msgSend 汇编入口与 cache_t 结构（能看懂 LOOKUP 宏大意即达标）。</li>
+<li>🔬 下探 3：SIL 实验：<code>swiftc -emit-silgen</code> 看一段代码的 SIL，找 retain/release 调用（ARC 的编译期证据）。</li>
+</ul>
+<h2 id="5-checkpointd56-答辩要点-">5. Checkpoint（D56 答辩要点） ✅</h2>
+<ol>
+<li>【进阶】ART 三模式的演进逻辑与 PGO 原理；Baseline Profile 在其中的位置。</li>
+<li>【进阶】deoptimization 的作用；"Debug 性能不代表 Release"的运行时根据。</li>
+<li>【系统层】objc_msgSend 五步；category 不能加 ivar 的底层原因。</li>
+<li>【进阶】KVO 的 isa-swizzling 机制；Swift 侧为什么没有原生 KVO。</li>
+<li>【开放】完整口述"执行模型→进程模型→平台文化"因果链（全书大闭环）。</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">← 上一页：阶段五 · 04 系统层原理：AOSP 与 Da</a><a class="pn next" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">下一页：阶段五 · 06 前沿技术与生态趋势 ≈8h（D →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

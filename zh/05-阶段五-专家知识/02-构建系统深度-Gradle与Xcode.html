@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️ · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class=" cur" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段五-02-构建系统深度gradle-与-xcode-8hd53-">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段一 07 章（构建基础）
+学习目标：从"会用"到"懂原理"：Gradle 的生命周期/Task DAG/增量与缓存/AGP 管线；Xcode 构建系统/模块化（modules）/SPM；构建提速的原理级手段。构建系统是工程效率的杠杆点，也是专家介入团队基础设施的入口。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>先把一个视角立起来：<strong>构建系统是团队的生产资料，不是个人的工具</strong>。一个人的工程，构建慢
+两分钟是自己的事；一百人的团队，全量构建 25 分钟意味着每人每天若干次的 25 分钟等待——
+粗算就是每周烧掉数个工程师人力，而这份开销不记在任何人的绩效表上，所以永远没有人主动
+治理，直到有人把它换算成钱摆到桌面上。构建优化的本质是工程经济学：投入的一天优化
+（远程缓存、模块拆分、Configuration Cache）此后每天都在产生利息；欠下的债（无 IO 声明的
+任务、被污染的增量、不锁的依赖、每次全量跑的脚本）每天都在计息。大厂设"工程效率/构建
+平台"团队的原因就在这里——他们管理的不是几行脚本，是全公司的时钟。</p>
+<p>本章的方法论只有三个字：<strong>先测量</strong>。任何构建优化都从基线开始（--scan、clean 与增量两次
+计时、缓存命中率四个数字），"感觉慢"不是归因。三段式排查路线贯穿全章：总时长拆"配置/
+执行"两段；执行段抓 Top 耗时任务；再看 UP-TO-DATE 比例与缓存命中率。Gradle 侧抓住两个
+机制——配置阶段的 Configuration Cache（把最贵的阶段整个跳过）与执行阶段的 Build Cache
+（远程缓存是团队级杠杆，CI 命中率是北极星指标）；Xcode 侧抓住一条主线——模块依赖串行段
+是 Swift 构建慢的结构性原因，explicit modules 是官方给出的系统级答案；最后落到 CI：缓存
+策略不是"加个 cache action"，是依赖缓存/构建缓存/产物缓存三层的分层设计（图 2-8）。</p>
+<p><strong>阅读地图</strong>：1.1-1.2 配合图 2-1/2-2 建立全局模型；1.6 与图 2-5 是写自定义任务的必修课；
+1.9-1.10 是团队级改造手册；1.12 配合图 2-7 吃透 R8 与 mapping；第 2 章读 iOS 差异时
+不断回扣 Gradle 侧概念；第 3 章把一切落到 CI 的钱上。所有图都可以当白板面试素材，
+其中图 2-1（三阶段+CC 跳过点）与图 2-5（增量判定三分支）是最高频的两张。</p>
+<p>学完自测三题：不看书画出图 2-1 并标出 CC 的跳过点；说清一次任务调度走到 UP-TO-DATE、
+FROM-CACHE、重跑三种结局各自的判定条件；给"我们 CI 要 25 分钟"开一张带优先级的处方单。
+三题都能过，本章的 8 小时就算落袋了。</p>
+<hr>
+<h2 id="1-gradle-深潜系统层-">1. Gradle 深潜【系统层】 🏗️</h2>
+<h3 id="11-三阶段生命周期">1.1 三阶段生命周期</h3>
+<pre><code>Initialization：settings.gradle 决定&quot;哪些模块参与构建&quot;（项目树）
+Configuration：执行所有 build.gradle 的配置块 → 生成 Task DAG（关键认知：配置块每次构建都跑！
+              所以 build.gradle 里写 IO/打印 = 拖慢所有构建）
+Execution：按 DAG 拓扑执行（--parallel 并行；--offline/缓存）
+</code></pre>
+<pre><code class="language-text">图 2-1  Gradle 三阶段流水线与 Configuration Cache 的跳过点
+
+ ./gradlew assembleDebug
+        |
+        v
+ +--------------------------------------------------------------+
+ | 1 Initialization 初始化                                      |
+ |   settings.gradle: 决定项目树(哪些模块参与构建)               |
+ |   产出: Project 对象层级                                      |
+ +--------------------------------------------------------------+
+        |
+        v
+ +--------------------------------------------------------------+
+ | 2 Configuration 配置  &lt;-- 慢的元凶, 每次&quot;任何&quot;构建都全量执行   |
+ |   逐个执行所有模块的 build.gradle + 插件 apply                |
+ |   -&gt; 依赖解析 -&gt; 注册/配置 Task -&gt; 生成 Task DAG              |
+ |                                                              |
+ |   Configuration Cache 命中时:  +-----------+                  |
+ |   校验入口条件(脚本/环境变量/    |  整段跳过  |                 |
+ |   文件指纹)未变, 则不执行任何    +-----------+                 |
+ |   配置代码, 直接反序列化上次的 DAG 与任务输入快照              |
+ +--------------------------------------------------------------+
+        |   (为什么 build.gradle 里写 IO/println 拖慢一切: 它在这段)
+        v
+ +--------------------------------------------------------------+
+ | 3 Execution 执行                                             |
+ |   按 DAG 拓扑序调度: --parallel 时无依赖任务进 worker 池并行  |
+ |   每个任务执行前做增量判定(见图 2-5):                         |
+ |   UP-TO-DATE 跳过 / FROM-CACHE 还原 / 真正执行                |
+ +--------------------------------------------------------------+
+
+ 答辩口径: 配置阶段的长短与&quot;这次改了什么代码&quot;无关, 只与模块数和
+ 脚本复杂度有关——所以裁剪 include、Convention Plugin、CC 都是治它。
+</code></pre>
+<h3 id="12-核心机制面试实战双高频">1.2 核心机制（面试+实战双高频）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>原理</th>
+<th>工程意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Configuration Cache</strong></td>
+<td>配置阶段结果序列化复用，下次构建跳过整个配置阶段</td>
+<td>大仓提速利器（分钟级→秒级配置）；要求任务输入输出声明正确</td>
+</tr>
+<tr>
+<td>Build Cache</td>
+<td>Task 输出按"输入哈希"缓存（本地+远程）</td>
+<td>换分支/CI 复用产物；远程缓存=团队共享（CI 产出全公司吃）</td>
+</tr>
+<tr>
+<td>Incremental</td>
+<td>Task 声明 @Input/@Output，输入不变则跳过；变更则增量（FileCollection 细粒度）</td>
+<td>写自定义任务必须懂（否则全量重跑）</td>
+</tr>
+<tr>
+<td>UP-TO-DATE 检查</td>
+<td>输入输出哈希比对</td>
+<td>构建"为什么这么快/这么慢"的排查入口（--info 看 UP-TO-DATE）</td>
+</tr>
+<tr>
+<td>Daemon</td>
+<td>常驻 JVM 进程避免冷启动</td>
+<td>为什么 Gradle "第二次构建快"；内存管理争议的来源</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">图 2-2  多模块工程的 Task DAG：依赖边切出并行波次
+
+                      :app:assembleDebug
+                     ^        ^         ^
+        +------------+        |         +------------+
+        |                     |                      |
+  :app:packageApp       :app:mergeDex            :app:lint
+        ^                     ^
+        |                     |
+  :app:dexBuilder  &lt;--- :app:kotlinCompile(汇总各模块 class/jar)
+        ^                     ^
+        |                     |
+  [第 3 波: app 层任务, 依赖全下层产物]
+        ^                     ^            ^
+        |                     |            |
+ :feature:search:      :feature:detail:  :base:network:
+  compileKotlin          compileKotlin     compileKotlin
+  [第 2 波: feature 层, 互相无依赖 -&gt; 可并行]
+        ^                     ^            ^
+        |                     |            |
+ :base:ui:compileKotlin 等   [第 1 波: base 层叶子任务]
+
+ 波次 = DAG 的拓扑分层: 同一波内任务无依赖关系, --parallel 时同时执行。
+ 关键路径答辩点: 构建总时长的下界是 DAG 的最长链(关键路径),
+ 模块拆分提速的原理 = 把又长又粗的串行链, 重排成可并行的宽波次;
+ org.gradle.parallel 只是执行器, 依赖边怎么画(模块怎么拆)才是图论。
+</code></pre>
+<h3 id="13-agp-管线android-构建的真实流水线">1.3 AGP 管线（Android 构建的真实流水线）</h3>
+<pre><code>Task 图（简化）：preBuild → generateSources/aidl → ... 
+  → **mergeResources/compileResources（AAPT2）** → processResources
+  → compile&lt;Kotlin&gt;（Kotlin 编译，增量）→ javac（若有）
+  → dexBuilder（.class→dex，增量按类）→ **mergeDex**
+  → optimizeReleaseResources（资源收缩：shrinkResources 依赖 code shrink）
+  → **minifyReleaseWithR8**（shrink+obfuscate+optimize）
+  → package&lt;Variant&gt;（打包+签名）→ assemble/ bundle
+Variant 矩阵：buildType × flavor ×（ABI/density split）
+</code></pre>
+<ul>
+<li>【进阶】R8 的三步：<strong>shrink（可达性）→ optimize（内联/合并/去虚化）→ obfuscate（重命名）</strong>；keep 规则的本质是"给可达性分析注入反射边"——所以 keep 过宽 = 收缩失效 = 包体回弹（<strong>keep 审计</strong>是大厂包体专项必做）。</li>
+<li>【进阶】Kotlin 增量编译的粒度演进（模块级→类级→函数级 IC）与 K2 的关系；为什么"加一个字段全模块重编"的历史痛点。</li>
+</ul>
+<pre><code class="language-text">图 2-3  Android 变体矩阵：flavor x buildType = 任务子图的乘法
+
+                buildType -&gt;
+    flavor       +----------------+-----------------+
+      v          |     debug      |    release      |
+    +------------+----------------+-----------------+
+    |   free     |   freeDebug    |   freeRelease   |
+    +------------+----------------+-----------------+
+    |   pro      |   proDebug     |   proRelease    |
+    +------------+----------------+-----------------+
+    |  (无 flavor)|   debug       |    release      |
+    +------------+----------------+-----------------+
+
+  变体数 = flavor 数 x buildType 数 (x ABI/density 拆分维度)
+  成本真相: 每个变体是一条独立的任务子图
+            (源码处理/资源合并/dex/R8/打包 各来一遍)
+  控制手段: missingDimensionStrategy 给库模块定默认维;
+            variantFilter 直接砍掉不需要构建的变体;
+            CI 只 assemble 用到的变体, 本地默认只跑 debug。
+</code></pre>
+<pre><code class="language-text">图 2-4  R8 三步管线与 keep 规则的本质（1.12 cookbook 的心智模型）
+
+ dex + 依赖 classpath
+        |
+        v
+ [1 shrink 收缩]  可达性分析: 从入口(Activity/manifest/keep 规则)
+        |          出发标记可达, 其余全部删除
+        v          keep 规则的本质 = 手工往可达性图里补&quot;反射边&quot;
+ [2 optimize 优化] 内联/合并类/去虚化/死代码再删
+        |          (keep 过宽会挡住这三步 -&gt; 包体回弹)
+        v
+ [3 obfuscate 混淆] 重命名缩包, 同时产出 mapping.txt
+        |
+        v
+ shrinked + optimized + obfuscated dex
+
+ 反射调用的类, 静态分析看不见边 -&gt; 不 keep 就会被 1 删掉,
+ Release 启动即 ClassNotFound(Debug 正常, 因为 Debug 不跑 R8)。
+ keep 宽一度, 收缩弱一分: keep 审计(whyareyoukeeping)因此是包体专项必做。
+</code></pre>
+<h3 id="14-构建提速清单按-roip2ci-适用">1.4 构建提速清单（按 ROI，P2/CI 适用）</h3>
+<ol>
+<li>版本目录+依赖收敛（减少解析）；</li>
+<li>开 Configuration Cache + 并行 + 远程 Build Cache（CI 命中率是北极星指标）；</li>
+<li>模块拆分 + implementation 依赖（减少重编传染）；</li>
+<li>守住增量：任务输入输出声明正确（CI 的 <code>--scan</code> 分析反模式）；</li>
+<li>硬件层：CI 机器规格/本地 M 系芯片/仓库在 SSD；</li>
+<li>终极：Bazel（全量远程缓存+严格依赖）——代价是迁移与维护专家成本（大厂专利）。</li>
+</ol>
+<p><strong>深度讲解：构建时间的解剖学——先把"慢"拆成四段，再谈优化</strong></p>
+<p>"构建慢"是句废话，专家的第一动作是解剖：把一次 CI 构建拆成配置段（Gradle 配置/Xcode 解析）、
+执行段（编译/资源/dex/链接）、IO 段（依赖下载、产物上传、模拟器启动）和排队段（runner 等位）。
+四段的药方完全不同：配置段吃 Configuration Cache 和 include 裁剪；执行段吃增量、缓存与模块
+拆分；IO 段吃缓存命中与镜像；排队段吃并发与矩阵拆分。混在一起谈优化，就是对着症状乱开药
+——最经典的错误是用"加 CI 机器"去治一个缓存命中率只有 20% 的流水线：机器越加，浪费越大。</p>
+<p>这份解剖也是把优化"翻译成钱"的底稿：每段节省的分钟数 x 每日构建次数 x 团队人数 x 人力
+单价，就是季度汇报里的收益列。工程经济学不是形容词，是乘法——这也是构建平台团队能拿到
+预算的原因。</p>
+<p>给一个可代入的算例：100 人团队、每人每天触发 8 次本地与 CI 构建、平均等待 5 分钟，一天就是
+4000 人分钟，约 8.3 人天——一年烧掉约 2000 人天，足够养一个 8 人的平台团队还绰绰有余；而
+把平均等待压到 2 分钟，等于凭空"招"了 5 个工程师。这套算法不精确，但足以把"构建优化值
+不值得投入人力"的讨论，从品味之争变成算术题——专家介入基础设施的入口，通常就是这张表。</p>
+<h3 id="15-settingsgradlekts-完整样例逐段注解基础">1.5 settings.gradle.kts 完整样例（逐段注解）【基础】</h3>
+<pre><code class="language-kotlin">// settings.gradle.kts —— 构建的&quot;总入口&quot;：项目树、解析来源、缓存拓扑都在这
+pluginManagement {                       // ① 插件从哪解析、什么优先级
+    repositories {
+        google {                          // 用 content filter 限定 google 仓库只解析 Android 系插件
+            content {
+                includeGroupByRegex(&quot;com\\.android.*&quot;)
+                includeGroupByRegex(&quot;com\\.google.*&quot;)
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {          // ② 业务依赖统一在 settings 声明
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS   // 模块私自 repositories 直接报错
+    repositories { google(); mavenCentral() }
+}
+
+buildCache {                              // ③ 缓存拓扑（远程缓存实操见 1.9）
+    local { directory = File(rootDir, &quot;.build-cache&quot;) }
+    remote&lt;HttpBuildCache&gt; {
+        url = uri(&quot;http://build-cache.internal:5071/&quot;)     // 团队共享节点（部署见 1.9）
+        isPush = System.getenv(&quot;CI&quot;) != null               // 只有 CI 写入，开发者只读防污染
+    }
+}
+
+rootProject.name = &quot;SearchApp&quot;
+
+include(&quot;:app&quot;, &quot;:feature:search&quot;, &quot;:feature:detail&quot;,
+        &quot;:base:ui&quot;, &quot;:base:network&quot;, &quot;:common:service-api&quot;)
+// include 决定 Configuration 阶段要评估多少个 build 脚本——不参与本次构建的模块别 include：
+// 配置时间也是钱（这正是 Configuration Cache 要省的东西）
+</code></pre>
+<h3 id="16-任务输入输出注解正确错误对照与增量验证基础">1.6 任务输入输出注解：正确/错误对照与增量验证【基础】</h3>
+<pre><code class="language-kotlin">// ❌ 反模式：执行期引用 Project、零输入输出声明
+tasks.register(&quot;badLineCount&quot;) {
+    doLast {
+        val files = project.file(&quot;src/main/kotlin&quot;)          // 执行期摸 Project：CC 不兼容 + 无法增量
+            .walkTopDown().filter { it.extension == &quot;kt&quot; }.toList()
+        val report = File(project.buildDir, &quot;reports/bad.txt&quot;) // buildDir 已弃用（用 layout.buildDirectory）
+        report.parentFile.mkdirs()
+        report.writeText(files.joinToString(&quot;\n&quot;) { &quot;${it.name}: ${it.readLines().size}&quot; })
+    }
+}
+// 后果：每次构建全量重跑；没有缓存键（远程缓存无法复用）；Configuration Cache 直接拒绝。
+</code></pre>
+<pre><code class="language-kotlin">// ✅ 正确姿势：抽象任务类 + 属性注入 + 全量 IO 声明
+abstract class KtLineCountTask : DefaultTask() {
+    @get:InputDirectory                                  // 输入：源码目录（变了输出就该变）
+    @get:PathSensitive(PathSensitivity.RELATIVE)         // 只看相对路径：绝对路径变化不打破缓存（远程缓存命中前提）
+    abstract val srcDir: DirectoryProperty
+
+    @get:Input                                           // 朴素类型输入也要显式声明
+    abstract val extension: Property&lt;String&gt;
+
+    @get:OutputFile                                      // 输出文件 = 缓存搬运的&quot;工件&quot;
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun run() {
+        val files = srcDir.get().asFile.walkTopDown()
+            .filter { it.extension == extension.get() }.toList()
+        val out = report.get().asFile
+        out.parentFile.mkdirs()
+        out.writeText(files.joinToString(&quot;\n&quot;) { &quot;${it.name}: ${it.readLines().size} 行&quot; })
+    }
+}
+
+tasks.register&lt;KtLineCountTask&gt;(&quot;ktLineCount&quot;) {
+    group = &quot;verification&quot;
+    srcDir.set(layout.projectDirectory.dir(&quot;src/main/kotlin&quot;))
+    extension.set(&quot;kt&quot;)
+    report.set(layout.buildDirectory.file(&quot;reports/kt-line-count.txt&quot;))
+}
+</code></pre>
+<p>增量行为验证四步（写完任何自定义任务都跑一遍）：</p>
+<pre><code class="language-bash">./gradlew ktLineCount                 # 第一次：真正执行
+./gradlew ktLineCount                 # 第二次：输出 UP-TO-DATE（输入输出指纹未变）
+echo &quot;// x&quot; &gt;&gt; src/main/kotlin/Foo.kt
+./gradlew ktLineCount --info          # 重新执行；--info 日志能看到&quot;file content has changed&quot;的归因
+./gradlew clean ktLineCount --build-cache   # FROM-CACHE：删了输出也能从缓存还原（缓存链路通）
+</code></pre>
+<pre><code class="language-text">图 2-5  任务执行前的增量判定：一次指纹比对，三种出路
+
+                  任务被调度执行
+                        |
+                        v
+     计算输入指纹 = 任务实现类路径(含插件/buildSrc 版本)
+                  + 全部 @Input/@InputDirectory 值与内容哈希
+                    (路径按 PathSensitivity 归一化, 绝对路径不进键)
+                  + @Output 属性名(注意: 只用名字不用内容)
+                        |
+        +---------------+----------------+
+        |               |                |
+   指纹与上次相同    本地/远程 Build     都没有
+   (输出也未被外力   Cache 有同键条目   |
+    改动)               |                |
+        |               |                |
+        v               v                v
+   [UP-TO-DATE]    [FROM-CACHE]     [真正执行]
+   跳过执行,       下载缓存里的      跑完写入新指纹,
+   保留本地输出     输出归档还原      本地缓存写入,
+                                       CI 上再 push 远程
+        |               |                |
+        +---------------+----------------+
+                        |
+     三个 miss 元凶(全在自己代码里):
+     ① 输入含时间戳/随机数/绝对路径  ② 输入漏声明(更危险:
+     不同输入被判相同 = 错误命中)     ③ 环境漂移(JDK/SDK 版本与路径不一致)
+</code></pre>
+<h3 id="17---scan-报告解读性能瓶颈怎么看进阶">1.7 --scan 报告解读（性能瓶颈怎么看）【进阶】</h3>
+<p>发布：<code>./gradlew assembleDebug --scan</code>（终端首次会要求确认发布；CI 上加同一参数即可）。生成的是托管报告，本地构建也有免费额度。重点页面速查：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>报告页/卡片</th>
+<th>看什么</th>
+<th>典型结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overview → Timeline</td>
+<td>关键路径上的任务是否串行挡住并行</td>
+<td>长任务前后有大片空白 = 并行度浪费</td>
+</tr>
+<tr>
+<td>Performance → Build Speed</td>
+<td>Configuration vs Execution 时间占比</td>
+<td>配置 &gt;1 分钟 → 上 Configuration Cache / 裁剪 include 列表</td>
+</tr>
+<tr>
+<td>Task Execution（按时长排序）</td>
+<td>Top10 耗时任务</td>
+<td>kapt/kotlinCompile 霸榜 → 迁 KSP / 拆模块 / implementation 化</td>
+</tr>
+<tr>
+<td>Task Execution → 过滤"非 UP-TO-DATE"</td>
+<td>哪些任务本可跳过</td>
+<td>嫌疑名单：输入输出声明缺失（用 1.6 方法修）</td>
+</tr>
+<tr>
+<td>Performance → Daemon</td>
+<td>GC 次数/内存曲线</td>
+<td>频繁 Full GC → 调 org.gradle.jvmargs（1.8）</td>
+</tr>
+<tr>
+<td>Build Caches</td>
+<td>本地/远程命中率与"未命中原因"</td>
+<td>见 1.9 提升清单</td>
+</tr>
+<tr>
+<td>Dependencies 解析耗时</td>
+<td>每个配置的 resolution 时间</td>
+<td>动态版本（<code>+</code>）/SNAPSHOT 是惯犯，锁死</td>
+</tr>
+</tbody>
+</table></div>
+<p>十分钟汇报模板：①总时长拆"配置/执行"两段 ②Top3 任务 ③UP-TO-DATE 比例 ④缓存命中率——四个数字讲清一次构建。</p>
+<h3 id="18-gradleproperties-调优清单基础">1.8 gradle.properties 调优清单【基础】</h3>
+<pre><code class="language-properties"># ===== Daemon 与内存（配置的是 Gradle 的 JVM，不是 App 的） =====
+org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC
+# 大仓起点 2-4g 堆；ParallelGC 对构建这种短命对象负载更优（官方基准推荐）；
+# kapt/KSP 在同一 JVM 内跑——注解处理多的项目要给足 Metaspace
+
+# ===== 并行与缓存 =====
+org.gradle.parallel=true                 # 多模块并行执行（模块拆分后收益立现）
+org.gradle.caching=true                  # Build Cache 总开关
+org.gradle.configuration-cache=true      # 配置阶段结果复用
+org.gradle.configuration-cache.parallel=true    # 命中后并行加载（Gradle 8.11+）
+
+# ===== Kotlin 增量 =====
+kotlin.incremental=true                  # 确认未被误关（排障时可临时关二分定位）
+ksp.incremental=true
+
+# ===== Android =====
+android.useAndroidX=true                 # AGP 9.0 起强制 true（写 false 直接报错）
+android.nonTransitiveRClass=true         # R 类只含本模块资源：编译更快、符号冲突更少
+
+# ===== 不要再配的历史项 =====
+# org.gradle.configureondemand —— 已随 Gradle 9 移除（与 CC 定位重叠）
+</code></pre>
+<pre><code class="language-text">图 2-6  Daemon：为什么&quot;第二次构建快&quot;，什么时候会失效
+
+  第一次构建                     第二次构建
+  ./gradlew aD                   ./gradlew aD
+      |                              |
+      v                              v
+ +-----------+  fork 并复用  +----------------------+
+ | 冷 JVM    | ============&gt; | 常驻 Daemon JVM      |
+ +-----------+               | - JIT 热点已预热     |
+ | 类加载/插件|               | - 类/插件已加载      |
+ | 解析全价   |               | - 依赖解析结果仍在   |
+ +-----------+               +----------------------+
+                                   |  免掉整段冷启动
+                                   v
+                              直接进入构建
+
+ Daemon 失效重启(第二次也变慢)的场景:
+  - org.gradle.jvmargs 被改(内存参数不同 = 必须新进程)
+  - Gradle 版本变化; 空闲超时(默认 3h)被回收
+  - OOM 被杀: kapt/大任务吃内存时最常见 -&gt; 调 jvmargs, --stop 清理
+ CI 取舍: 常驻 daemon 换多次构建分摊冷启; 单次任务容器里收益有限。
+</code></pre>
+<h3 id="19-远程构建缓存配置模拟与命中率系统层">1.9 远程构建缓存：配置、模拟与命中率【系统层】</h3>
+<p><strong>本地目录模拟（Lab/入门：先验证"任务输出真的在复用"）</strong></p>
+<pre><code class="language-kotlin">// settings.gradle.kts：把 local 缓存指到仓库外固定目录，两个 checkout 共享即模拟&quot;团队共享&quot;
+buildCache {
+    local { directory = File(&quot;/tmp/gradle-shared-cache&quot;) }   // Lab 用固定路径即可
+}
+</code></pre>
+<p><strong>团队共享（生产形态：官方 build-cache 节点，一行 Docker）</strong></p>
+<pre><code class="language-bash">docker run -d --name gradle-cache -p 5071:5071 gradle/gradle-build-cache
+# settings 里 remote url 指向 http://&lt;主机&gt;:5071/；CI 与开发者只读（isPush 只留给 CI）
+</code></pre>
+<p><strong>命中验证方法</strong></p>
+<pre><code class="language-bash">./gradlew clean :app:assembleDebug --build-cache --info | grep -c &quot;FROM-CACHE&quot;
+# 或看 Build Scan 的 Build Caches 页：Local/Remote hit rate + 每个任务&quot;not from cache&quot;的原因
+</code></pre>
+<p><strong>命中率提升清单（北极星指标：CI 命中率）</strong></p>
+<ol>
+<li>输入稳定：任务输入禁含时间戳/随机数/绝对路径；目录输入一律 <code>PathSensitivity.RELATIVE</code>；</li>
+<li>环境恒定：CI 与本地同版本 JDK/SDK/NDK 且路径一致（路径进指纹则换机必 miss）；</li>
+<li>依赖锁死：动态版本与 SNAPSHOT 永远 miss；</li>
+<li>模块拆小：缓存键粒度 = 任务级，模块越小命中越细；</li>
+<li>写入受控：push 只留给 CI 主干分支，避免脏缓存扩散；</li>
+<li>度量进周报：scan 缓存页趋势 + "CI 从缓存还原的分钟数"换算成钱。</li>
+</ol>
+<h3 id="110-configuration-cache-兼容性改造清单系统层">1.10 Configuration Cache 兼容性改造清单【系统层】</h3>
+<p>落地路径：<code>./gradlew help --configuration-cache</code> 冒烟 → 不兼容项看报告 <code>build/reports/configuration-cache/*.html</code> → 过渡期 <code>org.gradle.configuration-cache.problems=warn</code> → 全绿后转 <code>=fail</code>（默认）。常见不兼容写法 → 修复对照表：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>不兼容写法</th>
+<th>症状</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>任务 action 里用 <code>project.file(...)</code>/<code>project.buildDir</code></td>
+<td>"cannot serialize object of type Project"</td>
+<td>抽象任务类 + <code>DirectoryProperty</code>（1.6 正确版）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>执行期读系统属性/环境变量/当前时间</td>
+<td>缓存失效或结果不稳定</td>
+<td>配置期 <code>providers.systemProperty()/environment()</code> 转为声明的输入</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>subprojects { ... }</code> 里改兄弟模块状态</td>
+<td>跨项目突变不可复现</td>
+<td>convention plugin（buildSrc/infrastructure 模块）统一约定</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>afterEvaluate</code> 里注册/改任务</td>
+<td>时序依赖，序列化期已过</td>
+<td>plugins DSL + extension 惰性配置</td>
+</tr>
+<tr>
+<td>5</td>
+<td>任务持有不可序列化字段（连接、句柄、带闭包的工厂）</td>
+<td>序列化失败</td>
+<td>改 <code>@Nested</code> 可序列化配置或执行期重建</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>onlyIf { project.xxx }</code> 惰性摸 Project</td>
+<td>CC 拒绝或结果错</td>
+<td>配置期算好布尔值再 set 进 onlyIf</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>buildFinished</code>/构建监听器里引用 Project</td>
+<td>阶段性 API 冲突</td>
+<td>改用 Provider/任务输出文件通信</td>
+</tr>
+<tr>
+<td>8</td>
+<td>老插件未适配（如部分 kapt 老版本、三方 gradle 插件）</td>
+<td>升级后突现 CC 报错</td>
+<td>problems=warn 过渡 + 升级插件/换 KSP</td>
+</tr>
+</tbody>
+</table></div>
+<p>验证命令：第二次构建输出 "Reused configuration cache." 且 Configuration 时间归零；报告 HTML 里 Problems 数为 0。</p>
+<h3 id="111-agp-gradle-jdk-匹配表与升级流程2026-09-核实演进">1.11 AGP × Gradle × JDK 匹配表与升级流程（2026-09 核实）【演进】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>AGP</th>
+<th>最低 Gradle</th>
+<th>跑 Gradle 的 JDK</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9.4.x（2026-09 当前稳定）</td>
+<td>9.6</td>
+<td>17</td>
+<td>Build Tools 36；支持 API 37</td>
+</tr>
+<tr>
+<td>9.0–9.3</td>
+<td>9.1</td>
+<td>17</td>
+<td>9.0 内置 Kotlin（随附 KGP 2.2.10）、新 DSL、androidx 强制</td>
+</tr>
+<tr>
+<td>8.13.x</td>
+<td>8.13</td>
+<td>17</td>
+<td>8.x 收尾线</td>
+</tr>
+<tr>
+<td>8.11–8.12</td>
+<td>8.13</td>
+<td>17</td>
+<td></td>
+</tr>
+<tr>
+<td>8.9–8.10</td>
+<td>8.11.1</td>
+<td>17</td>
+<td></td>
+</tr>
+<tr>
+<td>8.8</td>
+<td>8.10.2</td>
+<td>17</td>
+<td></td>
+</tr>
+<tr>
+<td>8.7</td>
+<td>8.9</td>
+<td>17</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Gradle 侧现状（2026-09 核实）：最新 9.8.0（2026-09-24 发布）；9.0.0 为 2025-07；8.14.x 维护线仍在出补丁。上表数字以官方"Updating your build"矩阵为最终裁决——每季度校对一次。</p>
+<p><strong>升级流程模板（六步，每步全绿才走下一步）</strong></p>
+<ol>
+<li>wrapper 先行：<code>./gradlew wrapper --gradle-version 9.6</code> → CI 全绿（只换 Gradle 不换 AGP）；</li>
+<li>AGP 小步跨版本：8.7→8.13→9.0→9.4，每步跑 <code>assembleDebug + test + lint</code>；</li>
+<li>AGP 9.0 踩点清单（已核实的默认值翻转，都是事故高发点）：
+   - <code>android.useAndroidX</code> 强制 true；
+   - 内置 Kotlin 默认开：删除 <code>org.jetbrains.kotlin.android</code> 插件声明（可 <code>android.builtInKotlin=false</code> 回退）；
+   - R8 <code>android.r8.strictFullModeForKeepRules=true</code>：<strong><code>-keep class A</code> 不再隐式保留构造器</strong>——反射实例化的类会崩（1.12 cookbook 针对性补规则）；
+   - <code>resvalues/shaders</code> buildFeatures 默认关闭（用到资源的模块要显式开）；
+   - 按 density 拆分 APK 的能力移除（转 App Bundle）；
+   - proguard 规则文件缺失从警告变报错；</li>
+<li>KGP/KSP 配对升级：KSP 版本前缀必须与 Kotlin 完全一致（版本目录里强绑定）；</li>
+<li>三方插件过 Configuration Cache（1.10 清单）；</li>
+<li>CI：setup-java 版本对齐 + 缓存 key 换代（避免旧缓存污染新指纹）。
+工具：Android Studio 的 AGP Upgrade Assistant 可自动完成版本与声明迁移，人工只 review diff。</li>
+</ol>
+<h3 id="112-r8-进阶keep-规则-cookbook-与反解实操进阶">1.12 R8 进阶：keep 规则 cookbook 与反解实操【进阶】</h3>
+<pre><code class="language-proguard"># ===== 0. 保底（app/proguard-rules.pro） =====
+# build.gradle: proguardFiles(getDefaultProguardFile(&quot;proguard-android-optimize.txt&quot;), &quot;proguard-rules.pro&quot;)
+-keepattributes SourceFile,LineNumberTable      # 崩溃栈保行号（配合 mapping 反解）
+-renamesourcefileattribute SourceFile
+
+# ===== 1. 反射调用：给可达性分析&quot;注入反射边&quot; =====
+# 你自己反射调的类：保类名+构造器（AGP 9 strict 模式不再隐式保构造器！）
+-keep class com.acme.plugin.HotPlugin { public &lt;init&gt;(); }
+# Class.forName 的兜底按注解收敛（比整包 keep 审计友好）
+-keep @com.acme.annotation.KeepReflect class * { public &lt;init&gt;(); }
+
+# ===== 2. 序列化 =====
+# Gson（反射读字段）：DTO 字段防删改
+-keep class com.acme.dto.** { &lt;fields&gt;; }
+# Moshi：@JsonClass(codegen=true) 生成代码，免 keep——优先 codegen
+# kotlinx-serialization：新版本运行时自带 consumer 规则，通常免配
+
+# ===== 3. 枚举（valueOf/values 是编译器生成，常见反射入口） =====
+-keepclassmembers enum com.acme.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# ===== 4. Parcelable / JNI / WebView JS 桥 =====
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}
+-keepclasseswithmembernames class * { native &lt;methods&gt;; }
+-keepclassmembers class com.acme.js.Bridge {
+    @android.webkit.JavascriptInterface &lt;methods&gt;;
+}
+
+# ===== 5. Java Record（反射式读取 components 时保留） =====
+-keep class com.acme.dto.** extends java.lang.Record { &lt;fields&gt;; }
+
+# ===== 6. 最省心：androidx.annotation.Keep 标注即保留（优先用注解而不是堆规则） =====
+</code></pre>
+<p><strong>诊断与反解实操</strong></p>
+<pre><code class="language-bash"># --- whyareyoukeeping：定位&quot;谁把类保住了&quot;（keep 审计核心命令） ---
+# 在 proguard-rules.pro 临时加入一行：
+#   -whyareyoukeeping class com.acme.search.SearchRepoImpl
+./gradlew :app:assembleRelease 2&gt;&amp;1 | grep -A 20 &quot;whyareyoukeeping&quot;
+# 输出 keep 链（默认规则/消费者规则/manifest 引用），顺着链把宽规则改窄；新版 AGP 还有
+# R8 Configuration Analyzer 可列出&quot;最阻碍优化的 keep 规则&quot;榜单
+
+# --- mapping 归档与上传（每次发版必做） ---
+# 文件：app/build/outputs/mapping/release/mapping.txt
+# AGP 9 起文件头含 r8-map-id 标记，配合新版 Logcat 可自动反解
+# CI 动作：归档到崩溃平台 + 上传 Play Console 的 deobfuscation file
+
+# --- 命令行反解（retrace 随 build-tools 发行） ---
+retrace app/build/outputs/mapping/release/mapping.txt obfuscated-crash.txt &gt; readable.txt
+# Android Studio Logcat（AGP 8.12+）勾选 &quot;Reverse stack traces&quot; 也能自动反解
+</code></pre>
+<pre><code class="language-text">图 2-7  mapping.txt 的生命周期：从发版归档到崩溃反解
+
+ assembleRelease
+      |
+      v  R8 obfuscate 阶段同时产出
+ +-------------------+     +--------------------------+
+ | app-release.aab   |     | mapping.txt              |
+ | (内含混淆后代码)  |     | (原名&lt;-&gt;混淆名+行号映射) |
+ +-------------------+     +--------------------------+
+                                      |
+              +-----------------------+-----------------------+
+              v                       v                       v
+      归档1: 制品库            归档2: 崩溃平台           归档3: Play Console
+      (与 aab 同 tag 绑定,     (按 versionCode 入库)     deobfuscation file
+       永久保留)                                          上传
+              |                       |
+              v                       v
+      线上崩溃上报(混淆栈) --&gt; 平台按版本匹配 mapping 自动反解
+      离线批量分析: retrace mapping.txt crash.txt &gt; readable.txt
+      新版 Logcat 按 r8-map-id 可本机自动反解
+
+ 红线: 丢了某个版本的 mapping = 该版本崩溃永远只能读天书;
+ 惯例: mapping 归档/上传失败 -&gt; 阻断发布流水线(fail the release)。
+</code></pre>
+<h2 id="2-xcode-构建系统-">2. Xcode 构建系统 🏗️</h2>
+<h3 id="21-新构建系统2018-起">2.1 新构建系统（2018 起）</h3>
+<ul>
+<li>描述文件驱动（build description），显式依赖图 + 增量与<strong>隐式依赖自动发现</strong>（heuristic：链接了谁就先编谁）。</li>
+<li><strong>模块化编译（modules）</strong>：Swift 的 module（.swiftmodule）= 显式接口编译单元；<code>import</code> 走 module 缓存 → 避免重复解析；<strong>模块依赖串行段</strong>是 Swift 构建慢的结构性原因（编译器单进程时代）→ Swift 5.9+ 显式构建模块（explicit modules）并行化——构建系统级演进热点，知道趋势即可。</li>
+</ul>
+<pre><code class="language-text">图 2-9  Swift 构建的模块串行段与 explicit modules 的解法
+
+ (a) 隐式模块时代: 串行段是结构性瓶颈
+
+   [module Core] --编完--&gt; [module UI] --编完--&gt; [module FeatureA]
+                                              \-&gt; [module FeatureB] &lt;- 到这一层才并行
+   import 的模块必须先完整产出 .swiftmodule, 下游才能开编;
+   模块图有 N 层深就有 N 段串行, CPU 核再多也在围观。
+
+ (b) explicit modules: 把&quot;等模块&quot;变成可调度的显式任务
+
+   [Core 接口] --+-&gt; [UI 接口]    --+-&gt; [FeatureA 接口]
+        |        |       |         |        |
+        v        |       v         |        v
+   [Core 实现]   +-&gt; [UI 实现]     +-&gt; [FeatureA 实现]
+        |                |                  |
+        +--------+-------+------------------+
+                 v
+             [链接 Link]
+   接口编译与实现编译分离后, 无依赖单元全部并行展开,
+   行为更确定, 也为第三方编译缓存铺路。
+
+ 版本现状: C/ObjC 显式模块 Xcode 16 起可试点(CLANG_ENABLE_);
+ Swift 显式模块 Xcode 26 起默认开启(直接升级即得)。
+</code></pre>
+<h3 id="22-spmswift-package-manager">2.2 SPM（Swift Package Manager）</h3>
+<ul>
+<li>Package.swift 声明依赖（语义版本区间）；解析拉取进本地缓存；</li>
+<li>与 CocoaPods 的结构对比：<strong>SPM 原生集成 Xcode（no workspace 侵略）、按 target 模块化（public/internal 访问控制真正生效）</strong>；Pods 的 " Pods 工程 + workspace 组合"是历史方案——读老仓库时识别两代基建。</li>
+<li>iOS 的"组件化"现实：SPM 本地包做模块（弱隔离但零成本）+ 工具链检查——与 Gradle 的强隔离差距，回扣 01 章。</li>
+</ul>
+<pre><code class="language-text">图 2-10  SPM 与 CocoaPods 的结构对照（读老仓库先识别是哪代基建）
+
+ SPM（原生进 Xcode 构建图, 无外挂工程）:
+   App.xcodeproj
+     +-- 依赖声明 --&gt; Package.swift（git tag + 语义版本区间）
+     +-- Package.resolved 锁定精确版本
+   编译: 每个 target = 一个 module, internal/public 真正生效
+   解析: 打开工程/CI 显式 -resolvePackageDependencies 时拉取
+
+ CocoaPods（工程外挂, 拼装层是 workspace）:
+   App.xcodeproj + Pods 工程 --&gt; App.xcworkspace（真正的构建入口）
+     Podfile（声明）--&gt; pod install --&gt; Pods/ 目录 + Podfile.lock
+     spec 解析走 trunk CDN / 私有 spec 仓库
+   编译: 产物以静态库/framework 接入, 符号默认全 public
+   特征: Ruby 生态 + script phase + 隐式全公开的模块边界
+
+ 识别口诀: 见 xcworkspace/Pods 目录 = CocoaPods 代基建;
+ 见 Package.resolved = SPM 已在用; 两者共存期(常态)双锁文件
+ 都要进版本库和 CI 缓存 key, 同一库绝不允许两边同时引入。
+</code></pre>
+<h3 id="23-双平台构建对照表">2.3 双平台构建对照表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Gradle</th>
+<th>Xcode Build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语言</td>
+<td>Groovy/KTS DSL</td>
+<td>设置面板（pbxproj）/ xcconfig</td>
+</tr>
+<tr>
+<td>DAG</td>
+<td>显式 Task 依赖</td>
+<td>build description + 隐式发现</td>
+</tr>
+<tr>
+<td>增量</td>
+<td>Task 输入哈希</td>
+<td>文件级+模块级</td>
+</tr>
+<tr>
+<td>缓存</td>
+<td>Build Cache（远程生态成熟）</td>
+<td>Xcode 缓存（DerivedData 本地；远端缓存生态弱/第三方）</td>
+</tr>
+<tr>
+<td>依赖</td>
+<td>Maven 仓库（vast）</td>
+<td>SPM/Git 仓库（源码分发为主，二进制 XCFramework）</td>
+</tr>
+<tr>
+<td>可编程性</td>
+<td>极高（任意代码）</td>
+<td>xcodebuild + 脚本（Build Phases）</td>
+</tr>
+<tr>
+<td>CI 成本</td>
+<td>Linux 原生</td>
+<td>必须 macOS runner（贵）</td>
+</tr>
+<tr>
+<td>锁文件</td>
+<td>version catalog/lock</td>
+<td>Package.resolved</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>深度讲解：双平台 CI 的成本不对称——为什么 iOS 的每分钟都要精打细算</strong></p>
+<p>Android 构建跑 Linux runner，按分钟计价便宜、可横向扩容；iOS 的构建、签名、模拟器测试必须
+在 macOS 上跑，机器单价数倍于 Linux 且弹性受限——这决定了双端流水线的优化优先级天然不同。
+iOS 侧每一分钟都是稀缺资源：矩阵拆分（能并行的变体并行跑）、DerivedData 与 SPM/CocoaPods
+的缓存必须先做好、可省的步骤坚决省（CI 关索引生成、跳插件校验、测试并集去重）、甚至"哪些
+ job 值得跑模拟器"都要按价值排程。工程含义有两条：双端 CI 预算要分开核算，用"iOS 分钟数"
+作为独立指标纳入周报；把构建优化的收益换算成钱时，iOS 侧的换算系数天然更高——同一分钟
+优化，iOS 拿回的收益是 Linux 侧的数倍。这是"构建系统是团队的生产资料"最直观的一个注脚。</p>
+<h3 id="24-xcodebuild-命令-cookbook基础">2.4 xcodebuild 命令 cookbook【基础】</h3>
+<pre><code class="language-bash"># ===== 探查 =====
+xcodebuild -list -project Acme.xcodeproj                 # scheme/target/configuration 一览
+xcodebuild -showdestinations -scheme Acme                # 可用模拟器/真机目标
+xcodebuild -showBuildSettings -scheme Acme | grep -E &quot;PRODUCT_BUNDLE_IDENTIFIER|SWIFT_VERSION&quot;
+
+# ===== 模拟器测试（CI 最常用组合） =====
+xcodebuild test \
+  -workspace Acme.xcworkspace -scheme Acme \
+  -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+  -resultBundlePath build/Test.xcresult \                # 结果包：xcresulttool 提取失败用例
+  -parallel-testing-enabled YES \
+  -skipPackagePluginValidation \                         # CI 无交互环境跳过插件确认
+  COMPILER_INDEX_STORE_ENABLE=NO                         # CI 关索引生成，明显提速
+
+# ===== 归档（未签名，签名交 fastlane/match） =====
+xcodebuild archive \
+  -workspace Acme.xcworkspace -scheme Acme -configuration Release \
+  -destination 'generic/platform=iOS' \                  # archive 用泛型目标，不绑具体设备
+  -archivePath build/Acme.xcarchive \
+  -derivedDataPath build/DerivedData \                   # 固定路径：CI 缓存与排障都靠它
+  CODE_SIGNING_ALLOWED=NO
+
+# ===== 导出 IPA =====
+xcodebuild -exportArchive \
+  -archivePath build/Acme.xcarchive \
+  -exportOptionsPlist ExportOptions.plist \
+  -exportPath build/ipa
+</code></pre>
+<p>ExportOptions.plist 最小可用样例：</p>
+<pre><code class="language-xml">&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+    &lt;key&gt;method&lt;/key&gt;&lt;string&gt;app-store&lt;/string&gt;          &lt;!-- development/ad-hoc/enterprise/app-store --&gt;
+    &lt;key&gt;teamID&lt;/key&gt;&lt;string&gt;YOURTEAMID&lt;/string&gt;
+    &lt;key&gt;signingStyle&lt;/key&gt;&lt;string&gt;automatic&lt;/string&gt;
+    &lt;key&gt;compileBitcode&lt;/key&gt;&lt;false/&gt;                    &lt;!-- Bitcode 已被 App Store 弃用 --&gt;
+    &lt;key&gt;manageAppVersionAndBuildNumber&lt;/key&gt;&lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+</code></pre>
+<p>长日志治理：管道接 <code>xcbeautify</code>（保留错误高亮）；<code>-quiet</code> 只出警告与错误；<code>-resultBundlePath</code> 留档给 CI 页面解析。</p>
+<h3 id="25-xcconfig-分环境配置样例基础">2.5 xcconfig 分环境配置样例【基础】</h3>
+<pre><code class="language-text"># Config/Base.xcconfig —— 公共默认，被各环境 include
+DEVELOPMENT_TEAM = YOURTEAMID
+MARKETING_VERSION = 3.2.0
+CURRENT_PROJECT_VERSION = $(BUILD_NUMBER_FROM_CI)
+
+# Config/Debug.xcconfig
+#include &quot;Base.xcconfig&quot;
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
+API_BASE_URL = https://api.dev.acme.internal
+LOG_LEVEL = debug
+
+# Config/Staging.xcconfig
+#include &quot;Base.xcconfig&quot;
+API_BASE_URL = https://api.staging.acme.com
+LOG_LEVEL = info
+
+# Config/Release.xcconfig
+#include &quot;Base.xcconfig&quot;
+API_BASE_URL = https://api.acme.com
+LOG_LEVEL = warning
+</code></pre>
+<p>接线三步：①工程里建同名 configuration（如 Debug-Staging），在 Manage Schemes 里给各 scheme 指定；②Info.plist 加自定义键 <code>Base URL</code> = <code>$(API_BASE_URL)</code>；③代码读 <code>Bundle.main.object(forInfoDictionaryKey: "Base URL")</code>（比 <code>Bundle.main.infoDictionary</code> 直接取更稳）。收益：环境值与 pbxproj 解耦、git diff 干净、<code>#include</code> 复用分层——CI 用 <code>-configuration</code> 切环境，一行不改工程文件。</p>
+<h3 id="26-build-phases-脚本规范别让它杀死增量进阶">2.6 Build Phases 脚本规范（别让它杀死增量）【进阶】</h3>
+<pre><code class="language-bash">#!/bin/bash
+# Scripts/swiftgen.sh —— 规范示例：确定性、快速失败、输出进白名单目录
+set -euo pipefail
+cd &quot;${SRCROOT}&quot;
+
+mkdir -p &quot;${DERIVED_FILE_DIR}/SwiftGen&quot;
+# 工具版本必须锁定（mise/volta/brew 均可，关键是 reproducible）
+swiftgen config run --config swiftgen.yml
+# 产物统一写 ${DERIVED_FILE_DIR}，并在 Xcode 该脚本的 Input/Output 列表声明：
+#   Input Files:  $(SRCROOT)/DesignTokens/tokens.json
+#   Output Files: $(DERIVED_FILE_DIR)/SwiftGen/Generated.swift
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>规范</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>声明 Input/Output 文件列表</td>
+<td>不声明的脚本<strong>每次构建全量执行</strong>（增量杀手）；Xcode 15+ 默认开 User Script Sandboxing，不声明连写权限都可能没有</td>
+</tr>
+<tr>
+<td>只写 <code>DERIVED_FILE_DIR</code> 等白名单目录</td>
+<td>沙箱要求；也避免污染源码树导致 git 假变更</td>
+</tr>
+<tr>
+<td><code>set -euo pipefail</code> + 无网络</td>
+<td>失败即终止、可离线复现；CI 抖动九成来自脚本里的 curl/pod update</td>
+</tr>
+<tr>
+<td>幂等</td>
+<td>同输入跑两次输出必须相同（否则缓存永远失效）</td>
+</tr>
+<tr>
+<td>优先 SPM Build Tool Plug-in</td>
+<td>官方方向：插件式构建工具天然带 IO 声明与沙箱合规</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="27-deriveddata-与增量问题排查系统层">2.7 DerivedData 与增量问题排查【系统层】</h3>
+<ul>
+<li>位置认知：默认 <code>~/Library/Developer/Xcode/DerivedData/&lt;工程名&gt;-&lt;哈希&gt;</code>；排障/CI 一律 <code>-derivedDataPath build/DerivedData</code> 固定到仓内。</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>排查</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改了代码却 "nothing to compile"</td>
+<td>增量状态错乱/索引过期</td>
+<td>⌥⇧⌘K Clean Build Folder；删 ModuleCache.noindex 子目录</td>
+</tr>
+<tr>
+<td>"Build input file must exist"</td>
+<td>生成文件脚本没产出/未声明输出/未加 target membership</td>
+<td>按 2.6 补 IO 声明；查 target membership；清 DerivedData 复现定位</td>
+</tr>
+<tr>
+<td>奇怪的 failed to precompile module</td>
+<td>模块缓存毒化</td>
+<td>删 DerivedData 下 ModuleCache.noindex；仍复发查同模块多版本共存</td>
+</tr>
+<tr>
+<td>CI 每次全量构建</td>
+<td>DerivedData 未缓存或缓存 key 不含依赖锁</td>
+<td>3.1 的缓存策略（Package.resolved/Podfile.lock 进 key）</td>
+</tr>
+<tr>
+<td>clean 构建好、增量构建链接错</td>
+<td>隐式依赖发现（heuristic）失手</td>
+<td>显式 Target Dependencies 补依赖边</td>
+</tr>
+</tbody>
+</table></div>
+<p>经验法则：本地<strong>别习惯性删 DerivedData</strong>（全量重编极贵）；先清 ModuleCache/单 target，删整个 DerivedData 是最后手段。</p>
+<h3 id="28-xcode-16-26构建改进点按可核实内容演进">2.8 Xcode 16 → 26：构建改进点（按可核实内容）【演进】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>改进</th>
+<th>怎么吃到大</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xcode 16（2024）</td>
+<td>Explicitly Built Modules 起步：C/ObjC 的模块从"编译时隐式发现"改为显式构建任务（opt-in）</td>
+<td>小目标试点：目标级开启 C 族显式模块设置（CLANG_ENABLE_EXPLICIT_MODULES）</td>
+</tr>
+<tr>
+<td>Xcode 26（2025 秋）</td>
+<td><strong>Swift 显式构建模块默认开启</strong>：模块作为显式任务由构建系统调度，并行度提升、行为更确定、调试器响应更快</td>
+<td>直接升级即得（无需 flag）；混合语言工程确认 C 族设置同步开启</td>
+</tr>
+<tr>
+<td>Xcode 26 生态</td>
+<td>Swift Build（Apple 的 Swift 构建引擎描述）走向开源；第三方编译缓存方案普遍以显式模块为前提</td>
+<td>关注显式模块成为"可缓存构建"的基线要求</td>
+</tr>
+</tbody>
+</table></div>
+<p>定位理解：这是把"隐式模块时代的模块依赖串行段"逐步拆掉的系统级工程——正好对应 2.1 讲的 Swift 构建慢的结构性原因。升级前用一次 clean 构建时长做基线，升级后对比（差异在多模块/多 target 工程最明显）。以上以 Apple 官方发布说明为准，逐版本核对。</p>
+<h2 id="3-cicd-与发布流水线构建系统的下游-">3. CI/CD 与发布流水线（构建系统的下游） 🏗️</h2>
+<pre><code>典型管线：PR 门禁（编译+单测+lint+依赖检查）→ merge 构建 → 签名 → 分发（TestFlight/FIR/蒲公英）
+  → 灰度（商店分阶段/自建灰度按用户标签）→ 全量 → 监控（crash/性能回归报警）
+关键工程点：
+① 签名与密钥管理（CI 凭证托管，不上仓库；Android keystore/Apple 密钥分置）
+② 增量交付物：热更包（RN bundle/资源包）走独立管线（校验+灰度+回滚）
+③ 发布门禁自动化：崩溃率阈值卡点（阶段五 03 章联动）
+④ 双端节奏对齐：同一业务双端发布火车（train）模型——发版经理的核心机制
+</code></pre>
+<h3 id="31-github-actions-双端矩阵完整样例含缓存策略系统层">3.1 GitHub Actions 双端矩阵完整样例（含缓存策略）【系统层】</h3>
+<pre><code class="language-yaml"># .github/workflows/ci.yml
+name: mobile-ci
+on:
+  pull_request:
+  push: { branches: [main] }
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, platform: android }   # Android 跑 Linux：便宜
+          - { os: macos-15,      platform: ios }       # iOS 必须 macOS runner（贵，控制步数）
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---------- Android ----------
+      - if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }   # JDK 17：匹配 AGP 线（1.11）
+      - if: matrix.platform == 'android'
+        uses: gradle/actions/setup-gradle@v4            # 自动缓存 wrapper/caches，并上报构建数据
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}   # 只有 main 写缓存，防 PR 污染
+      - if: matrix.platform == 'android'
+        run: ./gradlew :app:assembleDebug :feature:search:testDebugUnitTest --build-cache --configuration-cache
+      - if: matrix.platform == 'android'
+        uses: actions/upload-artifact@v4
+        with: { name: apk-debug, path: app/build/outputs/apk/debug/*.apk }
+
+      # ---------- iOS ----------
+      - if: matrix.platform == 'ios'
+        name: Cache SPM + CocoaPods + DerivedData
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Developer/Xcode/DerivedData
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Caches/CocoaPods
+            Pods
+          key: ios-${{ runner.os }}-${{ hashFiles('**/Package.resolved', '**/Podfile.lock') }}
+          restore-keys: ios-${{ runner.os }}-      # 精确 miss 时退回旧代缓存部分命中
+      - if: matrix.platform == 'ios'
+        run: |
+          bundle install --jobs 4
+          pod install --repo-update
+          bundle exec fastlane ios ci
+        env:
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+</code></pre>
+<p>缓存设计要点：Gradle 侧交给 setup-gradle 托管（含 wrapper 校验与缓存只读策略）；iOS 侧一个 action 缓存四类路径，key 绑定两个锁文件哈希（任一变则换代）——SPM artifacts 与 DerivedData 同存才有效（只缓存其一会出现"源码复原了、模块全重编"的半命中）。</p>
+<pre><code class="language-text">图 2-8  CI 流水线的三层缓存：各自缓存什么、key 绑什么
+
+ PR/merge 触发 -&gt; checkout -&gt; [1 依赖缓存] -&gt; 构建 -&gt; [2 构建缓存] -&gt; 测试 -&gt; 产物归档
+                                    |                 |                  |
+                                    v                 v                  v
+                    +---------------------+ +-------------------+ +----------------+
+                    | 1 依赖缓存           | | 2 构建缓存        | | 3 产物缓存     |
+                    | Gradle: wrapper +   | | 任务输出级        | | apk/aab/       |
+                    | modules-2(依赖 jar) | | Gradle Build Cache| | xcarchive/     |
+                    | iOS: SPM 缓存/      | | (远程节点全公司   | | 测试报告        |
+                    | CocoaPods/Pods 目录 | |  共享, CI写人读)  | | (供下游 job    |
+                    +---------------------+ +-------------------+ |  与人工验收)   |
+                    key: 锁文件哈希        key: 任务输入指纹     +----------------+
+                    (Package.resolved /   (Gradle 自动算,       key: commit SHA
+                     Podfile.lock;         人只管把输入稳住)    (不可变, 可长期留)
+                     Gradle 侧插件托管)
+                    换代时机: 依赖变更      换代时机: 代码/环境变 换代时机: 每次提交
+
+ 三层各管一段: 没有第 1 层, 每次都重新下载解析依赖; 没有第 2 层,
+ 同样的代码在每台 runner 上都重新编译; 没有第 3 层, 下游 job(分发/
+ 回归)拿不到稳定产物。三层 key 的&quot;换代条件&quot;是设计核心: 太松=错命中,
+ 太紧=永远 miss。
+</code></pre>
+<h3 id="32-fastlane-双端-fastfile进阶">3.2 fastlane 双端 Fastfile【进阶】</h3>
+<pre><code class="language-ruby"># fastlane/Fastfile（fastlane 2.240.x，2026-09 仍保持月度发版）
+default_platform(:mobile)
+
+platform :android do
+  desc &quot;CI 出 debug 包&quot;
+  lane :ci do
+    gradle(task: &quot;assembleDebug&quot;, project: &quot;android&quot;,
+           flags: &quot;--build-cache --configuration-cache&quot;)
+  end
+
+  desc &quot;发 Play 内部测试&quot;
+  lane :beta do
+    # 密钥库以 base64 存 CI Secret，运行时落盘，构建后不残留
+    File.binwrite(&quot;release.keystore&quot;, Base64.decode64(ENV[&quot;ANDROID_KEYSTORE_BASE64&quot;]))
+    sh(&quot;./gradlew bundleRelease &quot; \
+       &quot;-Pandroid.injected.signing.store.file=release.keystore &quot; \
+       &quot;-Pandroid.injected.signing.store.password=#{ENV['ANDROID_KEYSTORE_PASSWORD']} &quot; \
+       &quot;-Pandroid.injected.signing.key.alias=#{ENV['ANDROID_KEY_ALIAS']} &quot; \
+       &quot;-Pandroid.injected.signing.key.password=#{ENV['ANDROID_KEY_PASSWORD']}&quot;)
+    upload_to_play_store(track: &quot;beta&quot;,
+                         aab: &quot;app/build/outputs/bundle/release/app-release.aab&quot;)
+  end
+end
+
+platform :ios do
+  desc &quot;CI：签名 + 测试 + 归档 + TestFlight&quot;
+  lane :ci do
+    setup_ci                                    # CI 模式 match（临时 keychain，用后即焚）
+    match(type: &quot;appstore&quot;, readonly: true)     # 证书/描述文件托管在加密私有仓库
+    scan(scheme: &quot;Acme&quot;, devices: [&quot;iPhone 16&quot;])
+    gym(scheme: &quot;Acme&quot;,
+        configuration: &quot;Release&quot;,
+        export_method: &quot;app-store&quot;,
+        output_directory: &quot;build&quot;,
+        xcargs: &quot;COMPILER_INDEX_STORE_ENABLE=NO -derivedDataPath build/DerivedData&quot;)
+    pilot(skip_waiting_for_build_processing: true)
+  end
+end
+</code></pre>
+<p>双端共同惯例：构建号由 CI 注入（<code>CURRENT_PROJECT_VERSION</code>/<code>versionCode</code> 不落库）；lane 保持"可本地复跑"（密钥缺失时报可读错误）。</p>
+<h3 id="33-密钥管理惯例不落库系统层">3.3 密钥管理惯例（不落库）【系统层】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>凭证</th>
+<th>存放</th>
+<th>使用方式</th>
+<th>红线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android keystore</td>
+<td>CI Secret（base64）</td>
+<td>运行时解码落盘 + signing props 注入（3.2）</td>
+<td>严禁提交到仓库/写进 build.gradle</td>
+</tr>
+<tr>
+<td>App Store Connect API Key</td>
+<td>CI Secret（p8/json）</td>
+<td>fastlane api_key / pilot 认证</td>
+<td>用专用最小权限 key（只上传构建），不给管理员</td>
+</tr>
+<tr>
+<td>match 仓库密码</td>
+<td>CI Secret + 密码管理器</td>
+<td>MATCH_PASSWORD 注入</td>
+<td>证书仓库本身也要私有+访问受控</td>
+</tr>
+<tr>
+<td>环境地址/开关</td>
+<td>xcconfig 模板 + CI 渲染</td>
+<td>占位符运行时替换</td>
+<td>真实值不进 git</td>
+</tr>
+</tbody>
+</table></div>
+<p>原则：仓库里只有"形状"（模板、占位符、代码路径），"值"全部运行时注入；密钥定期轮转；每个用途独立凭证（beta 上传与发布分离）。泄露演练：假设仓库公开，CI 外零敏感信息才算合格。</p>
+<h2 id="补充常见构建故障速查表14-条含修复系统层-">补充·常见构建故障速查表（14 条，含修复）【系统层】 🔧</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>症状</th>
+<th>常见根因</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Daemon 报 OutOfMemoryError（heap/Metaspace）</td>
+<td>jvmargs 太小；kapt/大任务吃内存</td>
+<td><code>org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g</code>；CI 内存紧张调低 <code>org.gradle.workers.max</code>；<code>./gradlew --stop</code> 清旧 daemon</td>
+</tr>
+<tr>
+<td>2</td>
+<td>kapt 任务霸榜 scan Top1</td>
+<td>kapt 无真增量且占 daemon 内存</td>
+<td>迁 KSP（Hilt/Moshi 均已支持；kapt 处于维护态）</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>pod install</code> 卡 CDN/Analyzing 很久</td>
+<td>trunk 源慢、spec 仓库大</td>
+<td>团队私有 spec 镜像；CI 缓存 Pods 目录（3.1）+ <code>--no-repo-update</code>；锁版本减少解析</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Swift 编译 CPU 打不满（模块串行）</td>
+<td>隐式模块时代的模块依赖串行段</td>
+<td>升 Xcode 26（Swift 显式模块默认开，见 2.8）；拆小模块；核对 whole-module 设置</td>
+</tr>
+<tr>
+<td>5</td>
+<td>CI 签名失败 "No profiles found"</td>
+<td>keychain 未解锁/profile 过期/Apple ID 会话失效</td>
+<td>fastlane match + setup_ci；ASC API Key 替代账密；必要时 <code>-allowProvisioningUpdates</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>远程缓存命中率低</td>
+<td>输入含时间戳/绝对路径；本地与 CI 环境不一致</td>
+<td>按 1.9 清单稳输入；scan 缓存页查每个 miss 的归因</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Release 崩 ClassNotFound/NoSuchMethod（Debug 正常）</td>
+<td>反射边没进 keep；AGP 9 strict 模式不再隐式保构造器</td>
+<td>1.12 cookbook 补规则 + <code>-whyareyoukeeping</code> 审计 + retrace 验证</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Xcode "Build input file must exist"（间歇）</td>
+<td>生成文件脚本未声明输出/文件不在 target</td>
+<td>2.6 规范补 IO 声明；查 membership；固定 derivedDataPath 复现</td>
+</tr>
+<tr>
+<td>9</td>
+<td>模块循环依赖构建失败/告警</td>
+<td>同层互依、api 滥用回传染</td>
+<td>架构章 4.3 环检测任务进 CI；接口下沉解环</td>
+</tr>
+<tr>
+<td>10</td>
+<td>KSP/kapt 与 Kotlin 版本不匹配（metadata 报错）</td>
+<td>KSP 版本前缀 ≠ Kotlin 版本</td>
+<td>版本目录强绑定同步升级（架构章 4.1）</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>Duplicate class</code>（dex/合并期）</td>
+<td>同一库两条坐标/两个版本被引入</td>
+<td><code>./gradlew :app:dependencies</code> 找双路径；版本目录 constraints 收敛</td>
+</tr>
+<tr>
+<td>12</td>
+<td>启动即报 "requires Gradle version X"</td>
+<td>wrapper 低于 AGP 最低要求</td>
+<td><code>./gradlew wrapper --gradle-version 9.6</code>（对照 1.11 匹配表）</td>
+</tr>
+<tr>
+<td>13</td>
+<td>升级后 Configuration Cache 构建失败</td>
+<td>插件/自写任务不兼容</td>
+<td><code>org.gradle.configuration-cache.problems=warn</code> 过渡 + 按 1.10 表改造 + 给插件提 issue</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Bazel 迁移评估反复延期</td>
+<td>前置条件不满足（规模/人力/基建）</td>
+<td>评估清单：&gt;50 万行、多团队共享缓存刚需、有专职平台工程、产物可封闭建模——不满足先吃 Gradle 远程缓存+模块化的 80% 收益</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<h3 id="q1系统层gradle-三阶段各做什么配置阶段为什么慢">Q1.【系统层】Gradle 三阶段各做什么？配置阶段为什么慢？</h3>
+<p>答：Initialization 读 settings.gradle 决定项目树；Configuration 逐个执行所有模块的 build.gradle、apply 插件、解析依赖、注册配置任务，最终生成 Task DAG；Execution 按 DAG 拓扑执行任务。配置阶段慢的根因是：它与你这次改了什么代码完全无关，每次构建、每个模块的脚本都要全量执行——一百个模块就是一百次脚本执行加依赖解析，构建脚本里一行 IO、一个 println、一次 allprojects 遍历都会被放大一百倍。所以药方是裁剪 include、Convention Plugin 收敛脚本、以及直接跳过整个阶段的 Configuration Cache。</p>
+<h3 id="q2系统层configuration-cache-的原理是什么收益边界在哪">Q2.【系统层】Configuration Cache 的原理是什么？收益边界在哪？</h3>
+<p>答：原理是把配置阶段的产物——Task DAG 和任务输入快照——序列化存到本地；下次构建先做廉价的入口校验（构建脚本、环境变量、相关文件指纹有没有变），没变就直接反序列化出 DAG 进入执行阶段，配置时间从分钟级归零。Gradle 6.6 引入孵化、8.0 起稳定。代价是构建脚本必须"可序列化"：任务执行期不能引用 Project 对象、不能执行期读系统变量，这也是 1.10 改造清单存在的原因。收益边界：任何 build.gradle 一改，缓存立即失效全量重配——所以它治的是"没改脚本的那 95% 日常构建"。</p>
+<h3 id="q3进阶build-cache-的命中键到底是什么任务路径在不在里面">Q3.【进阶】Build Cache 的命中键到底是什么？任务路径在不在里面？</h3>
+<p>答：命中键是任务实现类路径（含插件和 buildSrc 版本）、全部声明输入的值与内容哈希（文件路径按 PathSensitivity 归一化，绝对路径不进键）、以及输出属性的名字——注意只有名字，输出内容不进键。任务路径不在键里，所以不同模块里"同样的输入+同样的任务实现"可以互相复用缓存，这是跨模块、跨机器共享的理论基础。反过来说，输入里混进时间戳、随机数、绝对路径就永远 miss；更危险的是漏声明输入——不同输入被判成相同键，那是错误命中，构建结果悄悄错掉，比慢更可怕。</p>
+<h3 id="q4进阶远程构建缓存为什么被称为团队级杠杆怎么提升命中率">Q4.【进阶】远程构建缓存为什么被称为团队级杠杆？怎么提升命中率？</h3>
+<p>答：因为缓存键只看输入指纹，同样的输入在任何机器上产出同键——CI 主干上编译过一次的任务输出，全公司任何人在任何分支都能直接下载复用。新人首日构建、换分支、CI 冷 runner，都能从分钟级压到秒级；一份投入，全员吃利息，这是"杠杆"的含义。提命中率五件事：输入要稳（禁时间戳/随机数/绝对路径，目录输入加 PathSensitivity.RELATIVE）；环境恒定（全队同版本 JDK/SDK 且路径一致）；依赖锁死（动态版本和 SNAPSHOT 永远 miss）；模块拆小（缓存粒度是任务级，模块越小命中越细）；push 只留给 CI 主干，防脏缓存扩散。</p>
+<h3 id="q5基础up-to-date-和-from-cache-有什么区别">Q5.【基础】UP-TO-DATE 和 FROM-CACHE 有什么区别？</h3>
+<p>答：UP-TO-DATE 是"本地现场没变"：上次执行留下的输出文件还在原地，输入输出指纹比对一致，于是跳过执行、原地保留输出——不碰网络不碰缓存。FROM-CACHE 是"本地现场没了，但历史还在"：输出被 clean 掉或换了分支，本地/远程 Build Cache 里有同键条目，Gradle 把缓存里的输出归档下载解压还原出来。一个看本地现状，一个查历史指纹。验证方法就是 1.6 的四步：连跑两次看 UP-TO-DATE，clean 加 --build-cache 看 FROM-CACHE，两条链路都通，增量体系才算健康。</p>
+<h3 id="q6进阶r8-的三步是什么keep-规则的本质是什么">Q6.【进阶】R8 的三步是什么？keep 规则的本质是什么？</h3>
+<p>答：三步是 shrink 收缩、optimize 优化、obfuscate 混淆。shrink 做可达性分析：从 manifest 入口、keep 规则出发标记可达代码，其余全删；optimize 做内联、类合并、去虚化；obfuscate 重命名压缩包体并产出 mapping。keep 规则的本质是给可达性分析手工补"反射边"——反射调用的类，静态分析看不见调用关系，不 keep 就会被第一步删掉，于是 Release 启动 ClassNotFound。keep 过宽的代价链是：保住的类挡住 optimize -&gt; 收缩失效 -&gt; 包体回弹，所以包体专项必做 keep 审计，用 -whyareyoukeeping 把宽规则一条条改窄。</p>
+<h3 id="q7基础mappingtxt-管道讲一下从哪来到哪去怎么用">Q7.【基础】mapping.txt 管道讲一下：从哪来、到哪去、怎么用？</h3>
+<p>答：来源：R8 的 obfuscate 阶段在打 Release 包时同时产出，记录原名与混淆名的映射及行号偏移。去向是三处归档：制品库与 aab 同 tag 永久绑定；崩溃平台按 versionCode 入库；Play Console 上传 deobfuscation file。使用：线上崩溃上报的是混淆栈，平台按版本匹配 mapping 自动反解，或本地用 retrace 命令行批量还原；AGP 8.12+ 的 Logcat 勾选 Reverse stack traces、配合文件头的 r8-map-id 也能自动反解。红线是"上传失败必须阻断发布"——丢了 mapping 的版本，崩溃永远只能读天书。</p>
+<h3 id="q8系统层xcode-新构建系统的隐式依赖发现是怎么回事什么时候失手">Q8.【系统层】Xcode 新构建系统的"隐式依赖发现"是怎么回事？什么时候失手？</h3>
+<p>答：新构建系统（2018 起）用描述文件驱动构建，target 之间的依赖顺序很大程度靠启发式自动推导：你链接了哪个 target 的产物，它就先编谁，省去手工声明。失手场景主要有两类：构建产物由脚本生成且没在脚本的 Input/Output 列表里声明——构建系统不知道这个文件是"依赖来的"，调度顺序就错了；以及依赖关系不体现在链接上（纯编译期约定）。症状就是"clean 构建正常、增量构建间歇性链接错误"这类经典怪病。处置是显式补 Target Dependencies 依赖边，并按 2.6 的规范给脚本声明 IO。</p>
+<h3 id="q9进阶spm-和-cocoapods-的结构差异">Q9.【进阶】SPM 和 CocoaPods 的结构差异？</h3>
+<p>答：SPM：Package.swift 是声明式清单，依赖按语义版本从 git 仓库解析，Package.resolved 锁定，源码分发为主；它原生进 Xcode 构建图，没有独立工程，按 target 编译，internal/public 访问控制真正生效。CocoaPods：Podfile 加 spec 仓库（trunk CDN）解析，生成独立的 Pods 工程加 workspace 组合，以静态库/framework 接入，符号默认全 public，还带 Ruby 生态的脚本 phase。工程含义：SPM 的模块边界是编译器级别的，Pods 的边界基本靠自觉；共存期两个锁文件都要进 CI 缓存 key，且同一个库绝不允许两边同时引入。</p>
+<h3 id="q10系统层swift-构建慢的结构性原因是什么explicit-modules-解决什么">Q10.【系统层】Swift 构建慢的结构性原因是什么？explicit modules 解决什么？</h3>
+<p>答：结构性原因是"模块依赖串行段"：隐式模块时代，一个 Swift module 是单一编译单元，import 的模块必须完整构建出 swiftmodule 之后，下游模块才能开始编译——模块图有多深，串行链就有多长，CPU 再多也只能看着。explicit modules 把"模块的隐式构建"改成由构建系统调度的显式任务，模块接口编译与实现编译分离后可以并行展开、行为也更确定；C/ObjC 显式模块 Xcode 16 起可试点，Swift 显式模块在 Xcode 26 默认开启。配合动作是拆小模块、升 Xcode、对多 target 工程做前后基线对比——这是构建系统级的演进，不是调参数。</p>
+<h3 id="q11系统层ios-的-ci-缓存策略怎么设计">Q11.【系统层】iOS 的 CI 缓存策略怎么设计？</h3>
+<p>答：分三层设计。依赖层：SPM 缓存、CocoaPods 仓库缓存和 Pods 目录，key 绑 Package.resolved 加 Podfile.lock 的哈希，任一变更即换代。构建层：DerivedData（固定 derivedDataPath 到仓内才好缓存），key 在锁文件之上再叠工程配置与 Xcode 版本——只还原源码不还原模块缓存会出现"源码复原了、模块全重编"的半命中。产物层：xcarchive、测试报告按 commit SHA 存，给下游分发与回归 job 用。另外 CI 关索引生成（COMPILER_INDEX_STORE_ENABLE=NO）、-skipPackagePluginValidation、xcresult 留档，都是 iOS 流水线的标准动作。</p>
+<h3 id="q12基础daemon-是什么为什么第二次构建快什么时候失效">Q12.【基础】Daemon 是什么？为什么第二次构建快，什么时候失效？</h3>
+<p>答：Daemon 是常驻的 Gradle JVM 进程：第一次构建时 fork 出来，构建结束不退出，保留 JIT 热点、已加载的类和插件、依赖解析结果——第二次构建直接复用，免掉整段 JVM 冷启动，这就是"第二次构建快"的主要原因之一。失效场景：改了 org.gradle.jvmargs（内存参数不同必须新进程）、升级 Gradle 版本、空闲超时被回收、被 OOM 杀掉——kapt 和大任务吃内存时最常见，处置是调大堆和 Metaspace、./gradlew --stop 清理旧实例。CI 上要不要常驻取决于 runner 复用模型，一次性容器里收益有限。</p>
+<h3 id="q13进阶kapt-为什么慢ksp-改进了什么">Q13.【进阶】kapt 为什么慢？KSP 改进了什么？</h3>
+<p>答：kapt 的机制是先给 Kotlin 代码生成 Java stub，再启动 javac 的注解处理跑处理器，最后回到 Kotlin 编译——两次前端解析，且没有真正的增量，还占用 daemon 的 Metaspace。KSP 直接在 Kotlin 编译器前端上做轻量处理，官方口径约快一倍，支持增量，内存占用也更友好；Hilt、Moshi、Room 等主流库早已支持。迁移判断：scan 报告里 kapt 任务霸榜 Top3 就是明确信号。kapt 已处于维护态，新工程一律 KSP，老工程把迁移排进构建优化的固定清单——它属于"一次迁移、永久吃息"的改造。</p>
+<h3 id="q14演进kotlin-增量编译的粒度是怎么演进的加一个字段全模块重编是怎么回事">Q14.【演进】Kotlin 增量编译的粒度是怎么演进的？"加一个字段全模块重编"是怎么回事？</h3>
+<p>答：粒度从模块级粗化到类级、再细化到函数级（配合 IR 后端与 K2 的前端重写，增量稳定性也大幅提高）。"加一个字段全模块重编"的历史成因：字段属于类的 ABI，类级增量把所有直接或间接依赖该类的编译单元全部判失效，链式传播下接近全量。函数级增量把失效范围压到签名与函数体，改动影响面小一个数量级。排障姿势：怀疑增量出错时临时关掉 kotlin.incremental 做二分定位是合理手段，但"常关"是掩耳盗铃——等于放弃所有增量收益，正确动作是升级版本并给编译器提 issue。</p>
+<h3 id="q15开放ci-构建-25-分钟降到-8-分钟你的排查路线">Q15.【开放】CI 构建 25 分钟降到 8 分钟，你的排查路线？</h3>
+<p>答：第一步先测量拿基线：加 --scan 拿四个数字——配置与执行时间占比、Top10 耗时任务、UP-TO-DATE 比例、本地/远程缓存命中率；Xcode 侧拿 clean 与增量两次计时加 xcresult。第二步按段归因：配置段占比高就上 Configuration Cache、裁剪 include；执行段看 Top 任务——kapt 霸榜迁 KSP，compile 霸榜查增量是否被打断（没声明 IO 的脚本、没 PathSensitivity 的任务是惯犯）；缓存命中率低按"稳输入、恒环境、锁依赖"逐项修。第三步才是结构性手段：模块拆分加 implementation 化减少重编传染、远程缓存让 CI 产出全员复用、变体裁剪和并行矩阵。最后守住：把构建时长和命中率放进每日报告，配门禁防回归——不测量的优化是碰运气，不守住的优化是漏水的桶。</p>
+<blockquote>
+<p>答辩提示：本节 15 问的答题节奏统一为"一句结论 -&gt; 机制（配图 2-1 至 2-10 之一）-&gt;
+取舍与边界"。构建话题最忌背名词：面试官追一句"你实际优化过哪次构建、基线是多少"，
+就能区分背书者和做过的人——Lab 25.1 的三行时间表就是为这个问题准备的证据。</p>
+</blockquote>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<ol>
+<li>
+<p><strong>"构建慢主要是电脑问题，换好机器就行。"</strong> 机器只影响常数项，不改变复杂度：配置阶段全量执行、增量被打断、缓存全 miss 这些结构性问题，在新机器上同样暴露，只是从 25 分钟变成 18 分钟。先测量归因再花钱——顺序反了就是为症状买单。</p>
+</li>
+<li>
+<p><strong>"构建有问题就 clean 一下，更保险。"</strong> clean 摧毁全部增量状态，所有任务回到"真正执行"，是最贵的一次构建。正确姿势是把它当排障工具而不是习惯动作；Gradle 侧 UP-TO-DATE 指纹比对本身就保证了正确性，Xcode 侧先清 ModuleCache 或单 target，删整个 DerivedData 是最后手段。</p>
+</li>
+<li>
+<p><strong>"Configuration Cache 就是 Build Cache。"</strong> 两个正交机制：CC 缓存的是配置阶段的产物（Task DAG），让"没改脚本"的构建跳过配置；Build Cache 缓存的是任务执行产物（输出归档），让"同样的输入"不用重跑。一个管阶段一，一个管阶段三，大仓两个都要开，缺一个就少一段复利。</p>
+</li>
+<li>
+<p><strong>"Build Cache 什么任务都能缓存。"</strong> 任务要标 cacheable 且输入输出声明完整才可缓存，纯复制类任务（Copy/Jar）默认故意不缓存——因为重新执行比搬运还快。更重要的反面：输入漏声明不是"缓存不到"，而是"错误命中"——不同输入被判同键，构建结果悄悄错掉。缓存正确性的前提是声明诚实。</p>
+</li>
+<li>
+<p><strong>"远程缓存要上传，反而拖慢构建。"</strong> push 权限只留给 CI 主干分支，开发者只读——上传开销集中在机器和时段都固定的 CI 上，而所有开发者白拿下载收益。用"上传耗时"否决远程缓存，是把一次性小成本和全员持续性收益放在了同一个天平上。</p>
+</li>
+<li>
+<p><strong>"keep 规则多写几条总没错，保险。"</strong> keep 过宽的代价链是实打实的：保住的类阻断 shrink 的可达性删除和 optimize 的内联合并，包体回弹、方法数回升，dex 限制和启动成本一起回来。keep 是安全带不是毛毯，目标是"必要的边一条不少，多余的边一条不留"，靠 -whyareyoukeeping 审计收窄。</p>
+</li>
+<li>
+<p><strong>"mapping.txt 只有出崩溃才用得上，丢了再说。"</strong> mapping 是混淆包的"罗塞塔石碑"：崩溃反解、符号化、安全审计、性能剖析全靠它。丢了它，这个版本的线上问题只能靠猜，而且无法事后补——R8 每次产出的映射都不同。所以惯例是归档三处、上传失败直接阻断发布流水线。</p>
+</li>
+<li>
+<p><strong>"Xcode 增量一抽风就删 DerivedData。"</strong> 删 DerivedData 等于强制全量重编，多模块工程一次几十分钟。增量错乱多数出在 ModuleCache 毒化或脚本未声明 IO——先清 ModuleCache.noindex 子目录、核对 Build Phases 的 Input/Output 列表，删整个 DerivedData 是排障的最后手段而非常规操作。</p>
+</li>
+<li>
+<p><strong>"SPM 取代 CocoaPods 只是时间问题。"</strong> 结构上 SPM 确实更先进，但大量存量 Pod 依赖构建脚本、私有 spec 源和二进制分发，纯技术推力扛不动组织惯性。现实是长共存期：双锁文件进库、CI 缓存 key 同含两者、同一库绝不允许两边同时引入——会管理共存期的团队才配谈迁移。</p>
+</li>
+<li>
+<p><strong>"模块拆得越多构建越快。"</strong> 拆分提速的前提是依赖边画对了：implementation 化切断传染、并行波次变宽、缓存粒度变细。如果拆分伴随的是一堆 api 依赖和同层互依，模块数只是把一次大编译变成 N 次小编译加更重的配置成本。拆分是图论操作，不是目录美学。</p>
+</li>
+<li>
+<p><strong>"CI 慢就横向加机器、加并发。"</strong> 缓存命中率 20% 的流水线加机器，是把同样的浪费并发跑 N 遍——账单线性涨、平均时长几乎不动。先提命中率再谈容量，是构建平台的基本守则；反过来，命中率上去后现有机器的吞吐会自己"多出来"。</p>
+</li>
+<li>
+<p><strong>"Debug 好好的，Release 崩，是玄学。"</strong> 九成是 R8：反射调用的类被 shrink 删掉、AGP 9 strict 模式下 keep 不再隐式保留构造器、序列化字段被改名。排查路径是固定三板斧：对照崩溃栈补 keep、-whyareyoukeeping 审计、retrace 验证。"玄学"只是"混淆管线的知识缺口"的别名。</p>
+</li>
+<li>
+<p><strong>"jvmargs 调得越大越快。"</strong> 堆给太大反而可能增加 GC 停顿并挤占并行 worker 与系统内存，CI 上还可能直接 OOM 被杀。正确姿势是看 scan 的 Daemon 页（GC 次数与内存曲线）再调，2-4g 堆起步，kapt/KSP 重的项目补 Metaspace——调参也要先测量。</p>
+</li>
+<li>
+<p><strong>"增量编译偶尔出错，干脆永久关掉。"</strong> 关掉 kotlin.incremental 是二分定位的临时手段，常关等于放弃全部增量收益，为偶发 bug 付出每天持续的成本。正确动作是升级到当前 Kotlin 稳定版（K2 前端后增量稳定性显著改善）、缩小复现、给编译器提 issue。</p>
+</li>
+<li>
+<p><strong>"构建优化做完就结束了。"</strong> 不设防的优化会漏回去：一个没声明 IO 的新脚本、一次随手改的缓存 key、一个没过 CC 兼容的插件，都能让收益归零。要把构建时长、UP-TO-DATE 比例、缓存命中率放进每日/每周报告并配门禁，像守崩溃率一样守它们——构建系统是生产资料，生产资料要有人保养。</p>
+</li>
+<li>
+<p><strong>"Bazel 是构建慢的终极答案，规模到了就该上。"</strong> Bazel 的全量远程缓存与严格依赖确实强，但它的前提是"产物可封闭建模"——每个输入都要显式声明，这要求专职平台团队、漫长的迁移期和持续维护投入。不满足前置条件（约 50 万行以上、多团队共享缓存刚需、有平台工程编制）的团队，先把 Gradle 远程缓存加模块化加 CC 这套 80% 收益吃干净，比追新武器务实得多。</p>
+</li>
+<li>
+<p><strong>"xcconfig 可有可无，在 Xcode 设置面板里配一样。"</strong> 面板配置写进 pbxproj：合并冲突地狱、git diff 噪音、环境值散落各处、CI 切环境要改工程文件。xcconfig 把配置变成可 include、可 diff、可按环境组合的文本资产，CI 用 -configuration 一行切换。两者最终产物相同，工程可维护性差一个量级——基建选型的差距往往就藏在这种"一样"里。</p>
+</li>
+<li>
+<p><strong>"scan 报告看一眼总时长就够了。"</strong> 总时长只是体温计。scan 的价值在归因字段：Configuration 与 Execution 的占比决定先治哪一段；任务列表按耗时排序暴露 Top 恒犯；过滤"非 UP-TO-DATE"的任务暴露增量失效；Build Caches 页给每个 miss 标了原因。只看总时长的优化是抽奖，四个数字（占比、Top3、UP-TO-DATE 比例、命中率）才是诊断——1.7 的十分钟汇报模板就是按这个设计的。</p>
+</li>
+</ol>
+<h2 id="4-lab-与下探-">4. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 25.1（D53）：构建优化实战：给多模块工程开 Configuration Cache + 远程缓存（本地目录模拟），记录优化前后三次构建时间表；用 <code>--scan</code> 找出 Top3 耗时任务并解释。</li>
+<li>⌨ Lab 25.2（D53）：iOS：把一个 Pods 工程迁移到 SPM（或新建 SPM 本地包拆模块），对比 DerivedData 增量行为与模块访问控制。</li>
+<li>🔬 下探 1：写一个自定义 Gradle Task：输入源文件目录+输出 JSON，验证增量行为（改一个文件只有该文件重处理）；故意不声明输出看全量重跑。</li>
+<li>🔬 下探 2：对 release 包做 keep 审计：开启 R8 的 usage 诊断（-whyareyoukeeping），找一条可疑 keep 链。</li>
+<li>🔬 下探 3：<code>xcodebuild -showBuildSettings</code> 与 build log 里的编译计划观察：找 Swift 编译单元与链接步骤。</li>
+</ul>
+<h2 id="5-checkpointd53-答辩要点-">5. Checkpoint（D53 答辩要点） ✅</h2>
+<ol>
+<li>【系统层】Gradle 三阶段；为什么"配置块代码"拖慢构建？Configuration Cache 原理？</li>
+<li>【进阶】R8 三步与 keep 规则的本质；keep 过宽的代价链。</li>
+<li>【进阶】Build Cache 命中率取决于什么？远程缓存为什么是团队级杠杆？</li>
+<li>【进阶】Swift 构建慢的结构性原因与 explicit modules 演进方向。</li>
+<li>【开放】CI 构建从 25 分钟降到 8 分钟，你的排查路线（先测量后归因的三步法）。</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">← 上一页：阶段五 · 01 架构演进与大型工程治理 ≈16</a><a class="pn next" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">下一页：阶段五 · 03 APM 与质量保障体系 ≈8h →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

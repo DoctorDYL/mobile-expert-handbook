@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/02-阶段二-核心机制/01-渲染管线与绘制原理.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class=" cur" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段二-01-渲染管线与绘制原理-24hd16-d18-">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段一 04/05 章（三大流程与声明式 UI）
+学习目标：把"用户看到一帧"这件事讲到底——从像素时钟到 GPU 合成。要求结业时能<strong>手画双平台一帧的完整旅程</strong>（面试专家级高频题），并能据此分析一切 UI 性能问题。本章是全书技术密度最高的章节之一，安排 3 天。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章只做一件事：把"用户看到一帧"从魔法变成机械。阶段一 04 章的三大流程是 <strong>App 进程内部</strong>的视角；本章把镜头拉远到<strong>整机</strong>——显示控制器、GPU、系统合成进程、你的主线程，四者像接力赛一样交付每一帧。</p>
+<p>三天路线：</p>
+<ul>
+<li><strong>D16（§1 + §2）</strong>：先立物理模型（VSync / 双缓冲 / 撕裂），再走完 Android 一帧的完整旅程，落点是 Perfetto 与 gfxinfo 两套定量工具、以及修复代码库。</li>
+<li><strong>D17（§3）</strong>：iOS 一帧旅程 + 双平台对照总表。学第二平台最快的方式是"对位"：每个新名词都在表 3.3 里找它的 Android 兄弟。</li>
+<li><strong>D18（§4）</strong>：Compose / SwiftUI 落在哪里。结论先行：声明式框架换的是"构建 UI 的编程模型"，帧的物理旅程一点没变——前两天的机制与工具对它们全部适用。</li>
+</ul>
+<p>贯穿全章的主轴是 <strong>deadline（帧预算）模型</strong>：每个 VSync 周期是一条截止线，一帧是多人接力，任何一棒越线就是掉帧。后面所有工具——Frame Timeline 的红帧、gfxinfo 的分位数、Animation Hitches 的 hitch 分类——本质都在回答同一个问题：<strong>谁越过了 deadline</strong>。</p>
+<p>本章配八幅框架图，是全书"招牌图章"，先给索引：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>图</th>
+<th>主题</th>
+<th>所在小节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图 1</td>
+<td>VSync·双缓冲·撕裂与两种"错过"</td>
+<td>1.1</td>
+</tr>
+<tr>
+<td>图 2</td>
+<td>双平台一帧旅程全景泳道（跨界点 + deadline）</td>
+<td>1.2</td>
+</tr>
+<tr>
+<td>图 3</td>
+<td>渲染分工演进时间线</td>
+<td>1.3</td>
+</tr>
+<tr>
+<td>图 4</td>
+<td>BufferQueue 生产者-消费者环形流转</td>
+<td>2.2</td>
+</tr>
+<tr>
+<td>图 5</td>
+<td>Android 合成路径（HWC 直出 vs GPU 回退）</td>
+<td>2.2</td>
+</tr>
+<tr>
+<td>图 6</td>
+<td>iOS 图层树-Render Server 时序</td>
+<td>3.1</td>
+</tr>
+<tr>
+<td>图 7</td>
+<td>离屏渲染成因与 TBDR 往返</td>
+<td>离屏手册</td>
+</tr>
+<tr>
+<td>图 8</td>
+<td>掉帧定位工作流（五棒接力与工具轨道）</td>
+<td>方法论补充</td>
+</tr>
+</tbody>
+</table></div>
+<p>每幅都要求合上书能默画——专家级面试的画图题答案就藏在这八幅里。章末另附 15 问高频考点问答与常见误解澄清（19 条），答辩前过卷用。</p>
+<p>自检通过线（对照 Checkpoint 答辩）：</p>
+<ul>
+<li>① 默画图 2，说得出六个跨界点与每个箭头穿越的边界；</li>
+<li>② 不看书，用图 4 讲清三缓冲的收益与代价、用图 7 讲清离屏为什么在 TBDR 上贵；</li>
+<li>③ 拿 gfxinfo framestats 的列名，口算一帧七段耗时并归因（2.5）；</li>
+<li>④ 用图 8 的五棒模型，把 2.3 表的五行现象各自"指"到对应的棒上。</li>
+</ul>
+<hr>
+<h2 id="1-从物理层出发为什么所有移动-ui-架构长得差不多-">1. 从物理层出发：为什么所有移动 UI 架构长得差不多 🎨</h2>
+<h3 id="11-crt-遗产扫描线与撕裂">1.1 CRT 遗产：扫描线与撕裂</h3>
+<ul>
+<li>显示器逐行刷新（历史 CRT 电子束扫描），每秒 60 次（16.67ms/帧，现代设备 90/120Hz 对应 11.1/8.3ms）。</li>
+<li>若在扫描中途写入显存 → 上半帧旧图下半帧新图 = <strong>画面撕裂（tearing）</strong>。</li>
+<li>解法：<strong>双缓冲（double buffering）</strong>——GPU 在后台缓冲（back buffer）画完，在<strong>垂直同步信号（VSync）</strong>瞬间原子切换到前台缓冲（front buffer）。</li>
+<li>代价：若后台还没画好 VSync 就到了 → 前台只能继续显示旧帧；若画完太早 → GPU 空转一帧。<strong>Jank（掉帧）的定义由此而来：错过了 VSync 截止时间（deadline）的帧。</strong></li>
+</ul>
+<blockquote>
+<p>把 1.1 的三段文字压成一张图：撕裂为什么发生、交换为什么只能在 VSync、"错过"为什么分两种形态。面试被问"讲讲双缓冲"，画这张图比说十分钟更有效。</p>
+</blockquote>
+<pre><code class="language-text">═════════════════════════════════════════════════════════════════
+图 1  VSync·双缓冲·撕裂：扫描线、交换时机与两种&quot;错过&quot;
+═════════════════════════════════════════════════════════════════
+
+【撕裂】显示控制器逐行扫描 front buffer 并实时上屏；
+        扫到一半时同一块内存被改写 → 上半旧、下半新：
+
+   front buffer                    屏幕呈现
+   ┌──────────────┐
+   │ 旧画面       │                旧画面（上半）
+   ├──────────────┤      ──→     ───────撕裂线───────
+   │ 新画面       │                新画面（下半）
+   └──────────────┘
+   （单缓冲才会发生：GPU 与扫描线共用同一块内存）
+
+【解法】双缓冲 + VSync 原子交换：GPU 只写 back，屏幕只读
+        front；&quot;交换&quot; = 换指针，只发生在两次扫描的间隙（VSync）：
+
+ 时间 ──→          VSync           VSync           VSync
+                    │               │               │
+ GPU   [画 N+1 进 back]▓ 交换        │               │
+ 显示  [扫描输出 N ················]▓ [扫描输出 N+1 ··············]
+                    ↑ 瞬间完成、像素零拷贝；之外两块内存互不干扰
+
+【错过 deadline 的两种情形】（deadline = 下一个 VSync）
+
+ 情形 A · 画得太早（空等）           情形 B · 画得太晚（丢帧 = Jank）
+ VSync│      │      │      │      VSync│      │      │      │
+ GPU  ▓▓▓▓--[空闲]--▓▓▓▓▓▓        GPU  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│▓▓▓▓
+      ↑ 画完了但交换窗口               ↑ VSync 到了 back 还没
+        没开：白等一拍                    画完：front 只能继续放
+        （吞吐/功耗浪费）               旧帧 → 用户看到重复帧
+
+ 记忆钩子：早到罚&quot;等&quot;，晚到罚&quot;帧&quot;。60Hz 下窗口每 16.67ms 开一次，
+ 120Hz 每 8.33ms——刷新率越高，&quot;晚到&quot;判得越苛刻（ProMotion 见 3.6）。
+</code></pre>
+<h3 id="12-双平台殊途同归">1.2 双平台殊途同归</h3>
+<ul>
+<li>Android：VSync 由 SurfaceFlinger/HWC 分发（EventThread 广播），<code>Choreographer</code> 订阅。</li>
+<li>iOS：CADisplayLink 定时器由 Render Server 侧驱动，Core Animation 在每帧提交。</li>
+<li><strong>共同模型</strong>：<code>VSync 节拍 → UI 线程产出"绘制命令" → GPU 光栅化 → 合成器把各 App 图层合成 → 显示</code>。两大平台把这个流水线拆给不同进程/线程，但骨架完全一致——先记骨架，再学分配。</li>
+</ul>
+<blockquote>
+<p>骨架先入图、再入细节。下图纵轴为时间：两条泳道各自走完"节拍 → 描述 → 光栅 → 合成 → 上屏"，<code>╌╌</code> 标出每一个跨界点，底部横线即 deadline——图 2 就是"手画双平台一帧旅程"这道面试题的标准底稿。</p>
+</blockquote>
+<pre><code class="language-text">═════════════════════════════════════════════════════════════════════════
+图 2  双平台一帧旅程全景对照（纵轴=时间；╌╌ 标注跨界点；底部=deadline）
+═════════════════════════════════════════════════════════════════════════
+
+          Android（左泳道）              ┊           iOS（右泳道）
+──────────────────────────────────────── ┊ ─────────────────────────────────────────
+ VSync N 到达（t = 0）                   ┊  显示链路触发帧节拍（VSync）
+ [1] SF EventThread 广播                 ┊  CADisplayLink / RunLoop
+     ╌╌ Binder IPC → App 进程            ┊  唤醒 App（对表，不是造节拍）
+ ┌ 主线程 MessageQueue                   ┊  ┌ 主线程
+ │ [2]同步屏障：帧消息插队               ┊  │ 事件处理 → 改 layer 属性
+ │ doFrame：input→anim→                  ┊  │ （进入隐式 CATransaction）
+ │   traversal(measure/                  ┊  │ 需要时重绘 contents 位图、
+ │   layout/draw=录指令)                 ┊  │ 布局协商（仅必要时）
+ └────────┬                              ┊  └────────┬
+          │ [3]╌╌ 线程切换               ┊           │ RunLoop 休眠前
+ ┌ RenderThread（进程内）                ┊           │ commitTransaction
+ │ 翻译指令→提交 GPU 光栅化              ┊           │ （拷贝+编码图层树）
+ │ 像素写进 GraphicBuffer                ┊  [4]╌╌ Mach IPC 跨进程 ╌╌▶
+ └────────┬                              ┊  ┌ backboardd（Render Server）
+          │ [5]╌╌ queueBuffer            ┊  │ 反序列化、合并各 App 提交
+ ┌ SurfaceFlinger（系统进程）            ┊  │ 驱动 GPU(Metal)光栅化
+ │ acquire → HWC/GPU 合成                ┊  │ 按树序+透明度逐层合成
+ │ → DPU 输出                            ┊  └────────┬
+ └────────┬                              ┊           │ [6]╌╌ 帧缓冲交接
+          ▼ present fence                ┊           ▼
+      屏幕上屏                           ┊       屏幕上屏
+════════════════════════════════════════ ┊ ═════════════════════════════════════════
+ deadline = VSync N+1：任一环节的        ┊  （高刷屏上这条线更密：
+ 耗时越过此线，该帧即掉帧（Jank）        ┊    120Hz 每 8.3ms 就有一条）
+</code></pre>
+<p>跨界点图例（默画时，每个箭头都要能说出它穿越的边界）：</p>
+<ul>
+<li><strong>[1]</strong> VSync 广播：SF 的 EventThread →（Binder IPC）→ App 进程——<strong>进程边界</strong>。</li>
+<li><strong>[2]</strong> 同步屏障：消息队列内部的 VIP 通道——<strong>线程内的优先级边界</strong>（2.2-2）。</li>
+<li><strong>[3]</strong> 主线程 → RenderThread：帧任务移交——<strong>进程内线程切换</strong>。</li>
+<li><strong>[4]</strong> Mach IPC：App → backboardd 的 commit——<strong>进程边界</strong>（iOS 侧对应物）。</li>
+<li><strong>[5]</strong> queueBuffer：buffer 所有权 App → SF——<strong>跨进程交接</strong>（只传句柄，像素零拷贝）。</li>
+<li><strong>[6]</strong> 帧缓冲 → 显示控制器——<strong>进程到硬件的最后一棒</strong>。</li>
+</ul>
+<p>读图方法（三步走完，图就长在脑子里了）：</p>
+<ol>
+<li>先纵向走完一条泳道（建议 Android），在每个 <code>╌╌</code> 处停一下，说出"这里穿越了什么边界、传的是什么"——消息、指令、还是句柄；</li>
+<li>再横向比对：同一时刻，对面平台进行到哪一步、两边的"交接物"分别是什么（DisplayList+GraphicBuffer vs 编码后的图层树）；</li>
+<li>最后盯底部 deadline 线自问：五段里哪一段变长，会让整条链越线？——这个问题的答案就是 2.3 归因表的骨架。</li>
+</ol>
+<h3 id="13-讲解渲染管线是一部分工的历史">1.3 讲解·渲染管线是一部"分工的历史"</h3>
+<p>回头看图 2 的每一个框：它们不是生来如此，而是被同一个压力一刀一刀"切"出来的——<strong>固定节拍的帧预算</strong>。最早的单线程 UI（Android 4.4 之前的 Skia 软件渲染、桌面软绘时代同理）里，一帧的一切都在一个 CPU 线程串行完成：遍历、绘制、写 framebuffer。屏幕越大、图形越丰富，16.67ms 里塞不下就越必然，于是有了分工的序列：</p>
+<ul>
+<li><strong>第一刀：CPU 与 GPU 分工</strong>。CPU 擅长逻辑、不擅长逐像素填充，"逐像素"交给为并行吞吐而生的 GPU。Android 从软件渲染走向硬件加速（4.x 起逐步默认）就是这一刀；CPU 的角色从"亲自画"变成"描述怎么画"——录 DisplayList、编码图层树。</li>
+<li><strong>第二刀：录制与提交分工</strong>。"描述"本身也可能超预算，于是把翻译指令、驱动 GPU 的活再剥出去：Android 5.0 引入 RenderThread，iOS 从第一天的 client-server Core Animation 就是这个形状。主线程只录不画，两段在时间上重叠。</li>
+<li><strong>第三刀：应用与合成分工</strong>。多 App 同屏必须有一个裁判按 Z 序拼合各家输出，且这个裁判不能属于任何一家 App（见 1.4）——SurfaceFlinger 与 backboardd 由此成为系统常驻进程。</li>
+<li><strong>第四刀：合成器与固定功能硬件分工</strong>。"把几块透明矩形叠起来"这种高度固定的活，从通用 GPU 挪给显示控制器的 overlay（HWC/DPU）。功能越固定能效比越高——这一刀是功耗逼出来的。</li>
+<li><strong>正在落的一刀：框架接管"状态到 UI"的同步</strong>。Compose/SwiftUI 用依赖追踪决定"哪一帧、哪一段需要重算"，替掉人肉 invalidate；Flutter 更激进，把绘制后端整体换成自绘引擎，其 Impeller 后端已在 iOS/Android 相继成为默认（离线预编译 shader，消灭运行时编译卡顿）——这是编程模型层面的分工，但物理管线仍是 VSync、GPU、合成器那一套。</li>
+</ul>
+<p>每一刀的收益公式都相同：<strong>能并行的阶段并行起来，固定功能的活流向专用硬件，不可信的参与者隔离在边界外</strong>。记住这条主线，就能大致预测下一刀会落在哪里——这也是分析"新框架/新硬件会不会更快"的框架，而不是背结论。</p>
+<blockquote>
+<p>把上面六刀画成时间线：每一代的"瓶颈"就是下一代的"切口"。面试讲演进史，按这个阶梯从下往上讲：</p>
+</blockquote>
+<pre><code class="language-text">═══════════════════════════════════════════════════════════════
+图 3  渲染分工演进时间线：每一刀都由上一代的瓶颈逼出来
+═══════════════════════════════════════════════════════════════
+
+ [0] 单线程全包（软绘时代；Android ≤4.4 的 Skia CPU）
+     CPU 一条线干完：遍历 → 绘制 → 写屏
+     瓶颈：图形一复杂，16.67ms 装不下
+      │
+      ▼
+ [1] CPU/GPU 分工（Android 4.x 硬件加速逐步默认，5.0 OpenGL ES）
+     CPU 改为&quot;录命令&quot;，GPU 负责逐像素光栅
+     瓶颈：录制 + 驱动渲染仍占着主线程
+      │
+      ▼
+ [2] 录制/提交分工（Android 5.0 RenderThread）
+     主线程只录 DisplayList，RenderThread 翻译并驱动 GPU
+     （iOS 的 client-server CA 自 2007 第一版即是此形状）
+     瓶颈：多 App 同屏，谁来拼出最终帧？
+      │
+      ▼
+ [3] 应用/合成分工（SurfaceFlinger / backboardd 特权进程）
+     App 只交&quot;自己那层&quot;，系统进程按 Z 序合成
+     瓶颈：通用 GPU 合成整屏依然耗电
+      │
+      ▼
+ [4] 固定功能分工（HWC overlay：DPU 硬件逐层叠加直出）
+     GPU 合成退居回退路径；扫描输出零 GPU 开销
+     瓶颈：人肉 invalidate 同步状态易错、粒度粗
+      │
+      ▼
+ [5] 框架接管同步（Compose/SwiftUI 依赖追踪；Flutter 自绘）
+     分阶段失效 / 属性级 diff 替掉人肉失效；Flutter 连
+     后端一起换成自绘引擎（Impeller 已是 iOS/Android 默认）
+     现在进行时：合成继续下沉显示硬件、节拍按内容自适应
+</code></pre>
+<h3 id="14-讲解殊途同归的两只推手安全隔离与帧预算">1.4 讲解·殊途同归的两只推手：安全隔离与帧预算</h3>
+<p>为什么两个独立演化的系统，骨架几乎一模一样？因为它们被同样的约束塑形：</p>
+<ul>
+<li><strong>安全隔离决定了"最终合成权"必须收在系统进程</strong>。App 进程不可信：不能让任何 App 直接写 framebuffer——否则恶意 App 可以覆盖别家内容、读取他人像素。所以两平台都把"拼出最终帧"的权力交给特权进程（SurfaceFlinger / backboardd），App 只能提交"自己那一层"；跨进程传递的是共享内存句柄（GraphicBuffer / IOSurface），既隔离又零拷贝。推论：合成问题的全貌只有系统侧工具可见（dumpsys SurfaceFlinger / 层快照 / Instruments 的 Server 侧视角），App 进程内看不全。</li>
+<li><strong>帧预算决定了"必须流水线化"</strong>。一个周期装不下"整帧做完再开始下一帧"的串行模式（吞吐直接减半），于是各阶段自带缓冲、错峰开工：App 录 N+1、GPU 画 N、合成器出 N-1。缓冲深度不是越大越好——它是在"空等浪费"与"排队延迟"之间选平衡（2.2-4 三缓冲取舍、高频问答 Q2）。</li>
+<li>两股力量叠加，解的形状就唯一了：<strong>不可信的生产者（App）+ 特权的合成者（系统进程）+ 固定节拍驱动的流水线（VSync）</strong>。平台差异只体现在"谁来录、录成什么格式、合成器多聪明"——那是实现口味；骨架是被约束逼出来的必然。</li>
+</ul>
+<p>面试被问"为什么 Android 和 iOS 的渲染架构长得这么像"，能说出"安全隔离 + 帧预算"两个词并展开，就已经站在大多数候选人前面。</p>
+<p>补一句现代变奏：帧预算这只推手在自适应刷新时代变得更精巧——deadline 不再是固定间隔，而是随内容与功耗动态伸缩的"弹性线"（ProMotion/LTPO，10-120Hz）。骨架没变，变的是节拍器的松紧；对工程师的要求，也从"把每帧压进固定预算"升级为"按内容申请合适的预算"（3.6、高频问答 Q13）。</p>
+<h2 id="2-android-一帧的完整旅程d16-">2. Android 一帧的完整旅程（D16） 🤖</h2>
+<h3 id="21-总链路必须能默画">2.1 总链路（必须能默画）</h3>
+<pre><code>[VSync 信号] 
+   → Choreographer(FrameDisplayEventReceiver.onVsync，按 vsync 来源偏移对齐)
+   → 主线程 MessageQueue（同步屏障插入！UI 消息优先）
+   → Choreographer.doFrame() 依次跑 callbacks 按 INPUT → ANIMATION → TRAVERSAL 顺序
+   → ViewRootImpl.performTraversals()
+        performMeasure() ┐
+        performLayout()  ├─（三大流程，阶段一 04 章已学）
+        performDraw()    ┘
+             draw(): 把 Canvas 操作录制为 DisplayList（硬件加速；软件渲染直接画 Bitmap）
+   → 帧数据（DisplayList + GraphicBuffer 引用）通过 BufferQueue 交给 RenderThread
+   → RenderThread（独立线程，API 21+）：DrawFrameTask → **渲染指令翻译（Skia/ Vulkan 后端）**
+        → GPU（驱动）光栅化进 GraphicBuffer（Gralloc 分配的图形内存）
+   → BufferQueue(生产者-消费者) → SurfaceFlinger（独立进程）
+        → 合成：HWC（Hardware Composer，显示控制器 DMA 直读各层）或 GPU client 合成（fallback）
+   → DPU 输出到屏幕
+</code></pre>
+<h3 id="22-关键机制逐个击破">2.2 关键机制逐个击破</h3>
+<ol>
+<li>
+<p><strong>Choreographer：帧调度中枢</strong>
+   - <code>postCallback(INPUT/ANIMATION/TRAVERSAL)</code> 三类队列 + <code>postFrameCallback</code>（自定义逐帧回调——动画/监控都用它）。
+   - doFrame 依次处理，并计算掉帧（<code>skippedFrames</code>，<code>debug.choreographer.frameskip</code> 阈值打 log）。
+   - 【进阶】<code>scheduleVsyncLocked</code> 每帧只请求一次 VSync（<strong>水平同步边缘触发</strong>）；动画驱动：ValueAnimator 的 doAnimationFrame 就挂在 ANIMATION 队列——<strong>所以属性动画天然按帧节拍更新，而不是自己起线程</strong>。</p>
+</li>
+<li>
+<p><strong>同步屏障（Sync Barrier）</strong>：异步 VSync 消息到达时，主线程 MessageQueue 插入屏障，<strong>挡住所有普通消息</strong>，让"帧处理"消息插队执行；处理完移除屏障。（并发章详述其实现，此处先记住"UI 消息有 VIP 通道"——这也解释了为什么主线程普通消息过多会掉帧：排在屏障后面饿死。）</p>
+</li>
+<li>
+<p><strong>RenderThread 与"绘制≠画在屏幕上"</strong>
+   - View 的 onDraw 只是<strong>录制</strong>绘制指令（DisplayList，本质是 Skia 操作的序列化缓冲）；真正光栅化发生在 RenderThread。
+   - 意义：主线程只做"描述"，重活异步化 → <strong>UI 线程被阻塞与 GPU 慢是两类不同问题</strong>（工具里分别看 main thread 状态 vs swapBuffers/GPU completion）。</p>
+</li>
+<li>
+<p><strong>BufferQueue 三缓冲</strong>
+   - 生产者（App 的 Surface）与消费者（SurfaceFlinger）间的环形缓冲（1-3 块 GraphicBuffer）。
+   - 为什么 3 块：App 在画第 N+1 帧、GPU 在画第 N 帧、SF 在合成第 N-1 帧——流水线并行。<strong>代价：三缓冲引入最多 2 帧输入延迟</strong>（高刷时代游戏模式退回双缓冲换低延迟的取舍）。
+   - <code>dequeueBuffer</code>（申请）→ 画 → <code>queueBuffer</code>（提交）→ SF <code>acquireBuffer</code> 合成 → <code>releaseBuffer</code> 归还。</p>
+</li>
+<li>
+<p><strong>SurfaceFlinger 与合成</strong>
+   - 系统级合成守护进程：收集所有可见 Surface（App 窗口、状态栏、壁纸），按 Z 序与变换合成最终帧。
+   - <strong>HWC vs GPU 合成</strong>【系统层】：显示控制器（DPU）能用硬件 overlay 直接扫描输出多个层（省电、零 GPU 开销）；层超限/带复杂变换（缩放、圆角、半透明混合跨层）→ fallback 到 GPU（client composition），标记 <code>DEVICE</code> vs <code>CLIENT</code>（GPU 合成，Perfetto 可见）。
+   - <code>adb shell dumpsys SurfaceFlinger</code> 可看层列表与合成方式——分析"为什么这个页面耗电"的入口。</p>
+</li>
+<li>
+<p><strong>Vulkan/Skia 后端</strong>【进阶】：Android 绘制栈从 Skia CPU（≤4.4）→ OpenGL ES（5.0）→ <strong>Skia + GL/Vulkan 后端</strong>（9.0+ 统一由 Skia 管理）——所以自定义 View 的 Canvas API 不变，后端在换。GPU 异构算力（大核/小核 GPU？不——是移动 GPU 的 tile-based 架构特性）意味着<strong>频繁切换 render target（多 pass）代价高</strong>，这与"离屏渲染"问题同源（见 iOS 侧对照，原理相通）。</p>
+</li>
+</ol>
+<blockquote>
+<p>2.2-4 的四个接口调用在时间上首尾相接成一个环。画成环形 + 状态机，再把"三块同时各司其职"的那个瞬间定格出来——三缓冲的收益与代价都在这张图里：</p>
+</blockquote>
+<pre><code class="language-text">═══════════════════════════════════════════════════════════════
+图 4  BufferQueue：生产者-消费者环形流转（以 3 块为例）
+═══════════════════════════════════════════════════════════════
+
+ ┌ App 进程（生产者）
+ │  ① dequeueBuffer()：向队列申请一块 FREE 的 buffer
+ │     主线程录 DisplayList → RenderThread 驱动 GPU 把像素写进去
+ │  ② queueBuffer()：写完挂回队列，跨进程通知消费者
+ └──────────────┬
+                ▼
+ BufferSlot 状态机（队列由消费端 SF 仲裁；buffer 本体跨进程共享）：
+
+   FREE ──dequeue──▶ DEQUEUED ──queue──▶ QUEUED ──acquire──▶ ACQUIRED
+    ▲                  (App 正在写)      (排队等合成)       (SF 正在合成)
+    └──────────────────── release ◀─────────────────────────────┘
+
+ ┌ SurfaceFlinger（消费者）
+ │  ③ acquireBuffer()：取走一块去合成
+ │  ④ 合成输出、GPU 读完后 release fence 到期
+ │     → releaseBuffer() 归还，slot 回到 FREE
+ └───────────────────────────────────────────────────────────────
+
+ 同一时刻的三块（三级流水，谁都不空等）：
+   #1 [ACQUIRED]  SF 正在合成第 N-1 帧（马上上屏）
+   #2 [QUEUED]    第 N 帧已画完，等下一个合成窗口
+   #3 [DEQUEUED]  App 正在录 / 画第 N+1 帧
+ → 吞吐上来了；代价：内容从产出到上屏最多晚 1~2 帧 = 输入延迟（2.2-4）
+</code></pre>
+<p>读图自检三问：① 为什么 release 要等 fence、而不是合成完就还？（GPU 可能还在读这块 buffer，提前复用会撕裂/花屏）② 队列深度谁说了算？（App 与 SF 按需协商，拥堵时才升到 3）③ 若把深度设成 1 会怎样？（完全串行：吞吐最低、延迟最小——游戏模式的取舍就在这）。</p>
+<blockquote>
+<p>2.2-5 的"询价 → 认领 → 回退"画成路径图。面试讲 HWC 就按这个分支讲：先讲为什么优先走硬件，再讲什么条件把它挤回 GPU：</p>
+</blockquote>
+<pre><code class="language-text">═══════════════════════════════════════════════════════════════
+图 5  Android 合成路径：HWC overlay 直出 vs GPU 合成回退
+═══════════════════════════════════════════════════════════════
+
+ 各家 Surface（各自独立的 BufferQueue，此处只画消费端）
+   App 窗口 A ──buffer──┐
+   App 窗口 B ──buffer──┤     ┌ SurfaceFlinger（每帧）
+   状态栏 / 导航栏 ──────┼───▶ │ 收集可见 Layer（按 Z 序）
+   壁纸 ────────────────┘     │ 算可见区域与变换
+                              │ prepare：逐层问 HWC&quot;这层你能认领吗&quot;
+                              └───────┬
+                    ┌─────────────────┴─────────────────┐
+                    ▼ 条件满足（层少、变换简单）         ▼ 条件不满足（回退）
+ ══ 路径 1 · HWC 硬件合成（优先）       ══ 路径 2 · GPU(client) 合成（回退）
+ DPU 的 overlay plane 各挂一层，        层太多 / 复杂缩放旋转 /
+ DMA 直读各层 buffer，扫描             跨层混合等 HWC 摆不平 →
+ 输出时硬件逐层叠加：                   SF 调 GPU 先把几层烘成一块，
+ · 零 GPU 开销、最省电                    再作为一层交给 HWC 输出
+ · trace 标记 DEVICE                    · 标记 GPU / CLIENT
+ · 系统常态路径                         · 偶发属正常；常驻说明层
+                                          结构有问题（同屏层太多）
+                    └─────────────────┬─────────────────┘
+                                      ▼
+                                DPU 扫描输出 → 屏幕
+
+ 验证入口：adb shell dumpsys SurfaceFlinger 逐层看合成类型；
+ Perfetto 叠加 android.surfaceflinger.layers 快照交叉验证（2.4 方式三）。
+</code></pre>
+<p>图 5 与事故对照表互查：WebView 合成层爆炸（#7，层数把 overlay 挤爆转 GPU）、SurfaceView 透明坑（#9，独立 Surface 的 Z 序）、120Hz 设置错误（#10，SF 帧率决策）都能在这张图上"指认现场"——先在图上定位分支，再进工具取证。</p>
+<h3 id="23-掉帧归因框架把上面机制变成排障能力">2.3 掉帧归因框架（把上面机制变成排障能力）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>现象（systrace/Perfetto 中）</th>
+<th>根因层</th>
+<th>常见罪魁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main thread 橙色/红色长段（doFrame 内 measure/layout/draw 超时）</td>
+<td>CPU UI 线程</td>
+<td>布局层级深、measure 两轮（weight/relayout loop）、主线程解码 Bitmap</td>
+</tr>
+<tr>
+<td>RenderThread 的 draw/swapBuffers 长</td>
+<td>渲染/驱动</td>
+<td>过度绘制（同像素多次画）、大 Bitmap 上传纹理、shader 复杂</td>
+</tr>
+<tr>
+<td>GPU completion 追不上 deadline</td>
+<td>GPU</td>
+<td>长列表模糊阴影、全屏混合</td>
+</tr>
+<tr>
+<td>BufferQueue 耗尽（App 等 buffer）</td>
+<td>流水线拥堵</td>
+<td>前帧未 release（GPU 仍在用）</td>
+</tr>
+<tr>
+<td>消息队列普通消息积压</td>
+<td>主线程业务阻塞</td>
+<td>主线程 IO/锁/JSON 解析（屏障进不来 → 整帧丢失）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="24-perfetto-从零到一抓-trace-三种方式-界面-sql进阶">2.4 Perfetto 从零到一：抓 trace 三种方式 + 界面 + SQL【进阶】</h3>
+<p>systrace 已废弃【演进】，官方继任者是 Perfetto：同一套 atrace 数据源 + 更强的可视化 + 可 SQL 查询的 trace_processor。2.3 归因表的每一行，都要能在 Perfetto 里找到证据才算闭环。</p>
+<p><strong>方式一：Android Studio Profiler（门槛最低，交互探索）</strong></p>
+<ol>
+<li>AS → View → Tool Windows → Profiler，真机选中目标进程（或点 + attach）。</li>
+<li>CPU 时间线 → Sample/Record 配置下拉里选 <strong>System Trace</strong>（不是 Java/Kotlin Method Sampling——后者是方法采样，看不到帧/调度/slice）。</li>
+<li>复现卡顿 → Stop。</li>
+<li>面板右上角 Export（导出 .perfetto-trace），文件可再拖入 Perfetto 网页 UI 深挖。
+- 局限：AS 打包的配置裁剪了部分系统数据源（如 SF 层状态快照），深度分析换方式二/三。</li>
+</ol>
+<p><strong>方式二：record_android_trace.py（官方脚本，一条命令全数据源）</strong></p>
+<p>从 Perfetto 仓库 scripts 目录取脚本，本机有 python 与 adb 即可：</p>
+<pre><code class="language-bash"># 抓 10 秒、64MB 缓冲、只跟踪目标 app + 渲染相关类目
+python record_android_trace.py \
+    -t 10s -b 64mb \
+    -a com.guazi.feed \
+    -o feed_scroll.pftrace \
+    gfx view sched am wm
+# 采集结束自动拉起浏览器打开（也可手动拖进 Perfetto 网页 UI）
+</code></pre>
+<p>常用类目：<code>gfx</code>（渲染必开）、<code>view</code>（三大流程 slice）、<code>sched</code>（线程调度与睡眠原因）、<code>am/wm</code>（AMS/WMS）、<code>binder_driver</code>（跨进程调用）。</p>
+<p><strong>方式三：adb shell perfetto + 文本配置（最灵活，可进 CI）</strong></p>
+<pre><code class="language-bash">cat &gt; render.cfg &lt;&lt;'EOF'
+duration_ms: 10000
+buffers { size_kb: 65536 fill_policy: RING_BUFFER }
+data_sources {
+  config {
+    name: &quot;android.atrace&quot;
+    atrace_config {
+      categories: &quot;gfx&quot;
+      categories: &quot;view&quot;
+      categories: &quot;sched&quot;
+      apps: &quot;com.guazi.feed&quot;
+    }
+  }
+}
+data_sources { config { name: &quot;android.surfaceflinger.layers&quot; } }
+EOF
+adb push render.cfg /data/local/tmp/
+adb shell perfetto -c /data/local/tmp/render.cfg --txt -o /data/local/tmp/t.pftrace
+adb pull /data/local/tmp/t.pftrace
+</code></pre>
+<ul>
+<li><code>fill_policy: RING_BUFFER</code> 环形覆盖保尾部，适合"抓刚发生的卡顿"；改 <code>DISCARD</code> 满则停、保开头，适合抓启动过程。</li>
+<li><code>android.surfaceflinger.layers</code> 周期快照层状态（层列表/合成方式），配 <code>dumpsys SurfaceFlinger</code> 交叉验证。</li>
+</ul>
+<p><strong>界面操作要点（前十分钟就上手）</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>键/动作</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>缩放</td>
+<td>W / S</td>
+<td>以鼠标位置为中心放大/缩小</td>
+</tr>
+<tr>
+<td>平移</td>
+<td>A / D</td>
+<td>时间轴左右移动</td>
+</tr>
+<tr>
+<td>聚焦</td>
+<td>F</td>
+<td>把选中 slice/区间放大铺满</td>
+</tr>
+<tr>
+<td>选择</td>
+<td>V（或直接单击）</td>
+<td>选中 slice 后底部 Current selection 面板给出时长与参数</td>
+</tr>
+<tr>
+<td>标记</td>
+<td>M</td>
+<td>标记区间测耗时</td>
+</tr>
+<tr>
+<td>追因果</td>
+<td>看箭头</td>
+<td>异步流程/binder 跨线程会画 flows 箭头，顺箭头追一帧的下落</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>看渲染问题认准这些轨道与 slice 名</strong>：
+- App 进程 → 线程轨 <code>main</code>：<code>doFrame</code>（旧版本叫 <code>Choreographer#doFrame</code>），内层 <code>measure</code> / <code>layout</code> / <code>draw</code> / <code>Record View#draw</code>。
+- 同进程 → 线程轨 <code>RenderThread</code>：<code>DrawFrame</code>（外层）、<code>syncFrameState</code>（<strong>位图纹理上传发生地</strong>——首次滚到图片列表变卡就是它长）、<code>swapBuffers</code>。
+- <code>surfaceflinger</code> 进程：合成 slice（命名随版本略有差异），配合层状态快照看 DEVICE/GPU 合成。
+- GPU 轨（名字随驱动而异）：光栅化真正执行处；GPU 段长是 GPU-bound 的直接证据。
+- Frame Timeline 轨（Android 12+）【演进】：Expected/Actual 双层条，掉帧帧标红并直接标注超时周期数——定位坏帧最快的入口。</p>
+<p><strong>SQL 三例（trace_processor_shell，可脚本化归因）</strong></p>
+<pre><code class="language-bash">./trace_processor_shell feed_scroll.pftrace    # 进入交互 SQL；也支持 --query-string &quot;...&quot;
+</code></pre>
+<p>例 1：doFrame 耗时 Top10（主线程侧问题入口）：</p>
+<pre><code class="language-sql">SELECT s.ts, round(s.dur/1e6, 2) AS dur_ms, t.name AS thread
+FROM slice s
+JOIN thread_track tt ON s.track_id = tt.id
+JOIN thread t ON t.utid = tt.utid
+WHERE t.name GLOB '*main*' AND s.name GLOB '*doFrame*'
+ORDER BY s.dur DESC LIMIT 10;
+</code></pre>
+<p>示例输出（数值示意，以真机为准）：</p>
+<pre><code>ts             dur_ms   thread
+------------   ------   ------
+2782309412     38.71    main
+2782307045     29.42    main
+2782312200     22.15    main
+</code></pre>
+<p>如何读出：Top 帧 dur 远超预算（60Hz 对应 16.67ms）→ 主线程侧问题；用例 3 下钻是哪一段。</p>
+<p>例 2：RenderThread DrawFrame 统计（渲染线程/GPU 侧问题入口）：</p>
+<pre><code class="language-sql">SELECT count(*) AS frames,
+       round(avg(s.dur)/1e6, 2) AS avg_ms,
+       round(max(s.dur)/1e6, 2) AS max_ms,
+       sum(CASE WHEN s.dur &gt; 16667000 THEN 1 ELSE 0 END) AS over_budget
+FROM slice s
+JOIN thread_track tt ON s.track_id = tt.id
+JOIN thread t ON t.utid = tt.utid
+WHERE t.name = 'RenderThread' AND s.name = 'DrawFrame';
+</code></pre>
+<p>示例输出：</p>
+<pre><code>frames   avg_ms   max_ms   over_budget
+------   ------   ------   -----------
+214      4.83     25.09    5
+</code></pre>
+<p>如何读出：avg 正常、over_budget&gt;0 → 少数帧渲染线程慢（典型：sync 纹理上传尖峰、偶发大图）；avg 本身高 → 每帧固定成本高（过度绘制、复杂 shader、整屏重录）。再对照 GPU 轨长度区分"CPU 录制慢"与"GPU 光栅慢"。</p>
+<p>例 3：定位掉帧帧并自动归因到内部阶段：</p>
+<pre><code class="language-sql">-- 3.1 找超预算的 doFrame 作为父 slice
+WITH janky AS (
+  SELECT id, ts, dur FROM slice
+  WHERE name GLOB '*doFrame*' AND dur &gt; 16667000
+),
+-- 3.2 聚合这些帧的子 slice（parent_id 挂在 doFrame 下）
+inside AS (
+  SELECT j.ts AS frame_ts, s.name, s.dur
+  FROM slice s JOIN janky j ON s.parent_id = j.id
+)
+SELECT name, count(*) AS cnt,
+       round(avg(dur)/1e6, 2) AS avg_ms,
+       round(max(dur)/1e6, 2) AS max_ms
+FROM inside GROUP BY name ORDER BY avg_ms DESC;
+</code></pre>
+<p>示例输出：</p>
+<pre><code>name                cnt   avg_ms   max_ms
+------------------  ---   ------   ------
+measure             12    18.44    31.02
+Record View#draw    12    3.87     5.11
+layout              12    2.02     3.40
+</code></pre>
+<p>如何读出：<code>measure</code> 最大 → 布局问题（层级深/weight 二次测量/relayout 循环）；<code>Record View#draw</code> 大 → 录制问题（重录过多、onDraw 复杂、saveLayer）；各子段都不大但 doFrame 超时 → 去看 doFrame 之外的主线程消息（input/animation 段）与消息队列积压（回 2.3 表最后一行）。</p>
+<p>注意：dur 单位纳秒（除以 1e6 得毫秒）；预算按设备刷新率取（60Hz=16.667ms，120Hz=8.333ms）；线程/slice 名有版本差异，用 GLOB 兜底。</p>
+<h3 id="25-dumpsys-gfxinfo-详解不抓-trace-的快速定量基础">2.5 dumpsys gfxinfo 详解：不抓 trace 的快速定量【基础】</h3>
+<p>三板斧命令：</p>
+<pre><code class="language-bash">adb shell dumpsys gfxinfo com.guazi.feed            # 汇总：帧数/掉帧率/耗时分位
+adb shell dumpsys gfxinfo com.guazi.feed reset      # 清零统计（测量前必做）
+adb shell dumpsys gfxinfo com.guazi.feed framestats # 最近约 120 帧的逐帧行
+</code></pre>
+<p>汇总输出示例（字段名随版本略有增减，数值示意）：</p>
+<pre><code>** Graphics info for pid 12345 [com.guazi.feed] **
+
+Total frames rendered: 5320
+Janky frames: 412 (7.74%)
+50th percentile: 4ms
+90th percentile: 9ms
+95th percentile: 13ms
+99th percentile: 38ms
+Number Missed Vsync: 6
+Number Slow UI thread: 71
+Number Frame deadline missed: 96
+</code></pre>
+<p>如何读出：
+- <strong>先看 90/95 分位而非均值</strong>——流畅度由长尾决定；95th=13ms 而 99th=38ms → 偶发严重帧（滚动到新内容/纹理上传/GC），主因不在每帧固定成本。
+- Slow UI thread 高 → 主线程问题（2.3 表第一行）；低但仍掉帧 → 转 RenderThread/GPU（Perfetto）。</p>
+<p><strong>framestats 原始行逐列解释</strong>（两行 <code>---PROFILEDATA---</code> 之间，每行一帧、逗号分隔、纳秒时间戳）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>列</th>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Flags</td>
+<td>0=正常完整帧；1=窗口动画等部分帧，分析时剔除</td>
+</tr>
+<tr>
+<td>1</td>
+<td>IntendedVsync</td>
+<td>本帧<strong>应</strong>对齐的 vsync；相邻行此值之差=帧间隔，用来数掉了几帧</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Vsync</td>
+<td>实际采用的 vsync（错过截止时间时晚于 IntendedVsync）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>OldestInputEvent</td>
+<td>最老输入事件时间；无输入时为 Long.MAX_VALUE（9223372036854775807）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>NewestInputEvent</td>
+<td>最新输入事件时间</td>
+</tr>
+<tr>
+<td>5</td>
+<td>HandleInputStart</td>
+<td>输入回调开始</td>
+</tr>
+<tr>
+<td>6</td>
+<td>AnimationStart</td>
+<td>动画回调开始</td>
+</tr>
+<tr>
+<td>7</td>
+<td>PerformTraversalsStart</td>
+<td>三大流程开始（measure/layout）</td>
+</tr>
+<tr>
+<td>8</td>
+<td>DrawStart</td>
+<td>draw/录制开始（API 24+ 才有此列）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>SyncStart</td>
+<td>syncFrameState 开始：<strong>位图纹理上传发生在这里</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td>IssueDrawCommandsStart</td>
+<td>向 GPU 提交绘制命令开始</td>
+</tr>
+<tr>
+<td>11</td>
+<td>SwapBuffers</td>
+<td>交换/提交缓冲</td>
+</tr>
+<tr>
+<td>12</td>
+<td>FrameCompleted</td>
+<td>本帧全部完成</td>
+</tr>
+<tr>
+<td>13+</td>
+<td>DequeueBufferDuration / QueueBufferDuration 等</td>
+<td>新版追加的耗时列（取/还 buffer 耗时）</td>
+</tr>
+</tbody>
+</table></div>
+<p>原始行示例（节选，数值示意；绝对值是单调时钟大数，分析只做差）：</p>
+<pre><code>---PROFILEDATA---
+Flags,IntendedVsync,Vsync,...,FrameCompleted,DequeueBufferDuration,QueueBufferDuration
+0,56510132356000,56510132356000,...,56510146560000,312000,458000
+---PROFILEDATA---
+</code></pre>
+<p>展开中间各列后的一行：<code>0,56510132356000,56510132356000,9223372036854775807,0,56510132596000,56510132840000,56510132880000,56510137560000,56510141960000,56510142760000,56510145960000,56510146560000,312000,458000</code></p>
+<p><strong>手算每阶段耗时</strong>（相邻列相减即可）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>公式</th>
+<th>示例行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>HandleInputStart − IntendedVsync</td>
+<td>0.24ms</td>
+</tr>
+<tr>
+<td>动画</td>
+<td>AnimationStart − HandleInputStart</td>
+<td>0.24ms</td>
+</tr>
+<tr>
+<td>布局</td>
+<td>PerformTraversalsStart − AnimationStart</td>
+<td>0.04ms</td>
+</tr>
+<tr>
+<td>绘制(录制)</td>
+<td>SyncStart − DrawStart（老版本无 DrawStart 列则从 PerformTraversalsStart 起算）</td>
+<td>4.40ms</td>
+</tr>
+<tr>
+<td>同步(纹理上传)</td>
+<td>IssueDrawCommandsStart − SyncStart</td>
+<td>0.80ms</td>
+</tr>
+<tr>
+<td>GPU/提交</td>
+<td>SwapBuffers − IssueDrawCommandsStart</td>
+<td>3.20ms</td>
+</tr>
+<tr>
+<td>收尾等待</td>
+<td>FrameCompleted − SwapBuffers</td>
+<td>0.60ms</td>
+</tr>
+<tr>
+<td><strong>全帧</strong></td>
+<td>FrameCompleted − IntendedVsync</td>
+<td><strong>14.20ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>阶段大 → 结论（"从数据读出修复方向"）：
+- 绘制(录制)大：DisplayList 重录过多、onDraw 里创建对象/复杂 Path（与 2.4 例 3 的 <code>Record View#draw</code> 互证）。
+- 同步大：<strong>新 Bitmap 纹理上传</strong>——首次滚到图片区的典型尖峰，修法见 2.7②降采样。
+- GPU/提交大：过度绘制/复杂 shader（与 Perfetto GPU 轨互证）。
+- 帧间隔 33.3ms/50ms：该帧掉了 1/2 个周期，把这些行的时间戳对回操作场景。</p>
+<p><strong>reset 与测量纪律</strong>：汇总统计自进程启动累积、framestats 只留最近约 120 帧滚动窗口——标准流程 = <code>reset</code> → 复现操作 → <code>framestats</code>，否则混入历史帧。个别教程提到的按窗口过滤参数并非 AOSP 稳定公开 flag（各版本/厂商输出有差异，以你设备实际输出为准）；要"指定窗口/更全字段"的精细统计，用 App 内 FrameMetrics：<code>Window.addOnFrameMetricsAvailableListener</code> 回调拿到的 <code>FrameMetrics</code> 与上表字段同源，且能拿到 GPU 完成时间等更多列。</p>
+<h3 id="26-choreographer-与-rendernode-实操基础进阶">2.6 Choreographer 与 RenderNode 实操【基础→进阶】</h3>
+<p><strong>A. postFrameCallback 写一个帧间隔监控（不依赖工具的随身掉帧日志）</strong></p>
+<pre><code class="language-kotlin">object FrameIntervalMonitor {
+    private lateinit var ch: Choreographer          // 必须在有 Looper 的线程（主线程）初始化
+    private var lastVsyncNs = 0L
+    private var frames = 0L; private var jank = 0L
+    private var budgetMs = 1000.0 / 60.0            // TODO: 从 displayMetrics.refreshRate 动态取
+
+    private val cb = object : Choreographer.FrameCallback {
+        override fun doFrame(vsyncNs: Long) {       // 参数是本帧 vsync 时间（已过去），不是 now
+            if (lastVsyncNs != 0L) {
+                val intervalMs = (vsyncNs - lastVsyncNs) / 1_000_000.0
+                val dropped = (intervalMs / budgetMs).toInt() - 1
+                if (dropped &gt;= 1) {
+                    jank++
+                    Log.w(&quot;FrameMon&quot;, &quot;interval=%.1fms dropped=%d&quot;.format(intervalMs, dropped))
+                }
+            }
+            lastVsyncNs = vsyncNs; frames++
+            ch.postFrameCallback(this)              // 回调是一次性的，必须重新挂载
+        }
+    }
+    fun start() { ch = Choreographer.getInstance(); ch.postFrameCallback(cb) }
+    fun stop()  { ch.removeFrameCallback(cb); lastVsyncNs = 0 }
+}
+</code></pre>
+<p>logcat 输出示例：</p>
+<pre><code>W FrameMon: interval=33.7ms dropped=1
+W FrameMon: interval=50.2ms dropped=2
+</code></pre>
+<p>读数要点：interval 是 vsync→vsync，只会落在刷新率的整数倍上（60Hz：16.7/33.3/50ms）。若出现"非整数倍"值，说明监控回调本身被延迟（主线程忙、消息积压）——这正是 2.3 表最后一行那类掉帧的特征信号。</p>
+<p><strong>B. translationX 快路径验证实验（亲手证明 3.3 的结构性差异洞察）</strong></p>
+<pre><code class="language-kotlin">// 1) 计数探针 View
+class ProbeView(ctx: Context) : View(ctx) {
+    var drawCount = 0; var measureCount = 0
+    override fun onMeasure(w: Int, h: Int) { measureCount++; super.onMeasure(w, h) }
+    override fun onDraw(canvas: Canvas)  { drawCount++ }
+}
+
+// 2) 快路径：动画只改 RenderNode 属性
+ObjectAnimator.ofFloat(probeView, View.TRANSLATION_X, 0f, 400f).apply {
+    duration = 3000; repeatCount = ValueAnimator.INFINITE
+    repeatMode = ValueAnimator.REVERSE; start()
+}
+// 观察 3 秒：drawCount / measureCount 均不增长 → DisplayList 没有重录
+
+// 3) 慢路径对照组：改布局参数
+val lp = probeView.layoutParams as ViewGroup.MarginLayoutParams
+ValueAnimator.ofInt(0, 400).addUpdateListener { a -&gt;
+    lp.leftMargin = a.animatedValue as Int
+    probeView.layoutParams = lp                     // → requestLayout → 三大流程全跑
+}.apply { duration = 3000; repeatCount = ValueAnimator.INFINITE
+         repeatMode = ValueAnimator.REVERSE; start() }
+// 观察：measureCount / drawCount 按帧率增长
+</code></pre>
+<p>"显示 GPU 视图更新"观察步骤：
+1. 开发者选项 → 绘制 → 开启 <strong>显示 GPU 视图更新（Show GPU view updates）</strong>。
+2. 跑快路径动画：卡片扫过的区域会闪色块——<strong>GPU 仍在把新位置的像素写进 buffer</strong>。"零重绘"的准确含义是零重录（onDraw 不跑、DisplayList 不重建，RenderThread 用缓存指令+新 transform 重放），不是 GPU 不干活。
+3. Perfetto 复核：快路径期间 main 线程无 <code>Record View#draw</code> slice、RenderThread 仅有轻量 DrawFrame；慢路径则每帧 doFrame 全流程。
+笔记结论：<strong>动 transform/alpha，不动内容与尺寸</strong>（translationX/Y/scale/rotation/alpha 都是 RenderNode 属性）；需要"改大小"的设计改用视觉等价手段（scale、预置尺寸做位移）。</p>
+<h3 id="27-渲染问题-修复代码库android-速查基础">2.7 渲染问题 → 修复代码库（Android 速查）【基础】</h3>
+<p><strong>① 过度绘制：windowBackground 与布局背景去重</strong></p>
+<p>症状读出：开发者选项 → 调试 GPU 过度绘制 → 页面大片粉/红（3~4 倍冗余）。典型链：启动主题 windowBackground + 根布局底色 + 卡片容器底色，同一像素画三遍。</p>
+<pre><code class="language-xml">&lt;!-- 1) 启动主题：只在冷启动用带内容 windowBackground（免白屏/黑屏） --&gt;
+&lt;style name=&quot;Theme.App.Launch&quot; parent=&quot;Theme.App&quot;&gt;
+    &lt;item name=&quot;android:windowBackground&quot;&gt;@drawable/launch_bg&lt;/item&gt;
+&lt;/style&gt;
+
+&lt;!-- res/drawable/launch_bg.xml：纯色打底 + 内缩 logo，避免拉伸变形 --&gt;
+&lt;layer-list xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;
+    &lt;item android:drawable=&quot;@color/window_bg&quot; /&gt;
+    &lt;item&gt;&lt;inset android:insetBottom=&quot;96dp&quot;&gt;
+        &lt;bitmap android:src=&quot;@drawable/logo&quot; android:gravity=&quot;center&quot; /&gt;
+    &lt;/inset&gt;&lt;/item&gt;
+&lt;/layer-list&gt;
+</code></pre>
+<pre><code class="language-kotlin">class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_App)                 // 2) 换回运行时主题
+        super.onCreate(savedInstanceState)
+        setContentView(binding.root)
+        // 3) 首帧后撤掉窗口背景：少画一整层（过度绘制 -1）
+        window.decorView.post { window.setBackgroundDrawable(null) }
+    }
+}
+</code></pre>
+<p>配套：中间容器无意义的 background 全删（底色只留最终承载层）；层级用 merge/ViewStub/ConstraintLayout 压扁。验收：主区域回到无色/蓝色。</p>
+<p><strong>② 大图上传：inSampleSize 降采样（完整代码）</strong></p>
+<p>症状读出：gfxinfo"同步(纹理上传)"阶段尖峰 + Perfetto <code>syncFrameState</code> 变长 + Bitmap 内存远超显示需要。</p>
+<pre><code class="language-kotlin">/** 按显示尺寸解码：先探边界 → 算 2 的幂采样率 → 真解码 */
+fun decodeSampled(res: Resources, resId: Int, reqW: Int, reqH: Int): Bitmap {
+    val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }  // 1) 只读尺寸
+    BitmapFactory.decodeResource(res, resId, opts)
+    opts.inSampleSize = calcSampleSize(opts, reqW, reqH)                    // 2) 采样率
+    opts.inJustDecodeBounds = false
+    return BitmapFactory.decodeResource(res, resId, opts)                   // 3) 解码即小图
+}
+
+private fun calcSampleSize(o: BitmapFactory.Options, reqW: Int, reqH: Int): Int {
+    val (h, w) = o.outHeight to o.outWidth
+    var s = 1
+    if (h &gt; reqH || w &gt; reqW) {
+        val (hh, ww) = h / 2 to w / 2
+        while (hh / s &gt;= reqH &amp;&amp; ww / s &gt;= reqW) s *= 2    // inSampleSize 只取 2 的幂
+    }
+    return s
+}
+</code></pre>
+<p>API 28+ 用 ImageDecoder 可按任意目标尺寸分配：</p>
+<pre><code class="language-kotlin">val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(res, resId)) { dec, _, _ -&gt;
+    dec.setTargetSize(reqW, reqH)                        // 内存即目标尺寸，零浪费
+    dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE      // 需要读像素/canvas 二次加工时；纯展示可用硬件位图
+}
+</code></pre>
+<p>工程实践：Glide <code>override(w, h)</code> 同思路且自带后台线程；注意解码绝不在主线程做（见事故表 #1）。量级感受：千万像素级原图显示在百 dp 方格里，不降采样意味着几十 MB 级内存与上传耗时——"图片列表先卡后顺"的头号原因。</p>
+<p><strong>③ invalidate 粒度：局部失效</strong></p>
+<pre><code class="language-kotlin">class GaugeView : View {
+    private val dirty = Rect()
+    /** 只有指针在动：每次只把&quot;指针扫过的扇形外接框&quot;标脏 */
+    fun setNeedle(deg: Float) {
+        needleDeg = deg
+        val r = needleRadius + STROKE / 2 + 2
+        dirty.set((cx - r).toInt(), (cy - r).toInt(), (cx + r).toInt(), (cy + r).toInt())
+        invalidate(dirty)
+    }
+}
+</code></pre>
+<p>配合 <code>postInvalidateOnAnimation()</code>（把失效合并到下一动画帧，避免一帧画多次）。边界认知【进阶】：硬件加速下 DisplayList 重录的单位是 View 不是 Rect——局部 invalidate 省的是<strong>GPU 光栅化范围</strong>，不省重录成本；要指令级增量，要么拆小 View，要么直接操作 RenderNode。</p>
+<p><strong>④ Canvas.saveLayer 慎用清单</strong></p>
+<p>saveLayer = Android 侧显式开离屏 buffer（原理同 iOS 离屏渲染，见补充手册）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整组应用 BlendMode/ColorFilter/整体半透明（子元素各画无法表达"先合再混"）</td>
+<td>合法且必要</td>
+</tr>
+<tr>
+<td>为圆角裁剪而 saveLayer</td>
+<td>滥用：预烘焙位图/RoundedBitmapDrawable</td>
+</tr>
+<tr>
+<td>每帧 invalidate 的动画 View 挂 layer</td>
+<td>滥用：每帧重录+重烘焙；动画改属性动画走 RenderNode 快路径</td>
+</tr>
+<tr>
+<td>setLayerType(LAYER_TYPE_HARDWARE) 常开</td>
+<td>滥用：API 21+ transform/alpha 动画已走 RenderNode 属性，无需 layer；确需时动画结束 setLayerType(NONE) 释放</td>
+</tr>
+<tr>
+<td>半透明 ViewGroup（alpha&lt;1 整组）</td>
+<td>尽量把 alpha 设到叶子 View，避免整组进入分组混合路径</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-ios-一帧的完整旅程d17-">3. iOS 一帧的完整旅程（D17） 🍎</h2>
+<h3 id="31-总链路">3.1 总链路</h3>
+<pre><code>[Core Animation 渲染服务模型]
+App 进程：
+  属性修改（view/frame/layer 属性）→ 隐式 CATransaction 收集
+  → RunLoop 即将休眠（kCFRunLoopBeforeWaiting）时 commitTransaction
+       → 图层树拷贝/编码 → 通过 Mach IPC 提交到 backboardd（Render Server 进程）
+Render Server（backboardd）：
+  → 反序列化图层级树，合并各 App 提交 → 生成渲染指令
+  → 驱动 GPU：光栅化（Metal/OpenGL ES）各 layer 的 backing store
+       （CALayer = 几何/变换元数据；contents（CGImage）= 位图）
+  → 合成（所有 layer 按树序+透明度混合）→ 帧缓冲提交显示控制器
+[VSync 由显示链路触发；CADisplayLink 挂在 RunLoop 上用于逐帧回调（动画/驱动）]
+</code></pre>
+<blockquote>
+<p>把 3.1 的文字链路画成时序图。重点有二：App 与 Render Server 的交接点落在 Mach IPC 那一行；★ 标出的区间里 App 主线程可以整帧睡眠——这就是"动画期间主线程没事干"的出处。</p>
+</blockquote>
+<pre><code class="language-text">═══════════════════════════════════════════════════════════════════
+图 6  iOS 一帧时序：CATransaction commit → backboardd → 显示
+═══════════════════════════════════════════════════════════════════
+
+ 时间↓  │ App 进程                 │ Render Server(backboardd)          │ 屏幕
+────────┬──────────────────────────┬────────────────────────────────────┬────────
+ t0     │ 事件 / 状态变更          │                                    │
+        │ 改 view/layer 属性       │                                    │
+        │ （进入隐式 CATransaction）│                                    │
+ t1     │ RunLoop 即将休眠         │                                    │
+        │ (kCFRunLoopBeforeWaiting)│                                    │
+        │ → commitTransaction：    │                                    │
+        │    拷贝图层树 + 编码     │                                    │
+        │ ╰── Mach IPC ──▶         │ 反序列化、合并各 App 提交          │
+        │★ App 可睡眠区间 ★        │ 生成渲染指令                       │
+        │ 隐式动画的插值参数       │ 驱动 GPU(Metal)：光栅化各          │
+        │ 已随图层树提交，动画     │ layer 的 backing store             │
+        │ 由 Server 侧逐帧插值     │ 按树序 + 透明度逐层合成            │
+        │                          │ 合成完帧缓冲交显控 ──▶             │ VSync
+        │                          │                                    │ 上屏
+────────┴──────────────────────────┴────────────────────────────────────┴────────
+
+ ★ 区间的准确边界：提交完成即可睡眠；一旦每帧都要改 contents（重绘位图）
+   或逐帧跑业务逻辑，App 就会被重新拉起参与。commit hitch 与 render hitch
+   的分界也大致落在这条 IPC 线上（提交段超时 vs 渲染段超时——Animation
+   Hitches 模板直接给出分类，见 3.4）。
+</code></pre>
+<p>与 Android 侧对照读：图 6 的 Mach IPC 行对位图 2 的 [5] queueBuffer（跨进程交接），★ 区间对位"RenderThread 存在的意义"（2.2-3）——两平台都把"App 可睡眠"作为架构目标，只是 Android 睡的是录制之后、iOS 睡的是提交之后。</p>
+<h3 id="32-关键机制">3.2 关键机制</h3>
+<ol>
+<li><strong>CALayer 与 UIView 分工</strong>【进阶】：UIView 是 layer 的"代理+事件层"，<strong>几乎全部视觉属性都在 CALayer</strong>（position/bounds/transform/contents/opacity…）。UIKit=触摸与布局，CA=视觉与动画。这就是"为什么 layer 属性修改能被 Render Server 独立动画化（隐式动画）"——<strong>动画参数随图层树一起提交，动画由 Render Server 端插值，App 进程可以完全睡眠</strong>（表象：修改 layer.position 在 CATransaction 内 → 默认 0.25s 隐式动画，期间 App 不参与逐帧）。</li>
+<li><strong>CATransaction 批提交</strong>：一次 RunLoop 循环内的所有修改，在下一次休眠前统一 commit（编码 + IPC 发送）。显式 <code>CATransaction.begin/commit</code> 控制批边界；<code>setDisableActions(true)</code> 关隐式动画。</li>
+<li><strong>离屏渲染（off-screen rendering）</strong>——iOS 性能面试第一题：
+   - 触发条件（典型）：<strong>cornerRadius+maskToBounds 同时生效</strong>（对 layer 内容裁剪）、mask、shadow 未设 shadowPath、groupOpacity（shouldRasterize 是"以缓存换离屏"）、宽 gradient 等。
+   - 原理【系统层】：GPU 需要该层完整结果才能继续合成（如"裁剪后的自己"要作为整体参与后续混合）→ 必须先在离屏 buffer 渲染 pass，再读回合成 → <strong>render pass 切换 + 纹理读写往返</strong>，在 tile-based GPU（TBDR，移动 GPU 全员）上代价极大。
+   - 解法清单：预渲染圆角（美工图/运行时画进 bitmap）、shadowPath、shouldRasterize（滚动列表中 layer 静止时有效，会占内存+失效期）、避免叠层混合（Color Blended Layers：背景不透明，UILabel 设 backgroundColor 而非 clearColor）。</li>
+<li><strong>Instruments/Core Animation 指标</strong>：Color Blended Layers（混合）、Color Offscreen Rendered（离屏，黄色）、Hits Green/misses（shouldRasterize 命中）。</li>
+<li><strong>Metal 与更高层</strong>：CA 底层已是 Metal；<strong>MTLDrawable/三缓冲</strong>（CAMetalLayer 的 drawableSet 环 3）；ProMotion（iPhone 13 Pro+ 自适应 10-120Hz）下 CADisplayLink 的 preferredFrameRateRange——<strong>帧率不是固定 60 的世界</strong>，工程师要按"deadline 模型"思考而非"16ms 模型"。</li>
+</ol>
+<h3 id="33-androidios-渲染对照总表背下来">3.3 Android↔iOS 渲染对照总表（背下来）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帧节拍源</td>
+<td>VSync（SF 分发）→ Choreographer</td>
+<td>VSync → Render Server / CADisplayLink</td>
+</tr>
+<tr>
+<td>UI 线程产出</td>
+<td>录制 DisplayList（Canvas 命令）</td>
+<td>编码图层树（CATransaction commit）</td>
+</tr>
+<tr>
+<td>跨进程边界</td>
+<td>App →(BufferQueue)→ SurfaceFlinger</td>
+<td>App →(Mach IPC)→ backboardd（Render Server）</td>
+</tr>
+<tr>
+<td>GPU 时机</td>
+<td>App 的 RenderThread 驱动 + SF 合成</td>
+<td>Render Server 统一驱动</td>
+</tr>
+<tr>
+<td>合成者</td>
+<td>SurfaceFlinger + HWC/GPU</td>
+<td>Render Server/GPU（后端合成）</td>
+</tr>
+<tr>
+<td>视觉单元</td>
+<td>View/RenderNode（DisplayList）</td>
+<td>CALayer（backing store 位图）</td>
+</tr>
+<tr>
+<td>离屏问题</td>
+<td>clipPath/canvas.saveLayer 等（saveLayer 显式离屏）</td>
+<td>圆角裁剪/shadow/mask</td>
+</tr>
+<tr>
+<td>逐帧回调 API</td>
+<td>Choreographer.postFrameCallback</td>
+<td>CADisplayLink</td>
+</tr>
+<tr>
+<td>掉帧观测</td>
+<td>Perfetto/systrace、JankStats</td>
+<td>Instruments Core Animation、MetricKit</td>
+</tr>
+<tr>
+<td>多缓冲</td>
+<td>BufferQueue（默认 2，拥堵升 3）</td>
+<td>drawable（3）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>结构性差异洞察（答辩加分）</strong>：Android 的"绘制"是<strong>命令式录制</strong>（每帧重录 DisplayList，RenderNode 缓存可增量），iOS 是<strong>保留式位图</strong>（layer.contents 位图 + 几何参数，修改几何零重绘）。因此：Android 动画若每帧只改 transform（RenderNode 属性）也可零重录（<code>view.translationX</code> 走 RenderNode 快路径！）；iOS 改 contents（重绘位图）才贵。<strong>"动 transform 不动内容"是双平台共同的金科玉律</strong>。</p>
+<h3 id="34-instruments-实操core-animation-染色选项字典基础">3.4 Instruments 实操：Core Animation 染色选项字典【基础】</h3>
+<p>打开方式：真机连 Xcode → Product ▸ Profile（⌘I）→ 模板选 <strong>Core Animation</strong> → 左上 Record → 操作 App → 底部 Debug Options 勾选染色项，屏幕实时染色。模拟器更轻量：Debug 菜单里直接有同名染色项。新版 Xcode 中部分选项位置有挪动（并入视图调试相关菜单），<strong>认名称不认位置</strong>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Debug Option</th>
+<th>染色含义</th>
+<th>修复对应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Color Blended Layers</td>
+<td>红色=该区域发生多层数学混合；绿色=不透明直接覆盖，免混合</td>
+<td>控件铺不透明 backgroundColor（UILabel 别 clearColor）；纯色底图不带 alpha 通道</td>
+</tr>
+<tr>
+<td>Color Offscreen-Rendered (Yellow)</td>
+<td>黄色=发生离屏渲染</td>
+<td>按下方"补充·离屏渲染完整手册"逐条修</td>
+</tr>
+<tr>
+<td>Color Hits Green and Misses Red</td>
+<td>shouldRasterize 缓存命中=绿 / 未命中=红（闪红即失效）</td>
+<td>滚动中一片红 → rasterize 反复失效，关掉改预烘焙</td>
+</tr>
+<tr>
+<td>Color Misaligned Images</td>
+<td>黄/洋红=图片像素与屏幕物理像素网格不对齐（被缩放/非整数位置）</td>
+<td>提供匹配设备的 @2x/@3x 倍图；frame 取整</td>
+</tr>
+<tr>
+<td>Color Copied Images</td>
+<td>蓝/洋红=渲染前图片被复制重编码（色彩空间/格式不友好）</td>
+<td>用系统友好的图片配置；显示前预降采样</td>
+</tr>
+</tbody>
+</table></div>
+<p>配套读数【演进】：老教程的 "Core Animation FPS" 表已废弃——看帧率/卡顿改用 <strong>Animation Hitches</strong> 模板（给出 hitch 次数与 hitch 时间比率，并区分 Render hitch 与 Commit hitch，正好对应 3.1 链路的"渲染段"与"提交段"）；GPU 利用率用 Metal System Performance 模板（旧 OpenGL ES Driver 模板里 Renderer/Tiler 利用率的概念平移过来）。</p>
+<h3 id="35-渲染阶段打点与-gpu帧率观测进阶">3.5 渲染阶段打点与 GPU/帧率观测【进阶】</h3>
+<p><strong>os_signpost：把你自己的渲染阶段画进 Instruments</strong></p>
+<pre><code class="language-swift">import os
+
+let signposter = OSSignposter(subsystem: &quot;com.guazi.feed&quot;, category: .pointsOfInterest)
+
+func renderOneFrame() {
+    let frame = signposter.beginInterval(&quot;Frame&quot;)
+    defer { signposter.endInterval(&quot;Frame&quot;, frame) }     // 异常路径也能收口
+
+    let layout = signposter.beginInterval(&quot;Layout&quot;)
+    doLayout()
+    signposter.endInterval(&quot;Layout&quot;, layout)
+
+    let draw = signposter.beginInterval(&quot;Draw&quot;)
+    doDraw()
+    signposter.endInterval(&quot;Draw&quot;, draw)
+}
+</code></pre>
+<p>低版本用全局函数式 API（效果相同）：</p>
+<pre><code class="language-swift">let log = OSLog(subsystem: &quot;com.guazi.feed&quot;, category: .pointsOfInterest)
+os_signpost(.begin, log: log, &quot;Decode&quot;)      // 结束处 os_signpost(.end, log: log, &quot;Decode&quot;)
+</code></pre>
+<p>Instruments 查看：Profile → 选 <strong>Points of Interest</strong> 模板（或在任意模板左侧 "+" 加 os_signpost 轨）→ 轨道上出现你的区间条，悬停读耗时；长区间再换 Time Profiler 下钻。这相当于给 iOS 装了自定义的"doFrame 内部结构"——与 2.4 的 Perfetto 方法论一致：<strong>先分段打点，再归因到段</strong>。</p>
+<p><strong>Metal HUD 与帧率查看</strong>
+- Metal HUD（Xcode 15+）：Edit Scheme → Run → Options → 勾选 <strong>Metal HUD</strong>，真机运行后屏幕叠加显示 FPS、帧耗时、GPU 占用等；等价环境变量 <code>MTL_HUD_ENABLED=1</code>。适合游戏/自绘引擎（走自己 MTLDevice 的场景）；UIKit 常规 UI 用不到它。
+- 帧率/卡顿三条线：开发期 Instruments 的 Animation Hitches；调试期 Xcode Debug navigator 的 CPU/GPU 仪表盘（粗粒度）；线上 MetricKit 的动画指标（MXAnimationMetric，含卡顿时间占比类字段，字段以 SDK 版本为准）。</p>
+<h3 id="36-cadisplaylink-实操含-promotion-用法进阶">3.6 CADisplayLink 实操（含 ProMotion 用法）【进阶】</h3>
+<pre><code class="language-swift">final class DisplayLinkDriver {
+    private var link: CADisplayLink?
+
+    func start(speed: Double) {
+        let l = CADisplayLink(target: WeakProxy(self), selector: #selector(WeakProxy.tick(_:)))
+        l.add(to: .main, forMode: .common)          // .common：滚动/追踪模式下不被暂停
+        if #available(iOS 15.0, *) {
+            // ProMotion：给&quot;能力区间+偏好&quot;，系统从刷新率的整数因子里选
+            // （如 120Hz 屏可选 120/60/40/30/24/20），只是提示不是承诺
+            l.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        } else {
+            l.preferredFramesPerSecond = 60         // iOS 15 前的老 API
+        }
+        link = l
+    }
+
+    @objc fileprivate func tick(_ l: CADisplayLink) {
+        // 步进用 targetTimestamp（下一 vsync 时刻），比 timestamp/duration 更稳
+        let frameInterval = l.targetTimestamp - l.timestamp
+        step(by: speed * frameInterval)
+    }
+    func stop() { link?.invalidate(); link = nil }  // 不 invalidate 就泄漏
+}
+
+/// CADisplayLink 强持有 target → 经典泄漏点，用弱代理隔断
+private final class WeakProxy: NSObject {
+    weak var target: DisplayLinkDriver?
+    init(_ t: DisplayLinkDriver) { target = t }
+    @objc func tick(_ l: CADisplayLink) { target?.tick(l) }
+}
+</code></pre>
+<p>要点清单：
+- <strong>强持有 target</strong>：runloop 与 link 都持引用，不 <code>invalidate()</code> 整条链都释放不掉——退出画面必须停止。
+- <code>preferredFrameRateRange</code> 只是提示：系统还会被低电量模式、辅助功能"限制帧率"再封顶（iOS 15 起官方明确）；设备能力读 <code>window.screen.maximumFramesPerSecond</code>。
+- 常驻满帧 link 本身耗电【演进】：ProMotion 时代的正确姿势是<strong>按内容要帧率</strong>——静止内容让系统降频省电，交互/动画期才申请高刷；长驻 120 只留给游戏、手写笔这类场景。
+- 对照 Android：CADisplayLink ≈ Choreographer.postFrameCallback + Surface.setFrameRate 语义的合体；一个给回调节拍，一个给系统帧率提示。</p>
+<h2 id="4-声明式框架的渲染落点d18-">4. 声明式框架的渲染落点（D18） 🎨</h2>
+<h3 id="41-compose组合之外的布局与绘制">4.1 Compose：组合之外的布局与绘制</h3>
+<ul>
+<li>三阶段：<strong>Composition（重组）→ Layout（测量放置，单遍）→ Drawing（录 DisplayList）</strong>。状态变化只触发受影响阶段（读什么触发什么：读布局参数触发 Layout，读绘制参数只触发 Draw——<strong>Compose 的分阶段失效是相对 View 体系的核心性能改进</strong>）。</li>
+<li>自定义布局：<code>Layout{ measurePolicy }</code>/<code>Modifier.layout</code>；测量模型"子先测、父可多次测子"（Intrinsics 例外协议）。</li>
+<li>渲染落点仍是 AndroidCanvas → DisplayList →（同 2.1 链路）。<strong>Compose 没有换渲染后端，换的是"构建视图的编程模型"</strong>（对比 Flutter 换了整个后端到 Skia/Impeller 自绘——阶段四详述）。</li>
+</ul>
+<h3 id="42-swiftuidiff-后落到哪">4.2 SwiftUI：diff 后落到哪</h3>
+<ul>
+<li>AttributeGraph diff → 仍映射到 <strong>CALayer/UIView 后端</strong>（List→UICollectionView）；文本/图形有自己的渲染路径。</li>
+<li>动画：<code>withAnimation</code> 包状态变更 → AttributeGraph 中旧新值之间插值（<strong>框架级 implicit animation 引擎，非 CA 隐式动画</strong>）——<code>animatableData</code> 协议是自定义插值的接缝。</li>
+<li>性能要点回扣：body 粒度 = 重求值粒度；<code>Equatable</code> view 优化（老 API）；大列表用 LazyVStack/LazyHStack（非懒的 VStack 一次性构建全部——<strong>SwiftUI 的 List vs VStack 性能差异原因</strong>）。</li>
+</ul>
+<h3 id="43-三个框架的一帧成本对比模型建立直觉">4.3 三个框架的"一帧成本"对比模型（建立直觉）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>框架</th>
+<th>状态→UI 成本</th>
+<th>布局</th>
+<th>绘制</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>View/UIKit</td>
+<td>手工同步（无框架成本，有人力成本）</td>
+<td>两轮协商（View）/求解器（AL）</td>
+<td>DisplayList/位图</td>
+<td>保留式，改动精确但易漏</td>
+</tr>
+<tr>
+<td>Compose</td>
+<td>重组（函数级）+ skipping</td>
+<td>单遍</td>
+<td>同 Android 后端</td>
+<td>分阶段失效</td>
+</tr>
+<tr>
+<td>SwiftUI</td>
+<td>body 重求值 + AG diff</td>
+<td>CA/Layout 协商</td>
+<td>UIKit/CA 后端</td>
+<td>属性级依赖</td>
+</tr>
+<tr>
+<td>（伏笔）Flutter</td>
+<td>rebuild + Element diff</td>
+<td>单遍（同 Compose 思路）</td>
+<td><strong>自绘 Skia/Impeller</strong>，接管整帧</td>
+<td>不依赖平台控件</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="补充离屏渲染完整手册双平台通用原理-逐触发条件修复-">补充·离屏渲染完整手册（双平台通用原理 + 逐触发条件修复） ⚖️</h2>
+<p><strong>统一心智模型</strong>【进阶】：合成器（iOS 的 Render Server / Android 的 RenderThread+HWC）希望每个层都是"拿来即用的一张纹理"；当某层的最终样子必须<strong>先算出中间结果</strong>（裁剪后的自己、带影子的自己、混合后的组）才能参与后续合成时，GPU 只能先渲染进离屏 buffer 再读回合成 = <strong>多一个 render pass + tile 内存往返</strong>。移动 GPU 全员 TBDR（回扣 3.2-3），这个往返尤其贵——面试答"为什么贵"就用这句话。</p>
+<blockquote>
+<p>心智模型配图：先看"为什么被迫离屏"，再看"为什么在 TBDR 上代价被放大"——面试答离屏渲染，就照这张图的顺序讲：</p>
+</blockquote>
+<pre><code class="language-text">═══════════════════════════════════════════════════════════════
+图 7  离屏渲染成因：中间结果 + TBDR 的 tile 内存往返
+═══════════════════════════════════════════════════════════════
+
+〔为什么会被迫离屏〕合成器希望每层 = 一张&quot;拿来即用&quot;的纹理：
+
+     layer 的 contents ──────┐
+     修饰：圆角裁剪 / mask /  │  两者的&quot;结合体&quot;（裁好的自己、
+     shadow / 组透明 …       ┴─▶ 带影子的自己）必须先整体算出，
+                                才能作为一个层参与后续叠加与混合
+                                        │
+                                        ▼
+                       先渲进离屏 buffer，再读回参与合成
+                       （= 强制多出一个 render pass）
+
+〔为什么移动 GPU 特别怕 · TBDR 视角〕移动 GPU 不整帧渲染，按
+ tile（如 32×32）分块处理：几何 → tile 内存 → 片元 → 写回。
+ 每个 render pass 的边界都意味着一次&quot;写回显存 + 下趟再读回&quot;：
+
+   正常单 pass：  几何 ─▶ [tile 内存] ─▶ 写回最终显存     1 次 store
+   离屏多 pass：  pass1 几何 ─▶ [tile] ─▶ store 中间纹理（进显存）
+                  pass2 load 中间纹理 ─▶ [tile] ─▶ 再处理 ─▶ store
+                  （最终合成 pass 可能还要再 load 一次）
+                  → load/store 次数成倍增加，而带宽正是移动 GPU
+                    的第一瓶颈：功耗、发热、帧预算一起被吃掉
+
+〔触发判据一句话〕凡&quot;需要这一层的整体中间结果才能继续合成&quot;的效果
+ 即触发：cornerRadius+masksToBounds 裁到 contents、mask、shadow 无
+ shadowPath、groupOpacity、shouldRasterize（主动离屏+缓存）、模糊类；
+ Android 对位：saveLayer、RenderEffect、graphicsLayer 修饰、整组 alpha。
+</code></pre>
+<p>此图与 2.7④ 的 saveLayer 慎用清单、离屏手册下方的触发条件表同源：清单是"现象枚举"，图是"成因归一"——记住判据（需要整体中间结果），任何新控件/新效果都能现场推断是否离屏，不必背清单。</p>
+<p><strong>触发条件全清单（iOS）</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>触发</th>
+<th>具体规则</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>圆角裁剪</td>
+<td>只设 cornerRadius：仅 backgroundColor/border 被圆角化，免离屏，但 contents（图片）不裁；cornerRadius + masksToBounds/clipsToBounds：裁到 contents → 触发离屏（近版本系统对部分简单场景有合成器优化，以染色实测为准）</td>
+<td>预烘焙圆角位图（方案 A）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>阴影无 shadowPath</td>
+<td>影子形状要从层内容 alpha 现场计算 → 离屏</td>
+<td>shadowPath（方案 B）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>mask（CALayer.mask / CAShapeLayer 掩模）</td>
+<td>掩模与内容需各自成纹理再相乘</td>
+<td>能用圆角/预烘焙替代就不用 mask</td>
+</tr>
+<tr>
+<td>4</td>
+<td>groupOpacity</td>
+<td>父层 opacity&lt;1 且含多个子层：必须"先组合再整体半透明"</td>
+<td>alpha 下沉到各子层；或接受视觉差异设 allowsGroupOpacity=false</td>
+</tr>
+<tr>
+<td>5</td>
+<td>shouldRasterize</td>
+<td>主动离屏一次并缓存（以缓存换离屏）</td>
+<td>静止层才开（见方案 D 适用条件）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>渐变边框</td>
+<td>边框颜色沿路径渐变，需 mask 实现</td>
+<td>预烘焙成图</td>
+</tr>
+<tr>
+<td>7</td>
+<td>UIVisualEffectView（模糊）</td>
+<td>天然多 pass 混合</td>
+<td>限制面积；静态背景预烘焙模糊图</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>触发条件对照（Android）</strong>：<code>canvas.saveLayer</code>（显式离屏，清单见 2.7④）、ViewGroup 整体 alpha&lt;1（分组混合路径）、clipPath+抗锯齿的兼容组合、Paint 对一组绘制设 BlendMode/PorterDuff、API 31+ RenderEffect（blur/colorFilter，作用范围每帧全量）、Compose 的 <code>Modifier.graphicsLayer { alpha/blendMode/shadow }</code>（底层即 RenderNode 层操作）。</p>
+<p><strong>A. 预渲染圆角——iOS 烘焙</strong></p>
+<pre><code class="language-swift">extension UIImage {
+    /// 后台线程调用，结果进 NSCache；主线程只做 image 赋值
+    func rounded(_ radius: CGFloat) -&gt; UIImage {
+        let fmt = UIGraphicsImageRendererFormat.default()
+        fmt.opaque = false
+        fmt.scale = scale                       // 按原图倍率烘焙，避免二次缩放采样
+        return UIGraphicsImageRenderer(size: size, format: fmt).image { _ in
+            UIBezierPath(roundedRect: CGRect(origin: .zero, size: size),
+                         cornerRadius: radius).addClip()
+            draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+}
+</code></pre>
+<p>验证闭环：Color Offscreen-Rendered 从黄变无色；Animation Hitches 的 hitch 数下降，留前后数据。</p>
+<p><strong>A'. 预渲染圆角——Android 烘焙</strong></p>
+<pre><code class="language-kotlin">/** 烘焙一次、运行期零裁剪；LruCache 按 key 复用 */
+fun roundedBitmap(src: Bitmap, radiusPx: Float, key: String,
+                  cache: LruCache&lt;String, Bitmap&gt;): Bitmap {
+    cache.get(key)?.let { return it }
+    val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+    Canvas(out).apply {
+        clipPath(Path().apply {
+            addRoundRect(RectF(0f, 0f, src.width.toFloat(), src.height.toFloat()),
+                         radiusPx, radiusPx, Path.Direction.CW)
+        })
+        drawBitmap(src, 0f, 0f, null)
+    }
+    cache.put(key, out)
+    return out
+}
+// 更省事：BitmapShader 方案（无离屏、免烘焙）
+val d = RoundedBitmapDrawableFactory.create(res, src).apply { cornerRadius = radiusPx }
+iv.setImageDrawable(d)
+</code></pre>
+<p><strong>B. shadowPath（iOS）/ elevation+outline（Android 对照）</strong></p>
+<pre><code class="language-swift">card.layer.shadowOpacity = 0.2
+card.layer.shadowOffset = CGSize(width: 0, height: 4)
+card.layer.shadowRadius = 8
+// 关键一行：显式告诉 GPU 影子形状，免&quot;按内容 alpha 现算&quot;的离屏步骤
+card.layer.shadowPath = UIBezierPath(roundedRect: card.bounds, cornerRadius: 12).cgPath
+</code></pre>
+<pre><code class="language-kotlin">// Android 阴影走 outline，天生便宜；圆角形状显式给出
+card.elevation = 8.dp
+card.outlineProvider = object : ViewOutlineProvider() {
+    override fun getOutline(view: View, outline: Outline) {
+        outline.setRoundRect(0, 0, view.width, view.height, 12.dp.toInt())
+    }
+}
+</code></pre>
+<p>坑：bounds 变化后要重设 shadowPath（在 layoutSubviews 里更新），否则影子错位。</p>
+<p><strong>C. groupOpacity 修复</strong>：alpha 尽量设在叶子层；父层必须整体半透明时，评估 <code>allowsGroupOpacity = false</code>（各子层各自半透明，视觉略不同换性能）。</p>
+<p><strong>D. shouldRasterize 适用与失效条件</strong></p>
+<pre><code class="language-swift">layer.shouldRasterize = true
+layer.rasterizationScale = UIScreen.main.scale   // 不设必糊
+</code></pre>
+<ul>
+<li>适用：<strong>静止但组合昂贵</strong>的层（多层嵌套+圆角+影子的 cell，滚动中随复用反复合成）——烘焙一次换来 N 次廉价贴图。</li>
+<li>失效（比不开更糟）：子层在动 / 内容每帧变 / bounds 变化——渲染输入全变，缓存作废，每帧 miss 一次离屏。</li>
+<li>验证：Color Hits Green and Misses Red——滚动场景满屏闪红 → 立即关。</li>
+<li>代价：位图缓存占内存；系统会在内存压力/超时后回收（秒级生命期，不是持久缓存）。</li>
+</ul>
+<p><strong>修复验证总原则</strong>：所有改动用 3.4 染色 + Animation Hitches（Android 用 Perfetto/gfxinfo）做前后对比留档——不量化就不算优化。</p>
+<h2 id="补充常见渲染事故对照表现象-工具定位-修复-">补充·常见渲染事故对照表（现象 → 工具定位 → 修复） 🎨</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>事故</th>
+<th>现象</th>
+<th>工具定位</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>主线程解码 Bitmap</td>
+<td>列表滚动首屏掉帧、之后顺滑</td>
+<td>Perfetto：doFrame 内出现长段（方法采样见 decodeResource）；AS Profiler 内存里 Bitmap 突增</td>
+<td>解码下沉后台线程（Glide/自建解码队列）+ inSampleSize 降采样（2.7②）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RecyclerView 预取失效</td>
+<td>滚到新 item 单帧卡顿</td>
+<td>Perfetto：RV 相关 slice 出现在手势帧内（本应在帧间空闲期预取完成）</td>
+<td>嵌套 RV 设 <code>setInitialPrefetchItemCount</code>；确认 <code>isItemPrefetchEnabled</code>；item 布局降深</td>
+</tr>
+<tr>
+<td>3</td>
+<td>折叠/展开 item 动画掉帧</td>
+<td>点展开后整列表每帧 relayout</td>
+<td>gfxinfo 布局段大 / Perfetto doFrame 内 measure、layout 连续超预算</td>
+<td>改"视觉动画"：容器定高，内容 translationY+裁剪；或 MotionLayout/ConstraintSet 预编排</td>
+</tr>
+<tr>
+<td>4</td>
+<td>iOS 圆角列表滚动卡</td>
+<td>头像/卡片列表滚动 hitch</td>
+<td>Color Offscreen-Rendered 满屏黄</td>
+<td>离屏手册 A/A'（预烘焙）+ B（shadowPath）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Compose 频繁重组→测量风暴</td>
+<td>滚动中 CPU 居高、列表掉帧</td>
+<td>Layout Inspector 重组计数刷红；Perfetto 看 Compose 布局/绘制段超预算</td>
+<td>参数 stable/immutable；状态下沉+derivedStateOf；LazyColumn item 加 key；lambda remember</td>
+</tr>
+<tr>
+<td>6</td>
+<td>全屏 blur</td>
+<td>每帧 GPU 满载、发热</td>
+<td>Perfetto GPU 轨满 / RenderThread 长；iOS Metal 模板 GPU 占用高</td>
+<td>缩小模糊区域、降半径；静态背景预烘焙模糊图；Android 12 RenderEffect 限小面积使用</td>
+</tr>
+<tr>
+<td>7</td>
+<td>WebView 合成层爆炸</td>
+<td>页面耗电异常、滚动断续</td>
+<td><code>dumpsys SurfaceFlinger</code> 层数异常多、HWC overlay 用满转 GPU 合成</td>
+<td>减少同屏 WebView/内嵌网页块；不对 WebView 容器做透明+变换动画；长文改原生列表</td>
+</tr>
+<tr>
+<td>8</td>
+<td>启动帧黑/白屏与 windowBackground</td>
+<td>冷启动闪黑/白，或首屏过度绘制红</td>
+<td>录屏逐帧回放；调试 GPU 过度绘制</td>
+<td>2.7①：launch 主题 windowBackground + 首帧后去重（黑屏≈主题背景缺失，白屏≈默认主题残留）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>SurfaceView 透明坑</td>
+<td>视频区域黑块、弹层被"打洞"、页面闪烁</td>
+<td>dumpsys SurfaceFlinger 看 Surface 层序与 hole punch 行为</td>
+<td>理解其独立分层（在窗口下方打洞）：透明叠加需 <code>setZOrderOnTop(true)</code> 并自证遮挡关系；视频优先 SurfaceView、弹层用普通 View</td>
+</tr>
+<tr>
+<td>10</td>
+<td>120Hz 设备 60Hz 动画设置错误</td>
+<td>高刷机动画仍 60Hz 观感顿，或常驻高刷耗电反增</td>
+<td>Perfetto：vsync 间隔 16.7ms（而非 8.3ms）；SF 帧率决策可见</td>
+<td>Android：不硬编码 60，动画走 Choreographer 自适应，视频/自绘用 <code>Surface.setFrameRate()</code> 声明；iOS：CAFrameRateRange 放宽（3.6）</td>
+</tr>
+<tr>
+<td>11</td>
+<td>notifyDataSetChanged 全量刷新</td>
+<td>整列表闪烁+掉帧</td>
+<td>Perfetto：一次 RV 全量 invalidate layout</td>
+<td>精确 notifyItem*；DiffUtil；stableId</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Alpha 动画打在 ViewGroup</td>
+<td>淡入淡出期间卡</td>
+<td>Color Blended Layers 大红 / Android 侧分组混合路径</td>
+<td>alpha 下沉到叶子 View；确需整组时短暂 hardware layer 并在动画结束释放</td>
+</tr>
+</tbody>
+</table></div>
+<p>用法：先把现象列扔进表里匹配 → 按工具列复现取证 → 修复后同一工具再测一轮——三步都留档才算闭环。</p>
+<h2 id="补充一帧旅程数据结构全字典系统层-">补充·一帧旅程数据结构全字典【系统层】 🔬</h2>
+<p>读源码/答专家面时的"名词全字典"：App 到屏幕每一环的结构与一句话职责。Android 主链：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>所在位置</th>
+<th>一句话职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choreographer</td>
+<td>App 主线程</td>
+<td>VSync 回调调度中枢，按 input→animation→traversal 分发逐帧任务</td>
+</tr>
+<tr>
+<td>FrameDisplayEventReceiver</td>
+<td>App（native DisplayEventReceiver 封装）</td>
+<td>从系统 VSync 分发链路接收信号的接收器</td>
+</tr>
+<tr>
+<td>ViewRootImpl</td>
+<td>App 主线程</td>
+<td>窗口级 View 树持有者：驱动三大流程，连接 View 体系与窗口/Surface</td>
+</tr>
+<tr>
+<td>RenderNode</td>
+<td>App（hwui native）</td>
+<td>保存 View 绘制属性（位移/缩放/alpha/裁剪）与 DisplayList 引用——改属性不重录的基石</td>
+</tr>
+<tr>
+<td>RecordingCanvas / DisplayList</td>
+<td>App 主线程录制态</td>
+<td>把 onDraw 的 Canvas 调用序列化为可重放的绘制命令缓冲</td>
+</tr>
+<tr>
+<td>RenderThread / DrawFrameTask</td>
+<td>App 进程内独立线程</td>
+<td>消费主线程提交的帧任务，驱动 Skia 把 DisplayList 光栅化进 GraphicBuffer</td>
+</tr>
+<tr>
+<td>Surface</td>
+<td>App（ANativeWindow，IGraphicBufferProducer 的 binder 代理）</td>
+<td>BufferQueue 生产者端抽象，queueBuffer 入口</td>
+</tr>
+<tr>
+<td>SurfaceControl</td>
+<td>App ↔ WMS/SF</td>
+<td>层控制句柄：以事务（Transaction）原子改层位置/Z 序/可见性/buffer</td>
+</tr>
+<tr>
+<td>GraphicBuffer（Gralloc 分配）</td>
+<td>共享图形内存</td>
+<td>真正存像素的 buffer，跨进程只传句柄零拷贝</td>
+</tr>
+<tr>
+<td>BufferQueue / BufferSlot</td>
+<td>App 与 SF 之间</td>
+<td>生产者-消费者环形队列；slot 状态机 FREE→DEQUEUED→QUEUED→ACQUIRED→FREE</td>
+</tr>
+<tr>
+<td>Fence（acquire/release/present）</td>
+<td>内核/驱动</td>
+<td>标注"buffer 何时 GPU 写完可读/何时消费完可写"的 GPU-CPU 同步信号</td>
+</tr>
+<tr>
+<td>Layer</td>
+<td>SurfaceFlinger</td>
+<td>每个可见 Surface 对应的合成单元：消费 buffer、算可见区域与变换</td>
+</tr>
+<tr>
+<td>CompositionEngine / OutputLayer</td>
+<td>SurfaceFlinger</td>
+<td>把当前屏所有 Layer 编排成输出层列表，喂给 HWC 或 GPU 后端合成</td>
+</tr>
+<tr>
+<td>HWC layer state（HWCLayer）</td>
+<td>显示控制器（DPU）</td>
+<td>每层提交给硬件的合成状态：buffer+变换+合成类型（DEVICE overlay / CLIENT GPU）</td>
+</tr>
+<tr>
+<td>PresentFence</td>
+<td>显示链路</td>
+<td>本帧真正上屏的完成信号，闭环 VSync 反馈</td>
+</tr>
+<tr>
+<td>EventThread（app/sf 两路相位）</td>
+<td>SurfaceFlinger</td>
+<td>把 VSync 按不同偏移分别分发给 App 与 SF 自身</td>
+</tr>
+</tbody>
+</table></div>
+<p>【演进】Android 12 起 App 侧提交从"queueBuffer 直交"升级为 <strong>BLASTBufferQueue</strong>：App 在本地把 buffer 打包进 SurfaceControlTransaction 再提交（buffer 与合成参数原子地交给 SF），减少一次往返——读新版源码见到 BLAST 不要陌生。</p>
+<p>iOS 对照链：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>位置</th>
+<th>一句话职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CALayer（model/presentation/render 三份树）</td>
+<td>App 进程与 Render Server</td>
+<td>几何/视觉属性与位图内容的载体；动画期间 presentation 树由 Render Server 插值</td>
+</tr>
+<tr>
+<td>CATransaction</td>
+<td>App 进程</td>
+<td>一次 RunLoop 内图层修改的批处理边界；commit 时编码并经 Mach IPC 提交</td>
+</tr>
+<tr>
+<td>backboardd（Render Server）</td>
+<td>独立进程</td>
+<td>反序列化各 App 图层树，合并后驱动 Metal 光栅化与合成</td>
+</tr>
+<tr>
+<td>IOSurface</td>
+<td>共享图形内存</td>
+<td>跨进程像素内存（对位 Android 的 GraphicBuffer）</td>
+</tr>
+<tr>
+<td>CAMetalLayer / MTLDrawable</td>
+<td>App（自绘场景）</td>
+<td>Metal 的层与可绘制对象；drawable 环约 3，对位 BufferQueue 三缓冲思想</td>
+</tr>
+<tr>
+<td>CADisplayLink</td>
+<td>App 进程</td>
+<td>挂 RunLoop 的逐帧回调（对位 Choreographer.postFrameCallback）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>自测用法</strong>：把 2.1 总链路图每个箭头都换成上表名词，并说出它穿越的边界（线程/进程/内核）——全对上才算真正"会画一帧旅程"（Checkpoint 第 1 题的满分形态）。</p>
+<h2 id="补充方法论一切-ui-卡顿定位本质是找谁越过了-deadline-">补充·方法论：一切 UI 卡顿定位，本质是找"谁越过了 deadline" ⚡</h2>
+<p>把本章全部机制与工具收拢成一句话：<strong>每个 VSync 周期划出一条 deadline 竖线，一帧的旅程是跨越多个进程/线程/硬件的接力，任何一棒让"接力整体"越线，用户就看到一次卡顿</strong>。所谓定位，就是把这条时间线摊开，找到越线的那一棒。操作上分四步：</p>
+<ol>
+<li><strong>先确定 deadline 在哪</strong>。刷新率决定周期（60Hz=16.67ms、120Hz=8.33ms），别用写死的"16ms"当标准——高刷机上 10ms 的帧在 120Hz 里已经是掉帧。工具会直接按设备实际节拍判定：Frame Timeline 的 Expected 条、Animation Hitches 的 hitch 判定都是。</li>
+<li><strong>摊开接力段</strong>。每帧至少五棒：输入/动画回调 → UI 线程（录/编码）→ 渲染线程与 GPU（光栅化）→ 队列与缓冲（排队/交接）→ 合成与上屏。Perfetto 的 tracks（main / RenderThread / GPU / SF）与 gfxinfo 的逐列时间戳（2.5 表），就是把这几棒各画成一条轨道。</li>
+<li><strong>找到越线的一棒后，再分两类</strong>。<strong>"这棒跑得慢"</strong>：doFrame 内 measure 长 = 布局问题；sync 段长 = 纹理上传；GPU 轨长 = 光栅/过度绘制。<strong>"这棒没能按时起跑"</strong>：buffer 饿等 = 前帧占着不还；消息积压 = 同步屏障进不来；被调度让路 = 大核被别的进程抢走。后者更隐蔽——慢的不是渲染，是排队。</li>
+<li><strong>回到结构找修法</strong>。2.3 归因表、2.7 修复库、离屏手册都是按"棒"组织的：先归棒，再查表。修完用同一把尺子（同一工具、同一场景、同一指标）复测——不量化就不算优化。</li>
+</ol>
+<blockquote>
+<p>四步压缩成一张工作流图：五棒接力、deadline 竖线、工具轨道与归因二分，全部对齐在同一个坐标系里——排障时照着从上往下走：</p>
+</blockquote>
+<pre><code class="language-text">═══════════════════════════════════════════════════════════════
+图 8  掉帧定位工作流：五棒接力 → 工具轨道 → 归因到棒
+═══════════════════════════════════════════════════════════════
+
+ 一帧接力（横向 = 时间）                          deadline
+                                                  │
+ ①输入/动画 → ②UI线程录制 → ③GPU光栅 → ④排队交接 → ⑤合成上屏
+   ├──────────┼────────────┼───────────┼─────────────┤
+   定位动作：找出哪一段压过了 deadline 竖线（越线者）
+
+ 工具轨道对照（Perfetto / gfxinfo 本质是把五棒画成轨）：
+   ①动画回调  → main 轨 doFrame 内 input / animation 段
+   ②UI 线程  → main 轨 doFrame / measure / layout / Record View#draw
+   ③GPU 光栅 → RenderThread 轨 DrawFrame / syncFrameState + GPU 轨
+   ④排队交接 → buffer 与层状态（dumpsys SurfaceFlinger 交叉验证）
+   ⑤合成上屏 → surfaceflinger 进程轨 + Frame Timeline 红帧标注
+
+ 归因二分（对越线的那一棒问一句话）：
+   &quot;自己慢&quot;（段内耗时长）→ 修结构：层级 / 重录 / 纹理 / shader / 离屏
+   &quot;等别人&quot;（起跑被卡）  → 修依赖：还 buffer / 清消息 / 保调度
+   都不慢但仍掉帧        → 查输入侧风暴、降频温控、帧率申报错误
+</code></pre>
+<p>这套方法的普适性正是本章的价值：框架会换（View → Compose → …），deadline 与接力的结构不变。学会看"谁越线"，你就有了不随框架过时的排障能力。</p>
+<p>两个高频陷阱要预先记住：一是<strong>只盯 App 进程</strong>——接力五棒有三棒在进程外，不摊开系统轨（SF、GPU、调度）就永远找不到越线者；二是<strong>用平均值说话</strong>——流畅度由长尾决定，均值 5ms 的曲线可能藏着 99 分位 40ms 的坏帧（2.5 的分位读数纪律）。方法论层面的收束：先定性（哪棒越线）、再定量（超了多少、多久一次）、最后归因到结构（为什么这棒慢/没起跑）——三步都有证据，结论才立得住。</p>
+<h2 id="补充高频考点问答15-问答辩前过卷-">补充·高频考点问答（15 问，答辩前过卷） ❓</h2>
+<p>分级沿用全书标注。以下答案按面试口语体书写，可直接当回答练。分布：基础 2 问、进阶 9 问、系统层 4 问，覆盖物理模型（Q1）、机制取舍（Q2/Q3/Q8）、架构分工（Q4-Q7）、优化原理（Q9/Q10）、观测归因（Q12/Q14）、现代演进（Q11/Q13）与综合方法论（Q15）。建议先遮住答案自测，再对照补漏。</p>
+<p><strong>Q1【基础】"16.67ms"这个数从哪来？高刷时代它怎么变？</strong></p>
+<p>答：它是 60Hz 刷新率的倒数——1 秒 ÷ 60 帧 = 16.667ms，源自 CRT 时代的扫描节拍传统。刷新率翻倍、周期减半：90Hz 是 11.1ms，120Hz 是 8.33ms。关键是心智模型要换：不要背"16ms 优化"，要按"deadline = 1000 ÷ 当前刷新率"动态取预算——同一帧 10ms 的耗时，在 60Hz 设备上很健康，在 120Hz 上已经掉帧。再进一步，ProMotion/LTPO 时代刷新率本身随内容浮动，所以必须按 deadline 模型而不是固定毫秒数思考，工具（Frame Timeline、Animation Hitches）也都按设备实际节拍判定。</p>
+<p><strong>Q2【进阶】三缓冲为什么能提高吞吐？代价是什么？</strong></p>
+<p>答：核心是流水线并行：App 录第 N+1 帧、GPU 画第 N 帧、合成器消费第 N-1 帧，三块 buffer 让三个阶段互不等——双缓冲时任一阶段一慢，上游就停摆，掉帧会串联放大；三缓冲给了缓冲垫，一次小超时不至于立刻传导成丢帧。代价是延迟：内容从生产到上屏最多隔两帧，60Hz 下约 33ms 的输入延迟，跟手感变差。所以不是越多越好：游戏、手写笔这类延迟敏感场景宁可退回双缓冲，用掉帧风险换响应速度。系统默认值是"吞吐"与"延迟"之间的平衡点。</p>
+<p><strong>Q3【进阶】同步屏障为什么能让 UI 消息优先？从消息队列视角讲。</strong></p>
+<p>答：主线程本质是一个 Handler 消息队列，正常严格按入队顺序出队。VSync 到达时，系统往队列里插入一个"屏障"（没有 target 的特殊消息），从它之后普通消息全部被挡住，只有标记了 async 的消息能越过——帧处理消息恰好是 async 的，于是 doFrame 插队到所有普通消息之前，跑完屏障移除、队列恢复。更有用的推论是反面：普通消息过多时（主线程 IO、JSON 解析、高频 post），它们排在屏障后面看似无害，但如果主线程正卡在某个长消息里，屏障和帧消息一样进不来——整帧丢失。所以"主线程业务慢"和"渲染慢"是两类掉帧。</p>
+<p><strong>Q4【进阶】RenderThread 的存在说明了什么？</strong></p>
+<p>答：它把"录制绘制指令"和"执行光栅化"拆开了：主线程的 onDraw 只往 DisplayList 里录命令，真正翻译成 GPU 指令、驱动光栅化的是进程内独立的 RenderThread。直接推论是诊断学的：<strong>主线程卡和渲染慢是两类问题</strong>——前者看 main 线程的 doFrame 段（布局深、业务重），后者看 RenderThread 的 DrawFrame / syncFrameState / swapBuffers 和 GPU 轨（纹理上传、过度绘制、shader 复杂）。它也昭示架构方向：凡能异步化的重活都从 UI 线程剥离，UI 线程只保留必须串行的状态维护。</p>
+<p><strong>Q5【进阶】SurfaceView 和普通 View 的本质差异是什么？</strong></p>
+<p>答：普通 View 画在窗口共享的那块 Surface 上，跟随 View 树走 measure/layout/draw，和整窗一起交给合成器。SurfaceView 持有<strong>自己独立的 Surface</strong>，在窗口对应位置"打洞"直通 SurfaceFlinger 参与合成——它的 buffer 更新不走 View 树绘制流程，内容可以在自己的线程生产（视频解码、GL 渲染线程直接出帧），不受窗口重绘牵连，还常能吃到 HWC overlay 直出。代价是它不在 View 层级语义里：Z 序要靠 setZOrderOnTop / setZOrderMediaOverlay 手工协调，透明叠加与弹层互斥有一堆坑（事故表 #9）。TextureView 是对照组：它是真的 View，内容作为纹理混进窗口 buffer，灵活但多一次 GPU 合成。</p>
+<p><strong>Q6【系统层】HWC 和 GPU 合成怎么选？什么时候回退？</strong></p>
+<p>答：每帧合成前 SF 走一次"询价"：把层列表交给 HWC，HWC 按自身能力逐层认领——显示控制器有若干 overlay plane，一层挂一个 plane，扫描输出时硬件 DMA 直读各层 buffer 实时叠加，零 GPU 开销、最省电，这是优先路径（标记 DEVICE）。回退发生在 HWC 认不动时：层数超过 plane 数量、层带复杂缩放/旋转、需要跨层混合等，SF 就把这些层改走 GPU client 合成——先烘成一块再交 HWC 输出（标记 GPU/CLIENT）。偶发回退是设计内行为；常驻 GPU 合成通常说明层结构有问题（同屏 Surface 太多、透明+变换滥用），用 dumpsys SurfaceFlinger 逐层看合成类型定位。</p>
+<p><strong>Q7【系统层】离屏渲染的触发清单？为什么移动 GPU 特别怕？</strong></p>
+<p>答：判据一句话：凡"需要这一层的整体中间结果才能继续合成"就触发。iOS 典型：cornerRadius+masksToBounds 裁到 contents、mask、shadow 没设 shadowPath、groupOpacity、shouldRasterize、模糊类效果；Android 对位：saveLayer、RenderEffect、graphicsLayer 的 alpha/blend 修饰、ViewGroup 整组半透明。为什么贵：移动 GPU 全是 TBDR，按 tile 分块渲染，每个 render pass 边界都要把结果 store 回显存、下趟再 load 回来；离屏强制多一个 pass，load/store 成倍增加，而带宽正是移动 GPU 第一瓶颈，功耗发热跟着上来。修法思路统一：预烘焙成一张纹理（圆角图、shadowPath、rasterize 缓存），让合成器拿回"拿来即用"的层。</p>
+<p><strong>Q8【进阶】Color Blended Layers 和过度绘制是一回事吗？</strong></p>
+<p>答：不是，这是最常见的混淆点。<strong>过度绘制发生在光栅化阶段</strong>：同一像素在同一张目标上被画了多次（三层背景叠底色），浪费的是 GPU 填充率——Android"调试 GPU 过度绘制"的蓝绿粉红数的就是覆盖次数。<strong>blended layer 发生在合成阶段</strong>：多个半透明层叠加时，合成器必须逐像素做 alpha 混合（读下层、混上层），浪费的是混合带宽——Color Blended Layers 染红的就是"这里在发生多层混合"。修法方向也不同：前者删冗余背景、首帧后撤 windowBackground；后者铺不透明底色（UILabel 设 backgroundColor 而非 clearColor）、减少半透明层叠。一个管"画了几遍"，一个管"几层在融"。</p>
+<p><strong>Q9【进阶】改 translationX 为什么可以零重绘？</strong></p>
+<p>答：因为变换没有进绘制指令，而是存在 RenderNode 的属性通道里。View 录制的 DisplayList 描述"内容怎么画"；translationX/scale/rotation/alpha 是 DisplayList 外围的属性，改它们不触发重录——onDraw 不跑、指令缓冲不重建，RenderThread 重放同一份 DisplayList 时套上新的变换矩阵即可。注意"零重绘"的准确含义是零重录：GPU 仍要把新位置的像素写进 buffer（开"显示 GPU 视图更新"能看到色块跟着闪），省掉的是 CPU 录制与 DisplayList 重建。对照组是改 width/leftMargin——那会 requestLayout，三大流程全跑。所以口诀是"动 transform/alpha，不动内容与尺寸"。</p>
+<p><strong>Q10【进阶】Compose 的分阶段失效指什么？举个例子。</strong></p>
+<p>答：Compose 渲染分三阶段：Composition（重组）→ Layout（测量放置）→ Drawing（录 DisplayList）。框架按状态的读取位置决定失效传播到哪层就停：在 draw lambda 里读的颜色变了，只触发 Draw 阶段，重组与测量整个跳过；读了布局参数才触发 Layout；读了组合逻辑用的状态才重组。举例：图标的透明度由状态控制，把读取写进 graphicsLayer 的 lambda 里，动画期间连 Draw 都可以跳过（走 RenderNode 属性通道，原理同 Q9）；退一步写在 drawBehind 里也只重跑绘制，点击逻辑与文本测量都不动。工程意义：<strong>把状态读取下沉到使用它的最末阶段，是 Compose 性能优化的第一原理</strong>。</p>
+<p><strong>Q11【进阶】SwiftUI 动画期间，主线程在干嘛？</strong></p>
+<p>答：分引擎，这题考"可能没事干"这个反直觉点。UIKit 的 CA 隐式动画：插值参数随图层树提交给 Render Server 后，逐帧插值在 Server 侧完成，App 主线程可以整段睡眠——调试器暂停 App，动画照样播完，这是经典验证。SwiftUI 的 withAnimation 是另一台引擎：框架在主线程按帧推进 AttributeGraph 的插值、重算受影响的子树（依赖动画值的 body 每帧重求值）——主线程有事干，但只干增量。所以分层作答：CA 驱动 → 主线程闲；SwiftUI 框架驱动 → 主线程每帧忙一小段。若 Instruments 显示动画期主线程满载，说明动画被逐帧手动驱动了（displayLink 里改状态触发大范围重算），那是需要修的信号。</p>
+<p><strong>Q12【进阶】掉帧归因：五类现象分别查什么工具、看哪个面板？</strong></p>
+<p>答：按 2.3 表逐行对：① 主线程 doFrame 超时（橙红长段）→ Perfetto 的 main 轨看 doFrame 内 measure/layout/draw 哪段长，配合 gfxinfo 分位数与 Slow UI thread 计数；② RenderThread 慢 → RenderThread 轨看 DrawFrame / syncFrameState（纹理上传尖峰）/ swapBuffers；③ GPU 跟不上 → GPU 轨长度 + Frame Timeline 的红帧标注；④ BufferQueue 饿等 → 层与 buffer 状态（等待 dequeue）配 dumpsys SurfaceFlinger；⑤ 消息队列积压 → main 轨看 doFrame 之外的消息段与帧间隔（自研帧监控出现非整数倍 interval 也是信号，2.6-A）。iOS 对位：Animation Hitches 直接分 render hitch / commit hitch，分别对应渲染段与提交段。</p>
+<p><strong>Q13【系统层】帧率和功耗的矛盾怎么平衡？LTPO 解决什么？</strong></p>
+<p>答：物理上刷新率翻倍，DPU 扫描、内存访问、GPU 提交都按比例上涨——满 120Hz 常驻，电池先扛不住。矛盾根源是"静态内容也在满速刷新"：阅读、看图时内容不变，每次扫描都在白花钱。LTPO 是面板背板技术，让刷新率在硬件层面动态伸缩（iPhone Pro 的 ProMotion 为 10-120Hz，安卓旗舰普遍做到 1-120Hz 一类区间）；系统按内容选档：动画期上高刷、静止期掉低档省电。工程师的配合动作是"按内容申报帧率"：iOS 用 CADisplayLink 的 preferredFrameRateRange 给区间提示（第三方 App 解锁 120Hz 还需 Info.plist 声明），Android 用 Surface.setFrameRate。反模式是常驻满帧 displayLink——省的是自己的复杂度，付账的是用户电量。</p>
+<p><strong>Q14【基础】开发者选项里"显示 GPU 视图更新"和"过度绘制"分别用来看什么？</strong></p>
+<p>答：两个选项都在绘制栏，看的却是两件事。"调试 GPU 过度绘制"给屏幕上色，数的是<strong>同一像素被覆盖几次</strong>——蓝绿粉红逐级表示 1-4 倍冗余，大片粉红说明背景叠了三层底色，修法是删冗余背景。"显示 GPU 视图更新"让 GPU 提交重绘的区域闪色块，看的是<strong>哪里在被重新渲染</strong>——配 2.6-B 实验：translationX 动画时色块跟着卡片扫，证明"零重录"不等于 GPU 不干活；反过来，静止页面还有零星闪烁，说明有东西在偷偷 invalidate。一个定量（覆盖次数），一个定位（谁在动）：排查过度绘制用前者，排查"莫名重绘"用后者。</p>
+<p><strong>Q15【系统层】为什么说 UI 性能定位的本质是"找到谁越过了 deadline"？</strong></p>
+<p>答：因为掉帧的唯一定义就是"错过 VSync 截止时间"，所有机制问题最终都表现为时间线上的越线。一帧是跨进程/线程/硬件的接力，deadline 是每个周期划下的竖线；定位就是把时间线摊开找越线者，再区分"这棒跑得慢"（布局深、纹理上传、GPU 光栅重）还是"这棒没按时起跑"（buffer 被占、消息积压、调度被抢）。工具都是这条时间线的不同镜头：Frame Timeline 标红帧、gfxinfo 把一帧切成阶段列、Perfetto 给每棒一条轨、Animation Hitches 分提交/渲染 hitch。这套思维不随框架过时——View 换 Compose、UIKit 换 SwiftUI，deadline 和接力的结构不变，这也是本章拿它当主轴的原因。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>常见误解</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"60Hz 就是 16ms，优化达标线写死 16ms 就行"</td>
+<td>预算 = 1000 ÷ 实际刷新率：120Hz 是 8.3ms；ProMotion/LTPO 下刷新率本身在浮动。按 deadline 模型思考，工具按设备节拍判定（Q1）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"主线程不卡就不会掉帧"</td>
+<td>一帧是接力：RenderThread、GPU、SurfaceFlinger 合成、buffer 排队任一环越线都掉帧。gfxinfo 里 Slow UI thread 低但仍掉帧，就该往渲染/合成侧查（Q12）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"onDraw 没执行 = GPU 没干活"</td>
+<td>translationX 动画零重录，但 GPU 每帧仍把新位置像素写进 buffer——开"显示 GPU 视图更新"能看到色块在闪。"零重绘"准确说是"零重录"（Q9）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"invalidate 的 Rect 越小越省"</td>
+<td>硬件加速下 DisplayList 重录的单位是 View 不是矩形：局部 invalidate 省的是 GPU 光栅化范围（脏区裁剪），不省录制成本。要指令级增量得拆小 View 或直接操作 RenderNode（2.7③）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"过度绘制和 blended layers 是一回事"</td>
+<td>前者是光栅阶段同一像素被画多次（浪费填充率），后者是合成阶段多层半透明逐像素混合（浪费混合带宽）。工具与修法都不同（Q8）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"设了 cornerRadius 就会离屏渲染"</td>
+<td>只设 cornerRadius 仅对 backgroundColor/border 生效、不裁 contents，不触发；cornerRadius+masksToBounds 裁到内容才触发，且近版本系统对简单场景有合成器优化——以 Color Offscreen-Rendered 染色实测为准（离屏手册 #1）</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"shouldRasterize 是白拿的缓存"</td>
+<td>它本身是一次主动离屏 + 位图缓存：命中才赚；滚动中内容在变则每帧 miss，比不开更糟，还占内存、有失效期。Hits Green/Misses Red 满屏红就关（离屏手册 D）</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"buffer 越多越流畅，加到四五块更好"</td>
+<td>缓冲换吞吐的边际收益递减，输入延迟线性上升（每多一级排队多一帧）、内存也涨。默认 2-3 是平衡点，延迟敏感场景反而退双缓冲（Q2）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"出现 GPU 合成 = 出 Bug 了"</td>
+<td>HWC 认不下的层回退 GPU 合成是设计内行为（层超限/复杂变换/跨层混合）。偶发正常；常驻 GPU 合成才说明层结构有问题，查 dumpsys SurfaceFlinger（Q6）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"Choreographer 回调不来，一定是 GPU 慢"</td>
+<td>回调节拍失联更常见是主线程消息积压（屏障进不来）或进程被调度饿死——帧监控出现"非整数倍帧间隔"就是这类信号（2.6-A），先查 main 线程在忙什么</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"SurfaceView 就是'能放视频的 View'"</td>
+<td>它不参与窗口绘制：独立 Surface 直通 SF 合成、窗口打洞，Z 序/透明叠加另有一套规则；TextureView 才是"真的 View"（内容混入窗口 buffer，多一次合成）（Q5）</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"iOS 动画期间 App 一定闲着"</td>
+<td>CA 隐式动画才是 Server 侧插值、App 可睡眠；SwiftUI withAnimation 是框架在主线程逐帧推进 AttributeGraph——主线程每帧有增量工作（Q11）</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"Compose 换了渲染引擎，老知识作废"</td>
+<td>Compose 渲染落点仍是 AndroidCanvas → DisplayList → RenderThread → SF，链路没换，换的是"状态→UI"的编程模型。本章全部工具照用（4.1）</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"帧率拉满 = 体验最好"</td>
+<td>体感由帧间隔稳定性（hitch）与触控延迟共同决定，长尾掉帧比平均帧率更伤；且功耗发热会反过来降频掉帧。按内容申报帧率才是正解（Q13）</td>
+</tr>
+<tr>
+<td>15</td>
+<td>"VSync 是 App 自己的定时器"</td>
+<td>VSync 源自显示硬件节拍、由系统分发（Android 走 SF 的 EventThread 广播，iOS 由显示链路驱动）；App 只是订阅者——Choreographer/CADisplayLink 都是在"对表"，不是自己造节拍（图 2 [1]）</td>
+</tr>
+<tr>
+<td>16</td>
+<td>"Layout Inspector 能看渲染耗时"</td>
+<td>它看的是层级结构/重组计数（Compose），耗时归因必须回到 Perfetto / gfxinfo（2.4/2.5）——"结构工具"与"时间工具"各管一头</td>
+</tr>
+<tr>
+<td>17</td>
+<td>"页面卡就上 hardware layer / shouldRasterize，总能救"</td>
+<td>缓存类手段只在"渲染输入不变"时有效；内容每帧在变则每帧 miss，比不开更糟还占内存（2.7④、离屏手册 D）。先归因到棒，再决定上不上缓存</td>
+</tr>
+<tr>
+<td>18</td>
+<td>"图片越大越清晰，解码快慢是小事"</td>
+<td>千万像素原图显示在百 dp 方格：几十 MB 内存 + 解码耗时 + 纹理上传尖峰三连击，"图片列表先卡后顺"的头号原因（事故 #1、2.7②）</td>
+</tr>
+<tr>
+<td>19</td>
+<td>"换到高刷手机，老项目自动就流畅了"</td>
+<td>帧预算反而更紧（8.3ms）；且不主动申报帧率，系统可能按 60Hz 给你（事故 #10）。高刷是能力不是免修卡</td>
+</tr>
+</tbody>
+</table></div>
+<p>用法：把每行"误解列"读给同事听——每条都曾是真实事故里的错误归因。答辩前重点过 3/5/6/12/17 这几条最容易在压力下说反的。</p>
+<h2 id="5-lab-与下探-">5. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 8.1（D16）：开发者选项开启"显示 VSync 时间线/过度绘制"，对 P1 项目五个页面截图归类过度绘制等级；用 Layout Inspector 拿到层级深度数据。</li>
+<li>⌨ Lab 8.2（D17）：iOS 用 Instruments Core Animation 的 Color Blended/Offscreen 检查头像圆角列表页（故意用 cornerRadius+clipsToBounds 实现），改用预渲染位图方案，对比 Instruments 色染与滚动帧率。</li>
+<li>⌨ Lab 8.3（D18）：复刻同一"带阴影卡片列表"在 Android/iOS/Compose/SwiftUI 四形态，录掉帧数据（Android: <code>adb shell dumpsys gfxinfo &lt;pkg&gt;</code>；iOS: Instruments）填表对比。</li>
+<li>🔬 下探 1：Perfetto 抓 5 秒滚动 trace（<code>python record_android_trace.py</code> 或 AS Profiler 导出），找到：一次 doFrame、一次 HWC 合成、一次 GPU rasterization，截图标注进笔记。</li>
+<li>🔬 下探 2：Android 写 demo 验证"translationX 动画零重绘"（开"显示 GPU 视图更新"——只闪不重录）；iOS 验证 layer.position 动画期间 App 主线程 sleep 仍在动（CFRunLoop 观察者实验）。</li>
+<li>🔬 下探 3：阅读 AOSP <code>Choreographer.java</code> 的 doFrame 与 FrameDisplayEventReceiver（在线源码 cs.android.com），找到 vsync 偏移与掉帧日志逻辑。</li>
+</ul>
+<h2 id="6-checkpointd18-答辩要点-">6. Checkpoint（D18 答辩要点） ✅</h2>
+<ol>
+<li>【进阶】白板画出双平台一帧旅程（含进程/线程边界与缓冲个数），标注每个箭头穿越的边界。</li>
+<li>【进阶】为什么需要三缓冲？三缓冲的代价是什么？</li>
+<li>【系统层】HWC 与 GPU 合成的取舍？什么情况触发 fallback？</li>
+<li>【进阶】离屏渲染为什么在移动 GPU（TBDR）上特别贵？（render pass 切换 + tile 内存往返）</li>
+<li>【进阶】Android"改 translationX"与"改 width"的成本差异原理（RenderNode 属性 vs 请求重布局）？</li>
+<li>【进阶】Compose 的分阶段失效指什么？举例"只触发 Draw 不触发 Composition"的状态。</li>
+<li>【基础】列出你 P1 项目里三处过度绘制来源与修法。</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">← 上一页：阶段一 · 07 构建、签名与发布流程 ≈8h（</a><a class="pn next" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">下一页：阶段二 · 02 内存管理：GC 与 ARC ≈ →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

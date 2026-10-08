@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · 迭代日志（诚实版） 🧾 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/00-总览/04-迭代日志.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class=" cur" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="04-迭代日志诚实版-">04 · 迭代日志（诚实版） 🧾</h1>
+<blockquote>
+<p>本手册的开发过程分两个阶段：<strong>初稿分批创作</strong>（一次性把内容写完，分 9 批推进）与<strong>真实迭代轮次</strong>（对已有内容进行审查-修订-增强的完整循环，共 13 轮）。
+写作纪律：<strong>只有"对已存在内容做出审查与修改"的轮次才叫迭代</strong>；新写不同章节不算迭代，只能算创作的分批。此前的版本曾把分批创作标注为"10 轮迭代"，属于名不副实，已修正——这也是第 10 轮迭代的一部分（对迭代记录本身的诚实性修正）。</p>
+</blockquote>
+<hr>
+<h2 id="第一部分初稿分批创作记录c1-c9非迭代-">第一部分：初稿分批创作记录（C1-C9，非迭代） 📦</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th>产出</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>README + 00-总览 4 篇</td>
+<td>框架设计：方法论/路线/能力模型</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>阶段一 7 章</td>
+<td>双平台基础</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>阶段二 6 章</td>
+<td>核心机制</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>阶段三 5 章</td>
+<td>核心难点</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>阶段四 5 章</td>
+<td>跨平台框架</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>阶段五 6 章</td>
+<td>专家知识</td>
+</tr>
+<tr>
+<td>C7</td>
+<td>附录：演进年表、历史代码库阅读指南</td>
+<td>演进主线</td>
+</tr>
+<tr>
+<td>C8</td>
+<td>附录：双平台速查表、术语表</td>
+<td>查询工具</td>
+</tr>
+<tr>
+<td>C9</td>
+<td>考核与实战 3 篇</td>
+<td>题库/项目/答辩</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="第二部分真实迭代轮次第-1-13-轮-">第二部分：真实迭代轮次（第 1-13 轮） 🔁</h2>
+<h3 id="第-1-轮-一致性与账目审计">第 1 轮 · 一致性与账目审计</h3>
+<ul>
+<li><strong>范围</strong>：全书结构、学时、交叉引用。</li>
+<li><strong>改动</strong>：修复路线图 W5/W6 周边界错位（D26 归第 6 周、W5 checkpoint 归 D25 周五）、补第 10 周标题；章节学时全量对账（工具链 8→16h、内存 24→16h、并发 24→32h，总账 480h 闭合）；内存章考核日 D21→D20；修复 5 处错别字；Lab 编号连续性（1-29）验证。</li>
+<li><strong>验收</strong>：链接 100% 有效；480h 账目闭合；周边界正确。</li>
+</ul>
+<h3 id="第-2-轮-技术准确性校对">第 2 轮 · 技术准确性校对</h3>
+<ul>
+<li><strong>范围</strong>：全书涉版本/数值/机制表述的技术断言。</li>
+<li><strong>改动</strong>：①RN 章 Hermes 表述修正——明确"刻意无 JIT（纯解释执行 + 字节码优化）"，删除不准确的"2024+ 加回部分 JIT"；②Binder 缓冲精确化（mmap 默认约 1MB、异步事务仅可用约一半）与线程池精确化（App 进程上限 15 条 + 主线程兼任）；③v1-only 签名实验修正为"targetSdk 30+ 在 Android 11+ 要求 v2+"；④Watchdog 例外码 0x8badf00d 与 Jetsam（无例外码）归属分离。</li>
+<li><strong>验收</strong>：四处断言均可在官方文档口径下复述。</li>
+</ul>
+<h3 id="第-3-轮-广度补强覆盖面缺口">第 3 轮 · 广度补强（覆盖面缺口）</h3>
+<ul>
+<li><strong>范围</strong>：能力矩阵 vs 章节覆盖的差距分析。</li>
+<li><strong>改动</strong>：①阶段一 04 章新增"§7 动画与文本体系"（动画分层对照/属性动画取代补间的原理/键盘输入链路/富文本与长文本渲染）；②阶段一 06 章新增"§7 无障碍、国际化与深色模式"（三横切面 + 动态字号事故预防 + 伪本地化 + 颜色语义化）；③阶段二 06 章新增"§4 音视频与图形管线速览"（采集-编解码-渲染-播放器-音频焦点对照 + SurfaceView 零拷贝路径）。</li>
+<li><strong>验收</strong>：三块缺口各配对照表与至少 1 条【进阶】深度点；对应 checkpoint 各补 1-2 题。</li>
+</ul>
+<h3 id="第-4-轮-深度补强系统层下探">第 4 轮 · 深度补强（系统层下探）</h3>
+<ul>
+<li><strong>范围</strong>：【系统层】标记内容的完整性复查。</li>
+<li><strong>改动</strong>：①内存章补 Darwin 压缩内存机制（compressor 线程/解压风暴/zram 对照）；②并发章补 epoll↔kqueue↔select 三内核事件通知原语对照。</li>
+<li><strong>验收</strong>：新增内容均落"机制→工程含义"两层。</li>
+</ul>
+<h3 id="第-5-轮-官方遥测源对照平台均衡">第 5 轮 · 官方遥测源对照（平台均衡）</h3>
+<ul>
+<li><strong>范围</strong>：APM 章平台侧。</li>
+<li><strong>改动</strong>：新增"§3.1 官方遥测源对照表"（Play Vitals ↔ MetricKit/Organizer 八个指标域能力矩阵 + 国内渠道吃不到 Vitals 的现实判断）。</li>
+<li><strong>验收</strong>：iOS 侧此前较薄的"官方数据源"维度补齐。</li>
+</ul>
+<h3 id="第-6-轮-演进史补齐历史理解主线">第 6 轮 · 演进史补齐（历史理解主线）</h3>
+<ul>
+<li><strong>范围</strong>：各章【演进】标记覆盖率审计。</li>
+<li><strong>改动</strong>：①IPC 章新增"§5 IPC 技术演进史"（OpenBinder/Mach MIG/DO→XPC 双线对照表 + 老代码化石指引）；②性能总纲新增"工具演进史"（Traceview→systrace→Perfetto；DTrace 血统→os_signpost→MetricKit）；③APM 章新增"APM 演进史"（崩溃平台时代→全维度时代→官方遥测与防劣化时代）。</li>
+<li><strong>验收</strong>：全书【演进】标记增至 45+ 处；三大新增演进史均含"读老代码会看到什么"。</li>
+</ul>
+<h3 id="第-7-轮-考核闭环考学对照">第 7 轮 · 考核闭环（考学对照）</h3>
+<ul>
+<li><strong>范围</strong>：题库与内容的可回溯性。</li>
+<li><strong>改动</strong>：题库追加"第三部分：阶段卷考点出处映射"（50 题 → 章节的完整索引表），导师抽题、学员复习双向可查。</li>
+<li><strong>验收</strong>：5 套阶段卷 50 题全部有出处章节。</li>
+</ul>
+<h3 id="第-8-轮-坡度审计学习路径无断点">第 8 轮 · 坡度审计（学习路径无断点）</h3>
+<ul>
+<li><strong>范围</strong>：全书 29 个内容章。</li>
+<li><strong>改动</strong>：每章"学习目标"前注入<strong>先修标注</strong>（29/29 覆盖），显式声明依赖的前置章节；顺带复核依赖关系无环、无超前引用。</li>
+<li><strong>验收</strong>：任意章可沿先修链回溯到阶段一第 1 章。</li>
+</ul>
+<h3 id="第-9-轮-术语统一与引用复验">第 9 轮 · 术语统一与引用复验</h3>
+<ul>
+<li><strong>范围</strong>：全书。</li>
+<li><strong>改动</strong>：<code>SystemServer</code>→<code>system_server</code>（与 AOSP 术语一致）；四个被改章节的标题编号连续性修复验证；交叉链接二次全量校验。</li>
+<li><strong>验收</strong>：链接 100% 有效；术语零残留。</li>
+</ul>
+<h3 id="第-10-轮-诚实性修正与全书终验">第 10 轮 · 诚实性修正与全书终验</h3>
+<ul>
+<li><strong>范围</strong>：迭代记录本身 + 全书终验。</li>
+<li><strong>改动</strong>：①重写本日志，把"分批创作"与"真实迭代"明确分离，修正此前把 C1-C9 标注为 R1-R10 迭代的错误；②README 版本说明同步修正；③终验（见下）。</li>
+<li><strong>验收</strong>：41 文件、链接有效、480h 学时账闭合、Lab 1-29 连续、checkpoint 29 个、先修标注 29/29。</li>
+</ul>
+<h3 id="第-11-轮-内容自足性扩充深度研究驱动">第 11 轮 · 内容自足性扩充（深度研究驱动）</h3>
+<ul>
+<li><strong>范围</strong>：全部 29 个内容章（阶段一至阶段五）。</li>
+<li><strong>方法</strong>：17 个并行研究代理，每个代理先联网核实版本/API/工具现状（2026-09 时点），再就地扩写；每章保留既有结构（标题/编号/学时/先修/Lab/Checkpoint 零改动），新增内容以 <code>### N.x</code> 子节或 <code>## 补充·主题</code> 形式插入。</li>
+<li><strong>改动</strong>：全书从 3872 行扩至 20996 行（+17124 行，约 5.4 倍）。每章新增内容以"自足教材"标准补齐：可抄代码（Kotlin/Swift/Rust/TS/shell）、命令行 cookbook 含示例输出、配置文件样例（gradle.kts/tauri.conf.json/capabilities/networkSecurityConfig/Privacy Manifest 等）、常见报错→原因→修复对照表（每章 8-19 条）、真实版本现状核实记录。</li>
+<li><strong>重点核实主题（节选）</strong>：AGP-Gradle-JDK 匹配矩阵与 Play targetSdk 政策、Compose BOM 与强稳定模式默认版本、Swift 6 严格并发报错原文、Perfetto/gfxinfo framestats 字段、Baseline Profile 全流程 DSL、AIDL/stable AIDL 与 Binder 线程预算、MetricKit 全部负载字段、OkHttp5/Retrofit3/Room2.8/Ktor3.6/SKIE/CMP 版本线、RN 0.83+ 新架构与 CodePush 退役、Tauri 2.12 稳定线与插件生态、Xcode 26 显式模块、Foundation Models framework 与 LiteRT delegate 现状、鸿蒙 ArkTS V2 装饰器与方舟双模式。无法核实的项在正文中明确标注"待验证"。</li>
+<li><strong>验收</strong>：基线对照确认 29 章既有 <code>##</code> 标题零删除（仅 1 处引号字形规范化）；Lab 1-29 与 29 个 Checkpoint 完整；29/29 先修标注保留；全书内部链接有效（唯一报警为 C++ 代码块误报）。</li>
+</ul>
+<h3 id="第-12-轮-阅读友好性与考点密度增强图示问答讲解散文">第 12 轮 · 阅读友好性与考点密度增强（图示/问答/讲解散文）</h3>
+<ul>
+<li><strong>范围</strong>：全部 29 个内容章，16 个并行研究代理执行；章节总量 20996 → 33462 行（+12466 行），新增可执行代码占比 ≤10%，主体为图示、问答与讲解散文。</li>
+<li><strong>改动</strong>：
+  1. <strong>ASCII 图示 118 幅</strong>：每章 4-9 幅 <code>``text 框图/时序图/流程图/决策树/泳道图（统一"图 N-M 标题"编号），覆盖核心机制——双平台一帧旅程全景泳道、Binder 一次拷贝对比、双平台冷启动四泳道时序、Handler 消息流转（含屏障 VIP 通道）、GC 可达性与 ARC 计数时序、崩溃路径双泳道、ANR 判定流程、四代架构演进、Gradle 三阶段、跨平台三维度分类矩阵、RN Bridge↔JSI 对比、端云混合 AI 架构等。
+  2. **高频考点问答 431 问**：每章 12-15 问，按【基础】【进阶】【系统层】分级，答案为 3-8 行成段面试口语体（含"为什么/机制链/边界"），集中于</code>## 补充·高频考点问答` 节。
+  3. <strong>常见误解澄清</strong>：29 章全覆盖，每章 10-19 条"误解→事实"。
+  4. <strong>讲解性散文</strong>：每章 2-3 段方法论散文（"渲染管线是分工的历史""架构史是状态同步治理史""安全是提高攻击成本的经济学""编译策略是在已知与未知之间的下注"等）。
+  5. <strong>本章导读</strong>：29/29 章头部新增全节导航（各 ## 节列表 + 一句话说明）。</li>
+<li><strong>重点核实（节选）</strong>：APK v3.1 密钥轮换、App Review 2.5.2 现行条款、Android 14 FGS 类型强制与 15 dataSync 时限、Vitals 慢帧 16ms/冻帧 700ms 口径、watchdog 阈值未文档化、RN 0.84 起 Hermes V1 默认、Kotlin 2.4.20 与 Swift Export Alpha、Tauri 2.12/3.0-alpha 与 Verso 实验、Gradle Configuration Cache 8.0 稳定与 Build Cache 键构成、隐藏 API 的 ART 运行时拦截、objc4-951 系列、Android 16 云编译现状。</li>
+<li><strong>验收</strong>：基线对照 29 章既有 <code>##</code> 标题零删除零改动；内部链接有效；Lab 1-29 与先修 29 章完整；正文无外部 URL、无 mermaid（纯 ASCII 图示，任意编辑器可读）。</li>
+</ul>
+<h3 id="第-13-轮-全书勘误与图标系统勘误-内容增补">第 13 轮 · 全书勘误与图标系统（勘误 + 内容增补）</h3>
+<ul>
+<li><strong>范围</strong>：全书 38 个文件，逐章通读精读 + 结构自动化校验 + 联网核实。</li>
+<li><strong>改动</strong>：
+  1. <strong>勘误约 60 处</strong>（按批次提交可回溯）：版本时间线修正（JankStats beta/稳定线、RN 新旧架构默认区间 0.x-0.75/0.76 起、Transform API AGP 8 移除注记等）；术语正名（DWRAF→DWARF、SPAKDelegate→SPKI/URLSession delegate、KSCrash/xFix→xCrash、CodePull→CodePush、Dex 坑位清单→manifest、MocKMP 正式名、Swilt→Swift）；API 归属与机制表述修正（Debug.getProcessInfo→ActivityManager.getHistoricalProcessExitReasons、Tauri serde 未知字段默认忽略）；<strong>画像 B 加权总分整列重算</strong>（权重/分数错位，重算后原生 4.05 &gt; KMP 3.75 &gt; Flutter 3.50 &gt; KMP+CMP 3.35 &gt; RN 3.30 &gt; Tauri 2.35，排名结论不变）并同步图 2-4 柱条数值；计数口径对齐（误解澄清 12→13 等）；考点地图分组与关键词修正（Q10 归属 Android 侧、标签/白名单错字、样本口径统一）；删除重复二级标题；乱码字符清理（字面制表符）。
+  2. <strong>标题图标系统</strong>：全书 487/487 个标题图标覆盖，固定板块固定图标（导读 🧭/Lab 🧪/问答 ❓/误解 🚫/Checkpoint ✅/讲解 💭），正文小节按语义选标；图标约定写入《手册使用指南》"四、手册写作约定"第 5 条。</li>
+<li><strong>重点核实（节选）</strong>：JankStats 1.0.0-beta01=2024-01-10、MocKMP（Kodein KSP mock 生成器正式名）、objc4 tag 已至 951.7（2.2 与 2.4 两节对齐）。无法离线证伪且章节自带"以官方为准/待验证"兜底的版本快照声明一律保留原样。</li>
+<li><strong>验收</strong>：结构自动化检查（0 断链、Lab 1-29 连续、480h 学时账闭合、代码围栏成对）；勘误按批提交（git log 可回溯）；图标覆盖 487/487。</li>
+<li><strong>版本</strong>：v1.2 → <strong>v1.3</strong>。按版本号规则本轮含图标系统与写作约定增补（内容增补），故升小版本而非修订号。</li>
+</ul>
+<hr>
+<h2 id="运营期迭代机制带教后持续-">运营期迭代机制（带教后持续） 🔧</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>触发</th>
+<th>动作</th>
+<th>责任人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每期带教结束</td>
+<td>汇总学员卡点数据（checkpoint 失败题目 Top10）→ 生成下一轮迭代需求</td>
+<td>导师</td>
+</tr>
+<tr>
+<td>平台大版本发布（WWDC/Google I/O 后 1 个月内）</td>
+<td>更新受影响章节的"当前主流"小节，旧内容降级入"演进史"</td>
+<td>指定维护人</td>
+</tr>
+<tr>
+<td>跨平台框架大版本（RN/KMP/Tauri）</td>
+<td>同上</td>
+<td>指定维护人</td>
+</tr>
+<tr>
+<td>每年 Q4</td>
+<td>全书复审一次，标记过时内容</td>
+<td>经理组织</td>
+</tr>
+</tbody>
+</table></div>
+<p>版本号规则：大版本（v2.0）= 结构性调整；小版本（v1.1）= 内容增补；修订号（v1.0.1）= 勘误。
+<strong>当前版本：v1.3 = 9 批初稿创作 + 13 轮真实迭代（第 11 轮自足性代码/命令/配置扩充；第 12 轮图示 118 幅、高频问答 431 问、散文与导读；第 13 轮全书勘误约 60 处与标题图标系统 487/487 覆盖，图标约定入写作规范）。</strong></p>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../00-总览/03-能力模型与考核体系.html">← 上一页：03 · 能力模型与考核体系 🎯</a><a class="pn next" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">下一页：阶段一 · 01 开发环境与工具链 ≈16h（D →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️ · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/02-阶段二-核心机制/02-内存管理-GC与ARC.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class=" cur" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段二-02-内存管理gc-与-arc-16hd19-d20-">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段一 02/03 章（含 ObjC 引用计数历史）
+学习目标：理解两大平台截然相反的内存管理哲学（追踪式 GC vs 引用计数 RC）及其全部工程后果；掌握泄漏定位与 OOM 治理；下探到虚拟内存层（low memory killer / jetsam）。学完你能回答："这两种方案各自把什么成本交给了谁？"</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>这一章表面讲"两个平台的内存管理"，骨子里只讲一件事：
+<strong>自动释放的对象，决定权在谁手里、成本落在谁头上</strong>。
+Android 的答案是运行时集中处理：平时不付费，水位到了统一标记清扫；
+iOS 的答案是编译期就地处理：每一处赋值都被插上计数代码。
+这一个分叉向下长出了完全不同的性能特征（集中暂停 vs 摊薄计数）、
+完全不同的 bug 模式（可达性泄漏 vs 循环引用环）、
+完全不同的工具链（LeakCanary vs Memory Graph），
+甚至完全不同的死法（LMKD vs Jetsam）。</p>
+<p>阅读路线：先用 §1 的对比表搭骨架，再沿"Android 线（§2）→ iOS 线（§3）"
+下钻机制，最后用 §4 的十二组泄漏模式把两边对齐成肌肉记忆。
+机制部分务必对照五幅图读：图 02-1 是 GC"可达即存活"的判定本质；
+图 02-2 是堆分区与触发水位（OOM 的直接来源）；
+图 02-3/02-4 是计数与 weak 的微观实现（iOS 面试深水区）；
+图 02-5 把两家低内存杀手放进同一张图对照。
+章末"高频考点问答"15 问按【基础】【进阶】【系统层】【实操】分级，
+可直接当面试模拟卷；"常见误解澄清"建议二刷时读，专治想当然。</p>
+<p>一个提醒：本章所有结论都带年代与版本坐标——
+Dalvik/ART/CC 的演进、Bitmap 的 2.3/3.0/8.0 三段、
+NotificationCenter 的 iOS 9 前后、Timer 的 target 强持有。
+先背坐标再背结论：面试官的追问九成落在
+"这个结论到哪个版本还成立"。</p>
+<h2 id="1-两种哲学-">1. 两种哲学 ⚖️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Android（GC：追踪回收）</th>
+<th>iOS（ARC：引用计数）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>判定死活</td>
+<td>从 GC Root 可达性分析（<strong>对象死活由"图连通性"决定</strong>）</td>
+<td>计数归零即回收（<strong>对象死活由"指向它的引用数"决定</strong>）</td>
+</tr>
+<tr>
+<td>回收时机</td>
+<td>内存水位触发，<strong>不确定延迟</strong></td>
+<td>赋值序列中同步确定（编译器插入 release）</td>
+</tr>
+<tr>
+<td>成本分布</td>
+<td><strong>暂停集中在 GC 时</strong>（stop-the-world 程度不同）</td>
+<td><strong>每次指针赋值都有成本</strong>（原子计数增减）</td>
+</tr>
+<tr>
+<td>循环引用</td>
+<td>自愈（不可达环照样回收）</td>
+<td>致命（环上计数永不归零）→ weak 打破</td>
+</tr>
+<tr>
+<td>内存占用</td>
+<td>堆水位高于实际需要（GC 才有得回收）</td>
+<td>更紧凑（但每对象带计数）</td>
+</tr>
+<tr>
+<td>历史包袱</td>
+<td>Dalvik 时代 GC 暂停显著</td>
+<td>MRC 手动时代 → ARC 自动化</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>一句话哲学</strong>：GC 把"何时释放"的决定权收归运行时（吞吐换延迟）；RC 把决定权交给编译期插入的代码（确定换心智负担——循环引用）。<strong>记住：两边都自动，但"自动"的机制完全不同，导致性能特征与 bug 模式完全不同。</strong></p>
+<h3 id="图-02-1-gc-可达性分析从-roots-到孤岛回收">图 02-1 · GC 可达性分析：从 Roots 到孤岛回收</h3>
+<p>先把"判定死活"画成图——这是 Android 一切内存结论的起点：</p>
+<pre><code class="language-text">┌─ 图 02-1 GC 可达性分析：可达即存活，不可达孤岛整体回收 ─┐
+│                                                        │
+│  GC Roots（判活起点：天然存活的引用源）                  │
+│  ├─ ① 各线程栈上的局部变量 / 操作数栈                    │
+│  ├─ ② 已加载类的静态字段（全局单例、静态集合）            │
+│  ├─ ③ JNI 全局引用 / native 层持有的局部引用             │
+│  └─ ④ 运行时常驻结构：monitor、常量池、队列里的任务       │
+│                                                        │
+│         （标记 = 从 Roots 出发沿引用链做图遍历）          │
+│   Root ──▶ A ──▶ B ──▶ C     可达：A/B/C/D 全部存活      │
+│             └──▶ D ◀──┘                                │
+│                                                          │
+│                                 X ──▶ Y                 │
+│                                 ▲     │  X↔Y 互相引用，  │
+│                                 └─────┘  但任何 Root     │
+│                                          都走不到        │
+│                        ┌─────────────────────────────┐  │
+│                        │ 不可达&quot;孤岛&quot;= 整体回收        │  │
+│                        │ （互相引用也无妨）            │  │
+│                        └─────────────────────────────┘  │
+│  判定式：可达即存活，不可达即死                           │
+│  （死活由&quot;图连通性&quot;决定，与指向它的引用个数无关）          │
+└────────────────────────────────────────────────────────┘
+</code></pre>
+<p>怎么用这张图答题：GC 从来不数"有几个指针指向你"，
+它只做一次从 Roots 出发的图遍历，走不到的地方连片回收。
+所以 <code>X.next = Y; Y.next = X</code> 这种环在 Java 里根本不用管：
+环上没有外部入口时，整片就是不可达孤岛——
+这正是"循环引用只在 RC 世界致命"的图论解释。
+反过来，一条不起眼的可达链（静态集合 → Activity）
+就能让一个"业务上已死"的对象永远活着——
+这就是 Android 泄漏的全部形态：该断的可达链没断。</p>
+<h2 id="2-androidart-的-gc-体系-">2. Android：ART 的 GC 体系 🤖</h2>
+<h3 id="21-演进史演进">2.1 演进史【演进】</h3>
+<ol>
+<li>Dalvik（2008-2014）：标记清除、单次全堆、STW 显著（经典 "GC for alloc" 50-100ms 卡顿，Concurrent GC 2.3 才引入）——<strong> Dalvik GC 卡顿是老 Android 卡的第一大根源</strong>。</li>
+<li>ART（5.0 默认）：AOT 全量安装编译 + <strong>分代回收</strong>（young/old）、并发标记（CMS 思想）；移动对象/RegionSpace 压缩要到 8.0 CC 才成熟（见下条）。</li>
+<li>ART with JIT（7.0）：AOT→JIT+AOT 混合（安装快+运行热），GC 不变。</li>
+<li>并发复制（Concurrent Copying, CC, 8.0）：<strong>读屏障（read barrier）实现并发移动对象</strong>——几乎消除长暂停（目标 &lt;1ms 级别的极短暂停），代际进入成熟形态。<strong>今天的 Android 卡顿基本不再背 GC 的锅，但分配速率过高依然导致频繁 GC 抢 CPU</strong>。</li>
+</ol>
+<h3 id="22-现代-art-gc-结构系统层">2.2 现代 ART GC 结构【系统层】</h3>
+<ul>
+<li>堆分区：<strong>ImageSpace</strong>（zygote 预加载的 boot 镜像，只读、COW 共享——所有 App 共享一份 framework 类！zygote fork 的红利）+ <strong>ZygoteSpace</strong>（COW）+ <strong>AllocationSpace</strong>（App 私有）+ <strong>LargeObjectSpace</strong>（大对象独立 mmap，&gt;3 页；大对象多 = LOS 碎片化 = OOM 常见来源，如无采样大 Bitmap 时代）。</li>
+<li>回收类型（dumpsys meminfo / logcat <code>GC</code> 关键字可见）：</li>
+<li><strong>Sticky</strong>（年轻代）：只扫最近分配——频率最高、最快；</li>
+<li><strong>Partial</strong>（老年代+年轻代）：跳过 image/zygote 空间；</li>
+<li><strong>Full</strong>：全堆 + 压缩（RegionSpace defragmentation）。</li>
+<li>触发水位：按 App 堆 growth limit（<code>dalvik.vm.heapgrowthlimit</code>，厂商可配，典型 192-512MB）逼近触发——<strong>"堆上限"是 App 可感知 OOM 的直接来源</strong>（<code>java.lang.OutOfMemoryError: Failed to allocate...</code>）。</li>
+<li>关键日志样例（必须会读）：
+  <code>Clamp target GC heap from X to Y / GC concurrent ... freed N objects / ..., pause total 12ms（young）/ art</code> 
+  ——freed 数量小且频繁 = 短命对象风暴（该优化分配而非扩堆）。</li>
+</ul>
+<h3 id="图-02-2-art-堆分区与-gc-触发水位">图 02-2 · ART 堆分区与 GC 触发水位</h3>
+<p>把 2.2 的空间结构画成一张图，配合读 GC 日志与 dumpsys：</p>
+<pre><code class="language-text">┌─ 图 02-2 现代 ART 堆分区：共享区、私有区与死法 ──────────┐
+│                                                          │
+│ ┌─────────── App 进程 Java 堆（heapgrowthlimit）────────┐│
+│ │ ┌───────────┐┌───────────┐┌──────────┐┌───────────┐  ││
+│ │ │ImageSpace ││ZygoteSpace││Allocation││LargeObject│  ││
+│ │ │boot 镜像   ││COW 共享区 ││Space 私有 ││Space(LOS) │  ││
+│ │ │只读·COW    ││写时复制   ││young→old ││&gt;3页独立   │  ││
+│ │ │跨App共享   ││跨App共享  ││本App独占  ││mmap       │  ││
+│ │ └───────────┘└───────────┘└──────────┘└───────────┘  ││
+│ │  ▲ zygote fork 红利：framework 类全系统共享一份        ││
+│ │    物理页，谁写入才复制私有副本（COW）                  ││
+│ │                                                        ││
+│ │ 回收类型（扫描范围从小到大 / 频率从高到低）：            ││
+│ │  Sticky(只扫年轻代) &lt; Partial(+老年代，  &lt; Full(全堆   ││
+│ │  跳过 image/zygote)          + 压缩)                   ││
+│ └────────────────────────────────────────────────────────┘│
+│                                                            │
+│  堆内已用 ▓▓▓▓▓▓▓▓▓▓▓▓▓▓┤水位线┃ ←── 逼近触发 GC        │
+│                           ↑ GC 后仍紧 → 扩堆（Clamp 行为）│
+│                           ↑ 扩到 growth limit 仍不够      │
+│                           ↓                              │
+│                 java.lang.OutOfMemoryError（有栈）        │
+│  另一种死法：堆没满，但进程总内存被 LOS 大对象/Bitmap      │
+│  顶到 lmkd 阈值 → SIGKILL（无 Java 异常，见图 02-5）      │
+└────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>读图两个钩子：① 触发 GC 的是"水位逼近"不是定时器——
+短命对象风暴的表象就是"GC 频繁而每次 freed 很少"；
+② OOM 有两副面孔：Java 堆分配失败抛异常（有栈可查），
+进程级内存超限被杀（无栈无回调）——两条治理与归因路线完全不同（4.4）。</p>
+<h3 id="23-javakotlin-层的内存问题谱系">2.3 Java/Kotlin 层的内存问题谱系</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>表现</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>泄漏（可达性泄漏）</td>
+<td>dumpsys meminfo 持续上涨，GC freed 无力</td>
+<td>静态/单例持 Context/Activity；Handler 持 Activity 且消息延迟；内部类（非静态）隐式持外层；线程未退仍持引用；Listener 注册未反注册；WebView 泄漏（历史上 OS 级 bug，需独立进程兜底）</td>
+</tr>
+<tr>
+<td>大对象</td>
+<td>LOS 膨胀、瞬间 OOM</td>
+<td>未降采样 Bitmap（经典：<code>BitmapFactory.decodeFile</code> 直接解 4000×3000 ≈ 48MB）；未分页大 JSON</td>
+</tr>
+<tr>
+<td>内存抖动</td>
+<td>频繁 GC、掉帧</td>
+<td>循环内创建对象/字符串拼接/装箱；onDraw 中 new Paint</td>
+</tr>
+<tr>
+<td>越界（Native）</td>
+<td>堆外增长、最终 OOM 或 native crash</td>
+<td>Native 层不释放（JNI 引用泄漏：Local/Global Reference 未删；malloc 泄漏）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bitmap 内存演进【演进】</strong>：2.3 前像素存在 native（回收依赖 recycle() 手动）→ 3.0-7.1 存 Java 堆（GC 管理，但挤压堆）→ 8.0 起<strong>回归 native + NativeAllocationRegistry 自动回收</strong>（注册 native 尺寸让 GC 感知总量）。所以：老代码的 <code>bitmap.recycle()</code> 与"Bitmap 占 Java 堆"表述都要按年代翻译。</p>
+<h3 id="24-工具链">2.4 工具链</h3>
+<ul>
+<li>Android Studio Memory Profiler（实时曲线/Heap dump/Allocation tracking）。</li>
+<li><strong>LeakCanary</strong>：Activity/Fragment 销毁后弱引用+5 秒 GC 后仍可达 → dump 分析引用链（原理：<code>WeakReference</code> 队列 + ReferenceQueue 观察；本质是把"可达性判定"用 WeakRef 探针复现）。<strong>它的报告就是"最短泄漏链"，读报告能力 = 泄漏治理能力</strong>。</li>
+<li><code>adb shell dumpsys meminfo &lt;pkg&gt;</code>：PSS 总账（Dalvik/Native/.so mmap/.dex mmap/Graphics…各列）——<strong>Graphics 列 = GraphicBuffer（SurfaceFlinger 分配的图形缓冲，列表闪烁/Dialog 泄漏会体现在这）</strong>，Java 堆工具看不到的维度。</li>
+<li><code>am dumpheap</code> / <code>showmap &lt;pid&gt;</code>（native 排查）。</li>
+</ul>
+<h3 id="25-dumpsys-meminfo-逐列精读基础进阶">2.5 dumpsys meminfo 逐列精读【基础→进阶】</h3>
+<p>命令与标准用法：</p>
+<pre><code class="language-bash">adb shell dumpsys meminfo com.example.app        # 按 包名
+adb shell dumpsys meminfo &lt;pid&gt;                  # 按 pid
+# 压测口径：先回到稳定态，执行场景 30 次，再取一次对比
+adb shell am send-trim-memory com.example.app RUNNING_CRITICAL   # 触发一次 onTrimMemory（辅助归零）
+adb shell dumpsys meminfo com.example.app | tail -n 40
+</code></pre>
+<p>输出主体是"进程内存明细表"，每行一个内存类别，四列口径 + 三列 Java 堆统计：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>列</th>
+<th>含义</th>
+<th>怎么读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pss Total</strong></td>
+<td>比例分摊集大小：共享页按共享进程数分摊后加总</td>
+<td><strong>判断"这台设备实际为我花了多少 RAM"的标准列</strong>；跨机型对比用它</td>
+</tr>
+<tr>
+<td><strong>Private Dirty</strong></td>
+<td>私有且已修改的页（脏页不可换出/回收，只能随进程死）</td>
+<td><strong>最"真"的成本</strong>：Java 堆/native 堆的实时占用几乎都在这；泄漏看这列</td>
+</tr>
+<tr>
+<td><strong>Private Clean</strong></td>
+<td>私有且未修改的页（可按需从文件重读，内存压力下可回收）</td>
+<td>主要是 mmap 的代码/资源；涨它压力不大</td>
+</tr>
+<tr>
+<td><strong>SwapPss Dirty</strong></td>
+<td>已被换出到 zram 的脏页（按比例分摊）</td>
+<td>开 zram 的设备上"隐藏占用"；TOTAL PSS 不含它，看总量要加上</td>
+</tr>
+<tr>
+<td>Rss Total（新系统）</td>
+<td>常驻物理内存毛值（共享页全算）</td>
+<td>只作参考，跨进程会重复计数</td>
+</tr>
+<tr>
+<td>Heap Size/Alloc/Free</td>
+<td>Java 堆（Dalvik+Native 行）的总/已分配/空闲</td>
+<td>看 GC 是否"有得回收"：Alloc 顶到 Size 且 Free 极小 = 堆高压</td>
+</tr>
+</tbody>
+</table></div>
+<p>行（内存类别）逐项解释：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>行</th>
+<th>是什么</th>
+<th>异常增长时的第一嫌疑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native Heap</td>
+<td>C/C++ malloc 的堆</td>
+<td>native 泄漏；8.0+ Bitmap 像素也在这（见 2.3 演进）</td>
+</tr>
+<tr>
+<td>Dalvik Heap</td>
+<td>Java 堆</td>
+<td>Java 侧泄漏/大对象/抖动残留</td>
+</tr>
+<tr>
+<td>Dalvik Other</td>
+<td>JIT 代码缓存、LinearAlloc 等 ART 元数据</td>
+<td>大量类/方法动态加载；一般不背锅</td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td>SQLite CursorWindow（ashmem）</td>
+<td>Cursor 未 close</td>
+</tr>
+<tr>
+<td>.so mmap / .jar / .apk / .ttf mmap</td>
+<td>动态库与资源映射（多为 Clean）</td>
+<td>越来越多的插件化/动态库</td>
+</tr>
+<tr>
+<td>.dex mmap</td>
+<td>dex 代码映射</td>
+<td>动态加载 dex（插件/热修复）</td>
+</tr>
+<tr>
+<td>.art mmap（新版本单列 ART）</td>
+<td>ART image space / 堆元数据</td>
+<td>类爆炸、过多反射</td>
+</tr>
+<tr>
+<td>GL mtrack / EGL mtrack</td>
+<td>驱动上报的 GL 纹理 / EGL surface 缓冲</td>
+<td><strong>Graphics 泄漏的主战场</strong>：Surface/Texture 未释放、Dialog/PopupWindow 泄漏</td>
+</tr>
+<tr>
+<td>Other mmap / Other dev / Unknown</td>
+<td>未归类映射与设备缓冲</td>
+<td>native 无主内存（需 showmap 下钻）</td>
+</tr>
+<tr>
+<td>TOTAL</td>
+<td>全部合计（App Summary 的 TOTAL PSS 与之对齐）</td>
+<td>治理总口径</td>
+</tr>
+</tbody>
+</table></div>
+<p>一段真实格式样例（Android 12 世代实机格式，数值为教学构造）：</p>
+<pre><code>** MEMINFO in pid 12345 [com.example.app] **
+                   Pss  Private  Private  SwapPss     Rss    Heap    Heap    Heap
+                 Total    Dirty    Clean    Dirty   Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap     4820     4760       60       32     6100     8192     6400     1792
+  Dalvik Heap     2300     2250       50      120     4100     3480     2900      580
+ Dalvik Other      310      310        0        0      460
+        Stack      156      156        0        0      160
+        ART       620      180      440        0      900
+     .so mmap      780      100      680        0     2300
+    .jar mmap       44        0       44        0      260
+    .apk mmap      510        0      510        0     1900
+    .ttf mmap       90        0       90        0      210
+    .dex mmap     1400       36     1364        0     2100
+    .art mmap      330       60      270        0      560
+   Other mmap      150       44      106        0      380
+    GL mtrack     1050     1050        0        0     1050
+   EGL mtrack      540      540        0        0      540
+    Unknown       1010      920       90       60     1100
+      TOTAL    14110    10406     3764      212    21920    11672     9300     2372
+
+ App Summary
+                           Pss(KB)
+                        ------
+           Java Heap:     2686
+         Native Heap:     4760
+                Code:     2964
+               Stack:      156
+            Graphics:     1590
+       Private Other:     1600
+              System:      354
+
+           TOTAL PSS:    14110        TOTAL SWAP PSS:      212
+</code></pre>
+<p>怎么读出泄漏嫌疑（口径化三步）：</p>
+<ol>
+<li><strong>先看 TOTAL PSS 与 SwapPss Dirty 合计</strong>的趋势：反复进出目标页面 30 次前后各采一次，增量 Δ。</li>
+<li><strong>再看增量落在哪一行</strong>：Δ 集中在 Dalvik Heap Private Dirty → Java 可达性泄漏，用 LeakCanary/Heap dump；Δ 在 Native Heap → 8.0+ 先怀疑 Bitmap 与 native 库；Δ 在 GL/EGL mtrack → 图形缓冲泄漏（Java 堆工具完全看不见，必须走这列）；Δ 在 .dex → 插件/dex 动态加载未卸载；Unknown 涨 → <code>showmap &lt;pid&gt;</code> 下钻。</li>
+<li><strong>排除假泄漏</strong>：堆"先涨后 GC 回落"不是泄漏（对同一页面连续取两次，第二次回落即抖动/未到 GC 水位）；稳定单调上涨且 30 分钟不回落才是泄漏证据。</li>
+</ol>
+<h3 id="26-leakcanary-实操从依赖到会读报告基础进阶">2.6 LeakCanary 实操：从依赖到会读报告【基础→进阶】</h3>
+<p><strong>依赖与自动安装</strong>：LeakCanary 2.x 只加一行 <code>debugImplementation</code>，运行时自动安装全部 watcher，不需要写任何代码：</p>
+<pre><code class="language-groovy">dependencies {
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+}
+</code></pre>
+<p>启动后在 Logcat 过滤 <code>LeakCanary</code> 标签，看到 <code>LeakCanary is running and ready to detect leaks</code> 即生效。它默认监视：已 destroy 的 Activity、已 destroy 的 Fragment 与 Fragment 的 View、已 clear 的 ViewModel、已 destroy 的 Service。发现泄漏时发通知，并新增一个 Leaks 启动器图标（泄漏列表）。</p>
+<p><strong>工作流（四步，与原理一一对应）</strong>：① 对象销毁时用弱引用"挂表"；② 5 秒后再跑一次 GC，弱引用还没被清 = "retained"（疑似泄漏）；③ retained 数达阈值（App 可见时默认 5 个、退到后台默认 1 个）触发 dump 堆；④ 内置解析器 Shark 在本地解析 hprof，算出泄漏引用链，弹通知。</p>
+<p><strong>报告结构逐段解读</strong>（教学样例，格式与真实输出一致）：</p>
+<pre><code>┬───
+│ GC Root: System class
+│
+├─ android.provider.FontsContract class
+│ ↓ static FontsContract.sContext
+├─ com.example.leakcanary.ExampleApplication instance
+│ Leaking: NO (Application is a singleton)
+│ ↓ ExampleApplication.leakedViews
+│ ~~~~~~~~~~~
+├─ java.util.ArrayList instance
+│ ↓ ArrayList.elementData
+│ ~~~~~~~~~~~
+├─ java.lang.Object[] array
+│ ↓ Object[].[0]
+│ ~~~
+├─ android.widget.TextView instance
+│ Leaking: YES (View.mContext references a destroyed activity)
+│ ↓ TextView.mContext
+╰→ com.example.leakcanary.MainActivity instance
+</code></pre>
+<p>读法（这套符号是固定语法）：
+- <code>├─</code> 一行 = 一个对象；紧随的 <code>│ ↓ xxx</code> = 它通过哪个引用指向下一行对象。
+- 最后一行 <code>╰→</code> = 泄漏对象本身（当初交给 watcher 的那个）。
+- 每个对象可标 <code>Leaking: YES / NO / UNKNOWN</code>：YES=按生命周期此刻本不该存活，NO=理应存活（如 Application 单例），UNKNOWN=判定不了。判定有传播规则：某对象 NO → 其上全 NO；某对象 YES → 其下全 YES。
+- 波浪线 <code>~~~</code> 标出的引用是<strong>嫌疑引用</strong>（连接"理应存活区"与"泄漏区"的中间段）。<strong>读报告就是收窄嫌疑段</strong>：先删掉框架实现细节（<code>ArrayList.elementData</code>、<code>Object[].[0]</code> 这类容器内部结构），剩下的第一条业务引用（本例 <code>ExampleApplication.leakedViews</code>）就是修复点。
+- 相同"泄漏签名"（嫌疑引用串接的哈希）的多个泄漏会归并成一条，<strong>签名是去重与版本间比对的最小单位</strong>；报告还区分 Application Leaks（你写的代码）与 Library Leaks（已知系统/三方库缺陷，随库内置规则匹配）。</p>
+<p><strong>官方警告</strong>：不要用"把强引用换成弱引用"来"修"泄漏——bug 还在，只是对象可能被提前回收，可维护性更差。正确修法永远是"在该断开的时机断开引用"（反注册/清集合/取消任务）。</p>
+<p><strong>自定义监视与开关</strong>（AppWatcher 配置样例）：</p>
+<pre><code class="language-kotlin">// 关掉某个默认 watcher（例如自研框架已接管 Fragment View 生命周期）
+AppWatcher.config = AppWatcher.config.copy(watchFragmentViews = false)
+// 等价开关：watchActivities / watchFragments / watchViewModels / watchDurationMillis
+
+// 只装部分 watcher：改为手动安装
+class MyApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        val watchers = AppWatcher.appDefaultWatchers(this)
+            .filter { it !is FragmentAndViewModelWatcher }
+        AppWatcher.manualInstall(
+            this,
+            retainedDelayMillis = 5000L,       // 默认 5 秒探测窗口
+            watchersToInstall = watchers
+        )
+    }
+}
+
+// 监视任意自定义对象（View 被 detach、大缓存被换出等）
+AppWatcher.objectWatcher.watch(detachedView, &quot;View was detached&quot;)
+</code></pre>
+<p><strong>排除噪音（ExcludedRefs 的前世今生）</strong>：1.x 时代靠 <code>ExcludedRefs</code> 枚举屏蔽已知泄漏；2.x 起改为 <code>referenceMatchers</code>——LeakCanary 已内置 <code>AndroidReferenceMatchers.appDefaults</code>（一批已知系统泄漏规则，自动归类为 Library Leak 不打扰你），自家噪音再往里追加规则：</p>
+<pre><code class="language-kotlin">class DebugExampleApplication : ExampleApplication() {
+    override fun onCreate() {
+        super.onCreate()
+        LeakCanary.config = LeakCanary.config.copy(
+            referenceMatchers = AndroidReferenceMatchers.appDefaults +
+                AndroidReferenceMatchers.staticFieldLeak(
+                    className = &quot;com.samsing.SomeSingleton&quot;,   // 教学示例类名
+                    fieldName = &quot;sContext&quot;,
+                    description = &quot;SomeSingleton has a static field leaking a context.&quot;,
+                    patternApplies = { manufacturer == &quot;Samsing&quot; &amp;&amp; sdkInt == 26 }
+                )
+        )
+    }
+}
+</code></pre>
+<p>注意：追加规则的语义是"把这条链登记为已知库泄漏"，让报告归入 Library Leaks 分组而不是报给你——<strong>先确认它真的是无解的库缺陷</strong>（有版本条件就用 <code>patternApplies</code> 限定），否则你会把自己的 bug 也静音掉。</p>
+<h3 id="27-亲手复刻-leakcanary-原理referencequeue-最小实现进阶">2.7 亲手复刻 LeakCanary 原理：ReferenceQueue 最小实现【进阶】</h3>
+<p>LeakCanary 的探测核心只有一句：<strong>弱引用 + ReferenceQueue，GC 后仍存活即"疑似泄漏"</strong>。下面是 60 行的最小复刻，可直接抄进 Lab 验证：</p>
+<pre><code class="language-kotlin">import android.os.*
+import android.util.Log
+import java.lang.ref.ReferenceQueue
+import java.lang.ref.WeakReference
+import java.util.UUID
+
+/**
+ * 最小内存泄漏探测器：复刻 LeakCanary 的 ObjectWatcher 核心。
+ * 用法：在 Activity.onDestroy() 里调 watch(activity, &quot;MainActivity destroyed&quot;)
+ */
+class MiniLeakWatcher(watchDurationMillis: Long = 5000L) {
+
+    private val queue = ReferenceQueue&lt;Any&gt;()            // GC 清除弱引用时，会把该引用入队
+    private val watched = HashMap&lt;String, KeyedWeakRef&gt;()
+    private val watchStart = HashMap&lt;String, Long&gt;()
+
+    private class KeyedWeakRef(
+        referent: Any,
+        val key: String,
+        val description: String,
+        queue: ReferenceQueue&lt;Any&gt;
+    ) : WeakReference&lt;Any&gt;(referent, queue)              // 关键一：构造时绑定队列
+
+    private val checkThread = HandlerThread(&quot;MiniLeak&quot;).apply { start() }
+    private val handler = Handler(checkThread.looper)    // 检查在独立线程做，不占主线程
+
+    fun watch(obj: Any, description: String) {
+        val key = UUID.randomUUID().toString()
+        watched[key] = KeyedWeakRef(obj, key, description, queue)
+        watchStart[key] = SystemClock.uptimeMillis()
+        handler.postDelayed({ runGcAndCheck(key) }, 5000L)   // 关键二：5 秒后复查
+    }
+
+    private fun drainQueue(): Set&lt;String&gt; {              // 把已被 GC 清除的引用摘掉
+        val cleared = mutableSetOf&lt;String&gt;()
+        while (true) {
+            val ref = queue.poll() as? KeyedWeakRef ?: break
+            watched.remove(ref.key)
+            cleared += ref.key
+        }
+        return cleared
+    }
+
+    private fun runGcAndCheck(key: String) {
+        if (key !in watched) return
+        drainQueue()
+        Runtime.getRuntime().gc()                        // 关键三：主动 GC 两次、间隔 100ms
+        Thread.sleep(100)                                // （finalizer/JIT 的抖动一次不一定够）
+        Runtime.getRuntime().gc()
+        val cleared = drainQueue()
+        val ref = watched[key] ?: return                 // 第二轮被清掉 → 没泄漏
+        val elapsed = SystemClock.uptimeMillis() - (watchStart[key] ?: 0L)
+        Log.w(&quot;MiniLeak&quot;, &quot;RETAINED after 5s + GC: ${ref.description} &quot; +
+                &quot;(elapsed=${elapsed}ms, cleared this round: ${cleared.size}, still watched: ${watched.size})&quot;)
+        // 真·LeakCanary 在此之后：Debug.dumpHprofData() 导出堆，
+        // 再用 Shark 在 hprof 对象图上做 GC Root 可达性搜索，输出最短引用链（即 2.6 的报告）。
+    }
+}
+
+// 验证：
+class LeakActivity : Activity() {
+    companion object { val leaked = ArrayList&lt;Activity&gt;() }   // 故意持有
+    private val watcher = MiniLeakWatcher()
+    override fun onDestroy() {
+        leaked += this                                   // 制造泄漏：保留这行 → 报 RETAINED
+        watcher.watch(this, &quot;LeakActivity destroyed&quot;)
+        super.onDestroy()
+    }
+}
+</code></pre>
+<p>预期 logcat（有泄漏时）：</p>
+<pre><code>W MiniLeak: RETAINED after 5s + GC: LeakActivity destroyed (cleared this round: 0, still watched: 1)
+</code></pre>
+<p>把 <code>leaked += this</code> 删掉再跑，该行不再出现——<strong>"可达性判定用弱引用探针复现"</strong>这句话就落地了。与真品的差距只在第四步：它会把 retained 对象当根，用 hprof 里的真实引用链把"谁拉着它"打印出来。</p>
+<h3 id="28-android-图片内存-cookbook基础">2.8 Android 图片内存 Cookbook【基础】</h3>
+<p><strong>第一步永远是算账</strong>：<code>解码内存 ≈ 宽 × 高 × 每像素字节</code>（ARGB_8888=4、RGB_565=2、ALPHA_8=1）。4000×3000 ARGB_8888 = 4000×3000×4 ≈ 45.8MB——放进 192MB 堆上限的 App 就是定时炸弹。<strong>降采样解码（解码时只算出目标尺寸的像素）≠ 解码后再 ImageView 缩放或 <code>Bitmap.createScaledBitmap</code>（内存已经爆过了）</strong>。</p>
+<pre><code class="language-kotlin">object BitmapDecoder {
+
+    /** 按 View 需要的目标尺寸降采样解码文件 */
+    fun decodeSampled(path: String, reqWidth: Int, reqHeight: Int): Bitmap {
+        val opts = BitmapFactory.Options()
+        // 第一遍：只量尺寸，不分配像素内存
+        opts.inJustDecodeBounds = true
+        BitmapFactory.decodeFile(path, opts)
+        opts.inSampleSize = calcInSampleSize(opts.outWidth, opts.outHeight, reqWidth, reqHeight)
+        // 第二遍：真正解码
+        opts.inJustDecodeBounds = false
+        return BitmapFactory.decodeFile(path, opts)
+    }
+
+    /** 返回 2 的幂：解码器对非 2 的幂会向下取整到最近的 2 的幂，索性自己算 */
+    private fun calcInSampleSize(w: Int, h: Int, reqW: Int, reqH: Int): Int {
+        var sample = 1
+        if (w &gt; reqW &amp;&amp; h &gt; reqH) {
+            while (w / (sample * 2) &gt;= reqW &amp;&amp; h / (sample * 2) &gt;= reqH) sample *= 2
+        }
+        return sample
+    }
+}
+// 用法：decodeSampled(path, imageView.width, imageView.height) —— 在 onWindowFocusChanged/post 里取到真实宽高后再调
+</code></pre>
+<p>8.0 前后的关键差异（把老代码翻译成新事实）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>事项</th>
+<th>≤7.1</th>
+<th>8.0+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>像素存哪</td>
+<td>Java 堆（挤占 App 堆上限）</td>
+<td>native 堆 + <code>NativeAllocationRegistry</code> 向 GC 登记大小（GC 感知总量、回收时释放）</td>
+</tr>
+<tr>
+<td><code>recycle()</code></td>
+<td>大图建议手动调（提前释放）</td>
+<td><strong>不再需要</strong>（native 回收交给 GC 协同）</td>
+</tr>
+<tr>
+<td>常见 OOM 形态</td>
+<td><code>java.lang.OutOfMemoryError</code> 解码即抛</td>
+<td>Java 堆不易爆，但 native 内存涨到 lmkd 阈值被杀（进程死，无 Java 异常）</td>
+</tr>
+<tr>
+<td>Hardware Bitmap</td>
+<td>无</td>
+<td><code>inPreferredConfig = HARDWARE</code>：像素存图形内存（Graphics 列！），仅适合"只显示"场景，不能读像素/做变换</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Glide 全局配置</strong>（自定义内存尺寸 + 565 格式 + 池），需同时开注解处理器生成组件：</p>
+<pre><code class="language-groovy">dependencies {
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    ksp 'com.github.bumptech.glide:compiler:4.16.0'   // 或 annotationProcessor / kapt
+}
+</code></pre>
+<pre><code class="language-kotlin">@GlideModule
+class MyAppGlideModule : AppGlideModule() {
+
+    override fun applyOptions(context: Context, builder: GlideBuilder) {
+        val calculator = MemorySizeCalculator.Builder(context)
+            .setMemoryCacheScreens(2f)      // 内存缓存 ≈ 2 屏图片总量（默认约 2）
+            .build()
+        builder.setMemoryCache(LruResourceCache(calculator.memoryCacheSize.toLong()))
+        builder.setBitmapPool(LruBitmapPool(calculator.bitmapPoolSize.toLong()))
+        builder.setDefaultRequestOptions(
+            RequestOptions()
+                .format(DecodeFormat.PREFER_RGB_565)      // 内存减半；无透明度需求的列表图适用
+                .disallowHardwareConfig()                  // 需要读像素/变换时关掉硬件位图
+        )
+    }
+
+    override fun isManifestParsingEnabled(): Boolean = false   // 已用注解发现，跳过 manifest 扫描
+}
+
+// 加载时显式给目标尺寸（Glide 会按 ImageView 自动算，但明确 override 更稳）：
+Glide.with(imageView).load(url).override(720, 1280).into(imageView)
+</code></pre>
+<p>常见报错与修复表：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>根因</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>decodeFile</code> 返回 null</td>
+<td>第一遍量完尺寸忘记把 <code>inJustDecodeBounds</code> 置回 false</td>
+<td>第二遍解码前置 false（上例已含）</td>
+</tr>
+<tr>
+<td><code>java.lang.OutOfMemoryError: Failed to allocate a ... byte allocation</code></td>
+<td>全尺寸解码</td>
+<td><code>inSampleSize</code> 降采样；列表图交给 Glide</td>
+</tr>
+<tr>
+<td><code>Software rendering doesn't support hardware bitmaps</code></td>
+<td>对 HARDWARE Bitmap 画到软件层 Canvas / 读像素</td>
+<td><code>disallowHardwareConfig()</code> 或不读像素</td>
+</tr>
+<tr>
+<td>图变糊/色带</td>
+<td>RGB_565 + 过激降采样</td>
+<td>关键大图用 ARGB_8888；<code>inSampleSize</code> 按真实目标尺寸算</td>
+</tr>
+<tr>
+<td>内存曲线锯齿</td>
+<td>每个 item 都解码不复用</td>
+<td>用 Glide（内部有 BitmapPool + 内存缓存）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-iosarc-引用计数-">3. iOS：ARC 引用计数 🍎</h2>
+<h3 id="31-机制本质进阶">3.1 机制本质【进阶】</h3>
+<ul>
+<li>编译器在赋值/作用域结束处<strong>静态插入 <code>objc_retain/objc_release</code></strong>（Swift 对象为 <code>swift_retain/release</code>）；对象的引用计数存在<strong>对象头旁的 SideTable</strong>（ObjC：全局 SideTables 哈希表分片存 refcnt+weak 表；Swift class：对象头内联 inline refcount，更优）。</li>
+<li>计数操作是<strong>原子的</strong>（多线程安全的是"计数本身"，不是"对象生命周期竞态"——释放竞态仍要你自己管强引用的跨线程传递）。</li>
+<li><code>dealloc</code> 时机 = 最后一个 release（确定性！与 GC 最大差异——<strong>依赖 dealloc 做副作用的代码只能在 RC 世界成立</strong>）。</li>
+<li>autorelease pool：MRC 时代遗留的"延迟 release"协议（方法返回对象交给调用方前先挂入池）；<strong>ARC 下仍存在于两个地方</strong>：①主 RunLoop 每圈包一层（所以循环内大量临时对象要自建 pool——<code>autoreleasepool {}</code>）；②方法跨 ABI 边界返回对象的约定（objc_autoreleaseReturnValue/returnStorageSync 优化，"尾部调用优化配套"）。</li>
+<li>ObjC/Swift 混编与 CF 对象（CFRetain/CFRelease、bridging casts <code>__bridge/__bridge_retained/__bridge_transfer</code>）——历史代码必修。</li>
+</ul>
+<h3 id="图-02-3-arc-计数时序从创建到-deallocweak-何时被清">图 02-3 · ARC 计数时序：从创建到 dealloc，weak 何时被清</h3>
+<pre><code class="language-text">┌─ 图 02-3 引用计数的一生：retain/release 配对，归零即析构 ─┐
+│                                                           │
+│  时间 ─────────────────────────────────────────────────▶ │
+│  计数   1          2           1           0              │
+│         │          │           │           │              │
+│         ▼          ▼           ▼           ▼              │
+│    let a = Obj()   var b = a    b = nil     a = nil       │
+│    alloc+init      编译器插     编译器插     最后一个       │
+│    惯例返回 +1     retain → 2  release → 1  release → 0   │
+│                                                    │      │
+│                                                    ▼      │
+│                                       dealloc：同步、确定， │
+│                                       就发生在最后一个      │
+│                                       release 的赋值处，    │
+│                                       不等&quot;下一次 GC&quot;      │
+│                                                    │      │
+│                                                    ▼      │
+│                                       weak 观察者此刻      │
+│                                       被清 nil（析构链      │
+│                                       收尾段遍历 weak 表，  │
+│                                       与归零同拍完成）      │
+│                                                           │
+│  对照 GC：不存在&quot;归零时刻&quot;，回收发生在下一次 GC 标记之后，  │
+│  时机不确定 → 依赖析构做副作用的代码只能活在 RC 世界        │
+└───────────────────────────────────────────────────────────┘
+</code></pre>
+<p>面试常追问两个时刻：① "weak 什么时候变 nil"——
+不是下一次 runloop，是与最后一个 release 同步（析构链内）；
+② "dealloc 里读 self 的 weak 属性安全吗"——
+清 nil 发生在子类 dealloc 之后，读到的值不稳定，属未定义依赖（见 3.2）。</p>
+<h3 id="32-weak-与循环引用工程主战场">3.2 weak 与循环引用（工程主战场）</h3>
+<ul>
+<li><code>weak</code>：不增加计数；对象释放时系统主动把 weak 引用清 nil（SideTable weak 表 + 析构时遍历置 nil——<strong>"weak 自动置 nil"是运行时帮你在 dealloc 里做的</strong>）。Swift 的 weak 只能用于 class。</li>
+<li><code>unowned</code>：不增计数、也不清 nil（释放后访问 = 崩溃）——非零开销假设的"我保证比你活得久"。</li>
+<li>循环引用三大件：<strong>closure 捕获 self</strong>（<code>[weak self]</code> in）、<strong>delegate 声明 weak</strong>、<strong>Timer/NotificationCenter 持 target</strong>（Timer 的 target-Selector 方式强持有——iOS 10+ 用 block API + weak；<code>addObserver</code> 的 block API 自 iOS 9 起自动移除，-selector 方式历史需手动 remove）。</li>
+<li>判定工具：<strong>Xcode Memory Graph Debugger</strong>（运行中暂停看对象图，红线标泄漏候选）、Instruments Leaks（检测孤立环：无外部入口的强引用环）、Instruments Allocations（增长曲线/标记代际 Generations）。</li>
+<li>【进阶】Swift 闭包捕获是<strong>对变量本身的捕获</strong>（默认引用捕获变量，struct 环境是捕获拷贝+非逃逸），capture list <code>[x]</code> 才是值捕获——这一语义造成很多"为什么这里 self 泄漏/那里不泄漏"的困惑，实验见 Lab。</li>
+</ul>
+<h3 id="图-02-4-objc-sidetables计数与-weak-的外挂仓库">图 02-4 · ObjC SideTables：计数与 weak 的外挂仓库</h3>
+<p>3.2 的"weak 自动置 nil"在运行时里长这样（对应章末【系统层】下潜）：</p>
+<pre><code class="language-text">┌─ 图 02-4 SideTables 分片结构：对象 → 桶 → SideTable ─────┐
+│                                                           │
+│  对象 obj（地址 0x16b000123456）                           │
+│     │ ① 按对象地址哈希（StripMap，64 桶）                  │
+│     ▼                                                     │
+│  ┌──────┬──────┬──────┬─ ─ ─ ─┬──────┐                   │
+│  │ 桶 0 │ 桶 1 │ 桶 2 │  ...  │ 桶63 │   撞桶=共享一把锁  │
+│  └──┬───┴──────┴──────┴─ ─ ─ ─┴──────┘                   │
+│     ▼ ② 查到所属 SideTable                                 │
+│   SideTable                                               │
+│   ├─ slock     自旋锁：保护本桶全部对象                     │
+│   ├─ refcnts   RefcountMap：对象地址 → 计数+标志位          │
+│   │            （extra_rc / weakly_referenced /            │
+│   │             deallocating…）                            │
+│   └─ weak_table                                            │
+│      └─ weak_entry_t：referent + 一串&quot;弱指针变量的地址&quot;     │
+│         ③ 存变量地址而非值 → 析构时 *(变量地址)=nil 精确清空 │
+│                                                           │
+│  ④ 注册：weak 赋值处 objc_storeWeak 抢锁登记               │
+│  ⑤ 清理：最后一个 release 后的析构链里遍历置 nil            │
+└───────────────────────────────────────────────────────────┘
+</code></pre>
+<p>读图结论两条：强计数在表里、不在对象头
+（Swift class 才把计数内联进对象头，就是为了省这次查表）；
+weak 的注册与清理各抢一次桶锁——高频 weak 读写会撞桶，
+weak 有真实成本，不能当"免费的安全感"滥用。</p>
+<h3 id="33-ios-内存问题谱系">3.3 iOS 内存问题谱系</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>表现</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>循环引用泄漏</td>
+<td>Memory Graph 红线；Jetsam 高水位</td>
+<td>closure 捕 self、delegate strong、NotificationCenter selector 未移除（iOS&lt;9）、CADisplayLink target 持 self</td>
+</tr>
+<tr>
+<td>OOM（Jetsam 杀）</td>
+<td>无崩溃日志的"闪退"；MetricKit 有 jetsam 事件</td>
+<td>解码大图（UIImage(contentsOfFile:) vs imageNamed 的缓存差异）、无限累积缓存（NSCache vs 字典——NSCache 可被系统驱逐、内存压力下自动让路）、Web/WKWebView 内存失控</td>
+</tr>
+<tr>
+<td>Autorelease 堆积</td>
+<td>峰值锯齿</td>
+<td>大循环创建临时对象未包 autoreleasepool</td>
+</tr>
+<tr>
+<td>堆外（VM）</td>
+<td>footprint 高但 Allocations 低</td>
+<td>Metal 纹理、CoreAnimation 图层后备存储（CALayer contents 大图）、 mmap 文件</td>
+</tr>
+</tbody>
+</table></div>
+<p>【系统层】<strong>Jetsam/Memorystatus</strong>：XNU 内核里的记忆体管理机制，按进程 footprint（物理足迹，含脏页）与优先级（frontmost 高）决定杀谁；App 收到的 <code>didReceiveMemoryWarning</code> 是"劝退预警"（可不杀的条件下的协商）， Jetsam kill 直接 SIGKILL <strong>无堆栈</strong>——所以 iOS OOM 治理必须自建监控（MetricKit <code>MXAppExitMetric</code> / 第三方 OOM 检测：退出标志位+启动比对）。与 Android LMKD 对照：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Android LMKD</th>
+<th>iOS Jetsam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位置</td>
+<td>用户态守护（旧版内核态 lmk）+ oom_adj</td>
+<td>XNU 内核 memorystatus</td>
+</tr>
+<tr>
+<td>杀依据</td>
+<td>oom_adj 分级 + 内存压力</td>
+<td>footprint + 进程优先级/脏页比例</td>
+</tr>
+<tr>
+<td>预警</td>
+<td>onTrimMemory（分级回调 TRIM_MEMORY_*)</td>
+<td>didReceiveMemoryWarning</td>
+</tr>
+<tr>
+<td>死亡证据</td>
+<td>logcat / dropbox</td>
+<td>无（仅 MetricKit 事后指标）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="图-02-5-双平台低内存决策对比lmkd-阶梯-vs-jetsam-阈值带">图 02-5 · 双平台低内存决策对比：LMKD 阶梯 vs Jetsam 阈值带</h3>
+<pre><code class="language-text">┌─ 图 02-5 谁杀你、为什么杀你、以及为什么没有遗言 ──────────┐
+│                                                           │
+│    Android LMKD（用户态守护）     iOS Jetsam（XNU 内核     │
+│                                   memorystatus）          │
+│  ┌──────────────────────────┐  ┌────────────────────────┐│
+│  │ 杀谁：按 oom_adj 阶梯     │  │ 杀谁：按 footprint 阈值 ││
+│  │   前台 adj 低 → 最后死    │  │   带宽：前台带阈值高 →   ││
+│  │   后台/缓存 adj 高 → 先死 │  │   最后死；后台带低 →     ││
+│  │ 何时杀：内存压力事件       │  │   先死                  ││
+│  │   （现代 lmkd 以 PSI 压力 │  │ 何时杀：footprint 逼近   ││
+│  │    指标感知，无 PSI 的    │  │   本进程所在带的阈值；   ││
+│  │    老内核回退 vmpressure）│  │   脏页+压缩内存都计入    ││
+│  └────────────┬─────────────┘  └────────────┬───────────┘│
+│               │ SIGKILL                     │ SIGKILL    │
+│               ▼                             ▼            │
+│    两边都无用户态回调、都无崩溃堆栈                          │
+│    预警只有 onTrimMemory / didReceiveMemoryWarning       │
+│    （&quot;劝退&quot;不等于&quot;担保&quot;）                                   │
+│               └──── 工程结论：OOM 归因只能&quot;自证&quot; ────┘    │
+│         死亡标记 + 启动比对 + 系统旁证（dropbox / MetricKit）│
+└───────────────────────────────────────────────────────────┘
+</code></pre>
+<p>这张图是 4.4"OOM 自监控"的全部理由：既然死亡本身无堆栈无回调，
+能做的只有提前留痕（进后台写标记）、事后比对（启动时读标记）、
+再找系统旁证三方交叉。两平台的差异不在"杀不杀"，在"按什么排座次"：
+Android 按"重要性阶梯（adj）+ 压力事件"选牺牲者，
+iOS 按"footprint 撞没撞到所在优先级的带宽"定生死。</p>
+<h3 id="34-xcode-memory-graph-实操基础进阶">3.4 Xcode Memory Graph 实操【基础→进阶】</h3>
+<p>标准排查流程（可照抄的六步）：</p>
+<ol>
+<li><strong>制造现场</strong>：Debug 运行 App，进入目标页面，再 pop/dismiss/dealloc 它（触发销毁）。</li>
+<li><strong>拍快照</strong>：点 Xcode 底部调试条的 <strong>Debug Memory Graph</strong> 按钮（三个相连圆圈的图标，等价于菜单 Debug → View Memory Graph）。App 暂停，主编辑区变成"堆里的对象图"。</li>
+<li><strong>过滤</strong>：左下过滤框输入你的类名（如 <code>LoginViewController</code>）；勾选只看当前工程内容可滤掉系统类。<strong>销毁后仍列在堆里 = 泄漏候选</strong>（数量随进出次数增长即实锤）。</li>
+<li><strong>看图追链</strong>：点中可疑对象，画布显示它的强引用网络（节点=对象实例，边=强引用；自动布局会把环画成"环"）。沿指向它的边一路回溯，找你代码里的边（closure 捕获、strong delegate、NotificationCenter/Timer 持有）。</li>
+<li><strong>看徽标</strong>：对象或节点旁出现<strong>紫色感叹号徽标</strong> = Xcode 判定的"疑似泄漏"（典型是 malloc/CF 层无人引用的内存块，或已被 leaks 分析确认的环）。紫标只是"嫌疑"，最终以 Instruments 验证为准。</li>
+<li><strong>回到 Instruments 量化</strong>：Product → Profile → 选 <strong>Allocations</strong> 模板。</li>
+</ol>
+<p>与 Instruments 的分工（各自能看到什么、看不到什么）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>强项</th>
+<th>盲区</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory Graph</td>
+<td>开发期秒级看对象图与环，追引用链最直观</td>
+<td>不量化、依赖手动暂停；只看快照不看趋势</td>
+</tr>
+<tr>
+<td>Instruments <strong>Leaks</strong></td>
+<td>周期性检测"不可达泄漏"（无外部入口的环、无人引用的 malloc 块），列出 Leaked Objects</td>
+<td><strong>看不见"可达但逻辑已死"的对象</strong>（reachable 但没用了——这恰是 iOS 泄漏的大头）</td>
+</tr>
+<tr>
+<td>Instrument <strong>Allocations</strong></td>
+<td>曲线/Generation 代际对比：点 Mark Generation → 重复场景 → 下一代里仍存活的分配 = 没释放；可开调用栈记录</td>
+<td>要跑较长时间；malloc 层信息多需过滤</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>关键认知</strong>：Leaks 报 0 不代表没泄漏——iOS 上绝大多数泄漏是"strong 链还接着、只是业务上早该断开"的可达泄漏，Leak 工具天然失明；正确组合是 <strong>Memory Graph 找候选 → Allocations Generations 定量验证</strong>。</p>
+<p>建议开启的辅助：Scheme → Run → Diagnostics 勾选 Malloc Stack Logging（给 malloc 块留分配栈，Memory Graph 里能看到分配来源）。</p>
+<p>常见误读与修复对照：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>含义</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pop 后实例数持续 +1</td>
+<td>强引用/环未断</td>
+<td>查 closure 捕获列表、delegate 声明、Timer/NotificationCenter</td>
+</tr>
+<tr>
+<td>malloc/CF 对象带紫标</td>
+<td>无人引用的堆外内存</td>
+<td>查 CFRetain/CFRelease 配对与 <code>__bridge_retained</code> 移交</td>
+</tr>
+<tr>
+<td>Leaks 0 但 footprint 涨</td>
+<td>可达的"逻辑泄漏"</td>
+<td>Allocations Generations 对比找存活分配</td>
+</tr>
+<tr>
+<td>每次暂停巨卡</td>
+<td>对象过多</td>
+<td>先过滤类名/只看工程内容，再拍图</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="35-ios-图片降采样与缓存选择基础">3.5 iOS 图片降采样与缓存选择【基础】</h3>
+<p><strong>同一铁律</strong>：<code>UIImage</code> 指向的解码缓冲 ≈ 像素宽×高×4（不等于文件体积！1MB 的 JPG 解码后可能是 40MB）。且 UIImage 的解码是<strong>懒的</strong>——首次绘制时才发生，所以"加载不崩、滑到才崩"是解码峰值问题的典型表现。<strong>在 ImageIO 层降采样</strong>，一次到位：</p>
+<pre><code class="language-swift">import ImageIO
+import UIKit
+
+/// 完整可抄：按最大边像素数降采样解码（列表/大图浏览通用）
+/// maxPixel 是&quot;较长边&quot;的上限，例：目标 cell 200pt、3x 屏 → 600
+func downsampledImage(at url: URL, maxPixel: CGFloat) -&gt; UIImage {
+    // 1) 源选项：先不要缓存解码数据（省一次全量解码）
+    let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, sourceOptions) else {
+        return UIImage() // 占位图
+    }
+    // 2) 缩略图选项：核心是 MaxPixelSize
+    let downsampleOptions: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,  // 有内嵌缩略图也按原图重建（否则可能拿到又小又糊的内嵌图）
+        kCGImageSourceThumbnailMaxPixelSize: maxPixel,       // 长边上限，等比缩放
+        kCGImageSourceCreateThumbnailWithImage: true,        // 用完整原图数据生成（保真）
+        kCGImageSourceShouldCacheImmediately: true           // 在这一步立即解码，峰值可控
+    ]
+    guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, downsampleOptions as CFDictionary) else {
+        return UIImage()
+    }
+    return UIImage(cgImage: cgImage)
+}
+
+/// Data 版（网络/本地字节流同理）：把 CGImageSourceCreateWithURL 换成 CGImageSourceCreateWithData(data as CFData, sourceOptions)
+</code></pre>
+<p><code>UIImage(contentsOfFile:)</code> vs <code>UIImage(named:)</code>（含 <code>imageNamed:</code>）差异表：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th><code>UIImage(named:)</code></th>
+<th><code>UIImage(contentsOfFile:)</code> / <code>UIImage(data:)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系统缓存</td>
+<td><strong>有</strong>：按名字缓存（含解码后的位图），驱逐策略不公开不可控</td>
+<td>无，release 即释放</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>高频复用的小图（图标、通用 UI 资源）</td>
+<td>一次性/大图（启动图、相册原图、运营大图）</td>
+</tr>
+<tr>
+<td>同名加载</td>
+<td>命中缓存返回同一份</td>
+<td>每次 new 一个新实例</td>
+</tr>
+<tr>
+<td>风险</td>
+<td>大量 named 大图 → 缓存无限堆积，footprint 涨</td>
+<td>无缓存开销，但要自己配 NSCache 做复用</td>
+</tr>
+<tr>
+<td>scale</td>
+<td>自动按 asset 的 @2x/@3x</td>
+<td><code>UIImage(data:scale:)</code> 或 <code>UIImage(cgImage:scale:orientation:)</code> 手动给 scale，否则按 1x 画导致模糊/锯齿</td>
+</tr>
+</tbody>
+</table></div>
+<p>配套选择：缓存优先 <code>NSCache</code>（可被系统驱逐、内存警告时自动让路），比字典友好；key 用 URL+目标尺寸（同图不同尺寸分开存）。</p>
+<p>常见症状与修复表：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>根因</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设置 image 时不崩，滚动到可见才内存暴涨</td>
+<td>解码懒执行在首次绘制</td>
+<td>加载即 ImageIO 降采样</td>
+</tr>
+<tr>
+<td>列表越滑 footprint 越高</td>
+<td>每行全尺寸解码且无上限缓存</td>
+<td>降采样 + NSCache 上限/驱逐</td>
+</tr>
+<tr>
+<td>图片显示模糊</td>
+<td>scale 未按屏幕设置</td>
+<td><code>UIImage(cgImage:scale:orientation:)</code> 传 <code>UIScreen.main.scale</code>（或动态屏）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-双平台内存工程实践对齐-">4. 双平台内存工程实践对齐 ⚖️</h2>
+<h3 id="41-指标口径性能平台必背">4.1 指标口径（性能平台必背）</h3>
+<ul>
+<li><strong>PSS</strong>（Proportional Set Size，按共享比例分摊——Android 标准口径）；<strong>USS</strong>（独占）；iOS 用 <strong>phys_footprint</strong>（含压缩内存！Compressed memory 是 Darwin 特色：冷页压缩而非换出到盘——所以"实际占用"要看 footprint 而非 resident）。</li>
+<li>【系统层】<strong>压缩内存深潜</strong>：XNU 的 memory compressor 线程在内存压力下把"最近未触碰的脏页"压缩存放（解压在访问缺页时透明发生）；压缩页仍计入 footprint（按压缩后体积）。工程含义：①iOS 没有传统 swap，"footprint 逼近上限"比"resident 大"更危险；②大量访问被压缩的冷数据（如重新激活的老页面缓存）会引发<strong>解压风暴</strong>——表现为无明显分配的瞬时 CPU 尖峰。Android 的对应物是 <strong>zram</strong>（压缩交换分区，厂商按档位启用）——两平台殊途同归："先压缩、后杀进程"。</li>
+<li>采样与上报：Android <code>Debug.getMemoryInfo</code>/<code>Runtime.totalMemory</code>；iOS <code>task_vm_info.phys_footprint</code>（mach API）。</li>
+<li>泄漏判定口径：版本级 PSS 分位曲线 + 场景回归（自动化压测"反复进出页面 30 次看增量"）。</li>
+</ul>
+<h3 id="42-通用优化清单双平台同构">4.2 通用优化清单（双平台同构）</h3>
+<ol>
+<li>图片：降采样解码（<code>BitmapFactory.Options.inSampleSize</code> ↔ <code>UIImage(data:scale:)</code>/Downsampling ImageIO <code>kCGImageSourceThumbnailMaxPixelSize</code>——<strong>降采样解码≠解码后缩放</strong>，前者省解码内存与解码 CPU）；分块加载（地图类）。</li>
+<li>缓存：上限+驱逐策略（LruCache ↔ NSCache）；字节级而非对象级缓存（编码后字节更小）。</li>
+<li>生命周期解绑：注册中心模式统一管理 add/remove；weak 化 listener。</li>
+<li>大数据流式化：分页、流式 JSON（阶段五架构章呼应）。</li>
+<li>池化复用：对象池（Message 的 obtain 池、OkHttp 连接池）；StringBuilder 预容量。</li>
+<li>Native/跨语言边界：JNI 引用治理（DeleteLocalRef/GlobalRef 登记表）；RN 的 JS↔Native 图片桥接缓存策略。</li>
+</ol>
+<h3 id="43-十二组经典泄漏模式泄漏版-修复版基础进阶">4.3 十二组经典泄漏模式：泄漏版 → 修复版【基础→进阶】</h3>
+<p>每组都是"最小可跑对照"。记法：<strong>先判平台世界的泄漏定义（可达 vs 环），再找断开时机</strong>。</p>
+<p><strong>① 静态/单例持 Context（Android）</strong></p>
+<pre><code class="language-kotlin">// 泄漏版：静态集合无限累积，且持有 Activity
+object BadCache { val views = ArrayList&lt;Activity&gt;() }
+class A1 : Activity() { override fun onCreate(b: Bundle?) { BadCache.views += this } }
+// 修复版：只持 ApplicationContext；确实要持对象就给出口
+object GoodCache {
+    lateinit var appContext: Context          // Application 生命周期 = 进程级，安全
+    val cache = HashMap&lt;String, Any&gt;()
+    fun clear() = cache.clear()               // 提供确定性的清理时机
+}
+</code></pre>
+<p><strong>② Handler 延迟消息持 Activity（Android）</strong></p>
+<pre><code class="language-kotlin">// 泄漏版：匿名 Handler 隐式持 this(Activity)，60s 消息在队列 → Activity 活到 60s 后
+class A2 : Activity() {
+    private val h = Handler(Looper.getMainLooper())
+    override fun onCreate(b: Bundle?) { h.postDelayed({ refresh() }, 60_000) }
+    private fun refresh() { /* ... */ }
+}
+// 修复版：onDestroy 撤销全部消息（防泄漏万能模板，见并发章 1.3）
+class A2 : Activity() {
+    private val h = Handler(Looper.getMainLooper())
+    override fun onCreate(b: Bundle?) { h.postDelayed({ refresh() }, 60_000) }
+    override fun onDestroy() { h.removeCallbacksAndMessages(null); super.onDestroy() } // null=清空全部
+    private fun refresh() { /* ... */ }
+}
+</code></pre>
+<p><strong>③ 非静态内部类线程持外层（Android）</strong></p>
+<pre><code class="language-kotlin">// 泄漏版：Thread 活多久，隐式外部引用（Outer）就活多久
+class Outer : Activity() {
+    inner class Worker : Thread() { override fun run() { Thread.sleep(60_000) } }
+    override fun onCreate(b: Bundle?) { Worker().start() }
+}
+// 修复版：静态内部类 + 显式传参（或改协程绑 lifecycleScope 自动取消）
+class Outer : Activity() {
+    class Worker(private val ctx: Context) : Thread() {                 // static：不隐式持外层
+        override fun run() { val app = ctx.applicationContext; /* ... */ }
+    }
+    override fun onCreate(b: Bundle?) { Worker(applicationContext).start() }
+}
+</code></pre>
+<p><strong>④ Listener/广播未反注册（Android）</strong></p>
+<pre><code class="language-kotlin">// 泄漏版：注册中心持 Activity，忘记反注册 → 永久
+class A4 : Activity() {
+    private val receiver = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) {} }
+    override fun onStart() { registerReceiver(receiver, IntentFilter(&quot;a&quot;)) }
+    // 没有 onDestroy 反注册
+}
+// 修复版：注册/反注册严格成对（放在对称生命周期：onStart/onStop、onCreate/onDestroy）
+override fun onStop() { runCatching { unregisterReceiver(receiver) }; super.onStop() }
+</code></pre>
+<p><strong>⑤ Timer 未 cancel（Android/Java）</strong></p>
+<pre><code class="language-kotlin">// 泄漏版：Timer 线程与任务链都持 Activity
+class A5 : Activity() {
+    private val timer = Timer()
+    override fun onCreate(b: Bundle?) { timer.schedule(object : TimerTask() {
+        override fun run() { /* tick */ } }, 0, 1_000) }
+}
+// 修复版：销毁时 cancel + purge，任务里判存活
+override fun onDestroy() { timer.cancel(); timer.purge(); super.onDestroy() }
+// 更优：纯主线程周期任务用 Handler/postDelayed 或 lifecycleScope 里的 delay 循环，随生命周期自动终止
+</code></pre>
+<p><strong>⑥ NotificationCenter：selector 与 block 两种坑（iOS）</strong></p>
+<pre><code class="language-objc">// 泄漏/事故版（selector）：iOS 9 前中心对 observer 是不安全持有，对象释放未移除 → 下次 post 野指针崩溃；
+// 若对象被别的强引用拖着没释放，则表现为&quot;泄漏感&quot;
+- (void)viewDidLoad {
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(onNote:) name:@&quot;k&quot; object:nil];
+}
+- (void)dealloc { /* 忘了 removeObserver */ }
+// 修复版：dealloc 移除；iOS 9+ 系统对 observer 改为可自动清理，仍建议显式移除（语义清晰）
+- (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
+</code></pre>
+<pre><code class="language-swift">// 泄漏版（block API）：中心强持有 block，block 强捕获 self → self 永不释放
+var token: NSObjectProtocol?
+token = NotificationCenter.default.addObserver(forName: .init(&quot;k&quot;), object: nil, queue: .main) { _ in
+    self.reload()                                  // 强捕获 self
+}
+// 修复版：弱捕获 + deinit 用 token 移除（iOS 9+ token 释放时也会自动注销，双保险）
+token = NotificationCenter.default.addObserver(forName: .init(&quot;k&quot;), object: nil, queue: .main) { [weak self] _ in
+    self?.reload()
+}
+// self 持有 token 属性；self 可释放 → token 释放 → 注册自动移除，环从根上不存在
+</code></pre>
+<p><strong>⑦ closure 捕获 self（iOS）</strong></p>
+<pre><code class="language-swift">// 泄漏版：网络库强持有回调，回调强持有 self → 请求活多久 self 活多久（长轮询=永久）
+api.fetch { result in self.render(result) }
+// 修复版：捕获列表 [weak self]；对&quot; self 一定活着才有意义&quot;的短回调可 [self]，但要评审生命周期
+api.fetch { [weak self] result in self?.render(result) }
+</code></pre>
+<p><strong>⑧ delegate 声明为 strong（iOS）</strong></p>
+<pre><code class="language-swift">// 泄漏版：vc -&gt; manager（任务中），manager.delegate = vc（strong）→ 环：manager ↔ vc
+final class Downloader { var delegate: DownloaderDelegate?     // strong！
+    func start() { /* 回调 delegate */ } }
+// 修复版：委托约定为弱引用
+weak var delegate: DownloaderDelegate?
+// 想安全收尾（self 被 ARC 释放时打断任务）：在 delegate 的 deinit 里调 downloader.cancel()
+</code></pre>
+<p><strong>⑨ CADisplayLink 持 target（iOS）</strong></p>
+<pre><code class="language-swift">// 泄漏版：runloop -&gt; displayLink -&gt; target(self) 强持有，invalidate 前永不放
+let link = CADisplayLink(target: self, selector: #selector(tick))
+link.add(to: .main, forMode: .common)
+// 修复版一：确定离开时机就主动 invalidate（invalidate 同时把它从 runloop 摘除）
+override func viewWillDisappear(_ animated: Bool) {
+    link?.invalidate(); link = nil
+    super.viewWillDisappear(animated)
+}
+// 修复版二（离开时机不可控）：WeakProxy 隔离 target —— runloop 持 proxy，proxy 弱持 self
+final class WeakProxy: NSObject {               // 更精炼的实现用 NSProxy 子类做纯转发
+    private weak var target: NSObjectProtocol?
+    init(_ target: NSObjectProtocol?) { self.target = target; super.init() }
+    // 省略：重写 forwardingTarget(for:) 等把消息转给 target
+}
+let link = CADisplayLink(target: WeakProxy(self), selector: #selector(tick))
+// iOS 17+ 直接用 block 构造 API，闭包里 [weak self]，从根上不持 self：
+let link2 = CADisplayLink { [weak self] _ in self?.tick() }
+</code></pre>
+<p>注：<code>CADisplayLink</code> 的 block 构造（<code>CADisplayLink(handler:)</code>/<code>add(to:forMode:handler:)</code>）是 iOS 17+ 新 API；更早版本用 WeakProxy（NSProxy 子包一层 weak）或严格 invalidate 纪律。</p>
+<p><strong>⑩ Timer 的 runloop mode 坑（iOS，泄漏 + 事故双重坑）</strong></p>
+<pre><code class="language-swift">// 事故版：默认加在 default mode → 滚动进入 tracking mode 时 timer 全部停摆
+Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in self.tick() }   // 还强捕获 self
+// 修复版：common modes + weak；销毁 invalidate
+let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+RunLoop.main.add(timer, forMode: .common)    // common = default + tracking 都跑
+// 离开时：timer.invalidate()（invalidate 也会把它从 runloop 移除）
+</code></pre>
+<p><strong>⑪ RxJava/Flow 订阅未处置（Android）</strong></p>
+<pre><code class="language-kotlin">// 泄漏版：observeForever 没有生命周期概念，不取消就永久持有
+vm.state.observeForever { render(it) }        // 没有对应 removeObserver
+// 修复版：交给生命周期作用域
+lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { vm.state.collect { render(it) } } }
+</code></pre>
+<p><strong>⑫ KVO 未移除（iOS）</strong></p>
+<pre><code class="language-swift">// 事故/泄漏版：iOS 11 前不移除 → 释放后回调野指针崩溃；block 式 KVO token 丢失 → 观察（与被观察对象）都释放不掉
+observation = obj.observe(\.value) { o, _ in self.sync(o) }   // 强捕获 self
+// 修复版：持 token、deinit invalidate；闭包 [weak self]
+observation = obj.observe(\.value, changeHandler: { [weak self] o, _ in self?.sync(o) })
+deinit { observation?.invalidate() }    // NSKeyValueObservation 的 invalidate（token 释放亦自动失效，显式化更清晰）
+</code></pre>
+<p>汇总一句：<strong>Android 泄漏 ≈ "该断的可达链没断"（注册中心/静态/队列拖住），iOS 泄漏 ≈ "环 + 强委托 + 定时器/通知中心"</strong>——排查工具也因此分叉：LeakCanary 找"销毁后仍可达"，Memory Graph/Leaks 找"环与无人引用块"。</p>
+<h3 id="44-oom-自监控双平台可抄骨架进阶">4.4 OOM 自监控：双平台可抄骨架【进阶】</h3>
+<p><strong>Android：捕获 OutOfMemoryError + 死亡标记</strong>（进程级兜底，写在 Application）：</p>
+<pre><code class="language-kotlin">class OomGuard(private val filesDir: File) : Thread.UncaughtExceptionHandler {
+    private val next = Thread.getDefaultUncaughtExceptionHandler()
+
+    override fun uncaughtException(t: Thread, e: Throwable) {
+        val oom = e is OutOfMemoryError || e.cause is OutOfMemoryError
+        if (oom) {
+            val rt = Runtime.getRuntime()
+            val note = buildString {                       // 快、小、同步：我们只剩几毫秒
+                append(&quot;{\&quot;ts\&quot;:&quot;).append(System.currentTimeMillis())
+                append(&quot;,\&quot;thread\&quot;:\&quot;&quot;).append(t.name).append('&quot;')
+                append(&quot;,\&quot;free\&quot;:&quot;).append(rt.freeMemory())
+                append(&quot;,\&quot;total\&quot;:&quot;).append(rt.totalMemory())
+                append(&quot;,\&quot;max\&quot;:&quot;).append(rt.maxMemory())
+                append(&quot;,\&quot;stack\&quot;:\&quot;&quot;).append(e.stackTraceToString().take(1500)).append(&quot;\&quot;}&quot;)
+            }
+            runCatching { File(filesDir, &quot;oom_marker.json&quot;).writeText(note) }  // 失败也不二次抛
+        }
+        next?.uncaughtException(t, e)                      // 交回默认处理（进程照常死）
+    }
+}
+
+class MyApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Thread.setDefaultUncaughtExceptionHandler(OomGuard(filesDir))
+        // 采集侧：冷启动时若发现 oom_marker.json → 上报后删除，并把当时的
+        // free/total/max 与设备堆上限（ActivityManager.memoryInfo）一起带上去
+    }
+}
+</code></pre>
+<p>边界说明：<code>OutOfMemoryError</code> 只覆盖"Java 堆抛错"这一种死法；native 内存超限被 LMKD SIGKILL 时同样<strong>无堆栈无回调</strong>——所以 Android 也需要"退出标记 + 启动比对"思路：App 每次进后台写时间戳与"在后台"标志，下次启动若读到"上次标记=前台且无正常退出记录、无崩溃记录"，判为异常退出（LMKD/FOOM 嫌疑），把最后的场景标记一起上报。热点防护（真正降 OOM 率的手段）：图片解码、大 JSON 解析处局部 <code>runCatching { } catch (e: OutOfMemoryError) { 降级 }</code>——捕获后<strong>必须释放触发源再继续</strong>，否则只是延迟死亡。</p>
+<p><strong>iOS：启动比对法完整实现</strong>（Jetsam SIGKILL 无日志，只能自证）：</p>
+<pre><code class="language-swift">import UIKit
+
+/// 退出标记：进后台写时间戳；启动时比对判定上次是否&quot;前台异常死亡（OOM/watchdog 嫌疑）&quot;
+enum ExitMarker {
+    private static var fileURL: URL {
+        FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(&quot;exit_marker.json&quot;)
+    }
+
+    struct Status: Codable {
+        var inBackground: Bool     // 记录时刻是否在后台
+        var ts: TimeInterval       // 记录时刻
+        var scene: String          // 业务场景（当前页面/操作），归因用
+    }
+
+    private static func write(_ s: Status) {
+        if let data = try? JSONEncoder().encode(s) {
+            try? data.write(to: fileURL, options: .atomic)   // 原子写：防写一半被杀
+        }
+    }
+
+    static func markBackground(scene: String)  { write(.init(inBackground: true,  ts: Date().timeIntervalSince1970, scene: scene)) }
+    static func markForeground(scene: String)  { write(.init(inBackground: false, ts: Date().timeIntervalSince1970, scene: scene)) }
+
+    /// 冷启动调用：判定上次退出是否疑似前台异常终止（无崩溃日志佐证的 FOOM）
+    /// foregroundLinger：要求记录至少存在 N 秒，过滤&quot;启动即闪退/秒切&quot;噪音
+    static func lastExitWasAbnormal(foregroundLinger: TimeInterval = 2) -&gt; (suspect: Bool, scene: String?) {
+        guard let data = try? Data(contentsOf: fileURL),
+              let last = try? JSONDecoder().decode(Status.self, from: data) else { return (false, nil) }
+        try? FileManager.default.removeItem(at: fileURL)          // 消费即焚，避免重复归因
+        let exitedWhileForeground = !last.inBackground           // 死时在前台：jetsam/watchdog 特征
+        let lingeredEnough = Date().timeIntervalSince1970 - last.ts &gt; foregroundLinger
+        let noCrashLog = !CrashReporter.hasReport(matching: last.ts)  // 有崩溃报告 → 归崩溃，不算 OOM
+        return (exitedWhileForeground &amp;&amp; lingeredEnough &amp;&amp; noCrashLog, last.scene)
+    }
+}
+
+// AppDelegate 挂点
+func applicationDidEnterBackground(_ app: UIApplication) {
+    ExitMarker.markBackground(scene: SceneTracker.current)   // 用户手滑杀 App 之前必先进后台 → 可排除
+}
+func applicationDidBecomeActive(_ app: UIApplication) {
+    ExitMarker.markForeground(scene: SceneTracker.current)
+}
+func application(_ app: UIApplication, didFinishLaunchingWithOptions _: [NSObject: Any]? = nil) -&gt; Bool {
+    let verdict = ExitMarker.lastExitWasAbnormal()
+    if verdict.suspect { OOMReporter.report(scene: verdict.scene ?? &quot;unknown&quot;) }
+    return true
+}
+</code></pre>
+<p>判定逻辑三要点：<strong>①</strong> 用户滑杀 App 的路径是"先进后台→被杀"，<code>inBackground=true</code> 的记录把这类正常退出天然排除；<strong>②</strong> 覆盖"前台滞留中死亡"（jetsam/watchdog 的共同特征）；<strong>③</strong> 必须与本地崩溃日志比对，否则把普通 crash 误报成 OOM。交叉验证用 MetricKit（iOS 14+，系统替你数了死因）：</p>
+<pre><code class="language-swift">import MetricKit
+
+final class MetricsKeeper: NSObject, MXMetricManagerSubscriber {
+    static let shared = MetricsKeeper()
+    func start() { MXMetricManager.shared.add(self) }
+
+    // 每日指标包里取退出分类（字段：foregroundExitData / backgroundExitData）
+    func didReceive(_ payloads: [MXMetricPayload]) {
+        for payload in payloads {
+            if let exits = payload.applicationExitMetrics?.foregroundExitData {
+                // jetsam（内存超限）计数：iOS 14+ 系统口径
+                let oomKills = exits.cumulativeMemoryResourceExitCount
+                let watchdog = exits.cumulativeWatchdogExitCount
+                if oomKills &gt; 0 || watchdog &gt; 0 { report(exits: exits) }
+            }
+        }
+    }
+}
+</code></pre>
+<p>双平台口径对齐：Android <code>oom_marker.json</code> ↔ iOS <code>exit_marker.json</code>；Android LMKD 死亡 ↔ iOS <code>cumulativeMemoryResourceExitCount</code>；共同的归因三件套 = <strong>死亡时刻场景标记 + 启动比对 + 系统旁证（dropbox/MetricKit）</strong>。</p>
+<h2 id="补充系统层收集器与引用计数底层art-cc-与-ios-sidetables-">补充·【系统层】收集器与引用计数底层：ART CC 与 iOS SideTables 🍎</h2>
+<p><strong>为什么 Android 从没用过 G1</strong>。JVM 的 G1 为服务器大堆（GB 级）设计：region + 每个region独立的 RememberedSet + SATB 双写屏障，用可观的内存与写屏障开销换可配置停顿。手机上堆小（几百 MB）、内存与电量预算紧，ART 的演进走了另一条路：<strong>CMS（5.0）→ Concurrent Copying（8.0）</strong>——不是"移植某个 JVM 收集器"，而是为移动端定制的并发复制。</p>
+<p><strong>三色抽象（两种收集器共同的语言）</strong>：</p>
+<pre><code>白 = 未访问   灰 = 自己已标记、孩子还没扫完   黑 = 自己和孩子都扫完
+强三色不变式：黑对象不允许指向白对象
+破坏不变式的瞬间只可能来自&quot;标记进行中、用户线程在改引用&quot;——
+修复手段 = 屏障：在引用变动的代码里插检查（写屏障）或在引用读取的代码里插检查（读屏障）
+</code></pre>
+<p><strong>CMS 的选择：增量更新式写屏障 + 卡表</strong>。黑对象新指向白对象时，写屏障把目标重新"变灰"入队，等 remark 阶段补扫。代价：<strong>必须有两个 STW</strong>（initial mark 捞 GC Roots 直达对象；remark 补洞）+ 标记结束后的清扫不移动对象 → <strong>空闲列表碎片化</strong>（LOS/老年代碎片正是那个时代 OOM 的来源，只能靠 Full GC 的前台压缩收拾）。</p>
+<p><strong>CC 的选择：Baker 式读屏障 + to-space 不变式</strong>。核心思想反过来：不拦"写"，拦"读"——</p>
+<pre><code>并发标记/ evacuation 中，用户线程每次加载一个引用字段都过读屏障：
+  目标对象已在 to-space 且已标记（黑）→ 直接返回（快速路径，绝大多数走这）
+  否则 → 慢路径：把对象从 from-space 拷进 to-space、原对象锁字上安装
+        转发指针、返回新地址（此刻完成一次&quot;单对象并发移动&quot;）
+配合：mark 位与转发指针复用对象头 lock word；标记栈线程本地化+批量提交
+      （把成千上万次屏障检查摊薄）
+结果：移动对象不再需要全局 STW——用户线程自己会把碰到的旧对象&quot;顺手搬家&quot;
+</code></pre>
+<p>对比表（面试可直接画）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>ART CMS（5.0-7.x）</th>
+<th>ART CC（8.0+）</th>
+<th>（参考）JVM G1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算法</td>
+<td>并发标记-清扫，不移动</td>
+<td>并发标记-复制（region 间疏散）</td>
+<td>region 化整体标记-整理，分代混合回收</td>
+</tr>
+<tr>
+<td>屏障</td>
+<td>写屏障 + 卡表（增量更新）</td>
+<td><strong>读屏障</strong>（to-space 不变式）</td>
+<td>前后双写屏障 + SATB</td>
+</tr>
+<tr>
+<td>停顿源</td>
+<td>initial mark + remark（毫秒~几十毫秒级）</td>
+<td>空间翻转/标记终止等极短停顿（目标毫秒内）</td>
+<td>evacuation 暂停（可配置目标）</td>
+</tr>
+<tr>
+<td>碎片</td>
+<td>空闲列表，会碎，靠 Full GC 压缩</td>
+<td>并发疏散，持续整理</td>
+<td>疏散消除</td>
+</tr>
+<tr>
+<td>移动对象与用户线程关系</td>
+<td>不移动，无冲突</td>
+<td><strong>并发移动</strong>，读屏障保证一致性</td>
+<td>暂停中移动</td>
+</tr>
+<tr>
+<td>内存开销</td>
+<td>卡表 + mark bitmap</td>
+<td>mark 元数据复用 lock word</td>
+<td>每个region的 RSet（大）</td>
+</tr>
+</tbody>
+</table></div>
+<p>一句话总结（对应下探 3 的 200 字作业）：<strong>CC 消除"移动对象的 STW"的原因 = 把一致性维护从"停下所有人再搬"改成"读的人自己搬"</strong>——读屏障保证用户线程永远拿不到指向 from-space 的旧地址。</p>
+<p><strong>iOS 侧：SideTables 与 weak 表的注册/清理</strong>（ObjC 运行时实现；Swift class 的计数内联在对象头，weak 仍走类似的外挂结构）：</p>
+<pre><code>SideTables（全局 StripMap，按对象地址哈希到 64 个桶）
+ └─ SideTable（每个桶一把自旋锁，锁粒度 = 桶内全部对象）
+     ├─ slock     自旋锁（保护本表）
+     ├─ refcnts   RefcountMap：对象地址 → 引用计数 + 标志位
+     │            （extra_rc 值、weakly_referenced、deallocating 等）
+     └─ weak_table
+         ├─ weak_entries：weak_entry_t 的哈希数组（按 referent 哈希）
+         └─ weak_entry_t = referent（被弱引用的对象）
+              + 一串&quot;弱指针变量的地址&quot;（≤4 个内联数组，&gt;4 转哈希存储扩容）
+</code></pre>
+<p>注册时机（<code>weak var p = obj</code> / <code>__weak</code> 赋值处）：<code>objc_storeWeak</code> → 以 SideTable 锁保护，把 <code>(referent 对象, &amp;p 变量的地址)</code> 写入 weak_entry。<strong>存的是指针变量的地址而非指针的值</strong>——这是"析构时能把每个弱指针精确写 nil"的全部秘密：清 nil 就是 <code>*(void **)变量地址 = nil</code>。</p>
+<p>清理时机（对象最后一个 release 后的析构链内）：<code>rootDealloc → object_dispose → clearDeallocating → weak_clear_no_lock</code>：遍历 weak_entry，把每个弱指针变量置 nil、摘除 entry、连带清 refcnts 中 <code>weakly_referenced</code> 标志。<strong>时点在析构链的收尾段</strong>（子类 dealloc 逻辑之后由基类执行）——所以"dealloc 里依赖读 self 的 weak 属性"是未定义依赖：不要在 dealloc 里读弱引用。</p>
+<p>工程含义两条：① weak 的"自动置 nil"不是免费的——注册/清理各要抢一次 SideTable 锁，高频 weak 读写会撞桶（Swift 把强计数内联对象头，就是为了消掉这次 SideTable 查表）；② <code>weakly_referenced</code> 标志让析构路径能 O(1) 判断"有没有弱引用要清"，无弱引用对象走快速路径。</p>
+<h2 id="补充深度讲解内存管理的自动化钟摆-">补充·深度讲解：内存管理的自动化钟摆 💭</h2>
+<p><strong>第一摆：手动时代，正确性是纪律问题。</strong>
+C 的 malloc/free 与 ObjC 的 retain/release（MRC）把释放责任完全交给程序员：
+忘释放是泄漏，多释放是野指针崩溃——后者远比前者惨烈，
+所以老一辈的肌肉记忆是"宁可漏、不可崩"。
+在手动时代，泄漏不是一种 bug，是背景噪音；
+真正被当事故处理的是 double free 与 use-after-free。
+GC 的思想其实很老（可追溯到 Lisp 时代的追踪回收），
+真正大众化靠的是 90 年代的 Java：
+用运行时的周期性集中处理，一次性买断了全部"配对纪律"。</p>
+<p><strong>第二摆：GC 的账单在移动时代被放大。</strong>
+服务器不在乎百毫秒级暂停（吞吐优先、堆可以很大），
+手机帧预算 16.6ms、电量按毫安计、堆只有几百 MB——
+Dalvik 的 "GC for alloc" 50-100ms 成了老 Android 卡顿的第一大根源。
+另一边，ARC（iOS 5，2011）证明了一件事：
+引用计数的"手动配对"是纯机械劳动，编译器完全能替你插 retain/release。
+注意钟摆的方向：RC 的复兴不是退回 MRC，
+而是把 RC 的成本从"人肉纪律"转移到"编译期代码"。</p>
+<p><strong>第三摆：今天的问题不是"哪个好"，是"成本记在谁账上"。</strong>
+决定权的位置在两极间摆动：运行时（GC：吞吐换延迟确定性）
+↔ 编译期（RC：确定性换环的心智负担）。两边也都在进化：
+GC 侧用并发标记、读屏障（CC）把暂停压进毫秒；
+RC 侧用 weak/unowned 把环的问题语言化，所有权思想一路走到 Swift/Rust。
+工程师的读法应该是翻译式的：
+在 Android 上我操心"分配速率与可达链"（那是我欠 GC 的），
+在 iOS 上我操心"环与跨线程的强引用传递"（那是我欠 RC 的）。
+两边欠的债不一样，但债都由业务代码来还。</p>
+<h2 id="补充高频考点问答15-问-">补充·高频考点问答（15 问） ❓</h2>
+<blockquote>
+<p>分级：【基础】必会 / 【进阶】区分度 / 【系统层】天花板 / 【实操】现场能力。
+答案按面试口语写成，可直接对着说。</p>
+</blockquote>
+<p><strong>Q1【基础】GC 和 RC 各自把什么成本交给了谁？</strong>
+GC 是运行时集中记账：平时写代码零心智成本，
+代价集中在 GC 发生那一刻——暂停、抢 CPU、堆水位虚高，
+这笔账由全进程分摊。RC 是编译期摊销记账：
+每次指针赋值都被插了原子计数操作，成本摊在日常每一步，
+换来"计数归零立即析构"的确定性。一句话总结：
+GC 用吞吐换延迟确定性，RC 用持续微成本换即时析构；
+GC 的决定权在运行时手里，RC 的决定权在编译器插的代码里。</p>
+<p><strong>Q2【进阶】为什么循环引用只在 RC 世界致命，在 GC 世界自愈？</strong>
+RC 判活靠"指向我的引用数"这个局部信息：环上对象互指，
+计数永远不归零，等于互相担保对方活着——死锁式存活。
+GC 判活靠"从 Roots 出发能不能走到你"这个全局信息：
+环上没有外部引用时，标记遍历根本到不了那片区域，
+标记不到就是白的，连片回收，环不构成任何干扰。
+推论：weak 的存在本身就是 RC 世界的补丁——
+Android 里不需要用 weak 打破 Java 对象的环，iOS 里必须。</p>
+<p><strong>Q3【进阶】确定性析构（dealloc 同步发生）有什么工程价值？</strong>
+最大价值是把资源生命周期和对象生命周期绑成一件事：
+文件句柄、数据库事务、锁、socket 都能在 dealloc 里收尾，
+因为最后一个 release 的那一刻就是析构的那一刻，不早不晚。
+GC 世界做不到：finalize 时机不确定甚至根本不执行，
+所以 Java 被迫发明 try-with-resources 显式收口。
+第二个价值是可调试：归零点的调用栈就是释放现场。
+反面也是坑：把清理押在 dealloc 上，等于押在
+"最后一个引用何时消失"上，环一出现整个机制失效——
+iOS 泄漏常伴随"资源也没释放"正是此因。</p>
+<p><strong>Q4【基础】"内存泄漏"在 Android 和 iOS 的定义有何不同？</strong>
+Android 是可达性泄漏：对象业务上已死，
+但被静态字段、注册中心、未执行的消息从 GC Root 拖着，可达即存活。
+iOS 经典形态是引用环：strong 链首尾相接，环上计数永不归零；
+另有一大类"可达的逻辑泄漏"——链没成环，只是业务上早该断没断，
+Leaks 工具天然看不见，得靠 Memory Graph 与 Allocations 代际对比。
+两边统一的口语定义：该死没死。排查工具因此分叉：
+LeakCanary 找"销毁后仍可达"，Leaks 找"无外部入口的环"。</p>
+<p><strong>Q5【进阶】LeakCanary 判定泄漏的原理是什么？</strong>
+核心一句：弱引用 + GC 后仍可达 = 疑似泄漏。
+对象销毁时（如 onDestroy 后）用 KeyedWeakReference 挂表，
+并把引用绑定到 ReferenceQueue；等 5 秒再主动跑两轮 GC——
+若弱引用被清（进了队列），说明对象已回收，没泄漏；
+若弱引用还抓着对象，说明 GC 跑过一遍它仍可达，
+必有强引用链拖着，标记 retained。之后 dump 堆，
+用 Shark 在 hprof 对象图上从 GC Root 搜出最短引用链打印给你。
+本质是把 GC 的标记阶段用 WeakRef 探针复现了一遍，
+所以它和 GC 的判活口径天然一致。</p>
+<p><strong>Q6【基础】Handler 延迟消息泄漏 Activity 的完整链条？</strong>
+四环相扣：postDelayed 提交了一条 60 秒的延迟消息；
+Message 持有 target 即 Handler；Handler 是内部类/匿名类，
+隐式持有外部 Activity（this$0）；
+MessageQueue 挂在主线程 Looper 上，比任何 Activity 都活得久。
+四环扣上，Activity 被拖到消息执行完才可能释放——
+期间用户早退出重进了一轮，LeakCanary 报 this$0 链。
+修复：onDestroy 里 removeCallbacksAndMessages(null) 撤销全部消息；
+或静态内部类 + WeakReference 兜底。要害认知：
+罪魁不是 Handler 这个类，是"队列比宿主活得久"这一结构性事实。</p>
+<p><strong>Q7【进阶】autoreleasepool 为什么 ARC 时代还存在？两个理由？</strong>
+理由一：主 RunLoop 每圈用一层池包住整圈处理，
+BeforeWaiting 时统一排水。这意味着一圈内累积的
+autorelease 对象要等本圈结束才释放——大循环创建百万个临时对象，
+峰值会一路垒高，所以循环体内要手写 autoreleasepool {} 分段排干。
+理由二：它是跨方法/跨 ABI 边界传递对象的协议：
+返回对象的持有权无法静态确定，先挂池过渡，
+配合 objc_autoreleaseReturnValue / retainAutoreleasedReturnValue
+的"调用方握手"优化，多数情况下根本不入池、近似零开销。
+所以它不是历史残留，是两处仍在服役的运行时协议。</p>
+<p><strong>Q8【基础】Bitmap 内存三段演进的原因分别是什么？</strong>
+2.3 前：像素存 native 堆，Java 堆只放小壳对象，
+生命周期靠手动 recycle()，忘了就 native 泄漏——管理粗糙。
+3.0-7.1：搬进 Java 堆，GC 统一管生死，
+代价是挤占堆上限——192MB 的堆塞一张 48MB 的图，
+那个年代解码 OOM 大泛滥。8.0 起：回归 native，
+但用 NativeAllocationRegistry 把 native 字节数登记给 GC，
+GC 感知总量、回收时协同释放——既不占 Java 堆，
+也不再需要手动 recycle。读老代码要按年代翻译：
+"Bitmap 占 Java 堆、要 recycle"这两句在 8.0+ 均不成立。</p>
+<p><strong>Q9【进阶】PSS 和 iOS 的 phys_footprint 口径差在哪？</strong>
+Android 标准口径 PSS：共享页按共享进程数分摊后加总，
+回答"这台设备为我实际花了多少 RAM"，跨进程重复计数被抹平；
+真正"我死才收回多少"要看 Private Dirty。
+iOS 的 phys_footprint 不看 resident，看"我占用/欠了系统多少物理内存"：
+含脏页 + 已压缩内存（Darwin 用压缩器替代传统 swap）。
+两边都别拿 resident/RSS 说事：Android 会重复计费，
+iOS 会漏掉被压缩的页。zram 设备还要看 SwapPss——
+被压缩换出的脏页是"隐藏占用"，TOTAL PSS 不含它。</p>
+<p><strong>Q10【进阶】OOM 为什么没有堆栈？自建判定怎么做？</strong>
+因为最终死法是 SIGKILL：Android 由 LMKD、iOS 由 Jetsam 执行，
+信号默认不可捕获，进程连进异常处理器的机会都没有，
+自然没有 unwind 堆栈的时机。只有"Java 堆内分配失败"
+这一种会抛 OutOfMemoryError（有栈）。自建思路是自证三件套：
+死亡标记（进后台写时间戳+前后台状态+场景）、
+启动比对（上次标记在前台 + 无正常退出 + 无崩溃报告
+= 异常死亡嫌疑）、系统旁证（Android dropbox/logcat，
+iOS MetricKit 的 cumulativeMemoryResourceExitCount）。</p>
+<p><strong>Q11【系统层】iOS 压缩内存与"解压风暴"是什么？</strong>
+XNU 没有传统 swap：内存压力下 compressor 线程把
+"最近未触碰的脏页"就地压缩存放，访问时在缺页处理里透明解压。
+压缩页按压缩后体积计入 footprint——footprint 涨得慢
+不代表数据没了，只代表被压扁了。
+解压风暴的现场：重新激活大片冷数据（老页面缓存、深栈回跳）时，
+每次访问都触发缺页解压，表现为"没有明显分配却出现
+CPU 尖峰 + 掉帧"。Android 的对应物是 zram：
+工程含义殊途同归——先压缩、后杀进程，解压的账延迟到访问时再付。</p>
+<p><strong>Q12【进阶】GC 抖动（thrashing）为什么"扩堆"是错误直觉？</strong>
+抖动根源是分配速率过高：短命对象在循环里批量出生，
+年轻代水位反复被顶爆，Sticky GC 一轮接一轮。
+单次几毫秒不疼，疼的是频率：每轮抢 CPU、每轮都可能撞上关键路径。
+扩堆（largeHeap/调水位）只是把水位线抬高、爆得慢一点，
+分配风暴一点没少，最后照样满；
+而且堆更大意味着标记扫描的区域更大，Full GC 反而更疼。
+正确方向是把分配压下来：循环外提对象、对象池复用、
+避免装箱与字符串拼接、onDraw 不 new。
+日志佐证：freed 数量小且频繁 = 短命对象风暴——优化分配而非扩堆。</p>
+<p><strong>Q13【系统层】weak 自动置 nil 是谁在什么时机做的？</strong>
+注册侧：weak 赋值处 objc_storeWeak 抢 SideTable 锁，
+把"弱指针变量的地址"登记进对象所属分片的 weak 表——
+存地址而非值，这是事后能精确清 nil 的全部秘密。
+清理侧：最后一个 release 归零后进入析构链，
+rootDealloc → object_dispose → clearDeallocating →
+weak_clear_no_lock 遍历 weak 表，把每个登记过的变量内存写 nil。
+时点在子类 dealloc 逻辑之后、析构链收尾段——
+所以"dealloc 里读 self 的 weak 属性"是未定义依赖：
+那一刻清理可能还没轮到，不要写依赖它的代码。</p>
+<p><strong>Q14【进阶】ImageSpace 为什么能跨进程共享？</strong>
+它装的是 zygote 预加载的 boot class 镜像，在 zygote 里 mmap 为只读。
+zygote fork 出所有 App 时只复制页表、不复制物理页，
+父子进程的这些只读页指向同一份物理内存——写时复制（COW）：
+类结构不被改写，就永远共享；谁真写入了，
+内核才复制出该页的私有副本。工程含义：framework 核心类的
+内存成本被全系统摊薄，一台设备只付一次；
+这也解释了启动优化的一个方向——让 zygote 预加载（共享），
+而不是每个 App 自己加载（私有）。</p>
+<p><strong>Q15【实操】线上疑似泄漏，手上只有 dumpsys meminfo，怎么走？</strong>
+第一步定口径：反复进出目标页面 30 次，前后各采一次 dumpsys，
+看 TOTAL PSS（+SwapPss）增量 Δ。
+第二步看 Δ 落在哪行：Dalvik Heap Private Dirty 涨 →
+Java 可达性泄漏，开发版上 LeakCanary/heap dump 找链；
+Native Heap 涨 → 8.0+ 先怀疑 Bitmap 与 native 库，showmap 下钻；
+GL/EGL mtrack 涨 → 图形缓冲泄漏（Surface/Texture/Dialog），
+Java 堆工具全瞎，必须走这列；.dex 涨 → 插件化未卸载。
+第三步排除假泄漏：同页连采两次，第二次回落是抖动；
+稳定单调上涨且 30 分钟不回落，才是泄漏实锤。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<ol>
+<li>
+<p><strong>"有 GC 就不会有内存泄漏"</strong>——恰恰相反。
+   GC 只收"不可达"对象；静态集合、注册中心、未执行消息
+   拖着的链让对象可达即存活。GC 世界的泄漏不但存在，
+   还没有编译器帮你查。</p>
+</li>
+<li>
+<p><strong>"ARC 就是 iOS 的 GC"</strong>——机制完全不同。
+   ARC 是编译期静态插桩（retain/release），没有运行时追踪、
+   没有标记清扫、没有暂停；把 ARC 当 GC 讲，后面的推理全错。</p>
+</li>
+<li>
+<p><strong>"发现泄漏就把强引用改成 weak 修掉"</strong>——掩耳盗铃。
+   对象可能被提前回收，bug 还在，可维护性更差；
+   正确修法永远是"在该断开的时机断开引用"
+   （反注册/清集合/撤任务）。</p>
+</li>
+<li>
+<p><strong>"内存曲线涨了就是泄漏"</strong>——先排除水位策略。
+   GC 世界"先涨后回落"是正常水位行为；
+   稳定单调上涨且长时间不回落才是泄漏证据（2.5 的三步法）。</p>
+</li>
+<li>
+<p><strong>"Bitmap 用完必须 recycle()"</strong>——8.0 起不再需要。
+   像素回归 native 并由 NativeAllocationRegistry 协同 GC 释放；
+   这条纪律只对 ≤7.1 的老代码成立（2.8 对照表）。</p>
+</li>
+<li>
+<p><strong>"图片文件 1MB 就占 1MB 内存"</strong>——解码后 ≈ 宽×高×每像素字节。
+   1MB 的 JPG 解出 4000×3000 ARGB_8888 就是约 45.8MB；
+   内存看像素总量，不看文件体积。</p>
+</li>
+<li>
+<p><strong>"LeakCanary 报的都是我的 bug"</strong>——分两类。
+   Application Leaks 是你的；Library Leaks 是已知系统/三方缺陷，
+   随内置规则归并展示。别拿它当自己的 KPI，也别乱静音。</p>
+</li>
+<li>
+<p><strong>"OOM 一定会抛 OutOfMemoryError"</strong>——只覆盖 Java 堆分配失败。
+   native 超限被 LMKD/Jetsam SIGKILL 时无异常无堆栈；
+   线上大量"神秘闪退"其实是这种死法（4.4）。</p>
+</li>
+<li>
+<p><strong>"收到 onTrimMemory / didReceiveMemoryWarning 就不会被杀"</strong>——
+   两者都只是劝退预警，不是担保；杀不杀由 LMKD/Jetsam 的
+   阶梯/阈值决定，回调只给你一次降载的机会。</p>
+</li>
+<li>
+<p><strong>"内存不够就申请 largeHeap"</strong>——把病床加长不治病。
+    分配风暴没减少，只抬高了水位线；
+    堆变大还拉长 Full GC 的扫描范围，抖动场景反而更糟（见 Q12）。</p>
+</li>
+<li>
+<p><strong>"iOS 看 resident / Real Memory 判断占用"</strong>——口径错。
+    被压缩的页不在 resident 里，但按压缩后体积计入 footprint；
+    iOS 的"实际占用"必须看 phys_footprint（含压缩内存）。</p>
+</li>
+<li>
+<p><strong>"Instruments Leaks 报 0 就是没泄漏"</strong>——它只找
+    "无外部入口的环 / 无人引用的 malloc 块"；strong 链还接着的
+    逻辑性泄漏它天然失明。正确组合是 Memory Graph 找候选 +
+    Allocations Generations 定量验证（3.4）。</p>
+</li>
+<li>
+<p><strong>"dealloc 里读 weak 属性没问题"</strong>——清 nil 发生在
+    析构链收尾段，子类 dealloc 执行时刻它可能还没被清；
+    这是未定义依赖，dealloc 里别碰 weak（图 02-3/Q13）。</p>
+</li>
+<li>
+<p><strong>"泄漏反正系统会杀，不用管"</strong>——被杀的不是"泄漏"，
+    是用户的前台会话：LMKD/Jetsam 挑的就是内存大户，
+    泄漏 App 的用户会先遇到闪退，事故归属还是 FOOM。</p>
+</li>
+</ol>
+<h2 id="5-lab-与下探-">5. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 9.1（D19）：Android 制造三类问题各一：Handler 延迟消息持 Activity、非静态内部类线程持外层、Bitmap 全尺寸解码；用 LeakCanary+Memory Profiler 逐一定位并修复。</li>
+<li>⌨ Lab 9.2（D20）：iOS 制造：closure 循环引用、delegate strong、Timer target 强持；用 Memory Graph 验证红环，修复后曲线归零。</li>
+<li>⌨ Lab 9.3（D20）： autoreleasepool 实验：百万次循环创建 NSString/NSDate，对比有/无 pool 的峰值（Allocations 曲线）。</li>
+<li>🔬 下探 1（D20）：读 logcat 的 GC 行，标出 GC 类型/暂停/ freed；用 <code>dumpsys meminfo</code> 前后对比一个泄漏场景的所有列变化（含 Graphics）。</li>
+<li>🔬 下探 2：<code>showmap &lt;pid&gt;</code> 看 Android 进程地址空间分段（heap/native/graphics/mapped file），对照 macOS <code>vmmap</code> 看 iOS 进程 footprint 构成。</li>
+<li>🔬 下探 3：ART 源码（或公开文档）确认三种 GC（Sticky/Partial/Full）与 Concurrent Copying 的读屏障位置；写 200 字"为什么 CC 消除了移动对象的 STW"。</li>
+</ul>
+<h2 id="6-checkpointd20-答辩要点-">6. Checkpoint（D20 答辩要点） ✅</h2>
+<ol>
+<li>【进阶】GC 与 RC 各自把什么成本交给谁？为什么循环引用只在 RC 世界致命？</li>
+<li>【系统层】描述 ART 现代回收的类型（Sticky/Partial/Full）与触发机制；ImageSpace 为什么能跨进程共享？</li>
+<li>【进阶】weak 自动置 nil 是谁在什么时机做的？unowned 与 weak 的取舍？</li>
+<li>【进阶】iOS OOM 为什么没有崩溃堆栈？如何自建 OOM 归因？（jetsam + 启动比对 + MetricKit）</li>
+<li>【进阶】Bitmap 内存位置的三段演进（native→java→native+自动回收）分别解决/引入了什么？</li>
+<li>【基础】"泄漏"在 GC 语境与 RC 语境下定义有何不同？（可达 vs 引用计数）</li>
+<li>【实操】导师预埋一个泄漏，30 分钟内给出引用链与修复 PR。</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">← 上一页：阶段二 · 01 渲染管线与绘制原理 ≈24h（</a><a class="pn next" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">下一页：阶段二 · 03 并发模型：消息循环、GCD 与 →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

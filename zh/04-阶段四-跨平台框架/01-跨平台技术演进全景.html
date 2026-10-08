@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/04-阶段四-跨平台框架/01-跨平台技术演进全景.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class=" cur" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段四-01-跨平台技术演进全景与分类学-8hd41-">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段三 05 章（动态化史）+ 前四阶段全局视野
+学习目标：建立跨平台技术的<strong>分类学</strong>（三个正交维度：渲染通道/语言栈/通信机制）与<strong>演进史观</strong>（每代方案解决什么、败在哪）。本章是阶段四的总纲：先看清整片森林，再用三天钻三棵树（RN/KMP/Tauri），最后一天做横向选型。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章是阶段四的"地图章"：一天之内要完成两次登高——第一次看<strong>空间</strong>（§1 分类学：任何方案都能落进
+"渲染通道×语言栈×通信机制"的三维格子），第二次看<strong>时间</strong>（§2 演进史：五代浪潮各自的因果链），
+最后把中国现实装进来（§3），为 05 章的选型方法论立骨架。通读时抓住一条主线：
+<strong>每一代跨平台方案都是对"上一代死因"的直接回应</strong>——Hybrid 死于 WebView 性能与白屏，于是有人把
+JS 映射到原生控件；映射范式死于桥的序列化与多端一致性，于是有人干脆自带引擎自绘；自绘死于包体、
+平台质感与动态化受限，于是又有人回头只共享逻辑、把 UI 还给各端。理解这条因果链，比记住任何
+框架的 API 都值钱。</p>
+<p>建议分三遍读：</p>
+<ul>
+<li><strong>第一遍（所有人）</strong>：§1 三维度 + §2 每个浪潮的首段与"败因/瓶颈"行。目标：拿到任何一个新框架
+  （包括你下周才听说的），5 分钟内把它放进图 1-2 的某个格子里，并说出它的通信机制。</li>
+<li><strong>第二遍（进阶）</strong>：§2.1-§2.5 五个架构解剖，每个对照"优劣清单"读——左手是它解决了什么，
+  右手是它把成本转嫁到了哪里。跨平台没有免费午餐，只有成本搬家：WebView 把成本搬给体验，
+  自绘把成本搬给包体与质感，逻辑共享把成本搬给 UI 人力。</li>
+<li><strong>第三遍（P3 冲刺）</strong>：§3 中国生态特写 + 补充·A/B/C——小程序双线程的"为什么"、Lynx 的定位、
+  "三问定位法"现场演示，这些是面试与真实选型里区分"背过书的"和"想明白的"的分水岭。</li>
+</ul>
+<p>读完自测一句话：<strong>"跨平台史是需求分层的历史。"</strong> 如果你能对着五代浪潮把这句话讲成三分钟口头作文
+（补充·深度讲解有范文），本章过关。</p>
+<hr>
+<h2 id="1-分类学三维度定位任何跨平台方案-">1. 分类学：三维度定位任何跨平台方案 🌉</h2>
+<h3 id="11-维度一渲染通道ui-画在哪">1.1 维度一：渲染通道（UI 画在哪）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>通道</th>
+<th>说明</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WebView</strong></td>
+<td>系统 WebView 渲染 HTML/CSS</td>
+<td>Cordova/Ionic、Hybrid 容器、Tauri（移动端）</td>
+</tr>
+<tr>
+<td><strong>原生控件映射</strong></td>
+<td>JS 描述 → 映射为平台真实控件</td>
+<td>RN（新架构 Fabric）、Weex、KMP+Compose（Android 侧）</td>
+</tr>
+<tr>
+<td><strong>自绘引擎</strong></td>
+<td>跳过系统控件，Skia/Impeller 直接画</td>
+<td>Flutter、Compose Multiplatform（iOS 侧）、Unity</td>
+</tr>
+<tr>
+<td><strong>系统 UI 工具包跨语言化</strong></td>
+<td>每平台用各自正统 UI，只共享非 UI 层</td>
+<td><strong>KMP（逻辑共享）</strong>、Tauri（Rust 逻辑+WebView 视图）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>图 1-1 渲染通道三选一：一帧像素的三条旅程</strong></p>
+<pre><code class="language-text">            路径 A · WebView              路径 B · 原生控件映射            路径 C · 自绘引擎
+        （系统内核替你渲染）           （描述映射成真实系统控件）        （跳过系统控件自己画）
+────────────────────────────────────────────────────────────────────────────────────────
+业务代码   HTML/CSS/JS                  JS 写虚拟树(RN/ReactLynx)       Widget 配置树(Flutter/CMP)
+   │            │                              │                              │
+   │            ▼                              ▼                              ▼
+解析/布局   浏览器排版引擎                  Fabric/Yoga(C++)               自有布局算法(约束下行/
+           (DOM/CSSOM 构建)                 diff+布局可在后台线程          尺寸上行,RenderObject)
+   │            │                              │                              │
+   │            ▼                              ▼                              ▼
+产出       内核合成图层                    Insert/Update/Delete 指令      DisplayList/Layer
+   │            │                              │                              │
+   │            ▼                              ▼                              ▼
+上屏       系统 WebView 进程                UIKit / Android View           Skia / Impeller
+           (每 App 一份内核开销)            (平台真实控件实例)              (Metal/Vulkan 直出纹理)
+   │            │                              │                              │
+   │            ▼                              ▼                              ▼
+           系统合成器 → 屏幕                 系统合成器 → 屏幕               引擎输出 → 系统合成器
+────────────────────────────────────────────────────────────────────────────────────────
+上限       WebView 天花板                  原生上限(但隔着通信边界)         引擎优化上限(接近原生)
+           滚动/动画最先露馅               长列表/手势要专项优化            双端像素级一致
+代表       Hybrid/Cordova/Tauri 移动端     RN/Weex/Kuikly                 Flutter/CMP/Lynx/Unity
+代价       体验割裂/启动白屏               桥接维护/平台差异靠人兜          包体/启动/放弃平台质感
+</code></pre>
+<p>读图要点：三条路径的分岔点在"<strong>排版与绘制由谁负责</strong>"——交给系统内核（A）、交给系统控件（B）、
+自己动手（C）。分岔越早越省心，但天花板越低；分岔越晚控制力越强，自担成本越多。选渲染通道，
+本质是选"把渲染管线的哪一段攥在自己手里"。</p>
+<h3 id="12-维度二语言栈逻辑跑在哪">1.2 维度二：语言栈（逻辑跑在哪）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>语言</th>
+<th>运行时成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JS 引擎</td>
+<td>JS/TS（JSC/Hermes/v8）</td>
+<td>解释+JIT；启动需 bundle</td>
+</tr>
+<tr>
+<td>字节码 VM</td>
+<td>Dart（Dart VM AOT）</td>
+<td>AOT 编译，无 GC 之外负担</td>
+</tr>
+<tr>
+<td>编译到原生</td>
+<td>Kotlin→Native 二进制（KMP）、Rust→机器码（Tauri）、C++（Skia）</td>
+<td>零解释开销</td>
+</tr>
+<tr>
+<td>平台语言</td>
+<td>仍写 Swift/Kotlin（仅架构共享）</td>
+<td>零跨语言成本</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13-维度三通信机制跨语言边界怎么过">1.3 维度三：通信机制（跨语言边界怎么过）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>特征</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>序列化桥</td>
+<td>JSON/protobuf 消息、异步、线程切换</td>
+<td>旧 RN Bridge、JSBridge</td>
+</tr>
+<tr>
+<td><strong>直接函数调用（FFI/绑定）</strong></td>
+<td>同步、零拷贝或一次拷贝、可双向</td>
+<td><strong>JSI</strong>（RN 新架构）、<strong>Kotlin/Native 互操作</strong>、<strong>Tauri IPC command</strong>、dart:ffi</td>
+</tr>
+<tr>
+<td>共享内存</td>
+<td>两边直接读</td>
+<td>JSI 的 ArrayBuffer/SharedArrayBuffer、KMP 对象直接共享</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>分类练习</strong>（把三个维度组合）：
+- RN 新架构 = 原生控件映射 × JS(Hermes) × JSI 直调
+- Flutter = 自绘 × Dart AOT × dart:ffi（对平台 API）
+- KMP = 原生 UI（或 CMP 自绘）× Kotlin→原生 × 编译级互操作（<strong>无边界</strong>——这是它最特殊的一点）
+- Tauri = WebView × 前端 JS + Rust × IPC command（进程内 Rust 函数调用）
+- 旧 Hybrid = WebView × JS × JSBridge 消息</p>
+<p><strong>图 1-2 跨平台三维度分类矩阵：一张图落位所有主流方案</strong></p>
+<pre><code class="language-text">                     X 轴 · 渲染通道（UI 画在哪）
+              ① WebView         ② 原生控件映射       ③ 自绘引擎         ④ 系统 UI 工具包
+              (系统内核)          (JS/DSL→真控件)     (Skia/Impeller)    (各端各自正统)
+──────────┬─────────────────┬──────────────────┬─────────────────┬────────────────────
+ JS/TS    │ ★Hybrid 容器     │ ★RN 新架构       │ Lynx(字节)       │  —
+ 引擎      │  [JSBridge 消息] │  [JSI 直调]       │ [双线程+直调]     │
+(Hermes/  │  小程序渲染层     │  Weex[桥·已衰]    │                 │
+ JSC/V8)  │  也是 WebView    │                  │                 │
+──────────┼─────────────────┼──────────────────┼─────────────────┼────────────────────
+ 字节码    │  —              │  —               │ ★Flutter        │  —
+ VM       │                 │                  │  [dart:ffi]      │
+(Dart AOT)│                 │                  │                 │
+──────────┼─────────────────┼──────────────────┼─────────────────┼────────────────────
+ 编译到    │ ★Tauri 2        │  Kuikly(KMP 系)  │  CMP(iOS 侧)    │ ★KMP
+ 原生      │  [IPC command]  │  [指令直调+       │  [编译级互操作]  │  [编译期无边界]
+(Kotlin/  │   (视图 JS,      │   产物下发]       │                 │   expect/actual
+ Rust/C++)│    核心 Rust)    │                  │                 │
+──────────┼─────────────────┼──────────────────┼─────────────────┼────────────────────
+ 平台语言   │  —              │  —               │  —              │ 纯原生双端
+(Swift/    │                 │                  │                 │  [无跨语言边界]
+ Kotlin)   │                 │                  │                 │
+──────────┴─────────────────┴──────────────────┴─────────────────┴────────────────────
+ 读图法：X 定渲染通道 → Y 定语言栈 → 方括号定通信机制。任何方案 = 一个格子 + 一个括号。
+ 整行整列为空 = 无主流代表（如&quot;JS 引擎直接驱动各端正统 UI&quot;——缺映射层就没有产物）。
+ 特殊落位：Tauri 是杂交体（视图走①、核心走&quot;编译到原生&quot;行）；
+          KMP 的括号是&quot;无边界&quot;——这是它最特殊的一点；
+          小程序 = 渲染层① × 逻辑层 JS 单实例（双线程拆开看，见 §3.2）。
+</code></pre>
+<p>这张矩阵就是"三问定位法"的答卷模板：面试或评审现场遇到任何没听过的框架，先别听营销词，
+直接问它三个问题（画在哪/跑在哪/怎么过边界），答案落进格子，它的能力边界与死因风险立刻显形——
+补充·B 用腾讯 Kuikly 做了完整示范。</p>
+<h2 id="2-演进史五代浪潮与兴衰逻辑演进-">2. 演进史：五代浪潮与兴衰逻辑【演进】 🕰️</h2>
+<h3 id="浪潮-0mobile-web-与-hybrid-容器2010-2014">浪潮 0：Mobile Web 与 Hybrid 容器（2010-2014）</h3>
+<ul>
+<li>需求：智能机初期"一个团队同时出 iOS/Android/Web"。</li>
+<li>形态：Cordova/PhoneGap（全 WebView）；国内进化为 Hybrid 容器（Native 壳+离线包+JSBridge：手百/淘宝 Weex 前身/美团 Hybrid）。</li>
+<li><strong>败因/瓶颈</strong>：WebView 渲染性能与启动（白屏）、能力受限、体验割裂。<strong>遗产</strong>：离线包机制、JSBridge 协议设计——至今仍是电商大促页主力。</li>
+</ul>
+<h3 id="浪潮-1js-映射原生控件2015-2018">浪潮 1：JS 映射原生控件（2015-2018）</h3>
+<ul>
+<li>RN（2015 Facebook）与 Weex（2016 阿里）：JS 写 UI → 映射原生控件，"learn once, write anywhere"。</li>
+<li><strong>痛点暴露</strong>：旧 Bridge 序列化瓶颈（阶段 02 章详解）、多端一致性维护成本（平台差异由开发者兜）、长列表性能。</li>
+<li>Weex 2019 捐 Apache 后社区萎缩（治理失败案例）；RN 靠重构续命（新架构）。</li>
+</ul>
+<h3 id="浪潮-2自绘引擎2018-2021">浪潮 2：自绘引擎（2018-2021）</h3>
+<ul>
+<li>Flutter（2018 GA）：Skia 自绘 + Dart AOT + 帧率一致性 + 一套代码渲染完全一致。</li>
+<li>强势原因：渲染不依赖平台（跨端一致性根治）、性能接近原生（自绘优化好）、Widget 组合模型现代。</li>
+<li>代价：包体（自带引擎 ~4MB+）、启动（引擎初始化）、<strong>放弃平台 UI 习惯</strong>（Material/Cupertino 模拟，质感争议）、动态化受限（官方不推 bundle 热更，国内魔改）、文本编辑/无障碍等深水区要自己磨。</li>
+</ul>
+<h3 id="浪潮-3逻辑跨平台2020-">浪潮 3：逻辑跨平台（2020-）</h3>
+<ul>
+<li><strong>KMP</strong>（Kotlin Multiplatform，2023 stable）：只共享业务逻辑层（网络/存储/领域模型），UI 各平台正统写法（或 Compose Multiplatform 全共享）。</li>
+<li>逻辑动因：<strong>UI 差异是真实存在的（平台习惯不同），但业务逻辑 80% 相同</strong>——只共享后者，规避 UI 一致性难题；与现有原生工程无缝混合（风险可控的渐进式）。</li>
+<li>阵营：KMP（JetBrains，Google 背书 Android 官方推荐）；Swift 侧类似思想（CryptoKit 式共享 C++/Rust 库，以及 SKIE 类工具）。</li>
+</ul>
+<h3 id="浪潮-4轻量容器回归2022-">浪潮 4：轻量容器回归（2022-）</h3>
+<ul>
+<li><strong>Tauri</strong>（2022，Rust 生态）：反 Flutter 而动——不用自带引擎，用<strong>系统 WebView</strong> + Rust 后端；桌面为主（对标 Electron 的轻量化：无 Chromium 捆绑），<strong>Tauri 2（2024）进入移动端</strong>。</li>
+<li>动因：Electron 内存/包体之痛（每 App 一份 Chromium）；Rust 生态崛起；安全（内存安全语言写核心）。</li>
+<li>定位差异：移动端上它重回 WebView 性能现实，主打"Web 技术栈团队+Rust 核心"组合。</li>
+</ul>
+<h3 id="浪潮-5进行时系统级融合与-ai-时代">浪潮 5（进行时）：系统级融合与 AI 时代</h3>
+<ul>
+<li>鸿蒙 ArkTS（一次开发多端部署的系统级方案）、小程序标准（中国事实跨端层）、AI 代码生成降低双端人力成本（动摇"跨平台省人力"的原始前提——<strong>选型时要纳入的变量</strong>）。</li>
+</ul>
+<p><strong>兴衰总结律（答辩金句素材）</strong>：跨平台方案死因排行——①性能/体验不达标 ②平台政策围堵（iOS 热更）③社区治理失败 ④维护双端桥接的人力超过省下的人力。<strong>没有银弹，只有"渲染通道×语言栈×通信"的取舍组合适配业务</strong>。</p>
+<p><strong>图 1-3 五代浪潮时间线（2010-2026）：每代的起止、代表与兴衰原因</strong></p>
+<pre><code class="language-text">2010    2012    2014    2016    2018    2020    2022    2024    2026
+──┼───────┼───────┼───────┼───────┼───────┼───────┼───────┼───────┼──▶ 时间
+  │
+  │▚ 浪潮 0 · Hybrid/WebView 容器（2010-2014 主导，机制延续至今）
+  │   代表：Cordova/PhoneGap → 国内 Hybrid 容器（手百/美团/淘宝系）
+  │   解决：一个团队同时出 iOS/Android/Web（Web 生态全复用）
+  │   衰因：WebView 渲染性能 / 启动白屏 / 体验割裂
+  │   遗产：离线包 + JSBridge——电商大促页至今的主力
+  │
+  │        ▚ 浪潮 1 · JS 映射原生控件（2015-2018）
+  │           代表：RN(2015) / Weex(2016)
+  │           解决：WebView 性能之痛（改用真控件）+ 保留 Web 技能栈
+  │           败因：旧 Bridge 序列化瓶颈 / 多端一致性靠人肉兜
+  │           分化：Weex 捐 Apache 后萎缩（治理失败）≠ RN 新架构重构续命
+  │
+  │             ▚ 浪潮 2 · 自绘引擎（2018-2021 高潮，存续至今）
+  │                代表：Flutter 1.0 GA(2018-12)
+  │                解决：跨端一致性根治 + 帧率接近原生
+  │                代价：包体 ~4MB+ / 启动 / 平台质感 / 动态化受限
+  │                       ——是&quot;带伤生存&quot;，不是&quot;败&quot;
+  │
+  │                  ▚ 浪潮 3 · 逻辑跨平台（2020- ，持续上升）
+  │                     代表：KMP(2023-11 stable，Google 背书)
+  │                     解决：绕开 UI 之争——UI 各端正统，只共享 80% 相同的逻辑
+  │                     崛起逻辑：同时规避死因①（体验不达标）与④（桥接人力）
+  │
+  │                       ▚ 浪潮 4 · 轻量容器回归（2022- ）
+  │                          代表：Tauri(2022 桌面 / 2.0·2024 移动端)
+  │                          解决：Electron 内存包体之痛（去 Chromium）+ Rust 安全
+  │                          现实：移动端重回 WebView 性能天花板（浪潮 0 老问题）
+  │
+  │                            ▚ 浪潮 5 · 系统级融合 + AI（进行时）
+  │                               代表：鸿蒙 ArkTS / 小程序标准 / Lynx(2025 开源) / AI 编码
+  │                               变量：AI 削减双端人力 → 动摇&quot;跨平台=省人力&quot;前提
+  ▼
+  总观察：不是&quot;替代&quot;而是&quot;叠层&quot;——每代解决上代主矛盾、带着新代价退守到最适合自己的
+        业务层（运营页/中台页/重体验页/逻辑层），最终形成分层供给、长期共存。
+</code></pre>
+<p>读图要点：横轴看时间、纵轴看"每代的主矛盾是什么"。注意三条规律——①每代的起点都紧贴上代
+暴露死因的时间点（因果链）；②"衰因"与"代价"要分开读：衰因让方案退出主战场，代价只是让它
+退守细分层；③没有任何一代被彻底消灭：Hybrid 的机制、RN 的范式、Flutter 的引擎至今都在各自的
+层里活着。答辩讲史时按"解决什么 → 败/代价在哪 → 退守到哪层"三段式复述，条理立刻清晰。</p>
+<h3 id="21-浪潮-0-架构解剖hybrid-容器基础">2.1 浪潮 0 架构解剖：Hybrid 容器【基础】</h3>
+<p><strong>架构小图（文字版）</strong>：</p>
+<pre><code>Native 壳 App（启动/首页/推送/登录等原生骨架）
+ ├─ 离线包管理器：版本清单检查 → 增量下载(diff) → 签名校验 → 解压挂载 → 灰度/回滚
+ ├─ WebView 池（预热复用）：loadUrl(本地离线目录) + 请求拦截（命中离线资源则免网络）
+ ├─ JSBridge：JS 侧 SDK ⇄ 通道(拦截式/postMessage) ⇄ Native 分发器 → 原生能力
+ └─ 生命周期：容器创建 → 页面就绪(pageReady) → 双向事件 → 页面销毁/容器回收
+</code></pre>
+<p><strong>关键结构说明</strong>：①离线包把"网络加载"变成"本地读取"，是 Hybrid 对抗白屏的核心武器；②JSBridge 是协议层，两端各自只依赖协议、不依赖对方实现——这是它至今存活的原因；③WebView 池解决"每次新建 WebView 冷启 300ms+"的问题。</p>
+<p><strong>JSBridge 协议样例（JSON）</strong>：</p>
+<pre><code class="language-json">{
+  &quot;protocol&quot;: &quot;hybrid-bridge/1.0&quot;,
+  &quot;msgId&quot;: &quot;20260928-0001&quot;,
+  &quot;namespace&quot;: &quot;device&quot;,
+  &quot;method&quot;: &quot;scanCode&quot;,
+  &quot;params&quot;: { &quot;types&quot;: [&quot;qr&quot;], &quot;needResult&quot;: true },
+  &quot;callback&quot;: &quot;__hb_cb_20260928_0001&quot;
+}
+</code></pre>
+<p>Native 处理完通过 <code>webView.evaluateJavaScript("__hb_cb_20260928_0001({code:0,data:{text:'...'}})")</code> 回调；反向（原生推事件给 JS）同理，调 JS 侧注册的 <code>onNativeEvent</code>。</p>
+<p><strong>优劣清单</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>优势</th>
+<th>劣势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完全动态（发版即更新）</td>
+<td>WebView 渲染性能天花板（滚动/动画）</td>
+</tr>
+<tr>
+<td>Web 生态全复用、招聘最容易</td>
+<td>启动白屏（需离线包+预热缓解）</td>
+</tr>
+<tr>
+<td>降级简单（URL 可回退线上 H5）</td>
+<td>复杂手势/相机等深水区体验割裂</td>
+</tr>
+<tr>
+<td>原生壳兜底关键链路</td>
+<td>JSBridge 每个能力都要双端各写一遍</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>图 1-4 Hybrid 容器全景架构：壳工程 × 离线包管理 × JSBridge</strong></p>
+<pre><code class="language-text">┌──────────────────────────── Native 壳工程 ─────────────────────────────┐
+│  原生骨架（不走容器）：启动页 / 首页 Feed / 登录 / 推送 / 核心交易页        │
+│                                                                         │
+│  ┌─────────────────────┐      ┌─────────────────────────────────┐     │
+│  │   离线包管理器        │      │        WebView 池（预热复用）     │     │
+│  │  版本清单检查(云端)   │      │  从池中取已预热的 WebView        │     │
+│  │    ↓ 增量下载(diff)  │─挂载→│    ↓ loadUrl(本地离线目录)      │     │
+│  │    ↓ 签名校验        │      │    ↓ 请求拦截(命中离线则免网络)   │     │
+│  │    ↓ 解压挂载        │      │  └───────────────▲───────────────┘     │
+│  │    ↓ 灰度/回滚       │      │                  │ 页面(HTML/CSS/JS)    │
+│  └─────────────────────┘      │                  │ 跑在 WebView 里      │
+│                               │                  │                      │
+│  ┌────────────────────────────┴──────────────────┴──────────────┐     │
+│  │                     JSBridge（协议层）                        │     │
+│  │   JS 侧 SDK（封装调用 / 注册回调）                             │     │
+│  │        ⇅  通道：拦截式 URL scheme / postMessage / 注入 API     │     │
+│  │   Native 分发器（按 namespace/method 路由）                    │     │
+│  │        ↓                                 ↑ evaluateJavaScript  │     │
+│  │   原生能力实现（双端各写一遍）            回调 / 反向事件推送     │     │
+│  │   扫码 / 定位 / 支付 / 相机 / 推送 / 用户信息 …                 │     │
+│  └──────────────────────────────────────────────────────────────┘     │
+│                                                                         │
+│  生命周期：容器创建(或从池中取) → 页面加载 → pageReady 双向握手           │
+│            → 运行（双向事件） → 页面销毁 → 容器回池 / 销毁               │
+└─────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>对照读图：这张图是 2.1 节文字架构图的完整展开。三个部件各挡一颗子弹——离线包挡"网络加载白屏"，
+WebView 池挡"每次新建 WebView 冷启 300ms+"，JSBridge 协议层挡"两端实现耦合"（各自只依赖协议，
+不依赖对方实现）。而它至今不可替代的杀手锏在图外：<strong>完全动态</strong>——改完发版即可更新，双端都不用
+过应用商店审核，这正是运营活动页的命根子。</p>
+<h3 id="22-浪潮-1-架构解剖rn-新架构jsifabricturbomodules进阶">2.2 浪潮 1 架构解剖：RN 新架构（JSI/Fabric/TurboModules）【进阶】</h3>
+<p><strong>三线程模型 + JSI 调用路径（文字版）</strong>：</p>
+<pre><code>JS 线程（Hermes 字节码 VM）：跑 React 与业务逻辑
+   │ setState → Fabric reconciler（C++）
+   │ JSI：C++ HostObject 直接持有，JS 调用它 = 虚函数表调用（无 JSON 序列化、可同步）
+   ▼
+Shadow 线程（C++ ShadowTree + Yoga）：diff + 布局计算（可在后台完成）
+   │ 提交 Commit：生成对原生视图树的 Insert/Update/Delete 指令
+   ▼
+UI 线程（平台主线程）：应用为真实原生控件（UIKit/Android View）→ 上屏
+   事件回流：原生事件 → Fabric 事件系统 → JSI 直调 JS 回调（可同步读布局）
+</code></pre>
+<p><strong>关键结构说明</strong>：①JSI 取代旧 Bridge：旧桥"序列化→线程队列→反序列化"，新架构是"持有 C++ 对象直接调"；②TurboModules 懒加载：原生模块首次用到才初始化，缩短启动；③Fabric 支持 React 并发特性与同步布局查询（解决旧架构"量个尺寸都要异步等回包"）。自 0.76（2024-10）起，新架构为默认开启；Hermes 自 0.70 起为默认引擎。</p>
+<p><strong>最小代码样例（TurboModule 规范，codegen 自动生成 JSI 绑定）</strong>：</p>
+<pre><code class="language-ts">// NativeScanCode.ts
+import type { TurboModule } from 'react-native';
+import { TurboModuleRegistry } from 'react-native';
+
+export interface Spec extends TurboModule {
+  scan(types: string[]): Promise&lt;string&gt;; // JSI 直调，不再走 JSON 桥
+}
+export default TurboModuleRegistry.getEnforcing&lt;Spec&gt;('ScanCode');
+</code></pre>
+<p><strong>优劣清单</strong>：优——热更（bundle 下发）、前端栈复用、JSI 后通信成本大幅下降；劣——仍是"映射"范式（复杂长列表/手势需专项优化）、版本升级破坏性大（新架构迁移本身动了很多三方库）、三栈知识（JS+双端原生）一个都不能少。</p>
+<h3 id="23-浪潮-2-架构解剖flutter-三棵树与自绘管线进阶">2.3 浪潮 2 架构解剖：Flutter 三棵树与自绘管线【进阶】</h3>
+<p><strong>三棵树 + 自绘管线（文字版）</strong>：</p>
+<pre><code>Widget 树（不可变配置，重建廉价）        setState()
+   │ 每次 build 全量重建配置层              │
+   ▼                                      ▼
+Element 树（状态与树结构，diff 复用） ← 触发 build
+   │ 决定哪些 RenderObject 需要更新
+   ▼
+RenderObject 树（布局/绘制语义对象）
+   │ markNeedsLayout → layout（约束下行、尺寸上行）→ paint（记录进 Layer/DisplayList）
+   ▼
+合成上屏：Scene → Skia / Impeller（Metal/Vulkan）
+   Impeller 关键：着色器离线预编译，消灭 Skia 时代的首次编译卡顿
+</code></pre>
+<p><strong>关键结构说明</strong>：①Widget 重建廉价、Element 复用有状态、RenderObject 才真正算布局——"重建≠重排"是 Flutter 性能叙事的根基；②渲染不经过系统控件，双端像素级一致；③平台能力通过 Platform Channel（消息编解码）与 dart:ffi 到达。截至 2026 年（Flutter 3.4x），Impeller 已是 iOS/Android 默认渲染器，并开始推向 Web。</p>
+<p><strong>最小代码样例（对应三棵树的视角）</strong>：</p>
+<pre><code class="language-dart">class Counter extends StatefulWidget {            // Widget：配置层
+  @override State&lt;Counter&gt; createState() =&gt; _CounterState();
+}
+class _CounterState extends State&lt;Counter&gt; {      // Element：持有状态
+  int n = 0;
+  @override Widget build(BuildContext context) {  // build 只产出配置
+    return GestureDetector(onTap: () =&gt; setState(() =&gt; n++),
+      child: Text('$n'));                         // 底层对应 RenderParagraph
+  }
+}
+</code></pre>
+<p><strong>优劣清单</strong>：优——一致性与帧率、组合式 UI 模型现代、多端（含桌面/Web/嵌入式）；劣——包体（引擎体积）、启动（引擎初始化）、平台 UI 习惯放弃（输入法/无障碍/文本选择深水区）、官方不支持产物级热更（国内魔改方案的存在恰恰说明需求真实）。</p>
+<h3 id="24-浪潮-3-架构解剖kmp-编译目标互操作边界系统层">2.4 浪潮 3 架构解剖：KMP 编译目标×互操作边界【系统层】</h3>
+<p><strong>架构小图（文字版）</strong>：</p>
+<pre><code>共享 Kotlin 模块（commonMain：纯 Kotlin 业务逻辑 + expect 声明）
+ ├─ 编译目标 androidTarget → 产物 aar/jar（与 ART、Gradle 生态一体）
+ ├─ 编译目标 iosArm64 → Kotlin/Native 编译为原生 framework
+ │    ├─ 导出 Obj-C 头文件 → Swift 直接 import（无桥、无序列化）
+ │    └─ 内存：Kotlin GC 与 Swift ARC 互操作，跨边界引用统一由 GC 追踪
+ ├─ expect/actual：平台差异点在编译期强制对齐（漏实现直接编译失败）
+ └─ UI 各端正统：Android 可用 Compose，iOS 用 SwiftUI（或 CMP 全共享，另走自绘）
+</code></pre>
+<p><strong>关键结构说明</strong>：①它是唯一"无运行时边界"的主流方案——共享代码被直接编译为各平台原生二进制；②互操作边界发生在<strong>编译期</strong>（expect/actual 对齐）而非运行时（消息/序列化）；③渐进性：可以先共享一个网络层模块，再逐步下沉——风险按模块可控。</p>
+<p><strong>最小代码样例</strong>：</p>
+<pre><code class="language-kotlin">// commonMain —— 双端共享的接口
+expect class KeyStore { fun put(k: String, v: String); fun get(k: String): String? }
+
+class LoginRepo(private val ks: KeyStore) {       // 业务逻辑只写一遍
+    fun saveToken(t: String) = ks.put(&quot;token&quot;, t)
+}
+// androidMain: actual class KeyStore { ... SharedPreferences 实现 ... }
+// iosMain:     actual class KeyStore { ... NSUserDefaults 实现 ... }
+</code></pre>
+<p><strong>优劣清单</strong>：优——无通信开销、渐进式、双端体验正统、Google 背书（2023 年 11 月 JetBrains 宣布 stable，Compose Multiplatform 的 iOS 支持也已于 2025 年进入 stable）；劣——构建链（Gradle+Kotlin/Native 编译慢且配置复杂）、iOS 侧挂起函数/泛型等 Swift 互操作细节需工具辅助、只解决"逻辑半张饼"（UI 仍要双端人写，除非上 CMP）。</p>
+<p><strong>图 1-5 逻辑共享 vs UI 共享：可共享性的"洋葱分层"</strong></p>
+<pre><code class="language-text">        ┌──────────────────────────────────────────────────────┐
+        │  第 0 层 · 平台壳与系统能力           【永不共享】      │
+        │  相机 / 推送 / 隐私权限 / 商店政策 / 系统新特性跟进      │
+        │   ┌────────────────────────────────────────────┐    │
+        │   │  第 1 层 · UI 呈现与交互质感  【共享争议最大】 │    │
+        │   │  触摸手势 / 输入法 / 无障碍 / 文本选择 /       │    │
+        │   │  平台控件习惯                                │    │
+        │   │  → Flutter/CMP 全共享；KMP 刻意不共享         │    │
+        │   │   ┌──────────────────────────────────────┐  │    │
+        │   │   │  第 2 层 · 页面状态与交互逻辑 【半共享】 │  │    │
+        │   │   │  表单校验 / 页面状态机 / 导航流          │  │    │
+        │   │   │  （可随框架逐步下沉）                   │  │    │
+        │   │   │   ┌──────────────────────────────┐   │  │    │
+        │   │   │   │  第 3 层 · 领域模型 【强共享】  │   │  │    │
+        │   │   │   │  业务规则 / 实体 / 用例          │   │  │    │
+        │   │   │   │  （纯逻辑，零平台依赖）          │   │  │    │
+        │   │   │   │   ┌──────────────────────┐   │   │  │    │
+        │   │   │   │   │ 第 4 层 · 网络与存储   │   │   │  │    │
+        │   │   │   │   │ 【强共享 · 收益最大】  │   │   │  │    │
+        │   │   │   │   │ HTTP/序列化/重试/     │   │   │  │    │
+        │   │   │   │   │ KV/缓存/加密——双端    │   │   │  │    │
+        │   │   │   │   │ 80% 相同的重灾区      │   │   │  │    │
+        │   │   │   │   └──────────────────────┘   │   │  │    │
+        │   │   │   └──────────────────────────────┘   │  │    │
+        │   │   └──────────────────────────────────────┘  │    │
+        │   └────────────────────────────────────────────┘    │
+        └──────────────────────────────────────────────────────┘
+
+  越往洋葱心：平台依赖越弱 → 共享的共识越强、风险越小、收益越确定
+  越往洋葱皮：平台习惯越强 → &quot;一致性质感&quot;与&quot;正统体验&quot;的争论越激烈
+  KMP 的选择 = 只挖到第 2-4 层；Flutter 的选择 = 连皮一起端走
+  方案间的根本分歧不是技术高低，而是&quot;这颗洋葱切到第几层&quot;的价值判断
+</code></pre>
+<p>读图要点：把"<strong>共享什么</strong>"而不是"用什么共享"作为第一决策——这正是 05 章决策树 Q2 分支的本质。
+洋葱心是所有方案的公约数（所以 KMP 从这里切入无人反对），洋葱皮是所有争论的火药桶（所以
+Flutter 的平台质感争议持续多年未息）。</p>
+<h3 id="25-浪潮-4-架构解剖tauri前端rustwry-三层进阶">2.5 浪潮 4 架构解剖：Tauri（前端/Rust/WRY 三层）【进阶】</h3>
+<p><strong>架构小图（文字版）</strong>：</p>
+<pre><code>前端层（任意 Web 框架，构建产物=静态资源）
+ ├─ 系统 WebView：iOS WKWebView / Android WebView（桌面为 WebView2/WebKitGTK）
+ │    （WRY 库统一封装差异；Tao 提供窗口/事件循环）
+ ├─ IPC：invoke('命令名', 参数) ⇄ Rust #[tauri::command]（进程内函数调用，序列化传参）
+ ├─ 能力安全：capabilities/ACL 声明式授权——哪个窗口能用哪些命令/插件，默认全禁
+ └─ 核心：Rust 编译为原生二进制（网络/文件/加密/重计算全在 Rust 侧）
+</code></pre>
+<p><strong>关键结构说明</strong>：①"轻"来自不捆绑浏览器内核（对比 Electron 自带 Chromium）；②Rust 侧是进程内原生代码，<code>invoke</code> 走 IPC 而非 JSBridge 那样的通用协议——命令是强类型函数；③2.0（2024-10 进入 stable）把移动端（iOS/Android）与 ACL 安全模型作为头等功能，此后在 2.x 系列持续维护演进。</p>
+<p><strong>最小代码样例</strong>：</p>
+<pre><code class="language-rust">// Rust 侧：一个命令就是进程内函数
+#[tauri::command]
+fn read_config(key: String) -&gt; String {
+    format!(&quot;value-of-{key}&quot;)
+}
+// 注册: .invoke_handler(tauri::generate_handler![read_config])
+</code></pre>
+<pre><code class="language-ts">// 前端侧
+import { invoke } from '@tauri-apps/api/core';
+const v = await invoke&lt;string&gt;('read_config', { key: 'theme' });
+</code></pre>
+<p><strong>优劣清单</strong>：优——包体小（无内核）、Rust 内存安全写核心、安全模型严谨、桌面/移动/Web 复用同一前端；劣——移动端回到 WebView 性能现实（滚动/动画天花板与浪潮 0 相同）、Rust 招聘稀缺、移动端生态年轻（插件体系 2.x 才成形）。</p>
+<h2 id="3-中国生态特写现实工程环境-">3. 中国生态特写（现实工程环境） 🇨🇳</h2>
+<ul>
+<li>小程序（微信/支付宝/抖音）：<strong>事实上的第四端</strong>——"跨端"通常= Android+iOS+Web+若干小程序。选型时框架的"小程序出口"（uni-app/Taro 的编译目标）是国产链路的现实考量。</li>
+<li>动态化需求（阶段三 05 章）深刻影响选型：热更刚需的公司倾向 Web 系/RN 系；性能刚需（工具/相机类）倾向原生+KMP。</li>
+<li>Lynx（字节开源 2025）：Web 技术栈+自绘双线程渲染引擎的最新探索——值得跟踪的"第六代"信号。</li>
+</ul>
+<h3 id="31-lynx-深一档双线程primjs-与定位差异系统层">3.1 Lynx 深一档：双线程、PrimJS 与定位差异【系统层】</h3>
+<p>Lynx 于 2025 年 3 月由字节跳动开源（核心引擎 lynx/core、声明式框架 ReactLynx、打包器 Rspeedy、JS 引擎 PrimJS）。</p>
+<p><strong>双线程模型（文字版）</strong>：</p>
+<pre><code>UI 线程：渲染管线/布局/事件响应所在线程
+ ├─ 跑一个 PrimJS 实例，执行 MTS（Main-Thread Scripting，主线程脚本）
+ └─ 少量&quot;特权任务&quot;（手势联动、动画驱动等必须同步碰 UI 的逻辑）直接在这里跑
+Background 线程：跑另一个 PrimJS 实例
+ └─ ReactLynx 组件树 diff 与绝大部分业务逻辑（网络、状态、计算）
+双线程并行 + 首帧直出（IFR, Immediate First Render）：
+  UI 线程不等 Background 的业务脚本执行完，用模板+已就绪数据先画出首帧
+  → 直接针对 WebView 白屏与 RN 首屏慢这两个历史痛点
+</code></pre>
+<p><strong>PrimJS</strong>：基于 QuickJS 深度优化（启动快、体积小），并通过 Node-API 保持与 JSCore/V8 的 C API 生态兼容——即三方 native JS 扩展可以较低成本迁移。</p>
+<p><strong>与 RN/Flutter 的定位差异表</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Lynx</th>
+<th>RN（新架构）</th>
+<th>Flutter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>渲染通道</td>
+<td>自绘引擎（Web 开发者熟悉的 CSS 子集/标签模型）</td>
+<td>原生控件映射</td>
+<td>自绘引擎（Widget 模型）</td>
+</tr>
+<tr>
+<td>线程模型</td>
+<td>双线程（UI/Background 各一个 JS 引擎，React 跨两线程编排）</td>
+<td>三线程（JS/Shadow/UI）</td>
+<td>UI 线程为主，Dart isolate 并行</td>
+</tr>
+<tr>
+<td>首屏策略</td>
+<td>IFR 首帧直出（模板与逻辑并行）</td>
+<td>需 JS 执行完才能提交首帧</td>
+<td>引擎初始化后渲染（预热可缓解）</td>
+</tr>
+<tr>
+<td>动态化</td>
+<td>天然面向动态化（字节业务以动态下发为常态）</td>
+<td>bundle 热更（iOS 需谨慎边界）</td>
+<td>官方不推产物热更</td>
+</tr>
+<tr>
+<td>语言栈</td>
+<td>React（ReactLynx）+ Web 心智</td>
+<td>React + 原生桥接</td>
+<td>Dart</td>
+</tr>
+<tr>
+<td>生态成熟度</td>
+<td>2025 年才开源，早期</td>
+<td>成熟（Meta+社区）</td>
+<td>成熟（Google）</td>
+</tr>
+</tbody>
+</table></div>
+<p>注：Lynx 在字节内部大规模使用的规模数字来自官方宣传口径，外部生产采用情况与社区生态成熟度<strong>待验证</strong>——以官方仓库与后续公开分享为准。</p>
+<p><strong>最小结构样例（ReactLynx 组件，API 细节以官方文档为准）</strong>：</p>
+<pre><code class="language-tsx">import { useState } from '@lynx-js/react';
+export function Counter() {
+  const [n, setN] = useState(0);           // 状态跑在 Background 线程
+  return (
+    &lt;view bindtap={() =&gt; setN(n + 1)}&gt;     {/* 渲染走自绘引擎 */}
+      &lt;text&gt;count: {n}&lt;/text&gt;
+    &lt;/view&gt;
+  );
+}
+</code></pre>
+<h3 id="32-小程序容器技术要点双线程架构的为什么系统层">3.2 小程序容器技术要点：双线程架构的为什么【系统层】</h3>
+<p><strong>双线程架构（文字版）</strong>：</p>
+<pre><code>渲染层：WebView × N（每个页面一个 WebView，负责 WXML/WXSS 渲染）
+    ▲│ 事件（tap 等）打包上报 ↓   ↑ setData（数据快照，序列化跨线程）↓
+逻辑层：JS 引擎单实例（App Service：全部页面的 JS 逻辑都在这里）
+    ▲│ wx.request / wx.setStorage 等异步调用 ↓
+系统层：微信原生壳（网络/存储/位置/支付…原生实现，异步回调回逻辑层）
+渲染层与逻辑层之间没有共享 DOM——数据只能以序列化快照方式单向/往返传递
+</code></pre>
+<p><strong>为什么这样设计（安全与体验两条主线）</strong>：
+- <strong>安全（首要动因）</strong>：逻辑层跑在无 DOM、无 BOM 的 JS 沙箱里，拿不到 WebView 的页面内容与用户敏感信息；不允许动态执行任意代码（eval/Function 受限），外部脚本不允许随页面注入——小程序是要在宿主 App 里运行"不可信第三方代码"的，必须先当"恶意代码"防。
+- <strong>体验</strong>：逻辑层阻塞（重计算/长循环）不冻结渲染层的滚动与动画；渲染层崩溃不影响逻辑层重建。
+- <strong>代价</strong>：setData 是唯一数据通道，高频大对象 setData 是小程序性能问题的第一来源（工作原理直接决定优化手册内容）。</p>
+<p><strong>与 Native 的通信通道</strong>：逻辑层 → 原生壳（wx.* 异步 API，回调/Promise）；渲染层事件 → 逻辑层（序列化消息，经原生中转）。三段式通信让"小程序容器"本身就是一个受控的 Hybrid 容器——理解了浪潮 0，就理解了小程序。</p>
+<p><strong>最小样例（数据流动）</strong>：</p>
+<pre><code class="language-js">Page({
+  data: { list: [] },                 // data 快照会被序列化送到渲染层
+  onLoad() { wx.request({ url, success: r =&gt; this.setData({ list: r.data }) }); },
+  onTapItem(e) {                      // 渲染层 tap → 序列化事件 → 逻辑层
+    wx.navigateTo({ url: '/pages/detail?id=' + e.currentTarget.dataset.id });
+  }
+});
+</code></pre>
+<h3 id="33-uni-app-taro编译时与运行时两条路线基础">3.3 uni-app / Taro：编译时与运行时两条路线【基础】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>路线</th>
+<th>代表</th>
+<th>原理</th>
+<th>优势</th>
+<th>劣势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译时</td>
+<td>uni-app、Taro 1/2、mpvue</td>
+<td>编译期把 DSL 静态转换为各端产物（小程序的 WXML/WXSS/JS/JSON，或 H5/RN 代码）</td>
+<td>产物接近原生、性能好、包小</td>
+<td>静态分析受限：动态写法（动态 JSX/模板、运行时拼组件）支持不全</td>
+</tr>
+<tr>
+<td>运行时</td>
+<td>Remax、Rax、Taro 3+</td>
+<td>在小程序逻辑层注入运行时（模拟 DOM/BOM），让真正的 React/Vue reconciler 跑起来，再映射到小程序渲染</td>
+<td>框架特性支持完整、开发体验接近 Web</td>
+<td>运行时开销：包体增大 + setData 链路变长</td>
+</tr>
+</tbody>
+</table></div>
+<p>Taro 3 起转为"编译时+运行时"混合；两条路线的取舍本质仍是本章三维度：<strong>多一层运行时 = 多一层通信与翻译成本，换 DSL 完整性</strong>。业务上，它们是跨端方案里"第四端（小程序）出口"的默认答案——选 RN/Flutter/KMP 的团队，多端清单里出现小程序时，往往仍要一条 uni-app/Taro 产线并行。</p>
+<h2 id="4-选型的思考框架05-章展开先立骨架-">4. 选型的思考框架（05 章展开，先立骨架） 🧭</h2>
+<pre><code>业务轴：UI 复杂度/一致性要求/动态化需求/性能要求
+团队轴：现有技能栈（前端占比/原生占比）/招聘市场
+工程轴：与现有 App 的混合模式（全量 vs 页面级 vs 模块级）
+生态轴：框架治理健康度/版本节奏/社区规模/大厂背书
+风险轴：平台政策/断供/许可证/核心成员流失
+时间轴：3 年演进预判（框架是否在上升期）
+</code></pre>
+<h2 id="补充a-混合架构路由协议设计完整样例系统层-">补充·A 混合架构路由协议设计（完整样例）【系统层】 🌉</h2>
+<p>混合架构（05 章 §3）的落地面是"路由层"。以下给一套可直接抄的最小设计。</p>
+<p><strong>① 统一 URL 规范</strong>：<code>scheme://container/page?key=value&amp;...</code></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>含义</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>scheme</td>
+<td>App 唯一标识（反向域名防冲突）</td>
+<td><code>myapp</code></td>
+</tr>
+<tr>
+<td>container</td>
+<td>容器类型</td>
+<td><code>native</code> / <code>h5</code> / <code>rn</code> / <code>flutter</code> / <code>webview</code></td>
+</tr>
+<tr>
+<td>page</td>
+<td>容器内页面名（各容器自行映射）</td>
+<td><code>orderDetail</code></td>
+</tr>
+<tr>
+<td>params</td>
+<td>query 参数 + 统一公共参数（uid/渠道/AB 桶，网关统一注入）</td>
+<td><code>?id=1&amp;ab=v2</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>示例：<code>myapp://rn/orderDetail?id=1</code>、<code>myapp://h5/act/double11</code>。所有跳转（Native 跳 RN、RN 跳 H5、push 通知落地）都只产出这种 URL——<strong>调用方永远不需要知道页面住在哪个容器里</strong>。</p>
+<p><strong>② 容器注册表（JSON，云端可下发）</strong>：</p>
+<pre><code class="language-json">{
+  &quot;registryVersion&quot;: &quot;2026.09.28&quot;,
+  &quot;routes&quot;: [
+    { &quot;path&quot;: &quot;native://home&quot;,
+      &quot;container&quot;: &quot;native&quot;,
+      &quot;target&quot;: &quot;HomeActivity|HomeViewController&quot;,
+      &quot;fallback&quot;: null,
+      &quot;interceptors&quot;: [] },
+    { &quot;path&quot;: &quot;rn://orderDetail&quot;,
+      &quot;container&quot;: &quot;rn&quot;,
+      &quot;bundle&quot;: &quot;order-center@3.2.1&quot;,
+      &quot;fallback&quot;: &quot;https://h5.example.com/order/detail&quot;,
+      &quot;interceptors&quot;: [&quot;login&quot;] },
+    { &quot;path&quot;: &quot;flutter://publish&quot;,
+      &quot;container&quot;: &quot;flutter&quot;,
+      &quot;engineMode&quot;: &quot;add-to-app-shared&quot;,
+      &quot;fallback&quot;: &quot;rn://publish&quot;,
+      &quot;interceptors&quot;: [&quot;login&quot;, &quot;ab:publish_v2&quot;] },
+    { &quot;path&quot;: &quot;h5://act/double11&quot;,
+      &quot;container&quot;: &quot;webview&quot;,
+      &quot;offlinePkg&quot;: &quot;act-double11@2026.09&quot;,
+      &quot;fallback&quot;: &quot;https://h5.example.com/act/double11&quot;,
+      &quot;interceptors&quot;: [] }
+  ]
+}
+</code></pre>
+<p><strong>③ 分发与降级策略（代码要点，平台无关伪代码）</strong>：</p>
+<pre><code class="language-kotlin">fun open(url: String) {
+    val uri = parse(url)
+    val route = registry.match(uri)            // 云端注册表, 本地缓存+版本号
+        ?: return openWeb(DEFAULT_H5)          // 未注册 → 统一兜底页
+    interceptors.run(route) {                    // 登录/AB/风控, 不过则走各自出口
+        when (route.container) {
+            NATIVE -&gt; startNative(route.target)
+            RN     -&gt; if (rnEngine.ready &amp;&amp; bundleManager.loaded(route.bundle))
+                          openRN(route)
+                      else openWeb(route.fallback)   // 引擎未就绪/包缺失 → 回 H5
+            FLUTTER-&gt; if (flutterEngine.attached()) openFlutter(route)
+                      else openWeb(route.fallback)
+            WEBVIEW-&gt; webContainer.load(route.offlinePkg ?: route.fallback)
+        }
+    }
+}
+</code></pre>
+<p><strong>降级矩阵（必须写进设计文档）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>故障情形</th>
+<th>降级动作</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>容器/引擎未安装或初始化失败</td>
+<td><code>fallback</code> URL 回 H5</td>
+<td>所有非 native 容器必须有 fallback</td>
+</tr>
+<tr>
+<td>bundle/离线包下载失败或校验不过</td>
+<td>用本地旧版本；无旧版本回 H5</td>
+<td>版本注册表永不删旧版</td>
+</tr>
+<tr>
+<td>注册表拉取失败</td>
+<td>用内置兜底注册表（随包发版）</td>
+<td>核心路径写死，长尾路径云端</td>
+</tr>
+<tr>
+<td>参数不合法/拦截器拒绝</td>
+<td>打点 + 首页兜底</td>
+<td>拦截器要能"跳转到登录后回跳"</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点</strong>：路由层是"容器无关"的唯一保障——它让 05 章的逃生舱（页面级可替换）从口号变成代码。注册表云端化后，还能承接灰度（按用户分桶下发不同容器版本）。</p>
+<h2 id="补充b-把任何新框架装进三问实操演示进阶-">补充·B "把任何新框架装进三问"实操演示【进阶】 🧭</h2>
+<p>三问：<strong>①渲染通道（UI 画在哪）？②语言栈（逻辑跑在哪）？③通信机制（边界怎么过）？</strong> 现场示范——拿腾讯基于 KMP 的跨端动态化框架 <strong>Kuikly</strong>（公司级 Oteam 项目）：</p>
+<p><strong>第一问：渲染通道？</strong> 官方口径为原生渲染（原生控件映射，非自绘），并宣称以"指令直调"方式驱动渲染、无传统 Bridge 开销 → 归入"原生控件映射"通道。</p>
+<p><strong>第二问：语言栈？</strong> 基于 KMP，业务代码用 Kotlin 编写，编译到各端原生产物 → 与浪潮 3 同源的"编译到原生"路线。</p>
+<p><strong>第三问：通信机制？</strong> 若渲染指令走"直调"，则接近 JSI/编译级互操作一类；但它的"动态化"意味着产物可下发——动态下发的是编译后的中间产物还是源码、在 iOS 上如何过审，属于关键细节，<strong>待验证</strong>（以官方文档与开源实现为准）。</p>
+<p><strong>归类结论</strong>：Kuikly ≈ 原生控件映射 × Kotlin（KMP 系）× 直调驱动 + 动态化产物下发——即"浪潮 3 的语言栈 + 浪潮 0 的动态化诉求"的杂交路线。这解释了它为什么存在：Kotlin 团队想要 KMP 的复用，又不想放弃动态化。</p>
+<p><strong>方法论总结（5 分钟操作清单）</strong>：
+1. 看渲染产物（真机抓渲染树/看官方架构图）→ 定通道；
+2. 看语言与运行时（用什么写、编译成什么）→ 定栈；
+3. 看跨语言边界（找"桥/绑定/直调"字样）→ 定通信；
+4. 反作弊：任何一问的答案必须能在官方文档/源码里指出对应物，禁止只凭营销词分类；
+5. 最后补第四步——"它赌的是哪条历史脉络"（本例：KMP×动态化），这是预判生死的输入。</p>
+<h2 id="补充c-2026-年快照核实过的现状速查表演进-">补充·C 2026 年快照：核实过的现状速查表【演进】 📚</h2>
+<blockquote>
+<p>以下为 2026-09 经检索核实的状态（版本会过期，方法不会；引用时请复核最新发布说明）。</p>
+</blockquote>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>截至 2026-09 的状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flutter</td>
+<td>3.4x 稳定版系列（2026 年初发布 3.41）；Impeller 已为 iOS/Android 默认渲染器，3.41 起 Impeller 落地 Web；配套 Dart 3.9</td>
+</tr>
+<tr>
+<td>React Native</td>
+<td>新架构（JSI/Fabric/TurboModules）自 0.76（2024-10）默认；Hermes 自 0.70 默认引擎</td>
+</tr>
+<tr>
+<td>KMP</td>
+<td>2023-11 JetBrains 宣布 stable；Google 背书并在内部生产使用；Compose Multiplatform 的 iOS 支持于 2025 年进入 stable</td>
+</tr>
+<tr>
+<td>Tauri</td>
+<td>2.0 于 2024-10 进入 stable（移动端 iOS/Android + ACL 安全模型为一等公民），其后在 2.x 系列持续维护</td>
+</tr>
+<tr>
+<td>Lynx</td>
+<td>字节 2025-03 开源（core/ReactLynx/Rspeedy/PrimJS）；双线程 + IFR 首帧直出；字节外部生态<strong>待验证</strong></td>
+</tr>
+<tr>
+<td>Weex</td>
+<td>2021-05 从 Apache 孵化器退休（未毕业，最后 Apache 版本 0.28/2019），交还阿里自行维护——孵化器治理失败的标准标本</td>
+</tr>
+<tr>
+<td>小程序跨端</td>
+<td>uni-app（编译时为主）、Taro 3+（编译+运行时混合）为主流；Remax/Rax 路线已并入历史</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="补充深度讲解一跨平台史是需求分层的历史-">补充·深度讲解（一）：跨平台史是需求分层的历史 💭</h2>
+<p>把五代浪潮当成"技术替代史"来背，是学习本章最大的误区。正确的史观是：<strong>跨平台史是需求分层的
+历史</strong>——不是一种技术打败另一种，而是 App 内部的页面与模块被按"运营节奏/性能要求/一致性诉求"
+切成了不同的层，每一代方案退守到最适合自己的那一层，最终形成分层供给、长期共存。</p>
+<p>看真实 App 的页面分布就明白了。电商 App 里，大促活动页是"日抛型"的——今天上线明天撤，改一个
+按钮颜色都要等商店审核是不可接受的，所以它们住在 Hybrid 容器里，靠离线包与 JSBridge 活了十几年；
+中台业务页（订单/表单/列表）迭代快但交互模式固定，RN 的热更与前端栈复用正中要害；首页 Feed 与
+相机页是体验生死线，自绘或原生才是及格线；而网络层/账号/风控这些模块，双端代码相似度高达八成，
+KMP 把它们收进一个 Kotlin 模块，UI 双端各自正统。<strong>没有任何单一框架能同时在这四层都拿到最高分</strong>
+——WebView 动态但慢，Flutter 快但重且难热更，KMP 轻但不管 UI，原生体验最好但人力翻倍。于是
+"混合架构是终态"不是妥协，而是需求本身分层的必然投影。</p>
+<p>这个史观还解释了为什么"谁会赢"是个坏问题。正确的问法是："这一层的最优供给是谁？层与层之间的
+路由和协议谁来定？"框架战争落幕的方式从来不是一方消灭另一方，而是各方在分工表上签字画押。也因为
+它回答的是分层问题，每当你发现一个新需求层（比如"既要即时首帧、又要动态下发的内容页"），就该
+预期会有新方案冒头——Lynx 对准的正是这个缝隙。没有银弹，只有分层供给；看清自己业务在哪一层，
+比站队哪个框架重要一个数量级。</p>
+<p>这个史观对个人职业同样适用。分层共存意味着市场上长期同时存在 WebView 容器、RN、Flutter、KMP、
+原生的岗位与团队——"学哪个才有前途"的焦虑可以卸下一半：真正不变的是三维度分类学（任何新方案
+三天就能定位）、路由与协议这类跨容器的通用层（混合架构的胶水永远稀缺）、以及"判断这段业务
+该放哪一层"的选型能力。框架会换届，分层的方法论不换届——这正是本手册把它编成"总纲章"的原因。</p>
+<h2 id="补充深度讲解二从-write-once-run-anywhere-到分层务实主义-">补充·深度讲解（二）：从 "Write Once, Run Anywhere" 到分层务实主义 💭</h2>
+<p>Java 时代的 "Write Once, Run Anywhere"（一次编写，到处运行）是跨平台叙事的原点，它塑造了一种
+<strong>理想主义</strong>的技术审美：跨平台方案的终极形态应该是"一份代码，所有平台，无差别"。此后二十年，
+移动端的每一代方案都在不同程度上继承了这个理想——Cordova 把 Web 页面装进 App 壳，仿佛移动端
+只是又一个浏览器；RN 的 "Learn once, write anywhere" 已经退了半步（学一次，但每端还要再写），
+Weex 与之一脉相承；到了 Flutter 这里理想一度达到顶峰：连渲染引擎都自带，双端像素级一致，
+"一份代码"第一次名副其实。</p>
+<p>但每一次理想推进，代价清单也在变长。Cordova 的"无差别"以体验割裂为代价；RN 的复用以三栈知识与
+桥接维护为代价；Flutter 的一致性以包体、启动、平台质感与动态化受限为代价。2018 年前后，工程界
+开始集体换脑筋：<strong>与其追求"一份代码无差别运行"，不如承认平台差异是真实存在的用户价值，转而追求
+"差异的部分各自最优、相同的部分绝不写两遍"</strong>。这就是"分层务实主义"——KMP 是它的旗手（UI 各端
+正统，逻辑只写一遍），小程序双线程是它在安全维度的变体（不可信代码就该被沙箱隔离，哪怕付出
+setData 的性能税），Tauri 是它在体积维度的变体（能用系统 WebView 就不自带内核）。口号从
+"Run Anywhere" 悄悄变成了"共享该共享的"。</p>
+<p>理解这段思想史，对选型的实际意义是：<strong>当你听到任何方案宣称"一份代码全平台"时，本能反应应该是
+去找它的代价清单</strong>——成本没有消失，只是被搬到了包体、质感、桥接、招聘或审核风险的某一行。
+面试里能把这段从理想到务实的转向讲成因果链的候选人，和只会背框架优缺点的候选人，差的就是这层史观。</p>
+<p>值得留意的反转是：务实主义并不否定理想主义的遗产。恰恰是 WORA 一代代"过分"的尝试，才把代价
+清单一条条摸了出来——没有 Cordova 就不知道 WebView 天花板在哪，没有 Flutter 就不知道平台质感
+值多少钱，没有 KMP 就不知道逻辑与 UI 的共享边界画在哪最划算。每一代理想主义者都在为下一代
+务实主义者标定坐标。所以对 Lynx 这类新方案的正确态度既不是嘲讽"又来一个"，也不是全盘押注，
+而是用三维度定位它、问它"赌的是哪条历史脉络、代价清单是什么"——把史观当成测量仪器来用。</p>
+<h2 id="补充高频考点问答15-问分级标注-">补充·高频考点问答（15 问，分级标注） ❓</h2>
+<blockquote>
+<p>建议先自问自答、再对照参考口径；口径按面试口语体组织，可直接口头复述。</p>
+</blockquote>
+<p><strong>Q1【基础】面试官掏出一个你没听过的跨平台框架，你怎么快速建立判断？</strong>
+用三维度分类学现场定位，三个问题问出去：第一，UI 画在哪——WebView、原生控件映射、自绘引擎，
+还是各端正统 UI？第二，逻辑跑在哪——JS 引擎、字节码 VM、编译到原生，还是平台语言？第三，
+跨语言边界怎么过——序列化桥、FFI 直调、共享内存，还是编译期无边界？三个答案一落格（对照
+图 1-2），它的能力边界、性能天花板和维护成本立刻显形。最后反作弊：每个答案必须能在官方文档或
+源码里指出对应物，禁止只凭营销词分类。这套五分钟操作在补充·B 有完整示范。</p>
+<p><strong>Q2【进阶】把五代浪潮的"解决什么/败在哪"完整讲一遍。</strong>
+浪潮 0 Hybrid：解决"一个团队出三端"，败于 WebView 性能与白屏，但遗产（离线包+JSBridge）活到
+今天。浪潮 1 映射原生：解决 WebView 性能，败于旧 Bridge 序列化与多端一致性人肉兜，Weex 治理
+失败、RN 靠重构续命。浪潮 2 自绘：一致性根治加帧率接近原生，代价是包体、启动、平台质感、
+动态化受限——带伤生存而非败。浪潮 3 逻辑共享：绕开 UI 之争，只共享 80% 相同的逻辑。
+浪潮 4 轻容器：Tauri 解决 Electron 之痛，移动端重回 WebView 现实。浪潮 5 进行时：系统级融合
+加 AI 变量。收尾金句：不是替代而是叠层，每代退守到最适合自己的业务层。</p>
+<p><strong>Q3【演进】Weex 和 RN 同代同范式，为什么一个死了、一个活着？</strong>
+技术上，RN 背靠 Meta 持续投入完成了新架构重构——JSI/Fabric/TurboModules 把旧 Bridge 这个
+头号死因拆掉了；Weex 停留在旧桥上没有等价重构。组织上更关键：RN 有 Meta 加社区双引擎，发版
+与生态持续滚动；Weex 2019 年捐给 Apache 后内部投入撤走、孵化器无人认领，2021 年从孵化器
+退休——社区治理失败的标准标本。所以我的结论是：框架生死一半在代码之外，治理健康度（发版频率、
+核心维护者、issue 积压、背后公司投入）是选型必查项，这就是死因律第 3 条。</p>
+<p><strong>Q4【进阶】Flutter 为什么这么强？</strong>
+三个结构性原因。第一，渲染不依赖平台——自带 Skia/Impeller，跨端一致性从"靠人肉对齐"变成
+"架构性根治"，这是所有方案里唯一敢承诺像素级一致的。第二，性能接近原生——自绘管线全程可控，
+Impeller 把着色器离线预编译，消灭了首次编译卡顿。第三，Widget 组合模型现代——组合优于继承、
+声明式、热重载，开发体验好。再加上 Google 持续投入和多端覆盖（桌面/Web/嵌入式）。但要马上补
+一句：它的强是有边界的，下一问就是暗面。</p>
+<p><strong>Q5【进阶】Flutter 的三块暗面具体指什么？为什么长期解决不了？</strong>
+包体：自带引擎加 Dart 运行时，基线增量 4-6MB 起步，下载敏感型业务要当一票否决项审。动态化：
+官方不支持产物级热更——商店合规考虑，国内魔改方案的存在恰恰说明需求真实，但合规与维护风险
+自担。平台质感：放弃系统控件意味着输入法、无障碍、文本选择、平台控件习惯全要自己模拟，
+Material/Cupertino 再像也不是系统原生。关键是这三条都是"自绘路线"的结构性代价，是选择而非
+bug——引擎体积、商店政策、平台习惯三样东西都不在 Google 手里，所以修不完。</p>
+<p><strong>Q6【进阶】KMP 为什么 2020 年后才崛起？时机逻辑是什么？</strong>
+三个条件到齐了。需求侧：前几代把"UI 共享"的坑踩了一遍，工程界形成共识——UI 差异是真实价值，
+逻辑重复才是纯浪费，想共享什么想通了。供给侧：Kotlin 已是 Android 官方语言，双端团队一半人
+天然会写；Kotlin/Native 编译链成熟到能产出稳定 iOS framework，2023 年 stable 加 Google 背书。
+环境侧：它同时规避了前两号死因——不碰 UI 所以没有体验不达标，编译期一体所以没有桥接人力。
+一句话：同样的技术 2016 年拿出来也火不了，时机比技术更重要。</p>
+<p><strong>Q7【系统层】小程序为什么是双线程？单线程不行吗？</strong>
+首要动因是安全。小程序要在宿主 App 里运行不可信的第三方代码，必须先当恶意代码防——逻辑层跑在
+无 DOM、无 BOM 的 JS 沙箱里，拿不到渲染层页面内容和用户敏感信息，eval/Function 动态执行受限。
+其次是体验：逻辑层阻塞不冻结渲染层的滚动动画，渲染层崩溃不连坐逻辑层。代价是渲染层与逻辑层
+没有共享 DOM，数据只能靠 setData 序列化快照跨线程传——高频大对象 setData 是小程序性能问题的
+第一来源。所以这不是缺陷而是选择：理解了"受控运行不可信代码"这个设计目标，就理解了这层性能税
+交得值。</p>
+<p><strong>Q8【演进】Lynx 是什么定位？现在值得投入吗？</strong>
+字节 2025 年 3 月开源，定位是"Web 技术栈加自绘引擎加双线程"的组合：渲染走自绘但保留 CSS 子集
+和标签模型的 Web 心智；UI 线程和 Background 线程各跑一个 PrimJS 实例，主线程脚本处理手势动画
+这类必须同步碰 UI 的逻辑，业务逻辑在后台线程；配合首帧直出 IFR，同时打 WebView 白屏和 RN
+首屏慢两个历史痛点，且天然面向动态化。它对准的缝隙是"既要动态化、又要接近原生体验的内容页"。
+但要诚实：字节内部规模是官方宣传口径，外部生产采用和生态成熟度待验证。2026 年的正确姿势是
+当跟踪对象和 POC 候选，不是默认选项。</p>
+<p><strong>Q9【演进】AI 编码火了，跨平台"省人力"的叙事还成立吗？</strong>
+被动摇了，但没有坍塌。省人力是跨平台的历史条件函数——Shopify 2026 年公开"回归原生"，自述理由
+就是 AI 代理让原生双端构建成本大幅下降、且团队判断 AI 对原生代码库的辅助效率更高（05 章补充·A
+案例一有完整复盘）。但跨平台还有两支价值不受 AI 影响：一是双端一致性——AI 各写各的反而更不容
+易一致；二是动态化——AI 改代码再快，也要等商店审核。所以 2026 年的正确姿势不是笼统说谁取代谁，
+而是把"AI 辅助系数"分别写进原生与跨平台的人力公式两端，重算一遍。</p>
+<p><strong>Q10【进阶】为什么说"混合架构是终态"，而不是阶段性妥协？</strong>
+因为需求本身是分层的。一个真实 App 同时存在四类东西：日抛运营页要完全动态、快速迭代中台页要
+热更要效率、体验生死线页面要原生级性能、双端 80% 相同的底层模块要消重复。没有任何单一框架能
+四层全优——WebView 动态但慢、Flutter 快但重难热更、KMP 轻但不管 UI、原生体验好但人力翻倍。
+所以大厂终态都是"壳工程加多容器加路由层分发"。混合的问题从来不是该不该，而是治理得好不好——
+统一路由、统一监控、统一降级做到了就是架构，没做到才是四不像。</p>
+<p><strong>Q11【基础】Hybrid 都"退潮"了，为什么 JSBridge 和离线包还活得好好的？</strong>
+因为浪潮 0 的"败"败在它想当主力——全 App WebView 化撑不住；但它的两个核心机制在"运营页"这层
+至今无对手。离线包把网络加载变成本地读取，是对抗白屏的核心武器；JSBridge 是协议层，两端各自
+只依赖协议、不依赖对方实现，解耦且稳定。所以电商大促页年年靠它。这印证分层史观：方案会退潮，
+机制会沉淀——离线包加 JSBridge 就是从浪潮 0 沉淀下来的基础设施，Tauri 移动端本质也是同一内核。</p>
+<p><strong>Q12【进阶】RN 新架构（JSI）到底解决了什么？没解决什么？</strong>
+解决的是通信边界：旧 Bridge 是"序列化、线程队列、反序列化"三段式，JSI 是 JS 直接持有 C++
+HostObject，虚函数表调用，没有 JSON 开销、可以同步——旧架构"量个尺寸都要异步等回包"这类痛点
+消失；TurboModules 懒加载缩短启动；Fabric 支持 React 并发特性和同步布局查询。没解决的：它仍是
+"映射"范式——复杂长列表、复杂手势这类原生深水区仍要专项优化；版本升级破坏性大，三方库迁移
+阵痛；JS 加双端原生三栈知识一个都不能少。范式决定的成本，换通信机制消不掉。</p>
+<p><strong>Q13【演进】Tauri 为什么"反 Flutter 而动"？移动端能用吗？</strong>
+它反的是"自带引擎"这一笔账：Flutter 用包体和平台质感买一致性，Tauri 认为桌面上这笔钱不值——
+Electron 每个 App 捆一份 Chromium 的内存与包体之痛是前车之鉴，系统 WebView 加 Rust 核心，
+换来小包体、内存安全和严谨的 ACL 能力授权模型。桌面是它的事实主场。但移动端它重回 WebView
+性能现实——滚动动画天花板和浪潮 0 相同，定位是"Web 技术栈团队加 Rust 核心"的组合拳，移动生态
+2.x 才成形。一句话：哲学上反着走，场景上错位竞争。</p>
+<p><strong>Q14【基础】背一遍跨平台方案的死因排行，各自举一例。</strong>
+四条。第一，性能体验不达标——全量 WebView App 的滚动动画最先露馅。第二，平台政策围堵——
+iOS 对热更的红线让带动态化诉求的方案动弹不得。第三，社区治理失败——Weex 捐 Apache 后无人
+认领、从孵化器退休。第四，维护桥接的人力超过省下的人力——Airbnb 2018 年复盘的自述主因。
+用法：拿这四条当 checklist 审任何候选框架，每条都要能答出"它怎么防"；答不出的那一条，
+就是它的死穴。</p>
+<p><strong>Q15【进阶】"Write once, run anywhere" 和 "Learn once, write anywhere" 差在哪？</strong>
+差在承诺的强度：前者承诺产物级无差别——一份代码到处运行；后者退到技能级复用——学一次，
+每端还要写。从 Java 口号到 RN 口号的退让，反映工程界承认"平台差异是真实存在的"；再到 KMP 的
+"只共享逻辑"，理想主义彻底让位给分层务实主义。加分点在于说出每次口号退让对应的代价清单：
+WORA 的代价是体验割裂，LWWA 的代价是三栈维护，KMP 的代价是 UI 人力保留。口号史就是代价认知史。</p>
+<blockquote>
+<p>问答使用法：Q1/Q11/Q14 是基础盘（必须秒答）；Q2/Q4/Q5/Q6/Q7/Q10/Q12 是进阶盘（要能举数字
+与案例）；Q3/Q8/Q9/Q13/Q15 是演进盘（考史观与因果链）。对照 Checkpoint 第 2、4 题自查：
+能否把 Q2 的口述压缩成 60 秒版本、把 Q10 的论证讲成 30 秒金句——答辩现场只有这个时长。</p>
+</blockquote>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>常见误解</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"跨平台框架最终会收敛到一个赢家，选上升期的那个就对了"</td>
+<td>史实是<strong>分层共存</strong>而非收敛：每代方案退守到最适合自己的业务层（运营页/中台页/重体验页/逻辑层）长期共存。"谁会赢"是坏问题，"我这层的最优供给是谁"才是好问题</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"Flutter 性能接近原生，所以无脑选 Flutter"</td>
+<td>性能只是六维之一。它的暗面是结构性的：包体 4-6MB 起步、官方不支持产物热更、输入法/无障碍/平台质感自担。下载敏感、重运营、强正统观感的业务都可能一票否决它</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"KMP 是又一个 UI 跨平台框架，和 Flutter 打对台"</td>
+<td>KMP 默认<strong>不共享 UI</strong>（UI 各端 SwiftUI/Compose 正统写），它打的是"逻辑重复"这半张饼。把它当 Flutter 竞品来评估，会错算它的收益（消逻辑重复）和成本（UI 人力保留）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"Hybrid 早就被淘汰了"</td>
+<td>退潮的是"全 App WebView 化"的野心；离线包+JSBridge 机制沉淀下来，至今是电商大促页主力。Tauri 移动端本质也是同一内核——机制的生命力长于方案</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"小程序双线程是为了性能才设计的"</td>
+<td>首要动因是<strong>安全</strong>：在宿主里运行不可信第三方代码，必须沙箱隔离、禁动态执行。性能反而是付出的代价——setData 序列化跨线程是小程序性能问题第一来源</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"Weex 死是因为技术不行"</td>
+<td>同范式的 RN 活得好好的。Weex 死于<strong>治理失败</strong>：捐 Apache 后内部投入撤走、孵化器无人认领。框架生死一半在代码之外——这是选型要查治理健康度的原因</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"RN 上了新架构就没有性能问题了"</td>
+<td>JSI 只拆掉了通信边界这个死因。映射范式的深水区仍在：复杂长列表、复杂手势要专项优化；版本升级破坏性大、三栈知识一个不能少。范式决定的成本，换通信机制消不掉</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"自绘引擎双端像素级一致 = 体验更好"</td>
+<td>一致不等于正统：系统输入法、无障碍、文本选择、平台控件习惯都是用户肌肉记忆。一致性质感与正统体验是两个价值轴，"哪个重要"取决于业务——这正是 KMP 与 Flutter 的分歧点</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"AI 编码时代跨平台没意义了"</td>
+<td>只动摇了"省人力"这一支（Shopify 案例是条件函数变化，不是框架失败）。一致性与动态化两支价值不受 AI 影响。正确做法是把 AI 辅助系数写进人力公式两端重算，而不是宣布谁死</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"Tauri 是 Flutter 的轻量版，路线一样"</td>
+<td>哲学相反：Flutter 自带引擎买一致性，Tauri 用<strong>系统 WebView</strong> 换轻量与安全。移动端上 Tauri 重回浪潮 0 的性能天花板——它不是"更轻的 Flutter"，是另一条路线</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"Lynx 开源了，说明可以直接上生产"</td>
+<td>开源不等于生态成熟。字节内部规模是官方口径，外部生产采用、社区、工具链成熟度均<strong>待验证</strong>。正确定位：跟踪对象与 POC 候选，写入选型报告的"前瞻变量"而非"当前答案"</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"通信机制是实现细节，选型不用关心"</td>
+<td>旧 RN Bridge 之死证明<strong>边界即天花板</strong>：序列化桥决定了异步、线程切换、拷贝成本，直接决定长列表和手势的上限。三维度里通信维度最常被轻视，也最能解释性能差距</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"五代浪潮是技术升级史，新的一定比旧的好"</td>
+<td>是<strong>分层供给史</strong>不是单线升级史：2026 年的电商大促页仍在用"最老"的离线包+JSBridge，因为"完全动态"这一层它仍是最优解。新旧并存按层分工，判断标准是业务匹配度而非诞生年份</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"选跨平台框架是技术决策，跟组织没关系"</td>
+<td>死因律第 3、4 条（治理失败、桥接人力反超）都是组织死因；Weex 与 RN 同范式不同命，差别全在治理。选型必须查：谁出人维护、招聘能否供给、owner 是否在位——01 章的史观与 05 章的方法论在此汇合</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用建议：这 14 条误解最好对照着"死因四条 + 五代浪潮退守层"来记——每一条误解几乎都能还原成
+"忽略了某个代价的搬家去向"。答辩遇到刁钻问题时，先判断对方踩的是哪条误解，再给澄清，比
+正面硬刚有效得多。</p>
+<h2 id="5-lab-与下探-">5. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 19.1（D41）：实现最简 Hybrid 容器（双平台）：WebView + 离线包 + JSBridge（双向调用：JS 调原生扫码/原生推 JS 事件），跑通"大促活动页"模拟场景——体验浪潮 0 的技术底座（也是 Tauri 移动端的内核）。</li>
+<li>🔬 下探 1：用本章分类学给 5 个方案（Flutter/RN/KMP/Tauri/uni-app）做三维定位表，并给每个标注"最不适合的业务"。</li>
+<li>🔬 下探 2：读 Weex 的 Apache 存档公告与社区数据（GitHub archive），归纳"社区治理失败"的三个信号。</li>
+<li>🔬 下探 3：调研一个你常用 App 的跨端栈（看包内特征：libflutter.so / hermes / assets 里 bundle 结构），写判定依据。</li>
+</ul>
+<h2 id="6-checkpointd41-答辩要点-">6. Checkpoint（D41 答辩要点） ✅</h2>
+<ol>
+<li>【基础】三维度分类学完整复述，并现场定位一个新框架（导师随机给）。</li>
+<li>【进阶】五代浪潮各自的"解决什么/败在哪"，各举一例。</li>
+<li>【进阶】为什么"逻辑跨平台"（KMP）在 2020 后崛起？它规避了前几代的什么死因？</li>
+<li>【演进】RN→Flutter→KMP→Tauri 的演进不是替代关系，而是什么？（需求分层：不同业务形态各自最优解）</li>
+<li>【基础】中国生态的"第四端"是什么？对选型的现实影响？</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../03-阶段三-核心难点/05-动态化与热修复.html">← 上一页：阶段三 · 05 动态化与热修复 ≈8h（D37</a><a class="pn next" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">下一页：阶段四 · 02 React Native：架构 →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

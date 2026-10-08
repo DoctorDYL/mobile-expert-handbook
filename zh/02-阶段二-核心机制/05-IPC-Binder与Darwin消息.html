@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27） 🧠 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class=" cur" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段二-05-ipcbinder-与-darwin-消息机制-8hd27-">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27） 🧠</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段一 06/07 章 + 阶段二 04 章（启动链路中的 Binder）
+学习目标：理解"为什么两大平台都自建 IPC 而不是用 socket/共享内存"，吃透 Binder 的"一次拷贝"原理与 AIDL 工程；对照 Mach message/XPC；掌握 App 间通信的现实手段。IPC 是"系统层专家"的分水岭知识——四大组件、生命周期、启动流程在此收束。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>上一章的启动链路里，"Binder"出现了三支箭头：Launcher 调 AMS、App 回绑 ApplicationThread、
+AMS 反向调度生命周期。本章把这三支箭头背后的机制层整个展开：
+Binder 如何只拷贝一次、内核如何维护跨进程对象表、线程池如何被占用又如何耗尽，
+以及 Darwin 侧与之对仗的 Mach 端口和 XPC。
+全章的中心论点只有一句话，建议贴在显示器上读：<strong>移动 OS 的 IPC 不是传输协议，
+而是安全边界上的对象系统</strong>——传输只是手段，"对象、能力、身份"才是本体。
+带着这句话读，所有细节都会各就各位；丢掉这句话，本章就退化成一堆名词。</p>
+<p>读法建议（D27 一天）：
+1. 上午攻 Android 侧：2.1→2.3 是原理三连（分层、一次拷贝、关键机制），
+   必须达到"不看书画出图 05-1 与图 05-2"的熟练度；2.5 的工程样例配合 Lab 12.1 跑通；
+2. 下午对照 Darwin 侧：3.1 Mach 消息 → 3.2 XPC → 3.3 对照表（这张表是答辩核心）；
+3. 傍晚过 4 节的现实工具（深链验证、数据共享、JSBridge），把 5 节演进史当故事读一遍收束；
+4. 若只有两小时：图 05-1 + 2.3 关键机制 + 3.3 对照表 + 补充·延伸散文，四块即可撑起一次答辩。</p>
+<p>本章插图一览（读到对应小节时回看）：
+- 图 05-1（2.2 节）：一次拷贝原理对比——本章第一必考点的答案图；
+- 图 05-2（2.3 节）：Binder 同步调用全景（Proxy→驱动→线程池→BBinder→业务）；
+- 图 05-3（2.5 节）：AIDL 双向对象图（App↔AMS 的正反向调用）；
+- 图 05-4（2.8 节）：servicemanager 名字服务的注册与查询流程；
+- 图 05-5（2.8 节）：1MB 缓冲账——TransactionTooLarge 的账本；
+- 图 05-6（3.1 节）：Mach 端口消息与 RunLoop 唤醒链。</p>
+<p>与前后章的接口：本章回收 04 章的三支 Binder 箭头（attachApplication 就是 writeStrongBinder
+交出句柄的实战）；"RunLoop 睡在 mach_msg 上"回收并发章的消息循环伏笔；
+JSBridge 一节为阶段四 Hybrid/RN 章打地基。读完本章，这三条线都应能各讲两分钟。</p>
+<hr>
+<h2 id="1-为什么移动-os-需要专门的-ipc-">1. 为什么移动 OS 需要专门的 IPC 📡</h2>
+<p>先做选择题：为什么 Android 不直接用 Linux 传统 IPC（pipe/socket/共享内存）？</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>传统手段</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>socket</td>
+<td>两次拷贝（用户→内核→用户）；开销大、需协议设计</td>
+</tr>
+<tr>
+<td>pipe</td>
+<td>两次拷贝；单向</td>
+</tr>
+<tr>
+<td>共享内存</td>
+<td>零拷贝最快，但<strong>同步原语缺失</strong>（要自建锁/信号量）、生命周期管理复杂、安全边界模糊</td>
+</tr>
+<tr>
+<td>信号</td>
+<td>只能携带极少信息</td>
+</tr>
+</tbody>
+</table></div>
+<p>移动场景诉求：<strong>跨进程调用系统服务是每秒千次级的高频操作</strong>（AMS/PMS/WMS 的每次调用都是 IPC）——需要"像本地函数调用一样用 + 快 + 自带对象级安全（UID 校验）"。→ Android 答案 Binder；iOS 答案 Mach message + XPC（同样为对象化、权限化通信设计）。</p>
+<h2 id="2-android-binder-深潜系统层-">2. Android Binder 深潜【系统层】 🤖</h2>
+<h3 id="21-架构分层">2.1 架构分层</h3>
+<pre><code>应用层    AIDL 接口 / Messenger / ContentProvider（上层 IPC 设施）
+框架层    IBinder/Binder/Parcel（对象序列化容器）
+Native 层 libbinder（BpBinder 代理/BbBinder 本体、ProcessState、IPCThreadState）
+驱动层    /dev/binder（内核 misc 驱动，1 个字符设备）
+          binder_ioctl(BINDER_WRITE_READ …)
+服务发现  servicemanager（context manager：名字→handle 的注册表，进程 0 号服务）
+</code></pre>
+<h3 id="22-一次拷贝的原理必考中的必考">2.2 一次拷贝的原理（必考中的必考）</h3>
+<p>普通 IPC 两次拷贝：<code>send(用户A) → 内核缓冲 → recv(用户B)</code>。
+Binder 利用 <strong>mmap</strong>：<strong>接收方（服务进程）的用户空间与内核共享同一块物理内存</strong>（binder mmap 区域）。
+发送方 <code>copy_from_user</code> 把数据<strong>直接拷进"接收方映射的那块内核缓冲"</strong>——因为接收方用户态已映射该物理页，数据一次拷贝后<strong>服务进程直接可读</strong>（零第二次拷贝）。</p>
+<pre><code>传统：用户A --copy--&gt; 内核 --copy--&gt; 用户B            （2 次）
+Binder：用户A --copy_from_user--&gt; 内核缓冲(=B 的 mmap 区) --零拷--&gt; B 读取 （1 次）
+</code></pre>
+<p><strong>代价与限制</strong>：mmap 区有硬上限——<strong>binder 缓冲默认约 1MB，且异步事务只能使用其中约一半</strong>；单笔大事务即可能触发 TransactionTooLargeException（阶段一 06 章伏笔回收）。<strong>大数据必须走共享内存（Ashmem/MemoryFile）或文件，Binder 只传"控制+小数据"</strong>——Binder 传的是"能力句柄"而不是数据本身的思想。</p>
+<p>把上面这段推理画成对比图——上半是传统 IPC 的两次拷贝路径，下半是 Binder mmap 直达路径，两幅图的差异就是"省掉的那一次拷贝"：</p>
+<pre><code class="language-text">图 05-1：一次拷贝原理对比（上：传统 IPC 两次拷贝；下：Binder mmap 直达）
+
+ 上半：传统 IPC（socket/pipe）——数据要过两次手
+ ┌──────────┐  copy_from_user  ┌────────────┐  copy_to_user  ┌──────────┐
+ │ 发送方    │ ───────────────▶│ 内核临时    │ ─────────────▶│ 接收方    │
+ │ 用户态 buf│    第 1 次拷贝   │ 缓冲区      │    第 2 次拷贝 │ 用户态 buf│
+ └──────────┘                  └────────────┘                └──────────┘
+   ※ 第 2 次拷贝躲不掉的原因：接收方用户态与内核缓冲不是同一块内存
+
+ 下半：Binder——接收方先 mmap，&quot;内核缓冲&quot;与&quot;接收方用户态&quot;是同一块物理内存
+ ┌──────────┐  copy_from_user  ╔═════════════════════════════════════╗
+ │ 发送方    │ ───────────────▶║ 接收方进程的 binder mmap 共享区       ║
+ │ 用户态 buf│   全程唯一拷贝   ║ （内核在此分配 binder_buffer 落点）   ║
+ └──────────┘                  ╚═════════════════╤═══════════════════╝
+                                                    │ 同一物理页已映射进
+                                                    ▼ 接收方的用户地址空间
+                                                ┌──────────┐
+                                                │ 接收方    │ 直接读自己的
+                                                │ Binder    │ 用户态地址即可
+                                                │ 线程      │ （0 次额外拷贝）
+                                                └──────────┘
+ 三问速答（面试官的连环追问）：mmap 由【接收方（服务进程）】在 open
+ /dev/binder 后申请；拷贝由【发送方发起的 syscall 在内核里】执行（copy_from_user）；
+ 接收方免拷，因为目标物理页本来就映射在它的用户空间。
+</code></pre>
+<p>看图要点：省掉的是第二次拷贝，不是全部拷贝——所以严谨的说法是"一次拷贝"而非"零拷贝"；
+而接收方之所以"提前打开仓库门"，是因为它作为服务进程要先注册、先 mmap，这笔准备成本
+换来了之后每一笔事务的固定提速——高频调用的系统服务正是最划算的受益者。</p>
+<h3 id="23-关键机制">2.3 关键机制</h3>
+<ul>
+<li><strong>对象身份与句柄</strong>：内核 binder_node/binder_ref 维护"跨进程对象表"——服务端对象 ↔ 客户端 handle 的映射。<strong>跨进程传 IBinder = 传"可寻址的能力"</strong>（capability 思想），安全边界天然成立。</li>
+<li><strong>线程模型</strong>：服务端 Binder 线程池（<strong>App 进程默认上限 15 条，主线程兼任第 16 条</strong>；system_server 侧规模更大）。<strong>每次同步 oneway=false 调用占用服务端一个 binder 线程直到返回</strong>——AIDL 服务端耗时会耗尽线程池 → 后续调用阻塞 → 表现为"系统服务卡死"（四大组件回调全部走它：这也是 ANR 的传播路径之一）。</li>
+<li><strong>oneway</strong>：异步调用（不等返回）——注意 oneway 仍保序（同目标定向队列）；广播的并行/串行（ordered 广播 = 非 oneway 语义化包装）。</li>
+<li><strong>安全模型</strong>：每次 Binder 调用内核注入 <strong>调用方 UID/PID</strong>（Binder.getCallingUid）——<strong>不可伪造的进程身份</strong>；服务端用 <code>checkPermission/checkCallingPermission</code> 鉴权。这是 Android 权限体系的地基（比"应用层自己校验签名"更底层）。</li>
+<li><strong>死亡通知</strong>：<code>linkToDeath</code> —— 客户端感知服务进程死亡的机制（系统服务大量使用）。</li>
+</ul>
+<p>上面五个机制（对象身份、线程模型、oneway、安全、死亡通知）可以叠进同一张调用全景图——从客户端 Proxy 到服务端业务的完整数据流，2.8 节的内核细节是它的放大：</p>
+<pre><code class="language-text">图 05-2：Binder 同步调用全景（Proxy → 内核驱动 → 服务端线程池 → BBinder → 业务）
+
+  客户端进程                 内核 /dev/binder                服务端进程
+ ─────────────           ──────────────────────         ─────────────────
+ AIDL 生成 Proxy                                         Stub.onTransact()
+   │ transact(code, data, reply, 0)                        ▲ 跑在 Binder 线程池
+   │ （data: 目标 handle + 方法号 + Parcel 参数）            │ （15 条+主线程=16）
+   ▼                                                       │
+ ioctl(BINDER_WRITE_READ) ▶ binder_transaction():          │
+   ① handle → binder_ref → 服务端 binder_node              │
+   ② 在【服务端 mmap 区】分配 binder_buffer                │
+   ③ copy_from_user：参数拷入 buffer（唯一一次）────────────┼─▶ BR_TRANSACTION
+   ④ 事务入服务端 todo 队列，唤醒一条空闲线程                │   （buffer 地址直接可读）
+   ⑤ 客户端线程睡眠，等回复                                  │
+   ▲                                                       ▼
+   │              业务执行完毕：BC_REPLY（返回值走同一套 buffer 机制）
+   └──────────────────────── BR_REPLY ◀────────────────────┘
+ 占用账：一次同步调用占用【服务端 1 条 Binder 线程 + 1 块 buffer】直到 reply；
+ oneway：④ 之后客户端立即返回，但服务端仍要拿线程执行；同目标 async 队列保序。
+</code></pre>
+<p>看图要点：图里两个"占用资源"——服务端线程与 mmap 缓冲块，就是 ANR 与
+TransactionTooLarge 两大事故的源头；理解了这张图，2.5 的 AIDL 生成代码
+（transact/onTransact 的每次出现）都能在图上找到对应箭头。</p>
+<h3 id="24-aidl-工程实操层">2.4 AIDL 工程（实操层）</h3>
+<pre><code class="language-aidl">// IRemoteService.aidl
+interface IRemoteService {
+    int add(in int a, in int b);                 // 定向 tag：in/out/inout
+    void push(in Bundle data);                   // Bundle 支持，但注意 1MB 限制
+    IRemoteCallback register(in IRemoteCallback cb); // 跨进程回调接口
+}
+</code></pre>
+<p>编译器生成 Proxy（客户端 stub：Parcel 打包 → transact）与 Stub（服务端：onTransact 解包分发，跑在 Binder 线程池）。<strong>定向 tag 语义</strong>：in=单向传入；out/inout 才把修改带回（本质是"是否回写 Parcel"）。
+- 服务三形态：<strong>Service+onBind（同 App 但 :remote 子进程/跨 App）</strong>、<strong>Messenger（串行化的 Handler 跨进程，本质 AIDL 最小封装）</strong>、<strong>ContentProvider（表格化的跨进程数据共享 + URI 权限授予机制 grantUriPermission）</strong>。
+- 【进阶】<strong>应用层的一切跨组件/跨进程设施全部架在 Binder 上</strong>：startActivity（AMS）、bindService、广播、Provider、Toast、通知——"四大组件是 Binder 之上的协议"这句话要能展开论证。
+- 现代演进：<strong>AIDL 的稳定接口版本化（System API stable AIDL）</strong>、Binder RPC（跨设备，Android 13+ 试行）——方向：Binder 从本机走向分布式。</p>
+<h3 id="25-aidl-完整工程样例含定向-tag-与-oneway-实验进阶">2.5 AIDL 完整工程样例（含定向 tag 与 oneway 实验）【进阶】</h3>
+<p>三个 AIDL 文件（包名 <code>com.example.ipcdemo</code>）：</p>
+<pre><code class="language-aidl">// Book.aidl —— 自定义 Parcelable 需要一份声明
+package com.example.ipcdemo;
+parcelable Book;
+</code></pre>
+<pre><code class="language-aidl">// IRemoteCallback.aidl —— 回调接口：服务端反向调用客户端
+package com.example.ipcdemo;
+interface IRemoteCallback {
+    void onEvent(in String msg, in int code);
+}
+</code></pre>
+<pre><code class="language-aidl">// IRemoteService.aidl —— 主接口
+package com.example.ipcdemo;
+import com.example.ipcdemo.Book;
+import android.os.Bundle;
+
+interface IRemoteService {
+    // —— 定向 tag 实验组：同一个对象，三种方向 ——
+    void fillIn(in Book b);        // in：内容传过去，服务端改的是副本，客户端看不到修改
+    void fillOut(out Book b);      // out：内容不传过去，服务端写完后回写给客户端
+    void fillInOut(inout Book b);  // inout：先传过去再带回来（双向）
+
+    long add(in int a, in int b);  // 基本类型只允许 in（编译器强制）
+
+    void push(in Bundle data);     // Bundle：跨进程写时复制的容器，注意 1MB 红线
+
+    oneway void fire(in String event);  // 异步：立即返回；同一目标的 oneway 保持顺序
+
+    void register(in IRemoteCallback cb);
+    void unregister(in IRemoteCallback cb);
+}
+</code></pre>
+<p>数据类（<code>kotlin-parcelize</code> 插件，见 2.7）：</p>
+<pre><code class="language-kotlin">@Parcelize
+data class Book(var title: String, var page: Int = 0) : Parcelable
+</code></pre>
+<p><strong>服务端</strong>（Service + Stub，注意线程说明）：</p>
+<pre><code class="language-kotlin">class RemoteService : Service() {
+    private val callbacks = RemoteCallbackList&lt;IRemoteCallback&gt;()
+    private val handler = Handler(Looper.getMainLooper())
+
+    // ★ Stub 方法全部跑在 Binder 线程池（不是主线程！）：
+    //   多个客户端并发调用 add/fillIn 时，可能在不同 Binder 线程同时进入——
+    //   有共享状态就必须自带同步。
+    private val binder = object : IRemoteService.Stub() {
+        override fun fillIn(b: Book) { b.title = &quot;server改了-in&quot; }      // 改的是服务端反序列化出的副本
+        override fun fillOut(b: Book) { b.title = &quot;server填了-out&quot; }    // 收到的是空壳，写完回写
+        override fun fillInOut(b: Book) { b.title = &quot;server改了-inout&quot; }
+        override fun add(a: Int, b: Int) = a.toLong() + b
+        override fun push(data: Bundle) { Log.d(TAG, &quot;bundle keys=${data.keySet()}&quot;) }
+        override fun fire(event: String) { Log.d(TAG, &quot;oneway: $event tid=${Thread.currentThread().name}&quot;) }
+        override fun register(cb: IRemoteCallback) { callbacks.register(cb) }
+        override fun unregister(cb: IRemoteCallback) { callbacks.unregister(cb) }
+    }
+
+    override fun onCreate() {
+        // RemoteCallbackList 内建死亡监听：客户端死了自动清理（onCallbackDied）
+        handler.postDelayed(object : Runnable {
+            override fun run() {
+                val n = callbacks.beginBroadcast()
+                for (i in 0 until n) callbacks.getBroadcastItem(i)?.onEvent(&quot;tick&quot;, i)
+                callbacks.finishBroadcast()
+                handler.postDelayed(this, 5_000)
+            }
+        }, 5_000)
+    }
+
+    override fun onBind(intent: Intent): IBinder = binder
+    companion object { private const val TAG = &quot;RemoteSvc&quot; }
+}
+</code></pre>
+<p>服务端清单（独立进程 + 导出 + Android 11+ 客户端可见性）：</p>
+<pre><code class="language-xml">&lt;service android:name=&quot;.RemoteService&quot; android:process=&quot;:remote&quot; android:exported=&quot;true&quot;&gt;
+    &lt;intent-filter&gt;&lt;action android:name=&quot;com.example.ipcdemo.REMOTE&quot;/&gt;&lt;/intent-filter&gt;
+&lt;/service&gt;
+</code></pre>
+<pre><code class="language-xml">&lt;!-- 客户端 App 的 AndroidManifest.xml（Android 11+ 包可见性） --&gt;
+&lt;queries&gt;&lt;package android:name=&quot;com.example.ipcdemo&quot;/&gt;&lt;/queries&gt;
+</code></pre>
+<p><strong>客户端</strong>（绑定 + 回调注册 + linkToDeath/unlinkToDeath + 实验）：</p>
+<pre><code class="language-kotlin">class ClientActivity : AppCompatActivity() {
+    private var service: IRemoteService? = null
+
+    // 死亡通知：服务进程异常死亡（AMS 回调 onServiceDisconnected 之外的&quot;内核级&quot;兜底）
+    private val deathRecipient = object : IBinder.DeathRecipient {
+        override fun binderDied() {
+            service?.asBinder()?.unlinkToDeath(this, 0)   // 用完注销，防泄漏
+            service = null
+            bind()                                        // 自动重连
+        }
+    }
+
+    private val callback = object : IRemoteCallback.Stub() {
+        override fun onEvent(msg: String, code: Int) {    // 跑在客户端自己的 Binder 线程
+            runOnUiThread { Log.d(&quot;Client&quot;, &quot;onEvent: $msg/$code&quot;) }
+        }
+    }
+
+    private val conn = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName, binder: IBinder) {
+            service = IRemoteService.Stub.asInterface(binder).also {
+                it.asBinder().linkToDeath(deathRecipient, 0)   // 注册死亡通知
+                it.register(callback)                          // 注册业务回调
+            }
+        }
+        override fun onServiceDisconnected(name: ComponentName) { service = null }
+    }
+
+    fun bind() {
+        val intent = Intent(&quot;com.example.ipcdemo.REMOTE&quot;).setPackage(&quot;com.example.ipcdemo&quot;)
+        bindService(intent, conn, Context.BIND_AUTO_CREATE)   // 隐式 Intent 必须带 package
+    }
+
+    fun experiment() {
+        val s = service ?: return
+        val b1 = Book(&quot;客户端-in&quot;);  s.fillIn(b1)
+        val b2 = Book(&quot;客户端-out&quot;); s.fillOut(b2)
+        val b3 = Book(&quot;客户端-io&quot;);  s.fillInOut(b3)
+        Log.d(&quot;Client&quot;, &quot;in  → ${b1.title}&quot;)   // 打印：客户端-in     （修改没带回来）
+        Log.d(&quot;Client&quot;, &quot;out → ${b2.title}&quot;)   // 打印：server填了-out（只有回写）
+        Log.d(&quot;Client&quot;, &quot;io  → ${b3.title}&quot;)   // 打印：server改了-inout（双向）
+        repeat(20) { s.fire(&quot;event-$it&quot;) }     // oneway 保序实验：服务端按 0..19 顺序打印
+    }
+}
+</code></pre>
+<p>实验步骤：①先跑 <code>experiment()</code> 看三行 tag 差异；②注释掉 <code>fillIn</code> 换 <code>fillOut</code> 观察服务端读到的 title（out 时服务端拿到的是默认构造对象）；③<code>fire</code> 循环 20 次验证 oneway 同目标保序；④传 1.2MB Bundle 复现 <code>TransactionTooLargeException</code>（Lab 12.1）。</p>
+<p><strong>生成代码结构导读</strong>（面试可默画的关键骨架，build/generated 下产物）：</p>
+<pre><code class="language-java">public interface IRemoteService extends android.os.IInterface {
+    public static abstract class Stub extends android.os.Binder implements IRemoteService {
+        // 事务码 = FIRST_CALL_TRANSACTION + 方法序号；onTransact 按 code 分发
+        @Override public boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+            // case TRANSACTION_add:
+            //   data.enforceInterface(DESCRIPTOR);   // 校验接口描述符，防串包
+            //   int _a = data.readInt(); ... long _r = this.add(_a, _b);   // 回调业务实现
+            //   reply.writeNoException(); reply.writeLong(_r);             // 打包返回值/异常
+            // case TRANSACTION_fire: // flags 含 FLAG_ONEWAY，reply 为 null，处理完即返回
+        }
+        public static IRemoteService asInterface(IBinder obj) {
+            // 同进程捷径：obj 本身就是本地实现 → 直接强转，零 Binder 开销
+            // 跨进程：包成 Proxy(obj)
+        }
+    }
+    private static class Proxy implements IRemoteService {
+        private IBinder mRemote;
+        // add(): _data.writeInterfaceToken + writeInt×2
+        //        → mRemote.transact(TRANSACTION_add, _data, _reply, 0)   // 同步：阻塞等 BR_REPLY
+        // fire(): → mRemote.transact(TRANSACTION_fire, _data, null, FLAG_ONEWAY)  // 异步：不等
+        // 定向 tag 的实现位置：out/inout 时 Proxy 在收到 _reply 后调 b.readFromParcel()
+        // 把内容“回写”进调用方传入的同一个对象——回写的本质就是这一次 readFromParcel。
+    }
+}
+</code></pre>
+<p>生成代码里反复出现的 Proxy/Stub，放到 04 章启动链路的真实场景（App↔AMS）中看最清楚——AIDL 的本质是"双向各持对方一个句柄"：</p>
+<pre><code class="language-text">图 05-3：AIDL 双向对象图（以 App ↔ AMS 为例——生命周期回调的方向反转）
+
+  App 进程                                    system_server 进程
+ ─────────────                              ──────────────────
+  [正向] IActivityManager.Proxy ──Binder──▶ AMS 侧 BBinder 本体
+          App 持有它的 handle                （startActivity / attachApplication…）
+                                                     │
+  [反向] ApplicationThread.Proxy ◀──Binder── AMS 持有 App 侧 BBinder 的 handle
+          （AMS 持有）                       （scheduleLaunchActivity / scheduleResume…）
+        │
+        ▼
+   反向调用落进 App 主线程 Handler 队列 → handleLaunchActivity → 生命周期回调
+   （&quot;生命周期回调=消息&quot;的完整路径：AMS 发起 Binder，终点是主线程消息队列）
+
+  通用规律：AIDL 方法里传回调接口参数（register(cb)）= writeStrongBinder
+  把【我方 BBinder 的 handle】写进 Parcel 交给对方——对方从此拥有反向调你的能力。
+  linkToDeath 则是给这个句柄加&quot;对方进程死亡&quot;的监听：双向各持一份&quot;人质&quot;。
+</code></pre>
+<p>看图要点：正反两条通道用的是同一套 Binder 机制，方向由"谁持有谁的 handle"决定；
+03 章的生命周期回调、04 章的启动调度、本章的 AIDL 回调，都是这张图的具体实例——
+一张图讲三件事，这是"IPC 是对象系统"的直观价值。</p>
+<h3 id="26-messenger-最小样例与-contentprovider-跨进程共享基础">2.6 Messenger 最小样例与 ContentProvider 跨进程共享【基础】</h3>
+<p><strong>Messenger：串行的"跨进程 Handler"</strong>：</p>
+<pre><code class="language-kotlin">// 服务端：所有客户端消息进入同一个 Handler 队列 → 天然串行、天然线程安全
+class MessengerService : Service() {
+    private val thread = HandlerThread(&quot;srv&quot;).apply { start() }
+    private val messenger = Messenger(Handler(thread.looper) { msg -&gt;
+        when (msg.what) {
+            MSG_SAY -&gt; {
+                Log.d(&quot;Srv&quot;, &quot;收到：${msg.data.getString(&quot;text&quot;)}&quot;)
+                Messenger(msg.replyTo).send(               // 用 msg.replyTo 反向回复
+                    Message.obtain(null, MSG_REPLY).apply { data.putString(&quot;text&quot;, &quot;pong&quot;) })
+            }
+        }
+        true
+    })
+    override fun onBind(intent: Intent): IBinder = messenger.binder
+}
+</code></pre>
+<pre><code class="language-kotlin">// 客户端
+val conn = object : ServiceConnection {
+    override fun onServiceConnected(name: ComponentName, service: IBinder) {
+        val server = Messenger(service)
+        val client = Messenger(Handler(Looper.getMainLooper()) { msg -&gt;
+            Log.d(&quot;Client&quot;, &quot;回复：${msg.data.getString(&quot;text&quot;)}&quot;); true
+        })
+        server.send(Message.obtain(null, MSG_SAY).apply {   // send 无返回值 = oneway 语义
+            data.putString(&quot;text&quot;, &quot;ping&quot;); replyTo = client
+        })
+    }
+    override fun onServiceDisconnected(name: ComponentName) {}
+}
+</code></pre>
+<p>串行的原因：Messenger 只暴露一个 <code>Handler</code> 入口，所有跨进程消息排进同一个 Looper 队列；<code>send()</code> 不带回复通道 → oneway。<strong>适合"低频、要顺序、不要并发"的简单协议</strong>；要并发/多方法就升 AIDL。</p>
+<p><strong>ContentProvider：表格化共享 + URI 权限</strong>：</p>
+<pre><code class="language-kotlin">class BookProvider : ContentProvider() {
+    private val matcher = UriMatcher(UriMatcher.NO_MATCH).apply {
+        addURI(&quot;com.example.ipcdemo.book&quot;, &quot;books&quot;, DIR_BOOKS)     // 集合
+        addURI(&quot;com.example.ipcdemo.book&quot;, &quot;books/#&quot;, ITEM_BOOK)  // 单条（# 匹配数字）
+    }
+    private lateinit var db: SQLiteDatabase
+
+    override fun onCreate() {   // ★ 时机陷阱：先于 Application.onCreate 执行（启动章 2.2 回扣）
+        db = DBHelper(context ?: return false).writableDatabase
+    }
+    override fun query(uri: Uri, proj: Array&lt;out String&gt;?, sel: String?,
+                       args: Array&lt;out String&gt;?, sort: String?): Cursor? = when (matcher.match(uri)) {
+        DIR_BOOKS -&gt; db.query(&quot;book&quot;, proj, sel, args, null, null, sort)
+        ITEM_BOOK -&gt; db.query(&quot;book&quot;, proj, &quot;id=?&quot;, arrayOf(uri.lastPathSegment!!), null, null, null)
+        else -&gt; null
+    }
+    override fun insert(uri: Uri, values: ContentValues?): Uri {
+        val id = db.insert(&quot;book&quot;, null, values)
+        context?.contentResolver?.notifyChange(uri, null)   // 通知观察者
+        return ContentUris.withAppendedId(uri, id)
+    }
+    override fun getType(uri: Uri) = when (matcher.match(uri)) {
+        DIR_BOOKS -&gt; &quot;vnd.android.cursor.dir/vnd.example.book&quot;
+        ITEM_BOOK -&gt; &quot;vnd.android.cursor.item/vnd.example.book&quot;; else -&gt; null
+    }
+    override fun update(uri: Uri, values: ContentValues?, sel: String?, args: Array&lt;out String&gt;?)
+        = db.update(&quot;book&quot;, values, sel, args)
+    override fun delete(uri: Uri, sel: String?, args: Array&lt;out String&gt;?)
+        = db.delete(&quot;book&quot;, sel, args)
+}
+</code></pre>
+<pre><code class="language-xml">&lt;provider android:name=&quot;.BookProvider&quot;
+    android:authorities=&quot;com.example.ipcdemo.book&quot;
+    android:readPermission=&quot;com.example.perm.READ_BOOKS&quot;    &lt;!-- 读权限 --&gt;
+    android:writePermission=&quot;com.example.perm.WRITE_BOOKS&quot;  &lt;!-- 写权限 --&gt;
+    android:exported=&quot;true&quot;
+    android:grantUriPermissions=&quot;true&quot;/&gt;                    &lt;!-- 允许临时授权 --&gt;
+</code></pre>
+<p>另一 App 侧读取：</p>
+<pre><code class="language-kotlin">val uri = Uri.parse(&quot;content://com.example.ipcdemo.book/books&quot;)
+contentResolver.query(uri, null, null, null, null)?.use { c -&gt;     // use 自动关闭 Cursor
+    while (c.moveToNext()) Log.d(&quot;Client&quot;, c.getString(c.getColumnIndexOrThrow(&quot;title&quot;)))
+}
+</code></pre>
+<p>一次性临时授权（不给常驻权限只给这一次）：</p>
+<pre><code class="language-kotlin">val intent = Intent(Intent.ACTION_VIEW, itemUri).apply {
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)          // URI 级临时读授权
+    clipData = ClipData.newRawUri(&quot;book&quot;, itemUri)           // 授权跟着 clipData 里的 URI 走更稳
+}
+startActivity(intent)
+</code></pre>
+<h3 id="27-parcel-支持类型与自定义-parcelable基础">2.7 Parcel 支持类型与自定义 Parcelable【基础】</h3>
+<p>Parcel 常用类型表：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Parcel 方法</th>
+<th>类型</th>
+<th>AIDL 直用</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>writeInt/writeLong/writeFloat/writeDouble/writeByte</td>
+<td>基本数值</td>
+<td>✔</td>
+<td>Boolean 以 int(0/1) 存</td>
+</tr>
+<tr>
+<td>writeString</td>
+<td>String</td>
+<td>✔</td>
+<td></td>
+</tr>
+<tr>
+<td>writeBundle</td>
+<td>Bundle</td>
+<td>✔</td>
+<td>跨进程 COW 容器，注意 1MB</td>
+</tr>
+<tr>
+<td>writeByteArray 等基本数组</td>
+<td>数组</td>
+<td>✔</td>
+<td></td>
+</tr>
+<tr>
+<td>writeParcelable(obj, flags)</td>
+<td>任意 Parcelable</td>
+<td>✔（自定义需 .aidl 声明）</td>
+<td>带运行时类型分发</td>
+</tr>
+<tr>
+<td>writeTypedObject / writeTypedList</td>
+<td>Parcelable</td>
+<td>—</td>
+<td>快路径（直走 CREATOR，无类型字符串）</td>
+</tr>
+<tr>
+<td>writeSerializable</td>
+<td>Serializable</td>
+<td>—</td>
+<td>慢路径（反射+流式），仅兜底用</td>
+</tr>
+<tr>
+<td>writeStrongBinder</td>
+<td>IBinder</td>
+<td>✔</td>
+<td>传"能力句柄"本身</td>
+</tr>
+<tr>
+<td>ParcelFileDescriptor</td>
+<td>fd</td>
+<td>✔（AIDL 原生支持）</td>
+<td>传文件描述符的正门</td>
+</tr>
+<tr>
+<td>writeSharedMemory</td>
+<td>SharedMemory</td>
+<td>Parcel 层（API 27+）</td>
+<td>大数据正解（2.9）</td>
+</tr>
+<tr>
+<td>writeArrayList / writeValue</td>
+<td>混合 List</td>
+<td>List/Map 支持</td>
+<td>元素须为可 Parcel 类型</td>
+</tr>
+</tbody>
+</table></div>
+<p>自定义 Parcelable 新旧对照：</p>
+<pre><code class="language-kotlin">// 旧：手写（面试要求能默写）
+data class Book(var title: String, var page: Int) : Parcelable {
+    override fun writeToParcel(dest: Parcel, flags: Int) {
+        dest.writeString(title); dest.writeInt(page)
+    }
+    override fun describeContents() = 0
+    companion object {
+        @JvmField val CREATOR = object : Parcelable.Creator&lt;Book&gt; {
+            override fun createFromParcel(p: Parcel) = Book(p.readString() ?: &quot;&quot;, p.readInt())
+            override fun newArray(size: Int) = arrayOfNulls&lt;Book&gt;(size)
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-kotlin">// 新：kotlin-parcelize 插件（模块 build.gradle.kts: id(&quot;kotlin-parcelize&quot;)）
+@Parcelize
+data class Book(var title: String, var page: Int = 0) : Parcelable
+</code></pre>
+<p>【进阶】注意：序列化顺序=字段声明顺序（读写必须严格对称）；用 <code>writeTypedObject/readTypedObject</code> 替代 <code>writeParcelable</code> 省去类型字符串查找；AIDL 的 out/inout 依赖 <code>CREATOR</code> 重建对象，所以自定义类必须有无参恢复路径。</p>
+<h3 id="28-binder-驱动数据流系统层">2.8 Binder 驱动数据流【系统层】</h3>
+<p><strong>① 四个核心内核对象的关系（文字图）</strong>：</p>
+<pre><code>binder_proc（每进程一份，open(&quot;/dev/binder&quot;) 时创建）
+ ├─ threads      binder_thread 池（App 默认 15 条 + 主线程兼任）
+ ├─ nodes        红黑树：本进程对外暴露的每个 Binder 对象一个 binder_node
+ │                 └─ node.refs：反向链——&quot;哪些进程在引用我&quot;
+ ├─ refs_by_desc 红黑树：本进程持有的 handle → binder_ref（引用别的进程的 node）
+ └─ alloc        binder_alloc：管理 mmap 共享区（约 1MB）
+                   ├─ free      空闲块红黑树（按大小找位）
+                   └─ buffers   已分配：每个 binder_buffer = 一笔事务的数据落点
+</code></pre>
+<p>一句话关系：<strong>客户端的 handle（binder_ref）指向服务端的 binder_node；事务数据装进服务端 alloc 里的 binder_buffer</strong>。跨进程传 IBinder 时，内核在接收方 proc 里新建 ref 指向同一个 node——"对象身份"由这套表维护。</p>
+<p><strong>② 一次同步调用的 ioctl 进出序列</strong>：</p>
+<pre><code>客户端 ioctl(BINDER_WRITE_READ) ①
+  write 区: BC_TRANSACTION + binder_transaction_data（目标 handle、数据指针）
+    内核 binder_transaction():
+      1. handle → 客户端 proc 的 binder_ref → 服务端 binder_node → 服务端 binder_proc
+      2. binder_alloc_new_buf()：在【服务端 mmap 区】按数据大小分一块 binder_buffer
+      3. copy_from_user：数据拷入该 buffer（全程唯一一次拷贝）
+      4. 事务挂到服务端 todo 队列，唤醒目标线程
+  read 区: 此刻无回复 → 线程睡眠
+
+服务端 ioctl(BINDER_WRITE_READ) 醒来
+  read 区: BR_TRANSACTION（buffer 的用户态地址直接可读 = 零第二拷贝）
+    → Stub.onTransact() 执行业务
+  write 区: BC_REPLY（返回值走同一套 buffer 机制反向）
+
+客户端被再次唤醒
+  read 区: BR_REPLY → Proxy 解包返回值，transact() 返回
+</code></pre>
+<p>oneway 的差异在第 ① 步：不分配回复、不挂"等待回复"，客户端 write 完即返回；事务进目标 node 的 async 队列。</p>
+<p><strong>③ servicemanager 的注册与查找流程</strong>：</p>
+<pre><code>0) servicemanager 启动即 ioctl(BINDER_SET_CONTEXT_MGR) → 内核把它登记为 0 号 handle
+   （老 native 代码里的 ProcessState::getContextObject(null)/getStrongProxyForHandle(0)
+    拿到的就是 0 号代理）
+1) 服务进程：向 handle 0 发 ADD_SERVICE(name, 本地 Binder 对象)
+   → 内核在服务进程建 binder_node、在 servicemanager 进程建指向它的 binder_ref
+2) 客户端：向 handle 0 发 GET_SERVICE(&quot;activity&quot;)
+   → servicemanager 查表，回复里放 flat_binder_object(handle=N)
+   → 内核在【回复路径】做 handle 翻译：给客户端进程建新的 binder_ref 指向同一 node
+3) 此后客户端 transact(自己的 handle) → ref→node→目标 proc 直达服务端
+</code></pre>
+<p>观测：<code>adb shell service list</code> 打印的就是 servicemanager 的整张名字表：</p>
+<pre><code>$ adb shell service list | head -5
+Found 192 services:
+0   sip: [android.net.sip.ISipService]
+1   phone: [com.android.internal.telephony.ITelephony]
+2   activity: [android.app.IActivityManager]
+...
+</code></pre>
+<p>上面文字流程的注册/查询两条线收进一张图（对照 Darwin 侧：launchd 的名字服务是同构角色）：</p>
+<pre><code class="language-text">图 05-4：servicemanager 名字服务（0 号 handle：注册与查询两条流程）
+
+  开机：servicemanager 启动 → ioctl(BINDER_SET_CONTEXT_MGR)
+        → 内核把它登记为 0 号 handle（一切代理的根，不走网络）
+
+  流程一：注册（每个服务进程做一次）
+    服务进程（如 system_server 里的 AMS）
+      │ ① 持有本地 BBinder 对象
+      │ ② 向 handle 0 发 ADD_SERVICE(&quot;activity&quot;, 本地对象)
+      ▼
+    servicemanager：名字表记下 &quot;activity&quot; → 指向该对象
+      （内核动作：服务进程建 binder_node；servicemanager 建 ref 指向它）
+
+  流程二：查询（客户端第一次要代理时）
+    客户端 App
+      │ ③ 向 handle 0 发 GET_SERVICE(&quot;activity&quot;)
+      │ ④ servicemanager 查表，回复 flat_binder_object(handle=N)
+      │    内核在回复路径给客户端进程建新的 binder_ref（指向同一 node）
+      ▼
+    此后客户端 transact(自己的 handle=N) → ref→node→直达服务进程
+    （再不用经过 servicemanager——名字服务只管&quot;第一次见面&quot;）
+</code></pre>
+<p>看图要点：名字服务的价值是"把可读的名字换成可用的能力"——
+客户端代码里写的是字符串 "activity"，拿到手的是内核背书的 handle；
+之后所有调用直达服务进程，名字服务不再在数据路径上（对比传统 DNS+负载均衡常驻链路）。
+它自己也是一个 Binder 服务（0 号 handle），这套设计堪称"自举"的典范。</p>
+<p><strong>④ "为什么 1MB 也够用"</strong>：1MB 是<strong>每进程 mmap 区的总池</strong>，不是单笔分配的粒度。内核把它当空闲区管理，每笔事务按<strong>实际大小分块</strong>（binder_buffer），服务端消费完立刻归还——约束是"任一时刻在途事务数据总量 &lt; 1MB"。系统调用绝大多数是几十字节到几 KB 的小包（一次 startActivity 的 Parcel 不过数百字节），分块周转下几千 QPS 毫无压力；真正会炸的是单笔大对象（1.2MB Bundle）或"同步调用-不返回"的堆积（占着 buffer 不还）。异步事务额外只能用约一半——防 oneway 洪泛占满缓冲区把同步调用饿死成死锁。</p>
+<p>这笔账画出来一目了然——TransactionTooLarge 的排查就是对着账本找"哪笔占着不还"：</p>
+<pre><code class="language-text">图 05-5：1MB 缓冲账（为什么 1MB 够用、为什么大 Bundle 会炸）
+
+  每进程 binder mmap 总池（默认约 1MB）＝ 在途事务数据的总预算
+ ┌──────────────────── 进程 mmap 区（~1MB）─────────────────────┐
+ │ ▓▓事务A(2KB)│▓事务B(300B)│░░░░ 空闲额度 ░░░░│▓▓▓事务C(50KB)│ │
+ └─────────────────────────────────────────────────────────────┘
+  规则① 按实际大小分块（binder_buffer），服务端消费完立即归还
+  规则② 约束是【在途总量】&lt; 池子——不是&quot;单笔 ≤1MB 才炸&quot;，
+        而是单笔超过剩余额度就 TransactionTooLargeException
+  规则③ oneway 异步事务只能用约一半额度（防异步洪泛饿死同步调用）
+ 炸的两种典型：单笔大对象（1.2MB Bundle 直接超池）；
+               同步调用不返回堆积（每笔占一块不还，池被耗尽）。
+</code></pre>
+<p>看图要点：把 mmap 池想成"仓库周转额度"而不是"包裹尺寸上限"，很多反直觉现象就通了——
+为什么平时几千次调用没事（小块快进快出）、为什么偶发崩溃难复现（堆积是并发时序问题）、
+为什么大数据必须传句柄（一次就把额度打穿）。</p>
+<h3 id="29-大数据传输正解共享内存与-fd进阶">2.9 大数据传输正解：共享内存与 fd【进阶】</h3>
+<p>原则回扣 2.2：<strong>Binder 传"控制+小数据"，大数据传"能力句柄"</strong>——fd 或共享内存对象。</p>
+<p><strong>方案一：SharedMemory（API 27+，官方推荐；底层 ashmem，新内核由 memfd 承载）</strong>：</p>
+<pre><code class="language-kotlin">// 服务端：创建共享内存 → 写入 → 只把对象经 Binder 交给客户端（传的是句柄不是数据）
+val shm = SharedMemory.create(&quot;big_image&quot;, 8 * 1024 * 1024)
+val buf = shm.mapReadWrite()          // 映射为 ByteBuffer 后写入 8MB 数据
+buf.put(imageBytes)
+
+// SharedMemory 本身是 Parcelable：Bundle.putParcelable(&quot;shm&quot;, shm) 传给对端，
+// 或作为 AIDL 方法的 Parcelable 参数返回；用完双方各自 close()。
+
+// 客户端：
+val shm = bundle.getParcelable&lt;SharedMemory&gt;(&quot;shm&quot;) ?: return
+val view = shm.mapReadOnly()          // 映射同一块物理内存，直接读，零跨进程拷贝
+// 从 view 消费 8MB 数据；读写同步自行设计（如附带回调接口通知“写完”），用完 close()
+</code></pre>
+<p><strong>方案二：ParcelFileDescriptor（文件正门）</strong>：AIDL 原生支持，服务端 <code>ParcelFileDescriptor.open(file, MODE_READ_ONLY)</code> 返回，客户端 <code>FileInputStream(pfd.fileDescriptor)</code> 读取——适合"落盘数据"；配合 FileProvider 做跨 App 共享：</p>
+<pre><code class="language-xml">&lt;provider android:name=&quot;androidx.core.content.FileProvider&quot;
+    android:authorities=&quot;${applicationId}.fileprovider&quot;
+    android:exported=&quot;false&quot; android:grantUriPermissions=&quot;true&quot;&gt;
+    &lt;meta-data android:name=&quot;android.support.FILE_PROVIDER_PATHS&quot;
+        android:resource=&quot;@xml/file_paths&quot;/&gt;
+&lt;/provider&gt;
+</code></pre>
+<pre><code class="language-kotlin">// 拿到带临时授权的 content:// URI 给对方 App，对方用 ContentResolver.openFileDescriptor 读
+val uri = FileProvider.getUriForFile(ctx, &quot;${ctx.packageName}.fileprovider&quot;, file)
+</code></pre>
+<p><strong>历史方案（了解即可）</strong>：<code>MemoryFile</code> + 反射取隐藏的 <code>getFileDescriptor()</code> 再 <code>ParcelFileDescriptor.dup</code>——非公开 API 受灰名单/黑名单限制，新代码不要写；<code>MemoryFile</code> 是 ashmem 时代的 Java 封装，<code>SharedMemory</code> 是它的正统继任。</p>
+<h2 id="3-darwin-侧mach-message-与-xpc系统层-">3. Darwin 侧：Mach message 与 XPC【系统层】 📡</h2>
+<h3 id="31-mach-message内核级原语">3.1 Mach message（内核级原语）</h3>
+<ul>
+<li>XNU 内核的 IPC 原语：<strong>端口（port）+ 消息</strong>。一切皆端口（task/thread/自建）；消息头带目的端口+可选回复端口；<code>mach_msg()</code> 系统调用收发一体（send/receive/send_rcv 组合，RMQ 用于性能）。</li>
+<li><strong>同步阻塞语义</strong>（无消息则线程睡眠）——<strong>RunLoop 的 mach_msg 等待就是它</strong>（并发章伏笔回收：RunLoop 睡在某个端口上，Source1 唤醒=收到该端口消息）。</li>
+<li>消息内容带<strong>端口权限的传递</strong>（send right）——同样是 capability 模型；跨进程传端口 = 传"通信能力"。</li>
+<li>ObjC 的 NSPort/NSPortMessage 是其薄封装；Distributed Objects（历史远程对象系统，已废弃）建在其上。</li>
+</ul>
+<p>端口-权限-消息这套模型画成图，右侧的"RunLoop 唤醒链"就是并发章"RunLoop 睡在 mach_msg 上"的机制落点：</p>
+<pre><code class="language-text">图 05-6：Mach 端口消息与 RunLoop 唤醒链
+
+  task A（发送方）          mach port（内核对象）          task B（接收方）
+ ──────────────         ─────────────────────         ──────────────
+  持有 send right              每端口一条消息队列              持有 receive right
+        │                     （拿到 right = 拿到能力）               ▲
+        │ mach_msg(send)                                             │
+        │  消息 = 头（目的端口 + 可选回复端口）                         │
+        │       + inline 数据 + 随消息转移的端口权限                    │
+        ├────────▶ 内核把消息挂入端口的消息队列 ───────────────────────┤
+        │                    （B 无人 recv：消息排队等待）              │
+        │                                B 的线程此前 mach_msg(recv) 睡在此端口上
+        │                                            │ 内核唤醒该线程
+        ▼                                            ▼
+  发送方继续跑                             RunLoop 的 Source1 被消息唤醒
+  （阻塞语义：队列满则发送方 mach_msg 睡眠）   （RunLoop 睡眠 = recv 等待）
+  能力传递：消息体可携带端口 right（COPY/MOVE）——&quot;传端口 = 传通信能力&quot;，
+  与 Binder 传 IBinder handle 完全同构（capability 模型两边殊途同归）。
+</code></pre>
+<p>看图要点：这张图与图 05-2 是镜像——Binder 的 handle/node 对应 port right，
+todo 队列对应端口消息队列，binder 线程唤醒对应 recv 唤醒；
+对照读完，"为什么两大平台殊途同归"就不再是口号，而是两张图的重影。</p>
+<h3 id="32-xpc用户态服务框架2011">3.2 XPC（用户态服务框架，2011+）</h3>
+<ul>
+<li>场景定位：<strong>App 与系统守护/自己拆出的服务进程</strong>（如 <code>com.apple.nesessionmanager</code>）；iOS 上第三方 App 基本只用系统 XPC 服务，<strong>不能自建后台常驻服务进程</strong>（与 Android 可开 :push 进程形成对比——平台哲学差异）。</li>
+<li>结构：<code>NSXPCConnection</code>（带 service name）+ 远程接口代理（协议方法自动消息化）+ 回复 block；<strong>对象编组（NSSecureCoding 白名单）</strong>——安全边界明确。</li>
+<li>服务端：launchd 管理的 xpc 服务（系统侧按需拉起、崩溃隔离、按需重启——<strong>崩溃隔离设计：高险功能放独立进程，崩了不连累主 App</strong>；对照 Android :crash 子进程同思想）。</li>
+</ul>
+<h3 id="33-binder-machxpc-对照表">3.3 Binder ↔ Mach/XPC 对照表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Binder</th>
+<th>Mach message/XPC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>层级</td>
+<td>内核驱动</td>
+<td>Mach：内核 IPC；XPC：用户态框架</td>
+</tr>
+<tr>
+<td>调用模型</td>
+<td>面向对象 RPC（方法级）</td>
+<td>消息传递（XPC 上再做协议代理）</td>
+</tr>
+<tr>
+<td>数据拷贝</td>
+<td><strong>1 次（mmap）</strong></td>
+<td>mach_msg 2 次（小消息优化 inline）</td>
+</tr>
+<tr>
+<td>能力模型</td>
+<td>handle（内核对象表）</td>
+<td>port right（端口权限）</td>
+</tr>
+<tr>
+<td>身份安全</td>
+<td>内核注入 UID/PID</td>
+<td>审计 token（audit token）+ entitlements</td>
+</tr>
+<tr>
+<td>服务发现</td>
+<td>servicemanager</td>
+<td>launchd（服务名注册/按需拉起）</td>
+</tr>
+<tr>
+<td>线程模型</td>
+<td>服务端线程池（16）</td>
+<td>服务端事件循环（每连接队列）</td>
+</tr>
+<tr>
+<td>尺寸限制</td>
+<td>~1MB 事务缓冲</td>
+<td>消息级限额（更小，XPC 大数据走 file/共享）</td>
+</tr>
+<tr>
+<td>App 可用性</td>
+<td>完全开放（App 间 AIDL）</td>
+<td>iOS 受限（系统服务为主）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>共性总结（答辩句）</strong>：两者都选择"<strong>对象能力（capability）+ 名字服务 + 身份注入</strong>"而非裸字节流——移动 OS 的 IPC 本质是<strong>安全边界上的对象系统</strong>，不是传输协议。</p>
+<h3 id="34-xpcnsxpcconnection-完整样例进阶">3.4 XPC/NSXPCConnection 完整样例【进阶】</h3>
+<p>以 macOS 的 XPC Service 目标为例（launchd 管理的按需服务；iOS 边界见节尾）。</p>
+<p><strong>① 协议定义（客户端/服务端共享）</strong>——方法必须带 reply block 才是异步返回：</p>
+<pre><code class="language-swift">@objc protocol HelperProtocol {
+    func compute(hashFor path: String,
+                 withReply reply: @escaping (String?, Error?) -&gt; Void)
+    func version() -&gt; String   // 无 reply block = 同步返回（内部仍是消息往返）
+}
+</code></pre>
+<p><strong>② 服务端</strong>（XPC Service target 的 main.swift）：</p>
+<pre><code class="language-swift">final class HelperService: NSObject, HelperProtocol {
+    func compute(hashFor path: String,
+                 withReply reply: @escaping (String?, Error?) -&gt; Void) {
+        DispatchQueue.global().async {                       // 耗时活不占连接队列
+            guard let data = FileManager.default.contents(atPath: path) else {
+                reply(nil, HelperError.io); return
+            }
+            let digest = SHA256.hash(data: data).map { String(format: &quot;%02x&quot;, $0) }.joined()
+            reply(digest, nil)
+        }
+    }
+    func version() -&gt; String { &quot;1.0&quot; }
+}
+
+final class ServiceDelegate: NSObject, NSXPCListenerDelegate {
+    func listener(_ listener: NSXPCListener,
+                  shouldAcceptNewConnection conn: NSXPCConnection) -&gt; Bool {
+        let iface = NSXPCInterface(with: HelperProtocol.self)
+        // SecureCoding 白名单：参数里允许反序列化的类（自定义类型必须显式登记）
+        iface.setClasses([NSString.self, NSURL.self] as Set,
+                         for: #selector(HelperProtocol.compute(hashFor:withReply:)),
+                         argumentIndex: 0, ofReply: false)
+        conn.exportedInterface = iface
+        conn.exportedObject = HelperService()
+        // 可选加固：校验来者身份（代码签名要求串）
+        conn.setCodeSigningRequirement(
+            &quot;anchor apple generic and identifier \&quot;com.example.MyApp\&quot;&quot;)
+        conn.resume()        // ★ 新连接也是挂起态，配置完必须 resume
+        return true
+    }
+}
+
+let delegate = ServiceDelegate()
+let listener = NSXPCListener(machServiceName: &quot;com.example.Helper&quot;)  // 与服务的 launchd plist 一致
+listener.delegate = delegate
+listener.resume()            // ★ listener 初始挂起，resume 后开始接受连接
+RunLoop.main.run()           // 服务进程常驻事件循环
+</code></pre>
+<p><strong>③ 客户端</strong>：</p>
+<pre><code class="language-swift">let conn = NSXPCConnection(machServiceName: &quot;com.example.Helper&quot;)   // options: 默认
+conn.remoteObjectInterface = NSXPCInterface(with: HelperProtocol.self)
+conn.invalidationHandler = { print(&quot;连接失效（服务崩溃/退出）&quot;) }    // ≈ Binder 的 linkToDeath
+conn.resume()
+
+let proxy = conn.remoteObjectProxyWithErrorHandler { error in
+    print(&quot;调用出错（服务侧抛错/连接中断）：&quot;, error)                 // 每个代理也可挂错误回调
+} as! HelperProtocol
+
+proxy.compute(hashFor: &quot;/tmp/big.bin&quot;) { digest, error in
+    print(&quot;摘要：&quot;, digest ?? &quot;失败 \(String(describing: error))&quot;)
+}
+</code></pre>
+<p>要点对照 Binder：<code>invalidationHandler</code>≈<code>linkToDeath</code>；<code>machServiceName</code>≈servicemanager 名字查找（背后是 launchd 按需拉起，惰性启动优于 Android 常驻 servicemanager 表）；回复 block≈AIDL 回调接口；<code>setClasses</code> 白名单≈Parcel 只信声明类型的安全姿态（反序列化攻击面收敛）。</p>
+<p><strong>④ 第三方 App 的使用边界【系统层】</strong>：<code>NSXPCConnection</code> 类在 iOS SDK 一直存在，但<strong>第三方 App 无法注册自定义 Mach service</strong>（launchd 服务配置只有系统能安装）——iOS 上它实际只用于与持有相应 entitlement 的<strong>系统服务</strong>通信；自建多进程服务是 macOS（XPC Service target / LaunchAgent）的玩法。这正是 3.2 表里"iOS 受限"的工程含义，与 Android 可自由开 <code>:push</code> 子进程形成平台哲学对照（回扣启动章进程模型表）。</p>
+<h2 id="4-app-间跨场景通信的现实工具工程层-">4. App 间/跨场景通信的现实工具（工程层） 📡</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打开他 App 页面</td>
+<td>显式/隐式 Intent（action+category+data）</td>
+<td>URL scheme（<code>myapp://page</code>）+ canOpenURL 白名单</td>
+</tr>
+<tr>
+<td>带校验的网页关联</td>
+<td><strong>App Links</strong>（https 域名 + assetlinks.json 数字资产文件验证）</td>
+<td><strong>Universal Links</strong>（apple-app-site-association，HTTPS 关联，避免 scheme 劫持）</td>
+</tr>
+<tr>
+<td>共享数据</td>
+<td>ContentProvider + 授予 URI 权限</td>
+<td>App Group（group container + UserDefaults suite）——同开发者账号下 App 群</td>
+</tr>
+<tr>
+<td>互相拉起</td>
+<td>无（后台限制后几乎封死；仅 FGS/推送场景）</td>
+<td>无（更早封死）</td>
+</tr>
+<tr>
+<td>剪贴板/文件</td>
+<td>ClipboardManager / FileProvider</td>
+<td>UIPasteboard / UIDocumentPicker、OpenInPlace</td>
+</tr>
+<tr>
+<td>消息互通</td>
+<td>无系统级</td>
+<td>无系统级（Darwin notification 中心仅系统通知信号）</td>
+</tr>
+<tr>
+<td>Web 与 Native</td>
+<td>JSBridge（addJavascriptInterface/postMessage + WebMessage）</td>
+<td>WKScriptMessageHandler（消息队列协议）</td>
+</tr>
+</tbody>
+</table></div>
+<p>【进阶】scheme 劫持史：iOS 早期任意 App 可注册同 scheme → 抢跳 → Apple 用 Universal Links 解决"https 域名归属可验证"——<strong>安全演进的教科书案例</strong>；Android 同理从裸 scheme 走向 verified App Links。JSBridge 是阶段四 Hybrid/RN 的通信地基（伏笔）。</p>
+<h3 id="41-app-links-universal-links-完整配置双平台进阶">4.1 App Links / Universal Links 完整配置（双平台）【进阶】</h3>
+<p><strong>Android 侧（App Links）</strong></p>
+<p>清单（注意 <code>autoVerify</code>）：</p>
+<pre><code class="language-xml">&lt;activity android:name=&quot;.LinkActivity&quot; android:exported=&quot;true&quot;&gt;
+    &lt;intent-filter android:autoVerify=&quot;true&quot;&gt;   &lt;!-- 请求系统做域名归属验证 --&gt;
+        &lt;action android:name=&quot;android.intent.action.VIEW&quot;/&gt;
+        &lt;category android:name=&quot;android.intent.category.DEFAULT&quot;/&gt;
+        &lt;category android:name=&quot;android.intent.category.BROWSABLE&quot;/&gt;
+        &lt;data android:scheme=&quot;https&quot; android:host=&quot;example.com&quot;/&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+</code></pre>
+<p>域名侧托管数字资产文件（路径固定 <code>https://example.com/.well-known/assetlinks.json</code>，HTTPS、无重定向、Content-Type 为 JSON）：</p>
+<pre><code class="language-json">[{
+  &quot;relation&quot;: [&quot;delegate_permission/common.handle_all_urls&quot;],
+  &quot;target&quot;: {
+    &quot;namespace&quot;: &quot;android_app&quot;,
+    &quot;package_name&quot;: &quot;com.example.app&quot;,
+    &quot;sha256_cert_fingerprints&quot;: [&quot;AA:BB:CC:DD:...:FF&quot;]
+  }
+}]
+</code></pre>
+<p>指纹获取：<code>keytool -list -v -keystore release.keystore -alias release</code> 取 SHA256（<strong>debug/release 证书指纹不同，各自配</strong>；多渠道签名把多指纹都列进数组）。</p>
+<p>验证与排查命令（Android 12+）：</p>
+<pre><code>$ adb shell pm get-app-links com.example.app          # 查看每域名的验证状态
+com.example.app:
+  Domains: Status: 1024
+    example.com: verified
+$ adb shell pm verify-app-links --re-verify com.example.app   # 重新触发系统验证
+$ adb shell pm set-app-links-allowed-state example.com verified com.example.app
+                                                      # 手动置状态（本地调试跳过服务器）
+$ adb shell pm reset-app-links-declaration            # 重置全部声明状态
+$ adb shell am start -a android.intent.action.VIEW -d &quot;https://example.com/buy/42&quot;  # 实测打开路径
+</code></pre>
+<p>（字段格式随 Android 版本略有差异；<code>verified</code> 之外的常见值：<code>none</code>/<code>legacy_failure</code>/<code>restored</code>。）</p>
+<p><strong>iOS 侧（Universal Links）</strong></p>
+<p>① 关联域名 entitlement（Target → Signing &amp; Capabilities → Associated Domains）：</p>
+<pre><code>com.apple.developer.associated-domains = [ &quot;applinks:example.com&quot; ]   // 前缀 applinks: 固定
+</code></pre>
+<p>② 域名侧托管 <code>apple-app-site-association</code>（JSON 但<strong>无扩展名</strong>，放 <code>https://example.com/.well-known/apple-app-site-association</code>，也接受根路径 <code>/apple-app-site-association</code>；HTTPS、无重定向、建议小于 128KB；由系统 CDN 抓取并缓存，更新有延迟）：</p>
+<pre><code class="language-json">{
+  &quot;applinks&quot;: {
+    &quot;details&quot;: [
+      {
+        &quot;appIDs&quot;: [&quot;ABCDE12345.com.example.app&quot;],
+        &quot;components&quot;: [
+          { &quot;/&quot;: &quot;/buy/*&quot;, &quot;comment&quot;: &quot;商品页直开 App&quot; },
+          { &quot;/&quot;: &quot;/help/*&quot;, &quot;exclude&quot;: true }
+        ]
+      }
+    ]
+  }
+}
+</code></pre>
+<p>（<code>ABCDE12345</code> 为开发者账号 Team ID；<code>components</code> 的 path/query 匹配规则支持通配；旧格式用 <code>paths: ["/buy/*"]</code>，仍被兼容。）</p>
+<p>③ App 侧接收（Scene 生命周期）：</p>
+<pre><code class="language-swift">func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+          let url = userActivity.webpageURL else { return }
+    DeepLinkRouter.handle(url)      // https://example.com/buy/42 → 商品页
+}
+</code></pre>
+<p>验证：真机上直接在备忘录长按链接选"打开链接"（Safari 内直接点会先展示网页顶部智能横幅）；验证文件本身可用 Apple 的 App Search 验证工具或手动 <code>curl -v</code> 确认 HTTPS、无 301、JSON 可解析。</p>
+<p><strong>失败排查表（双平台 ≥5 条）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>根因</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android 域名一直 <code>none</code></td>
+<td>assetlinks.json 指纹与安装包签名不一致（debug/release 混用）</td>
+<td>keytool 重取指纹更新文件</td>
+</tr>
+<tr>
+<td>Android 验证接口被系统节流</td>
+<td>短时间反复重装触发限流</td>
+<td><code>pm verify-app-links --re-verify</code>；或换设备/等待</td>
+</tr>
+<tr>
+<td>assetlinks/AASA 无法抓取</td>
+<td>非 HTTPS、301 重定向、well-known 路径 404、Content-Type 错误</td>
+<td>修服务器配置后重新触发验证</td>
+</tr>
+<tr>
+<td>iOS 点击仍进 Safari</td>
+<td>entitlement 没配 <code>applinks:</code> 前缀 / Team ID 或 bundle ID 写错</td>
+<td>核对 entitlements 与 appIDs 字符串</td>
+</tr>
+<tr>
+<td>iOS 更新 AASA 后不生效</td>
+<td>CDN 缓存（更新周期以天计）</td>
+<td>等缓存刷新或给域名加不可缓存查询参数再试</td>
+</tr>
+<tr>
+<td>首次安装后链接不直开</td>
+<td>Android 12+ 用户需在系统设置里未禁用；iOS 需用户曾直接打开过 App</td>
+<td>引导设置/首次经横幅点"打开"</td>
+</tr>
+<tr>
+<td>多渠道包各自签名不同</td>
+<td>一个域名只验证了其中一个指纹</td>
+<td>把全部指纹加入数组（数组本来就支持多条）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42-jsbridge-完整实现双平台进阶">4.2 JSBridge 完整实现（双平台）【进阶】</h3>
+<p><strong>协议设计建议（先于代码）</strong>：①每条异步消息带自增 <code>msgId</code>，Native 处理完按 <code>msgId</code> 回调——<strong>回调表</strong>双方各自维护，超时清理；②命令走<strong>白名单</strong>（cmd 列表硬编码），参数长度/类型校验；③回调 id 只接受本端生成的格式（防注入伪造回调）；④仅对可信域名的页面启用 Bridge（与 4.1 的域名校验联动）。</p>
+<p><strong>Android：addJavascriptInterface + evaluateJavaScript（双向）</strong>：</p>
+<pre><code class="language-kotlin">class JsBridge(private val webView: WebView) {
+    private val callbacks = ConcurrentHashMap&lt;String, (String) -&gt; Unit&gt;()
+    private val seq = AtomicInteger()
+
+    /** 暴露给 window.NativeBridge 的对象：只有 @JavascriptInterface 方法可被 JS 调到 */
+    inner class NativeApi {
+        @JavascriptInterface
+        fun post(cmd: String, payload: String, callbackId: String?): String {
+            return when (cmd) {                      // 同步返回：简单查询直接给结果
+                &quot;getUser&quot; -&gt; &quot;&quot;&quot;{&quot;name&quot;:&quot;guazi&quot;,&quot;uid&quot;:42}&quot;&quot;&quot;
+                else -&gt; { enqueue(cmd, payload, callbackId); &quot;{}&quot; }   // 复杂活异步回
+            }
+        }
+        @JavascriptInterface
+        fun onCallback(callbackId: String, result: String) {   // JS 回敬 Native 的回调
+            callbacks.remove(callbackId)?.invoke(result)
+        }
+    }
+
+    private fun enqueue(cmd: String, payload: String, cbId: String?) { /* 白名单校验+执行 */ }
+
+    /** Native → JS：必须切回 UI 线程 */
+    fun callJs(method: String, argsJson: String, cb: ((String) -&gt; Unit)? = null) {
+        val id = cb?.let { &quot;cb_${seq.incrementAndGet()}&quot; }?.also { callbacks[it] = cb }
+        val js = &quot;Bridge.dispatch(${method}, ${argsJson}, ${id?.let { &quot;\&quot;$it\&quot;&quot; } ?: &quot;null&quot;})&quot;
+        webView.post { webView.evaluateJavascript(js, null) }
+    }
+
+    fun install() {
+        webView.settings.javaScriptEnabled = true
+        webView.addJavascriptInterface(NativeApi(), &quot;NativeBridge&quot;)   // API 17+ 只认注解方法
+    }
+}
+</code></pre>
+<p>JS 侧：</p>
+<pre><code class="language-js">// JS → Native（同步拿返回值）
+const user = JSON.parse(window.NativeBridge.post('getUser', '{}', null));
+// Native → JS 的入口：全局 dispatch 表按 msgId 分发回调
+window.Bridge = { dispatch(method, args, cbId) { /* 查回调表执行 */ } };
+</code></pre>
+<p>【进阶】安全注脚：<code>addJavascriptInterface</code> 在 API 16 及以下有反射 RCE 历史（JavaBridge 漏洞），17+ 只暴露注解方法——但<strong>任何页面拿到 Bridge 就拿到全部能力</strong>，所以域名白名单必须配（<code>shouldOverrideUrlLoading</code> 拦截非白名单域并剥离 Bridge）。</p>
+<p><strong>iOS：WKScriptMessageHandler + evaluateJavaScript</strong>：</p>
+<pre><code class="language-swift">final class JsBridge: NSObject, WKScriptMessageHandler {
+    private var seq = 0
+    private var callbacks: [String: (String) -&gt; Void] = [:]
+    private weak var webView: WKWebView?
+
+    func attach(to webView: WKWebView) {
+        self.webView = webView
+        webView.configuration.userContentController.add(
+            LeakAvoider(delegate: self), name: &quot;nativeBridge&quot;)  // JS: window.webkit.messageHandlers.nativeBridge
+    }
+
+    // JS → Native：消息统一走 postMessage（WKWebView 无同步返回，全异步）
+    func userContentController(_ ucc: WKUserContentController,
+                               didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any],
+              let cmd = body[&quot;cmd&quot;] as? String, whitelist.contains(cmd) else { return }
+        let cbId = body[&quot;callbackId&quot;] as? String
+        switch cmd {
+        case &quot;getUser&quot;:
+            reply(callbackId: cbId, json: #&quot;{&quot;name&quot;:&quot;guazi&quot;,&quot;uid&quot;:42}&quot;#)
+        default: break
+        }
+    }
+
+    private func reply(callbackId: String?, json: String) {
+        guard let cbId = callbackId, let webView else { return }
+        webView.evaluateJavaScript(&quot;Bridge.onCallback('\(cbId)', \(json))&quot;)
+    }
+
+    // Native → JS
+    func callJs(method: String, argsJson: String, cb: ((String) -&gt; Void)? = nil) {
+        guard let webView else { return }
+        var cbId: String? = nil
+        if let cb { seq += 1; cbId = &quot;cb_\(seq)&quot;; callbacks[cbId!] = cb }
+        let idExpr = cbId.map { &quot;\&quot;\($0)\&quot;&quot; } ?? &quot;null&quot;
+        webView.evaluateJavaScript(&quot;Bridge.dispatch(\&quot;\(method)\&quot;, \(argsJson), \(idExpr))&quot;)
+    }
+
+    private let whitelist: Set&lt;String&gt; = [&quot;getUser&quot;, &quot;share&quot;, &quot;pay&quot;]
+}
+
+/// userContentController.add 会强持有 handler → 用弱引用包装切断循环引用（经典泄漏点）
+final class LeakAvoider: NSObject, WKScriptMessageHandler {
+    weak var delegate: WKScriptMessageHandler?
+    init(delegate: WKScriptMessageHandler) { self.delegate = delegate }
+    func userContentController(_ ucc: WKUserContentController, didReceive m: WKScriptMessage) {
+        delegate?.userContentController(ucc, didReceive: m)
+    }
+}
+</code></pre>
+<p>JS 侧：</p>
+<pre><code class="language-js">window.webkit.messageHandlers.nativeBridge.postMessage(
+  { cmd: 'getUser', payload: {}, callbackId: 'cb_7' });   // 只能异步
+</code></pre>
+<p>双平台对照：Android 可同步返回（Java 方法有返回值）、iOS 的 WKWebView 只能异步 postMessage——所以<strong>协议设计一开始就按异步回调表设计</strong>，两端实现才同构（这就是"协议先于平台"的工程价值，阶段四 Hybrid 章回收）。</p>
+<h2 id="5-ipc-技术演进史演进-">5. IPC 技术演进史【演进】 🕰️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>时代</th>
+<th>Android 线</th>
+<th>Apple 线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前史</td>
+<td>Linux 传统 IPC（pipe/socket/shm）不够用 → 借鉴 BeOS/Plan9 思想自研 Binder（OpenBinder 血统，2005 年入 Android）</td>
+<td>Mach 微内核原生消息端口（学术出身，1985 CMU）；NeXTSTEP→OS X 一路沿用</td>
+</tr>
+<tr>
+<td>工程化</td>
+<td>1.0 起以 Binder 为系统骨干（AMS 等全部架于其上）</td>
+<td>MIG（Mach Interface Generator，接口生成器）；2000s 出 Distributed Objects（远程对象，因安全与健壮性淘汰）</td>
+</tr>
+<tr>
+<td>现代化</td>
+<td>AIDL 全程主流；9.0 stable AIDL（系统接口版本化）；13+ 试水 Binder RPC（跨设备——分布式伏笔）</td>
+<td><strong>XPC（2011，OS X Lion/iOS 5）</strong>：Mach 端口之上的对象化服务框架 + launchd 按需拉起；NSXPCConnection 面向对象封装</td>
+</tr>
+<tr>
+<td>读老代码你会看到</td>
+<td>Messenger（AIDL 最小封装）、Parcel 手写、ContentProvider 自定义 URI 协议</td>
+<td>DO（Distributed Objects）化石、CFMessagePort、NSPort 系</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>演进主线总结</strong>：两条线都从"字节流传输"走向"<strong>对象能力 + 名字服务 + 身份注入 + 按需拉起</strong>"——IPC 的历史就是"把网络问题变成编程语言问题"的历史。</p>
+<h2 id="补充stable-aidl-与-binder-rpc系统侧演进实操演进-">补充·stable AIDL 与 Binder RPC（系统侧演进实操）【演进】 📡</h2>
+<p>第 5 节提到"9.0 stable AIDL"与"13+ Binder RPC"，这里补齐工程视角的可操作细节（属于系统/HAL 开发者视角，App 工程师读懂即可）：</p>
+<p><strong>stable AIDL 与 App AIDL 的分野</strong>：平时 App 用的 AIDL（2.5 节）是<strong>无版本化</strong>的——客户端服务端必须同一份生成代码。stable AIDL 解决的是<strong>系统分区各自升级</strong>（system 与 vendor 独立 OTA）下的接口兼容问题：wire 格式与版本化由工具链强制保证。</p>
+<p>系统侧用 Soong 的 <code>aidl_interface</code> 模块声明（非 Gradle 生态）：</p>
+<pre><code>aidl_interface {
+    name: &quot;com.example.IMyService&quot;,
+    vendor_available: true,       // vendor 分区也可用
+    backends: {                   // 一份接口，多语言后端同 wire 格式
+        java: { enabled: true },
+        cpp:  { enabled: true },
+        ndk:  { enabled: true },
+        rust: { enabled: true },
+    },
+    versions: [&quot;1&quot;, &quot;2&quot;],         // 已冻结的历史版本
+}
+</code></pre>
+<p>版本化纪律：
+- 接口改动进 <code>aidl_api/&lt;name&gt;/current/</code>；发布时执行 <code>m &lt;name&gt;-freeze-api</code> 冻结成新版本号——<strong>已冻结版本的 API 面不可再动</strong>。
+- 演进规则：新方法只能<strong>追加</strong>（旧客户端按事务码不认识新方法即得默认错误）；Parcelable 新字段只能<strong>加在末尾且标 <code>@nullable</code></strong>；复杂演进用 <code>ParcelableHolder</code> 扩展字段塞自定义数据。
+- HAL 接口额外标 <code>@VintfStability</code>（vendor 与 system 独立升级的契约，写入 VINTF 清单）。</p>
+<p><strong>Binder RPC（Android 13+ 试水）</strong>：同一套 AIDL/Binder 编程模型经 <code>IRpcSession</code> 相关设施走<strong>跨设备传输层</strong>（Wi-Fi 直连/热点等）——开发者大部分代码不变，Binder 的"对象能力+身份注入"心智直接平移到分布式。读法：Binder 从"本机 IPC 原语"升格为"分布式 RPC 语义底座"，与 XPC 的"服务化/按需拉起"哲学在各自生态内继续分头演进。</p>
+<p><strong>选型速查（工程决策）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>选择</th>
+<th>一句话理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同 App 双进程/两 App RPC，方法多、要并发</td>
+<td>AIDL</td>
+<td>方法级 RPC+线程池</td>
+</tr>
+<tr>
+<td>跨进程发消息，顺序敏感、量小</td>
+<td>Messenger</td>
+<td>单 Handler 队列天然串行</td>
+</tr>
+<tr>
+<td>结构化数据共享、权限细粒度</td>
+<td>ContentProvider</td>
+<td>表模型+URI 授权体系</td>
+</tr>
+<tr>
+<td>传大文件/大图</td>
+<td>SharedMemory / ParcelFileDescriptor</td>
+<td>Binder 只传句柄</td>
+</tr>
+<tr>
+<td>macOS 自建守护/高险隔离进程</td>
+<td>XPC Service</td>
+<td>launchd 按需拉起+崩溃隔离</td>
+</tr>
+<tr>
+<td>网页与 Native 互通</td>
+<td>JSBridge（协议先行）</td>
+<td>消息 id+回调表+白名单</td>
+</tr>
+<tr>
+<td>系统分区级长期契约</td>
+<td>stable AIDL</td>
+<td>版本冻结纪律</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="补充延伸散文ipc-是安全边界上的对象系统-">补充·延伸散文：IPC 是安全边界上的对象系统 💭</h2>
+<p>桌面时代的服务器通信，默认站在"局域网内彼此可信"的前提上；
+移动设备完全不是这个世界——<strong>每个 App 进程都必须被当作潜在的恶意进程</strong>。
+所以移动 OS 的 IPC 要回答的第一问，从来不是"怎么把字节送到对面"，
+而是"我凭什么把这件事托付给对面，对面又凭什么相信是我"。
+两大平台对这一问给出了同构的答案，由三块基石拼成：
+<strong>对象能力</strong>——你只能调到你"拿到"的东西（handle / port right），没有全局地址可按图索骥；
+<strong>名字服务</strong>——能力有受控的分发渠道（servicemanager / launchd），第一次见面要过验证；
+<strong>身份注入</strong>——每一次调用，内核都替接收方盖上不可伪造的来源章（UID/PID / audit token）。
+传输只是这三个词的载具，安全才是本体——这就是"IPC 是安全边界上的对象系统"的含义。</p>
+<p>用这个视角回看本章所有"设计怪癖"，会发现它们全是三块基石的自然推论。
+为什么 Binder 传 IBinder 叫"传能力"而不是传数据？
+因为跨进程对象有身份：AMS 拿着你的 ApplicationThread 句柄才能回调你（图 05-3），
+这个"可回调性"是数据给不了的。
+为什么大数据反而走共享内存、Binder 只传句柄？
+因为句柄可被内核鉴权、可撤销，裸数据块不能——安全边界上，"能传多大的包"从来不是重点，
+"传出去的东西可不可控"才是。
+为什么 mach_msg 明明两次拷贝慢于 Binder 的一次，Darwin 却不学 Binder？
+因为 Mach 把成本花在了更细的权限语义上（send/receive right 分离、消息级权限转移），
+一次拷贝是工程取舍，不是设计高下——两平台在"能力+身份"的顶点上会师，
+在半山腰各选了不同的路。</p>
+<p>这套思想还有一条贯穿三十年的长线：<strong>从 RPC 到微服务再到移动 OS</strong>。
+上世纪的 Sun RPC/Corba 教会了世界"跨机器调用可以像本地方法"——stub/骨架、
+接口描述语言，正是 AIDL 的直系祖先；
+本世纪的微服务把"调用"升级成"治理"——注册中心、服务间认证、健康检查、熔断降级；
+而移动 OS 把这两课全部下沉进内核，做成了最小实现：
+servicemanager 是注册中心，内核注入的 UID 是服务间认证，
+linkToDeath 是健康检查，oneway 与线程池上限是最朴素的流控与熔断。
+所以读完本章，你再去看后端的服务发现、RPC 框架、service mesh，
+会发现每一件都是"放大了几个数量级的 Binder"——
+学透一个移动 OS 的 IPC，等于同时拿到了分布式系统的观念钥匙。
+这也是它被称作"分水岭知识"的真正原因：它考的不是机制背诵，而是
+你能否透过机制看见"在不可信环境里组织协作"的一般方法论。</p>
+<p>顺带回答一个常见疑问："学这些内核细节对业务开发有什么用？"
+用处恰恰在事故现场：线上"偶发的跨进程超时"，懂线程池的人第一反应查服务端 binder
+线程占用，懂缓冲账的人会去查在途事务堆积，懂 oneway 保序的人能解释
+"为什么消息偶尔乱序而日志看起来一切正常"。
+机制的每一层，都对应一类只有懂它才看得见的故障——这就是"系统层"三个字的定价。</p>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<p>以下 15 问按面试出现频率与深度分级标注（【基础】必答对、【进阶】拉开差距、【系统层】专家气味、【演进】加分项）。
+答案为口语体，可直接作为答题底稿；每题先给结论，再给推理与例证，尽量回扣本章插图。
+练习方式：先遮住答案自己讲一遍并录音回听——口语题的丢分点往往不是知识，
+而是"讲了三分钟还没到重点"；按本题库的先结论后展开结构练，两轮即可成型。</p>
+<p><strong>Q1【系统层】Binder 一次拷贝的完整原理——mmap 谁映射、copy 谁发起、接收方为何免拷？</strong></p>
+<p>答：分四步讲（对着图 05-1 讲最清楚）。
+第一步，接收方（服务进程）open /dev/binder 后调用 mmap，把一块内核内存映射进自己的用户空间；
+第二步，发送方调 transact，经 ioctl 进内核；
+第三步，内核在"接收方映射的那块区"里分配 binder_buffer，
+用 copy_from_user 把发送方的 Parcel 拷进去——这是全程唯一一次拷贝；
+第四步，接收方被唤醒后，拿到的是自己用户空间的地址，直接读，第二次拷贝不存在。
+一句话总结：接收方提前把仓库门打开，发送方的货一次就放进仓库；
+传统 IPC 是先放中转仓、再搬一次进对方仓库。</p>
+<p><strong>Q2【系统层】共享内存零拷贝更快，为什么不直接用它做系统 IPC？</strong></p>
+<p>答：因为 IPC 需要的不只是快。共享内存没有调用语义（要自研协议）、
+没有同步原语（要自建锁）、没有对端身份（不知道谁在读写）、生命周期也难管。
+Binder 用"一次拷贝"的代价换来了方法级 RPC、内核维护的对象表、
+每次调用注入不可伪造的 UID/PID、死亡通知——这些治理能力才是系统服务每秒千次调用的刚需。
+真遇到大块数据，Binder 只传句柄、数据走 SharedMemory——控制面求安全、数据面求快，各取所长。</p>
+<p><strong>Q3【进阶】Binder 线程池为什么是 15+1？耗尽了是什么表现？</strong></p>
+<p>答：App 进程默认线程池上限 15 条，主线程兼任第 16 条，对应内核的
+DEFAULT_MAX_BINDER_THREADS=15。每次同步调用进来占一条直到 reply，
+服务端方法慢或并发一多，16 条全忙，后续事务只能在 todo 队列排队。
+表现是跨进程调用集体变慢超时；而四大组件的回调全走 Binder——
+排队的就是生命周期调度，很快顶到 ANR（图 05-2 的占用账）。
+定位时用 dumpsys 看目标服务的 binder 线程占用，常能抓到全忙的现行。</p>
+<p><strong>Q4【进阶】oneway 是"发了就不管"吗？保序吗？</strong></p>
+<p>答：不是不管，只是客户端不等：transact 把请求写进内核就返回，不等 reply。
+但服务端照样要拿一条 Binder 线程执行这个调用，资源占用并没有消失。
+保序性：同一目标的 oneway 事务进内核里该节点的 async 队列，严格按发送顺序执行——
+广播的串行、Messenger 的天然串行都靠它；不同目标之间则不保证先后。
+另外 oneway 有额度约束：异步事务只能用 mmap 池约一半，洪泛会被卡住，
+这是系统防"异步把同步饿死"的保护。</p>
+<p><strong>Q5【进阶】AIDL 的 in/out/inout 回写机制是什么？</strong></p>
+<p>答：先立一个认知：跨进程传的永远是序列化副本，不存在引用传递。
+in：客户端打包、服务端解包，服务端改的是副本，客户端看不到；
+out：客户端只传空壳，服务端写完把对象放进 reply，
+客户端 Proxy 收到 reply 后调 readFromParcel 把内容回写进你传的那个对象——回写的本质就是这一步；
+inout 就是先 in 后 out，一来一回。
+所以 out/inout 的自定义类型必须有 CREATOR（要从 Parcel 重建对象）；
+2.5 节实验的三行打印（原值/服务端值/改后值）就是三个 tag 的活教材。</p>
+<p><strong>Q6【进阶】TransactionTooLargeException 的"缓冲账"怎么算？</strong></p>
+<p>答：记三笔（对着图 05-5 讲）。第一笔：约 1MB 是每进程 mmap 总池，不是单笔上限；
+第二笔：真正的约束是"任一时刻在途事务总量小于池子"——按实际大小分块、消费即归还；
+第三笔：oneway 异步只能用约一半额度。
+炸的两种姿势：单笔大对象直接打穿剩余额度（1.2MB Bundle）；
+同步调用堆积——服务端不返回，每笔占一块不还，池子被慢慢耗尽（偶发、难复现的多是这种）。
+治理原则一句话：Binder 传控制和小数据，大数据传句柄（SharedMemory/fd）。</p>
+<p><strong>Q7【系统层】"四大组件是架在 Binder 上的协议"——怎么论证？</strong></p>
+<p>答：用 startActivity 走一遍就有完整证据链（图 04-2 与图 05-3）。
+Launcher 调 IActivityManager——Binder；AMS 让 Zygote fork 出进程后，
+App 在 attachApplication 里把 ApplicationThread 代理交给 AMS——writeStrongBinder，
+这是第二次 Binder；之后 onCreate/onResume 全是 AMS 持着 ApplicationThread 代理
+反向 Binder 调用，落进 App 主线程 Handler。
+bindService 的 onServiceConnected 直接把 IBinder 句柄递给你；
+广播、Provider、Toast、通知同样全部经 system_server 中转。
+所以"组件"本质是框架在 Binder 通道上定义的消息协议，
+生命周期不是进程内的函数调用，是跨进程调用的落点。</p>
+<p><strong>Q8【系统层】Mach 端口为什么说是 capability 模型？</strong></p>
+<p>答：因为"能不能通信"这个权限直接长在端口权限上（图 05-6）：
+一个 task 只有持有某端口的 send right 才能向它发消息，
+而 right 只能通过已有通道传递（消息里携带、随消息转移）或由内核授予——
+没有全局命名空间可以"按名字骚扰任何人"。这就是 capability 的定义：
+能力是不可伪造的令牌，令牌即权限。
+Binder 的 handle 完全同构：只能从 servicemanager 查到或由对方亲手交给你，
+内核对象表保证不可伪造。反例是 socket：知道地址就能连，
+是"地址寻址"而非"能力寻址"——移动 OS 不选它的深层原因正在这里。</p>
+<p><strong>Q9【进阶】XPC 与 launchd 怎么协作实现按需拉起？</strong></p>
+<p>答：分工是"XPC 管通信语义，launchd 管服务生命周期"。
+客户端 NSXPCConnection 用 machServiceName 发起连接，名字注册在 launchd；
+服务进程没在跑，launchd 就按需拉起它——惰性启动，进程不存在也能"连上"；
+服务崩了 launchd 按策略重启，客户端用 invalidationHandler 感知失效（对照 linkToDeath）。
+对照 Android：servicemanager 只做名字到 handle 的注册表，
+进程的拉起归 AMS/Zygote——职责拆在两处；Darwin 让 launchd 一肩挑。
+再补一句边界：iOS 上第三方不能注册自定义 mach service，自建服务进程是 macOS 的玩法。</p>
+<p><strong>Q10【进阶】App Links / Universal Links 防什么攻击？验证机制是什么？</strong></p>
+<p>答：防深链劫持。裸 scheme 谁都能注册——恶意 App 抢注你的 myapp:// 后，
+用户点网页链接就进了钓鱼 App，全程无感知。
+两平台解法同构：把"域名归属"变成可验证的凭证。
+Android 的 App Links 要求在你的 https 域名下托管 assetlinks.json，
+里面写清包名与签名指纹，系统验证通过才把链接默认交给你的 App；
+iOS 的 Universal Links 用 apple-app-site-association 加 entitlement 做同样的事。
+验证过的链接直开 App，没验证就留在浏览器——地址栏天然可见域名，钓鱼空间被压死。</p>
+<p><strong>Q11【基础】JSBridge 的"桥"和 Binder 的"桥"是一回事吗？</strong></p>
+<p>答：只是撞名，层次完全不同，面试最好主动澄清这个混淆。
+Binder 桥指 BBinder/BpBinder 那套内核对象通道，是系统级 IPC；
+JSBridge 是"WebView 里的 JS 与 Native 宿主互调"的工程约定，
+底层是 addJavascriptInterface/evaluateJavascript（Android）
+或 WKScriptMessageHandler（iOS），本质是注入与回调，不是系统 IPC 协议。
+相通的是工程要点：回调表配对（msgId）、命令白名单、域名白名单——
+4.2 节那套协议设计，放到任何"跨信任边界调用"的场景都成立。</p>
+<p><strong>Q12【进阶】handle/node 这套内核对象表到底维护了什么？</strong></p>
+<p>答：维护的是"跨进程对象身份"。
+服务端每暴露一个 Binder 对象，内核建一个 binder_node；
+每个引用它的进程持有一个 binder_ref，客户端视角就是 handle。
+这张表让三件事成立：寻址——handle 一路翻译到目标进程；
+能力——拿到 handle 才能调，且只能调到这一个对象；
+传对象——跨进程传 IBinder 时内核在接收方建新 ref 指向同一 node，
+AMS 才因此能持有你的 ApplicationThread（图 05-3 的反向通道）。
+没有这张表，"对象"跨过进程边界就只剩一堆字节。</p>
+<p><strong>Q13【进阶】linkToDeath 解决什么问题？和 onServiceDisconnected 什么区别？</strong></p>
+<p>答：linkToDeath 是内核级死亡通知：对一个 handle 注册 DeathRecipient，
+对方进程死亡时内核直接回调你，适用于任意 IBinder，粒度是"该对象所在进程死了"。
+onServiceDisconnected 是框架层回调，由 AMS 在服务进程死亡时经 ServiceConnection 通知，
+只覆盖 bindService 场景。
+区别在层次与覆盖面：linkToDeath 更底层、更快、更通用，
+框架和系统服务内部大量用它做缓存清理；服务断连回调是它在 bindService 场景的上层包装。
+工程上注册后要记得 unlinkToDeath，否则死亡监听本身变成泄漏源。</p>
+<p><strong>Q14【基础】Messenger 和 AIDL 怎么选？</strong></p>
+<p>答：问自己三个问题：要不要方法级调用与返回值？要不要并发处理？协议会不会变复杂？
+Messenger 是 AIDL 的最小封装：只暴露一个 Handler 入口，
+所有跨进程消息排进服务端同一条队列——天然串行、天然线程安全，
+客户端 send() 相当于 oneway，没有返回值。
+适合低频、要顺序、协议简单的场景（配置下发、推送透传）。
+要并发、要多方法、要跨进程回调接口，就上 AIDL——
+代价是 Stub 跑在 Binder 线程池，共享状态要自己加锁。
+工程默认从 Messenger 起步，痛了再升级，不要一开始就 AIDL 满天飞。</p>
+<p><strong>Q15【进阶】一张 8MB 的图怎么跨进程传？</strong></p>
+<p>答：不走 Binder 数据通道——1MB 的池装不下（图 05-5）。
+正解是"Binder 传句柄、数据走共享内存"：
+API 27+ 用 SharedMemory.create 建 8MB 共享内存，写入数据，
+把 SharedMemory 对象本身（它就是 Parcelable）经 Binder 传给对端；
+对端 mapReadOnly 映射同一块物理内存直接读——零跨进程数据拷贝。
+读写完成的时序自己约定（比如附带一个回调接口通知"写完了"），用完双方各自 close。
+落盘数据则走 ParcelFileDescriptor/FileProvider。
+记住这个分层：控制面走 IPC、数据面走共享——和高性能系统的通用架构同构。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>常见误解</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"Binder 是零拷贝"</td>
+<td>是"一次拷贝"：发送方 copy_from_user 一次直达接收方映射区；省掉的只是第二次（图 05-1）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"1MB 是单笔事务的上限"</td>
+<td>1MB 是每进程 mmap 总池，约束在途总量；单笔超剩余额度或同步堆积都会炸（图 05-5）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"oneway 不占服务端线程"</td>
+<td>客户端不等返回，但服务端照样要 Binder 线程执行；省的只是客户端的阻塞</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"oneway 消息会乱序到达"</td>
+<td>同一目标严格保序（内核 async 队列）；不保证的只是不同目标之间的先后</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"AIDL 的回调方法跑在主线程"</td>
+<td>Stub 方法跑在自己进程的 Binder 线程池（2.5 服务端注释），UI 操作要自己切主线程</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"servicemanager 是个网络服务"</td>
+<td>它是内核登记的 0 号 handle Binder 服务（context manager），全程不走网络（图 05-4）</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"Mach 消息也是一次拷贝"</td>
+<td>mach_msg 收发要经内核中转，量级是两次拷贝；小消息 inline 优化减轻但没改变本质</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"iOS 上可以随便自建 XPC 服务"</td>
+<td>第三方 App 不能注册自定义 mach service；自建多进程服务是 macOS 的玩法（3.4 节④）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"Universal Links 只是更高级的深链"</td>
+<td>本质是防 scheme 劫持的安全机制：域名归属验证让链接不可被抢注（4.1 节演进史）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"in 参数服务端改了客户端能看到"</td>
+<td>跨进程传的是序列化副本；只有 out/inout 会经 reply 回写（Q5 的机制）</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"ContentProvider 就是跨进程数据库"</td>
+<td>它是架在 Binder 上的表格化协议；连返回的 Cursor 都是跨进程游标协议（Window 换页）</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"JSBridge 与系统 IPC 同一层"</td>
+<td>JSBridge 是进程内 JS↔Native 的工程约定，与 Binder 桥只是撞名（Q11）</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"Binder 比 Mach 快，所以设计更好"</td>
+<td>一次 vs 两次拷贝是工程取舍；两平台在"能力+身份"顶点会师，半山腰的路不同</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"transact 之后 UI 线程一定安全"</td>
+<td>客户端主线程同步 transact 会阻塞主线程，对系统服务的慢调用就是卡顿与 ANR 源</td>
+</tr>
+<tr>
+<td>15</td>
+<td>"onServiceDisconnected 就是死亡通知的全部"</td>
+<td>它只覆盖 bindService 场景；任意 IBinder 的内核级死亡监听是 linkToDeath（Q13）</td>
+</tr>
+<tr>
+<td>16</td>
+<td>"传了 Parcel 就能传一切"</td>
+<td>Parcel 只是序列化容器；fd/共享内存/IBinder 句柄各有专用正门（2.7/2.9 节）</td>
+</tr>
+</tbody>
+</table></div>
+<p>排误表的用法与上一章相同：先遮住右列，自己驳倒左列再对答案；
+16 条全部能独立驳倒，说明本章的概念地基已经夯实。
+驳不倒的条目，回到正文对应小节与插图重读——
+每一条误解背后都藏着一次真实面试里的翻车。</p>
+<h2 id="6-lab-与下探-">6. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 12.1（D27）：AIDL 完整实战：两个 App（或同 App 双进程）实现 add + registerCallback；验证：定向 tag 差异（out 参数回写）、oneway 保序、传 1.2MB Bundle 触发 TransactionTooLargeException。</li>
+<li>⌨ Lab 12.2（D27）：<code>service call</code> 命令行窥探系统服务（列出 servicemanager 中服务：<code>adb shell service list</code>），挑 <code>activity</code> 服务用 <code>dumpsys</code> 观察其 Binder 线程池状态。</li>
+<li>🔬 下探 1：读 AOSP <code>IPCThreadState.cpp</code> 的 talkWithDriver/executeCommand（cs.android.com），找到 BC_TRANSACTION 处理与 mmap 缓冲申请路径。</li>
+<li>🔬 下探 2：iOS 上用 <code>sample</code> 或 Instruments 观察 App 线程：找到主线程 mach_msg 等待栈帧（RunLoop 睡眠证据）。</li>
+<li>🔬 下探 3：解释一个"为什么"：为什么 Messenger 天然串行（AIDL 只暴露一个 Handler 入口的 oneway 调用序列化）。</li>
+</ul>
+<h2 id="7-checkpointd27-答辩要点-">7. Checkpoint（D27 答辩要点） ✅</h2>
+<ol>
+<li>【系统层】Binder 一次拷贝的完整原理（mmap 谁映射、谁拷、为什么服务端可直接读）。</li>
+<li>【进阶】Binder 线程池多大？同步调用如何耗尽它？与 ANR 的关系？</li>
+<li>【进阶】oneway 语义与保序性；in/out/inout 的回写机制。</li>
+<li>【系统层】Mach port 的 capability 模型与 Binder handle 的对应关系。</li>
+<li>【进阶】"四大组件协议架在 Binder 上"——用 startActivity 链路论证。</li>
+<li>【基础】App Links / Universal Links 解决什么攻击？验证机制各是什么？</li>
+<li>[实操]给导师讲清你 Lab 中 TransactionTooLargeException 的缓冲账（binder 缓冲默认约 1MB，异步事务仅可用约一半）。</li>
+<li>[演进]XPC 与 Distributed Objects 的替代关系说明 IPC 演进的哪条主线？</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">← 上一页：阶段二 · 04 进程模型与启动流程 ≈16h（</a><a class="pn next" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">下一页：阶段二 · 06 网络、存储与系统能力 ≈8h（ →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

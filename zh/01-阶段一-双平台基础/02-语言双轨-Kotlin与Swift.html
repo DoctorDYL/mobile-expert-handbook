@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙️ · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class=" cur" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段一-02-语言双轨kotlin-与-swift-24hd3-d5-">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙️</h1>
+<blockquote>
+<p><strong>先修</strong>：01 章（工具链就绪）
+学习目标：以"对照学习法"一次性掌握两门现代移动端主语言。每一节先讲共性抽象，再并排对比实现，最后指出陷阱。学完本章，你读两边的业务代码不应再有语言层面的障碍。
+方法提醒：每个知识点务必两边各写一遍代码。本手册配对原则：<strong>Kotlin ↔ Swift 几乎是同代同哲学的语言</strong>（都诞生于 2010 年代初，都吸收了函数式、都解决各自前辈的痛点），对照学习收益极高。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章是全书技术密度最高的一章，先给一张"全章地图"：每个 <code>##</code> 节的主题与一句话说明，供按需跳读与复习检索。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>节</th>
+<th>主题</th>
+<th>一句话说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>两门语言的身世</td>
+<td>为什么值得对照学：同一思潮在两个生态的投影</td>
+</tr>
+<tr>
+<td>1</td>
+<td>类型系统与空安全</td>
+<td>可空类型、值/引用分野、多层解包、防空十惯用法</td>
+</tr>
+<tr>
+<td>2</td>
+<td>函数与函数式</td>
+<td>一等函数、惰性序列、字符串与日期 API 全量对照</td>
+</tr>
+<tr>
+<td>3</td>
+<td>面向对象与协议</td>
+<td>类系统、协议分发最深考点、泛型型变、初始化规则</td>
+</tr>
+<tr>
+<td>4</td>
+<td>错误处理与并发初见</td>
+<td>密封错误范式、手写 Result、两套异步模型对照</td>
+</tr>
+<tr>
+<td>5</td>
+<td>翻译词典（速记）</td>
+<td>概念映射表 + 差异陷阱 Top5</td>
+</tr>
+<tr>
+<td>补充·序列化与数据建模</td>
+<td>JSON 双端坑表：kotlinx.serialization ↔ Codable</td>
+<td></td>
+</tr>
+<tr>
+<td>补充·单元测试起步</td>
+<td>JUnit4 ↔ XCTest/Swift Testing，协程测试配方</td>
+<td></td>
+</tr>
+<tr>
+<td>补充·常见报错手册</td>
+<td>报错原文 → 原因 → 修复，把编译器当免费导师</td>
+<td></td>
+</tr>
+<tr>
+<td>补充·版本演进速览</td>
+<td>两门语言版本线与"语言模式 ≠ 编译器版本"机制</td>
+<td></td>
+</tr>
+<tr>
+<td>补充·高频考点问答</td>
+<td>15 问面试口语体自测（基础/进阶/系统层分层）</td>
+<td></td>
+</tr>
+<tr>
+<td>补充·常见误解澄清</td>
+<td>15 条"误解 → 事实"逐条纠偏</td>
+<td></td>
+</tr>
+<tr>
+<td>6 / 7</td>
+<td>Lab 与下探 / Checkpoint</td>
+<td>动手任务清单与答辩要点</td>
+</tr>
+</tbody>
+</table></div>
+<p>读法建议：第一遍按 D3–D5 顺序通读；第二遍只走图（图 2-1 至图 2-9）+ 考点问答；面试冲刺前扫"差异陷阱 Top5"与"误解澄清"两节。</p>
+<p>全章图索引（复习时按号取用）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>图号</th>
+<th>主题</th>
+<th>所在小节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图 2-1</td>
+<td>可空安全访问的求值决策（<code>a?.b ?: c</code> 分支树）</td>
+<td>1.1</td>
+</tr>
+<tr>
+<td>图 2-2</td>
+<td>struct 与 class 内存布局对比（栈内联 vs 堆引用）</td>
+<td>1.2</td>
+</tr>
+<tr>
+<td>图 2-3</td>
+<td>方法分发表三方对比（witness table / vtable / 扩展静态绑定）</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>图 2-4</td>
+<td>型变与 PECS（out/in 的位置语法）</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>图 2-5</td>
+<td>泛型的编译期知识（擦除 vs reified vs metadata）</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>图 2-6</td>
+<td>Swift 类两段式初始化时间线</td>
+<td>3.8</td>
+</tr>
+<tr>
+<td>图 2-7</td>
+<td>协程挂起-恢复全景（状态机与 Continuation）</td>
+<td>4</td>
+</tr>
+<tr>
+<td>图 2-8</td>
+<td>结构化并发作用域树与失败传染</td>
+<td>4</td>
+</tr>
+<tr>
+<td>图 2-9</td>
+<td>序列化数据流全景（双端工具对照）</td>
+<td>补充·序列化</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="0-两门语言的身世为什么值得对照学演进-">0. 两门语言的身世（为什么值得对照学）【演进】 🔤</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>诞生</td>
+<td>2011 JetBrains 立项，2016 1.0</td>
+<td>2010 Apple 立项，2014 发布</td>
+</tr>
+<tr>
+<td>解决谁的痛点</td>
+<td>Java 的冗长、空指针、历史包袱（兼容 JVM 生态）</td>
+<td>Objective-C 的语法门槛、内存手动管理、安全性</td>
+</tr>
+<tr>
+<td>编译目标</td>
+<td>JVM 字节码（+ JS/Native/WASM）</td>
+<td>LLVM 机器码</td>
+</tr>
+<tr>
+<td>时代思潮</td>
+<td>函数式融入 OO、类型系统防错、声明式 DSL 友好</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>官方转正</td>
+<td>2017 Google I/O 宣布 Android 一级语言</td>
+<td>2014 起即为 Apple 亲儿子（2015 开源）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>关键洞察</strong>：两门语言是"同一时代思潮在不同宿主生态的投影"。掌握其中一门的思想，另一门只剩语法映射。</p>
+<p><strong>演进史散文·"投影"一词的分量</strong>：把镜头拉远到 2010 年代初，Swift、Kotlin、Rust、TypeScript
+几乎同时立项，这不是巧合而是共识——工业界被同一批问题折磨了二十年：空指针（Tony Hoare 自己
+称之为"十亿美元的错误"）、手动内存管理、脆弱的继承体系、回调地狱。这一代语言给出的答案是同
+一个方向：<strong>把"程序员必须记住的约定"升级为"编译器能够检查的类型"</strong>。Swift 用 Optional 枚举
+与值语义回应 ObjC 的 nil 消息与共享可变状态；Kotlin 用可空类型系统与协程回应 Java 的 NPE 与
+回调嵌套。更有趣的是它们持续互相印证：Swift 5.5 的 async/await 与 Kotlin 1.3 转正的协程殊途
+同归；Swift 5.9 的宏与 Kotlin 的编译器插件在回答同一个问题（样板代码该由谁写）；Swift 6 的严
+格并发检查与 Kotlin 的结构化取消，都是在把"并发纪律"写进语言。所以对照学习的正确姿势不是
+"学两遍"，而是<strong>学一遍思想、做两次语法映射</strong>——思潮是公共财产，映射是低级劳动，这正是 24 小
+时吃下两门语言的可行性来源。</p>
+<h2 id="1-类型系统与空安全d3-上午-">1. 类型系统与空安全（D3 上午） 🔤</h2>
+<h3 id="11-共性把null-问题从运行时提前到编译时">1.1 共性：把"null 问题"从运行时提前到编译时</h3>
+<ul>
+<li>Kotlin：<code>String</code>（非空）与 <code>String?</code>（可空）是不同类型；访问可空类型必须处理。</li>
+<li>Swift：<code>String</code> 与 <code>String?</code>（<code>Optional&lt;String&gt;</code>）；本质是<strong>枚举包装</strong>（.some/.none）。</li>
+</ul>
+<pre><code class="language-kotlin">// Kotlin
+var name: String = &quot;guazi&quot;          // 不能赋 null
+var nick: String? = null            // 可空
+val len = nick?.length ?: 0         // 安全调用 + elvis 默认值
+val loud = nick!!.uppercase()       // 非空断言（崩溃风险，代码评审重点）
+val msg = nick?.let { &quot;hi $it&quot; } ?: &quot;hi guest&quot;
+</code></pre>
+<pre><code class="language-swift">// Swift
+var name: String = &quot;guazi&quot;          // 不能赋 nil
+var nick: String? = nil
+let len = nick?.count ?? 0          // optional chaining + nil 合并
+let loud = nick!.uppercased()       // 强解（崩溃风险）
+if let n = nick { print(&quot;hi \(n)&quot;) } else { print(&quot;hi guest&quot;) }
+guard let n = nick else { return }  // 提前退出风格（Swift 特色）
+</code></pre>
+<p><strong>对照表（空安全操作符）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可空声明</td>
+<td><code>T?</code></td>
+<td><code>T?</code>（Optional 语法糖）</td>
+</tr>
+<tr>
+<td>安全访问</td>
+<td><code>a?.b</code></td>
+<td><code>a?.b</code></td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>?:</code>（elvis）</td>
+<td><code>??</code></td>
+</tr>
+<tr>
+<td>非空断言</td>
+<td><code>!!</code></td>
+<td><code>!</code></td>
+</tr>
+<tr>
+<td>作用域转换</td>
+<td><code>let</code>/<code>run</code>/<code>apply</code></td>
+<td><code>if let</code>/<code>guard let</code>/<code>map</code></td>
+</tr>
+<tr>
+<td>抛错式解包</td>
+<td>无（<code>!!</code> 直接 NPE）</td>
+<td><code>try!</code>/<code>as!</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>【进阶】实现层差异：Swift 的 Optional 是<strong>真正的类型</strong>（enum Optional），模式匹配可解构；Kotlin 的可空是<strong>编译器注解式检查</strong>（类型系统层面 <code>String?</code> 与 <code>String</code> 不同，运行时仍是同一个引用，可能为 null），因此平台互操作边界（Java 调用/反射）可绕过检查——这是 Kotlin NPE 仍存在的原因。</p>
+<p><strong>图 2-1　可空安全访问的求值决策（<code>a?.b ?: c</code> 分支树）</strong></p>
+<pre><code class="language-text">                        求值  x = a?.b ?: c
+                               |
+                               v
+                 [ 链式安全调用：从左往右逐环检查 ]
+                               |
+                              a
+                       null +--+--非 null
+                           v        v
+                     整条链 = null   继续求 a.b
+                           |             |
+                           |            b
+                           |     null +--+--非 null
+                           |        v        v
+                           |   整条链 = null   链值 = a.b
+                           |        |            |
+                           +----+---+------------+
+                                v
+                    [ 链的最终结果是 null 吗？ ]
+                     null +--------+--------+ 非 null
+                          v                 v
+                    求值右侧 c            直接采用链值
+                （只有此刻才执行 c）      （c 完全不执行）
+                          \                /
+                           v              v
+                        x = 两侧之一的结果
+
+  Swift 同构：a?.b ?? c，决策树一模一样，只是符号从 ?: 换成 ??。
+  三条纪律（对应 1.4 的共同纪律）：
+  1. 右侧 c 是惰性的：把有副作用的调用写进 c，链非空时会被&quot;静默跳过&quot;
+  2. 链上每一环 ?. 都是&quot;可能短路&quot;，副作用藏在链中段同样会丢失
+  3. 在链条出口统一用 ?: / ?? 收口给默认值，不要在中途层层判空
+</code></pre>
+<p><strong>深读散文·类型系统是文档</strong>：空安全的真正收益，不是"少写几个判空 if"，而是把一整类故障从
+运行时清单里整体划掉、前移到提交之前。签名 <code>fun findUser(id: Long): User?</code> 本身就是一份书面
+契约：函数作者在告诉你"这里可能查不到"，调用方被编译器逼着当场表态——给默认值、走异常分支
+还是直接跳过。反观没有空安全的语言，这份契约只能写在注释里，靠 code review 与运气维持。
+工程经济学的基本结论是错误发现越晚修复越贵：同一逻辑错误，编译期是编辑器里一条红线，线上则
+是凌晨三点的告警电话与热修流程——类型系统把最频繁的两类错误（null 与类型混淆）的成本曲线
+整体左移。它的边界也要说清：业务规则（金额非负、手机号格式）不是类型系统的领地，那要靠断言
+与单元测试，两者配合防御才完整。团队协作还有一层隐性收益：新人不必读完注释与口头交接，
+编译器就是最严格的那位导师——"类型系统即文档"，说的就是这个。</p>
+<h3 id="12-值类型与引用类型重大分野">1.2 值类型与引用类型（重大分野）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认种类</td>
+<td>一切皆对象（引用语义为主）</td>
+<td><strong>class 引用 / struct+enum 值语义</strong> 并重</td>
+</tr>
+<tr>
+<td>值类型</td>
+<td>仅基本类型内联优化（Int 等编译为原生）；data class 仍是引用</td>
+<td>struct 遍布标准库（String/Array/Dictionary 全是值类型）</td>
+</tr>
+<tr>
+<td>复制行为</td>
+<td><code>val</code> 只是引用不可变，对象仍可变</td>
+<td>struct 赋值即深拷贝（COW 优化：Array/Dictionary/String 写时复制）</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-swift">// Swift 值语义：b 改动不影响 a
+struct P { var x: Int }
+var a = P(x: 1); var b = a; b.x = 42   // a.x == 1
+class C { var x = 1 }
+var c1 = C(); var c2 = c1; c2.x = 42   // c1.x == 42（引用共享）
+</code></pre>
+<p><strong>为什么 Swift 押注值类型</strong>【进阶】：值语义天然消除"共享可变状态"——多线程安全性↑、隐式副作用↓、编译器可放优化（栈分配、COW）。SwiftUI 的整个状态管理模型建立在值语义 diff 上（阶段 05 章呼应）。Kotlin 选择了"可变性靠约定（val/data class/copy）"的路线。<strong>读历史代码时注意：ObjC 时代 NSMutableArray 共享可变状态是大量 bug 温床，Swift 化改造首选 struct 化。</strong></p>
+<p><strong>图 2-2　Swift struct 与 class 的内存布局对比（栈内联值 vs 堆引用 + 引用计数头）</strong></p>
+<pre><code class="language-text">  [A] struct P { var x: Int } —— 值语义：数据本体就&quot;住在&quot;变量里
+
+      栈 Stack
+      +--------------------------+
+      | var a = P(x: 1)          |
+      |    x: 1                  |         b = a
+      +--------------------------+           |
+      | var b = a                | &lt;---------+  逐字段复制，得到独立副本
+      |    x: 1                  |
+      +--------------------------+
+      * 嵌套 struct 随外层一起内联展开（无指针跳转、缓存友好）
+      * 大型值（Array/Dictionary/String）由 COW 兜底：
+        读路径共享同一份存储，发生&quot;写&quot;的那一刻才真正拷贝
+      * b.x = 42 之后 a.x 仍是 1 —— 各改各的，互不影响
+
+  [B] class C { var x = 1 } —— 引用语义：变量里只是一个地址
+
+      栈 Stack                         堆 Heap
+      +------------------+            +--------------------------+
+      | c1 = ref --------+----------&gt; | 对象头：引用计数/类型信息 |
+      +------------------+            +--------------------------+
+      | c2 = ref --------+----+       | 实例数据：x = 1          |
+      +------------------+    +----&gt;  +--------------------------+
+                                       ^            ^
+      c2.x = 42 之后 c1.x 也是 42       |            |
+      （同一实例，一荣俱荣）         c1、c2 都指向它
+      * 每次赋值 = 复制指针 + 引用计数原子 +1（有真实成本）
+      * 跨线程共享同一实例 = 共享可变状态 = 数据竞争的温床
+</code></pre>
+<p><strong>深读散文·无共享即无竞争</strong>：数据竞争成立需要三要素同时在场——共享、可变、并发访问。锁的
+思路是掐掉第三个要素（把并发访问串行化）；值语义的思路更釜底抽薪：直接掐掉第一个要素（共享
+本身）。struct 逐字段拷贝意味着每个执行流拿到的都是私有快照，谁改的是谁的副本，竞争在结构上
+就无法发生——这就是"值语义是多线程友好的"的机理：不是它更快，而是它让错误无处置发生。COW
+又把"拷贝很贵"这个历史包袱卸掉了：读路径零拷贝共享，只在写的那一刻付钱。SwiftUI 把整套状态
+管理押在值语义 diff 上（旧快照 vs 新快照逐字段比对出最小变更），根基正在这里，阶段 05 章会
+回来呼应。Kotlin 没有语言级值对象，工程上的近似解是"全 val 的 data class + 只读集合 + 对外
+只暴露不可变视图"——用纪律模拟结构，纪律松懈处就是 bug 入口，这也是双端评审标准不同的根源。</p>
+<h3 id="13-字符串与集合">1.3 字符串与集合</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模板</td>
+<td><code>"hi $name"</code> / <code>"${f()}"</code></td>
+<td><code>"hi \(name)"</code></td>
+</tr>
+<tr>
+<td>只读/可变集合</td>
+<td><code>List</code> vs <code>MutableList</code>（接口级区分）</td>
+<td><code>let</code> 数组不可重新赋值但元素可变——需注意</td>
+</tr>
+<tr>
+<td>map/filter/flatMap</td>
+<td>标准库</td>
+<td>标准库（名字 flatMap→compactMap 的历史）</td>
+</tr>
+<tr>
+<td>惰性序列</td>
+<td><code>asSequence()</code></td>
+<td><code>lazy</code> 系列/LazySequence</td>
+</tr>
+<tr>
+<td>字典</td>
+<td><code>mapOf("a" to 1)</code></td>
+<td><code>["a": 1]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>陷阱：Swift <code>let arr = [C()]</code> 中 C 是 class 时元素属性仍可变（let 只锁数组结构）；Kotlin <code>val list = mutableListOf(1)</code> 同理。<strong>两边的 let/val 都是"引用不可变"，不是"对象不可变"</strong>——这是两门语言共同的经典误区。</p>
+<h3 id="14-可空链与多层解包完整范例基础">1.4 可空链与多层解包完整范例【基础】</h3>
+<p>真实业务数据是"层层可空"的：外层对象可能查不到、中间字段可能缺失、末端字段还有默认值语义。先立模型，再把两边的解包手段一次写全。</p>
+<pre><code class="language-kotlin">// Kotlin：三层可空嵌套的真实形状
+data class Order(val id: Long, val user: User?, val coupon: Coupon?)
+data class User(val name: String, val address: Address?)
+data class Address(val city: String, val zip: String?)
+data class Coupon(val amount: Double)
+
+val order: Order? = orderRepo.findLast()          // 外层就是可空
+
+// ① 可空链：任何一环为 null，整链短路为 null，绝不中途崩溃
+val city: String? = order?.user?.address?.city
+val zip: String = order?.user?.address?.zip ?: &quot;000000&quot;     // 出口统一兜底
+val discount: Double = order?.coupon?.amount ?: 0.0
+
+// ② 同时需要多个非空值：先收口成局部 val，再判空（推荐写法）
+val user = order?.user
+val addr = user?.address
+if (user != null &amp;&amp; addr != null) {                // &amp;&amp; 右侧对局部变量自动智能转换
+    println(&quot;${user.name} @ ${addr.city} ${addr.zip ?: &quot;无邮编&quot;}&quot;)
+}
+
+// ③ 嵌套 let：能用，但超过两层就该重构回 ②
+order?.user?.address?.let { a -&gt; println(&quot;city=${a.city}&quot;) }
+
+// ④ 集合里的可空：过滤 + 变换一步走
+val names: List&lt;String&gt; = orders.map { it.user?.name }.filterNotNull()
+val cleanNames = orders.mapNotNull { o -&gt; o.user?.name?.takeIf { it.isNotBlank() } }
+</code></pre>
+<pre><code class="language-swift">// Swift：同样的模型
+struct Order { let id: Int; let user: User?; let coupon: Coupon? }
+struct User { let name: String; let address: Address? }
+struct Address { let city: String; let zip: String? }
+struct Coupon { let amount: Double }
+
+let order: Order? = orderRepo.findLast()
+
+// ① 可空链
+let city: String? = order?.user?.address?.city
+let zip: String = order?.user?.address?.zip ?? &quot;000000&quot;
+let discount: Double = order?.coupon?.amount ?? 0.0
+
+// ② 多条件绑定（Swift 5.7 起 if let order 可省略 &quot;= order&quot;，直接遮蔽同名）
+if let order, let user = order.user, let addr = user.address {
+    print(&quot;\(user.name) @ \(addr.city) \(addr.zip ?? &quot;无邮编&quot;)&quot;)
+}
+
+// ③ guard 提前退出：主干代码保持零缩进（Swift 的招牌风格）
+guard let order, let user = order.user else { return }
+render(order, user)
+
+// ④ 集合里的可空
+let names: [String] = orders.compactMap { $0.user?.name }
+let firstCity: String? = orders.compactMap { $0.user?.address?.city }.first
+</code></pre>
+<p><strong>多层解包对照表</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>手法</th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>链式取值</td>
+<td><code>a?.b?.c</code></td>
+<td><code>a?.b?.c</code></td>
+</tr>
+<tr>
+<td>一次绑定多个</td>
+<td>局部 val + <code>if (x != null &amp;&amp; y != null)</code></td>
+<td><code>if let a, let b = ...</code> / <code>guard let</code></td>
+</tr>
+<tr>
+<td>作用域内转换</td>
+<td><code>x?.let { }</code> / <code>run</code></td>
+<td><code>if let</code> 影子绑定 / <code>map</code>（见 1.5）</td>
+</tr>
+<tr>
+<td>判空后复用</td>
+<td>智能转换（仅 val/局部变量有效）</td>
+<td>绑定即生成新的不可变常量</td>
+</tr>
+<tr>
+<td>判空同时给默认</td>
+<td><code>?:</code> 出口兜底</td>
+<td><code>??</code> 出口兜底</td>
+</tr>
+<tr>
+<td>集合摊平可空</td>
+<td><code>filterNotNull</code> / <code>mapNotNull</code></td>
+<td><code>compactMap</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>两条共同纪律：<strong>副作用不要藏进可空链中段</strong>（链一旦短路，副作用静默消失）；<strong>每层 <code>?.</code> 都是一次"可能不做"</strong>，链超过四层说明模型该收拢（合并进交互层 DTO 或拆函数）。</p>
+<h3 id="15-optional-的-mapflatmap-与-result-的组合式进阶">1.5 Optional 的 map/flatMap 与 Result 的组合式【进阶】</h3>
+<p>Swift 的 Optional 既然是真枚举，它就有方法：<code>map</code> 把"盒里的值"换型，<code>flatMap</code> 摊平"变换本身又返回 Optional"造成的双层嵌套。Kotlin 的 <code>T?</code> 不是包装类型而是类型系统标记，等价能力由 <code>?.</code> 语法直接承担。</p>
+<pre><code class="language-swift">// Swift：Optional 是可映射的盒子
+let nick: String? = &quot;guazi&quot;
+let upper: String? = nick.map { $0.uppercased() }      // Optional(&quot;GUAZI&quot;)
+let count: Int? = nick.map { $0.count }                // 盒内换型
+let first: Character? = nick.flatMap { $0.first }      // 摊平
+// 对比：nick.map { $0.first } 的类型是 Character??（双层 Optional，经典笔试题）
+</code></pre>
+<pre><code class="language-kotlin">// Kotlin：同样的需求，语法层直接表达，天然不存在&quot;双层可空&quot;
+val nick: String? = &quot;guazi&quot;
+val upper: String? = nick?.uppercase()
+val count: Int? = nick?.length
+val first: Char? = nick?.firstOrNull()
+</code></pre>
+<p><code>runCatching</code> 是 Kotlin 侧"可失败计算"的组合入口，配套方法连成管道：</p>
+<pre><code class="language-kotlin">fun parseAge(raw: String): Result&lt;Int&gt; = runCatching { raw.trim().toInt() }
+
+parseAge(&quot; 18 &quot;)
+    .map { it + 1 }                       // Ok(19)：盒内变换
+    .onSuccess { println(&quot;age=$it&quot;) }
+    .getOrElse { -1 }                     // 失败给默认
+
+// mapCatching：下一步转换自己也可能抛（读文件成功、解析失败）
+runCatching { File(&quot;config.json&quot;).readText() }
+    .mapCatching { text -&gt; parseConfig(text) }
+    .recoverCatching { fallbackConfig() }     // 兜底逻辑本身也可能失败
+    .onFailure { log.warn(&quot;config&quot;, it) }
+
+// 串接两段可失败操作：标准库 Result 没有 flatMap，先手写一个（4.2 完整展开）
+inline fun &lt;T, R&gt; Result&lt;T&gt;.flatMap(f: (T) -&gt; Result&lt;R&gt;): Result&lt;R&gt; =
+    fold(onSuccess = f, onFailure = { Result.failure(it) })
+
+fun fetchUser(): Result&lt;User&gt; = runCatching { api.user() }
+fun fetchOrders(u: User): Result&lt;List&lt;Order&gt;&gt; = runCatching { api.orders(u.id) }
+fetchUser().flatMap { fetchOrders(it) }    // 任一段失败，整体失败
+</code></pre>
+<pre><code class="language-swift">// Swift 的惯用仍是 do/catch（throws 写进签名，调用点强制 try）
+var config: Config
+do {
+    let text = try String(contentsOf: configURL, encoding: .utf8)
+    config = try JSONDecoder().decode(Config.self, from: Data(text.utf8))
+} catch {
+    config = fallbackConfig                 // 兜底
+    log.warn(&quot;\(error)&quot;)
+}
+// 函数式风格：给 Result 补上 flatMap 后，与 Kotlin 管道同构
+extension Result {
+    func flatMap&lt;NewSuccess&gt;(_ f: (Success) -&gt; Result&lt;NewSuccess, Failure&gt;) -&gt; Result&lt;NewSuccess, Failure&gt; {
+        switch self {
+        case .success(let v): return f(v)
+        case .failure(let e): return .failure(e)
+        }
+    }
+}
+</code></pre>
+<p>【进阶】为什么两边的 <code>map</code>/<code>flatMap</code> 长得一样：它们是"函子/单子"的通用形状，Optional、Result、Sequence、Flow（阶段二）共用同一套组合律。学一次，处处可用。</p>
+<h3 id="16-防空惯用法十组对照基础">1.6 "防空"惯用法十组对照【基础】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>场景</th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>默认值</td>
+<td><code>s ?: ""</code></td>
+<td><code>s ?? ""</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>可空串转空串</td>
+<td><code>nick.orEmpty()</code>（标准库扩展）</td>
+<td>无直接等价：<code>nick ?? ""</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>满足条件才保留</td>
+<td><code>s.takeIf { it.isNotBlank() }</code></td>
+<td>无内建：<code>s.isEmpty ? nil : s</code> 或自写扩展</td>
+</tr>
+<tr>
+<td>4</td>
+<td>非空即执行</td>
+<td><code>x?.let { use(it) }</code></td>
+<td><code>if let x { use(x) }</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>判空提前退出</td>
+<td><code>val v = x ?: return</code>（还可 <code>?: throw</code>）</td>
+<td><code>guard let v = x else { return }</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>断言非空（带消息）</td>
+<td><code>checkNotNull(x) { "x 未初始化" }</code></td>
+<td><code>precondition(x != nil, "x 未初始化")</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>集合滤掉空值</td>
+<td><code>list.filterNotNull()</code></td>
+<td><code>list.compactMap { $0 }</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>安全转型</td>
+<td><code>obj as? String ?: return</code></td>
+<td><code>if let s = obj as? String { }</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>可失败解析</td>
+<td><code>"abc".toIntOrNull() ?: 0</code></td>
+<td><code>Int("abc") ?? 0</code>（可失败构造器）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>空集合安全取首</td>
+<td><code>list.firstOrNull() ?: def</code></td>
+<td><code>list.first ?? def</code>（first 本身是 Optional）</td>
+</tr>
+<tr>
+<td>加分</td>
+<td>多级兜底</td>
+<td><code>a ?: b ?: "z"</code></td>
+<td><code>a ?? b ?? "z"</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>两边的命名系统各自自洽：Kotlin 用 <code>xxxOrNull</code> 后缀家族表达"可失败则返回 null"；Swift 用可失败构造器（<code>Int(str)</code>、<code>URL(string:)</code>）与 Optional 返回值。读陌生 API 时，先按家族特征扫一遍。</p>
+<h2 id="2-函数与函数式d4-上午-">2. 函数与函数式（D4 上午） 🔤</h2>
+<h3 id="21-函数是一等公民共性">2.1 函数是一等公民（共性）</h3>
+<pre><code class="language-kotlin">// Kotlin：函数类型 (Int) -&gt; Int；lambda 末参可出括号；it 隐参
+val square: (Int) -&gt; Int = { it * it }
+list.filter { it &gt; 0 }.map(square).forEach(::println)   // 函数引用 ::
+</code></pre>
+<pre><code class="language-swift">// Swift：闭包表达式；尾随闭包；参数缩写 $0
+let square: (Int) -&gt; Int = { $0 * $0 }
+list.filter { $0 &gt; 0 }.map(square).forEach(print)
+</code></pre>
+<h3 id="22-必须吃透的三个函数式概念">2.2 必须吃透的三个函数式概念</h3>
+<ol>
+<li><strong>高阶函数捕获语义</strong>：闭包默认<strong>捕获变量引用</strong>（而非值拷贝）。Kotlin 中修改被捕获 var 是允许的；Swift 闭包捕获也默认引用（class 属性）——但 struct 环境下捕获的是<strong>拷贝</strong>，且默认<strong>非逃逸</strong>。</li>
+<li><strong>逃逸标注</strong>：Swift 独有显式 <code>@escaping</code>（闭包生命周期超出函数作用域必须标注，编译器据此禁止捕获局部变量拷贝后再改）；Kotlin 无此区分但语义上等价于都是逃逸的。</li>
+<li><strong>sequence/惰性求值</strong>：<code>list.map{...}.filter{...}</code> 两遍遍历 vs 惰性单遍——集合大时是性能分水岭（阶段三性能章会用到）。</li>
+</ol>
+<h3 id="23-kotlin-作用域函数-vs-swift-风格">2.3 Kotlin 作用域函数 vs Swift 风格</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Kotlin</th>
+<th>用途</th>
+<th>Swift 近似</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>let</code></td>
+<td>可空转换</td>
+<td><code>if let</code> / <code>map</code></td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td>计算结果</td>
+<td><code>map { }</code> / 直接表达式</td>
+</tr>
+<tr>
+<td><code>with</code></td>
+<td>对象上多次操作</td>
+<td><code>withExtendedLifetime</code>（不常用，多用扩展</td>
+</tr>
+<tr>
+<td><code>apply</code></td>
+<td>配置并返回自身（构建器）</td>
+<td>自定义 <code>@discardableResult</code> 扩展</td>
+</tr>
+<tr>
+<td><code>also</code></td>
+<td>副作用旁路（日志）</td>
+<td>无原生，链式少</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>评审视角</strong>：<code>apply</code> 链在 Android 构建代码里极常见；Swift 端等价场景多用自定义 builder 或 result builder（DSL 能力见 2.5）。</p>
+<h3 id="24-dsl-能力两门语言的杀手锏">2.4 DSL 能力（两门语言的杀手锏）</h3>
+<ul>
+<li>Kotlin：lambda-with-receiver（<code>block: T.() -&gt; Unit</code>）→ Gradle KTS、Compose、Anko 都靠它。</li>
+<li>Swift：<strong>trailing closure + @resultBuilder</strong> → SwiftUI 视图 DSL、Regex builder。
+【进阶】两者本质相同：把"嵌套结构"编译成"嵌套函数调用"，语言层面没有"布局语言"，全是普通函数——看穿这一点，声明式 UI 的祛魅就完成了（05 章呼应）。</li>
+</ul>
+<h3 id="25-集合-api-全量对照速查基础">2.5 集合 API 全量对照（速查）【基础】</h3>
+<p>约定示例变量：Kotlin 侧 <code>list: List&lt;Int&gt;</code>、<code>users: List&lt;User&gt;</code>、<code>mut</code> 为 MutableList；Swift 侧 <code>a: [Int]</code>、<code>users: [User]</code>。建议打印贴在工位上。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>操作</th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建</td>
+<td>只读集合</td>
+<td><code>listOf(1, 2, 3)</code></td>
+<td><code>let a = [1, 2, 3]</code></td>
+</tr>
+<tr>
+<td>建</td>
+<td>可变集合</td>
+<td><code>mutableListOf(1)</code></td>
+<td><code>var a: [Int] = [1]</code></td>
+</tr>
+<tr>
+<td>建</td>
+<td>空 / 判空</td>
+<td><code>emptyList&lt;Int&gt;()</code> / <code>list.isEmpty()</code></td>
+<td><code>[]</code> / <code>a.isEmpty</code></td>
+</tr>
+<tr>
+<td>增</td>
+<td>尾部追加</td>
+<td><code>mut.add(e)</code></td>
+<td><code>a.append(e)</code></td>
+</tr>
+<tr>
+<td>增</td>
+<td>指定位置插入</td>
+<td><code>mut.add(0, e)</code></td>
+<td><code>a.insert(e, at: 0)</code></td>
+</tr>
+<tr>
+<td>增</td>
+<td>批量追加</td>
+<td><code>mut.addAll(other)</code></td>
+<td><code>a.append(contentsOf: other)</code></td>
+</tr>
+<tr>
+<td>删</td>
+<td>按值删</td>
+<td><code>mut.remove(e)</code></td>
+<td><code>a.removeAll { $0 == e }</code></td>
+</tr>
+<tr>
+<td>删</td>
+<td>按索引删</td>
+<td><code>mut.removeAt(i)</code></td>
+<td><code>a.remove(at: i)</code></td>
+</tr>
+<tr>
+<td>删</td>
+<td>按条件删</td>
+<td><code>mut.removeAll { it &lt; 0 }</code></td>
+<td><code>a.removeAll { $0 &lt; 0 }</code></td>
+</tr>
+<tr>
+<td>删</td>
+<td>清空</td>
+<td><code>mut.clear()</code></td>
+<td><code>a.removeAll()</code></td>
+</tr>
+<tr>
+<td>改</td>
+<td>下标读写</td>
+<td><code>mut[i] = v</code></td>
+<td><code>a[i] = v</code></td>
+</tr>
+<tr>
+<td>查</td>
+<td>越界行为</td>
+<td><code>list[i]</code> 抛异常；<code>list.getOrNull(i)</code> 安全</td>
+<td><code>a[i]</code> 直接 trap；无内建安全版（见下方自写）</td>
+</tr>
+<tr>
+<td>查</td>
+<td>包含</td>
+<td><code>e in list</code></td>
+<td><code>a.contains(e)</code></td>
+</tr>
+<tr>
+<td>查</td>
+<td>找索引</td>
+<td><code>list.indexOf(e)</code>（-1 表示无）</td>
+<td><code>a.firstIndex(of: e)</code>（Optional）</td>
+</tr>
+<tr>
+<td>查</td>
+<td>长度</td>
+<td><code>list.size</code></td>
+<td><code>a.count</code></td>
+</tr>
+<tr>
+<td>查</td>
+<td>首个满足</td>
+<td><code>list.find { it &gt; 0 }</code>（无则 null）</td>
+<td><code>a.first(where: { $0 &gt; 0 })</code>（Optional）</td>
+</tr>
+<tr>
+<td>查</td>
+<td>最值元素</td>
+<td><code>users.maxByOrNull { it.age }</code></td>
+<td><code>users.max { $0.age &lt; $1.age }</code>（Optional）</td>
+</tr>
+<tr>
+<td>查</td>
+<td>求和</td>
+<td><code>users.sumOf { it.price }</code></td>
+<td><code>users.map(\.price).reduce(0, +)</code></td>
+</tr>
+<tr>
+<td>查</td>
+<td>条件计数</td>
+<td><code>users.count { it.vip }</code></td>
+<td><code>users.lazy.filter { $0.vip }.count</code></td>
+</tr>
+<tr>
+<td>变换</td>
+<td>过滤</td>
+<td><code>list.filter { }</code></td>
+<td><code>a.filter { }</code></td>
+</tr>
+<tr>
+<td>变换</td>
+<td>映射</td>
+<td><code>list.map { }</code></td>
+<td><code>a.map { }</code></td>
+</tr>
+<tr>
+<td>变换</td>
+<td>去嵌套</td>
+<td><code>users.flatMap { it.tags }</code></td>
+<td><code>users.flatMap { $0.tags }</code></td>
+</tr>
+<tr>
+<td>变换</td>
+<td>摊平可空</td>
+<td><code>listOf(1, null, 3).filterNotNull()</code></td>
+<td><code>[1, nil, 3].compactMap { $0 }</code></td>
+</tr>
+<tr>
+<td>变换</td>
+<td>带下标遍历</td>
+<td><code>list.forEachIndexed { i, v -&gt; }</code></td>
+<td><code>for (i, v) in a.enumerated() { }</code></td>
+</tr>
+<tr>
+<td>排序</td>
+<td>返回新集合</td>
+<td><code>users.sortedBy { it.age }</code></td>
+<td><code>users.sorted { $0.age &lt; $1.age }</code></td>
+</tr>
+<tr>
+<td>排序</td>
+<td>原地排序</td>
+<td><code>mut.sortBy { it.age }</code></td>
+<td><code>a.sort { $0.age &lt; $1.age }</code></td>
+</tr>
+<tr>
+<td>排序</td>
+<td>倒序</td>
+<td><code>list.reversed()</code>（新集合）</td>
+<td><code>a.reversed()</code>（新集合）</td>
+</tr>
+<tr>
+<td>排序</td>
+<td>去重</td>
+<td><code>list.distinct()</code> / <code>distinctBy { it.id }</code></td>
+<td>标准库无：<code>Array(Set(a))</code>（乱序）或 Swift Algorithms 包 <code>uniqued()</code></td>
+</tr>
+<tr>
+<td>分组</td>
+<td>按 key 分组</td>
+<td><code>users.groupBy { it.city }</code></td>
+<td><code>Dictionary(grouping: users) { $0.city }</code></td>
+</tr>
+<tr>
+<td>分组</td>
+<td>列表转 Map</td>
+<td><code>users.associateBy { it.id }</code></td>
+<td><code>Dictionary(users.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })</code></td>
+</tr>
+<tr>
+<td>折叠</td>
+<td>带初值</td>
+<td><code>list.fold(0) { acc, x -&gt; acc + x }</code></td>
+<td><code>a.reduce(0, +)</code></td>
+</tr>
+<tr>
+<td>折叠</td>
+<td>折进容器</td>
+<td><code>list.fold(StringBuilder()) { sb, x -&gt; sb.append(x) }</code></td>
+<td><code>a.reduce(into: []) { $0.append($1) }</code>（免中间数组）</td>
+</tr>
+<tr>
+<td>折叠</td>
+<td>无初值</td>
+<td><code>list.reduce { acc, x -&gt; acc + x }</code>（空集合抛异常）</td>
+<td>无此变体：reduce 必须给初值</td>
+</tr>
+<tr>
+<td>子序列</td>
+<td>取前/后 n</td>
+<td><code>list.take(n)</code> / <code>list.takeLast(n)</code></td>
+<td><code>a.prefix(n)</code> / <code>a.suffix(n)</code></td>
+</tr>
+<tr>
+<td>子序列</td>
+<td>丢头/尾</td>
+<td><code>list.drop(n)</code> / <code>list.dropLast(n)</code></td>
+<td><code>a.dropFirst(n)</code> / <code>a.dropLast(n)</code></td>
+</tr>
+<tr>
+<td>子序列</td>
+<td>区间切片</td>
+<td><code>list.slice(1..3)</code> / <code>list.subList(1, 4)</code></td>
+<td><code>Array(a[1..&lt;4])</code>（直接用是 ArraySlice）</td>
+</tr>
+<tr>
+<td>子序列</td>
+<td>定长分块</td>
+<td><code>list.chunked(20)</code></td>
+<td><code>a.chunks(ofCount: 20)</code>（Swift Algorithms 包；纯标准库需手写）</td>
+</tr>
+<tr>
+<td>子序列</td>
+<td>滑动窗口</td>
+<td><code>list.windowed(3)</code></td>
+<td>无（Swift Algorithms 包 <code>windows(ofCount:)</code>）</td>
+</tr>
+<tr>
+<td>拉链</td>
+<td>两个序列配对</td>
+<td><code>ids.zip(names)</code></td>
+<td><code>Array(zip(ids, names))</code>（长度取短）</td>
+</tr>
+<tr>
+<td>拉链</td>
+<td>配对成字典</td>
+<td><code>ids.zip(names).toMap()</code></td>
+<td><code>Dictionary(uniqueKeysWithValues: zip(ids, names))</code></td>
+</tr>
+<tr>
+<td>拼接</td>
+<td>拼字符串</td>
+<td><code>list.joinToString(", ")</code></td>
+<td><code>a.joined(separator: ", ")</code></td>
+</tr>
+<tr>
+<td>判定</td>
+<td>存在/全部/无</td>
+<td><code>list.any { }</code> / <code>list.all { }</code> / <code>list.none { }</code></td>
+<td><code>a.contains { }</code> / <code>a.allSatisfy { }</code> / 无（<code>!contains</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-swift">// Swift 版 getOrNull：工程里值得全局放一个
+extension Collection {
+    subscript(safe index: Index) -&gt; Element? {
+        indices.contains(index) ? self[index] : nil
+    }
+}
+let v = array[safe: 9] ?? 0
+</code></pre>
+<pre><code class="language-kotlin">// Kotlin 已内建：getOrNull / getOrElse
+val v = list.getOrNull(9) ?: 0
+val v2 = list.getOrElse(9) { -1 }
+</code></pre>
+<p>【进阶】两个"共享存储"暗雷：Kotlin <code>subList</code> 是原列表的<strong>视图</strong>，遍历视图期间原列表结构变化会抛 <code>ConcurrentModificationException</code>；Swift 的 <code>a[1..&lt;4]</code> 得到 <code>ArraySlice</code>，它<strong>持有整个原数组的内存</strong>，长期缓存切片会白白占住大数组——边界处用 <code>Array(slice)</code> 物化。另外 <code>sort</code> 与 <code>sorted</code> 一字母之差就是"原地/新集合"语义之差（Kotlin 同名同理），评审时盯紧可变集合被传出后遭外部原地排序的写法。</p>
+<h3 id="26-序列与懒加载何时用何时不该用进阶">2.6 序列与懒加载：何时用、何时不该用【进阶】</h3>
+<p>链式调用 <code>map</code>/<code>filter</code> 在 List 上是"每步物化一个新集合"；序列（Sequence/LazySequence）是"单遍流动、按需计算、可短路"。</p>
+<pre><code class="language-kotlin">// Kotlin：中间集合的代价——map 物化 1000 万、filter 再 1000 万，才 take 5
+(1..10_000_000).map { it * 3 }.filter { it % 7 == 0 }.take(5)
+
+// 惰性序列：单遍流动，取满即停（真正只算了十几个元素）
+(1..10_000_000).asSequence()
+    .map { it * 3 }.filter { it % 7 == 0 }.take(5).toList()
+
+// sequence 构建器：yield 无限流
+val fibs = sequence {
+    var a = 0L; var b = 1L
+    while (true) { yield(a); val next = a + b; a = b; b = next }
+}
+fibs.take(10).toList()
+
+// generateSequence：种子 + &quot;下一步&quot;函数（返回 null 即流终止）
+val pages = generateSequence(1) { p -&gt; if (p &lt; 5) p + 1 else null }
+</code></pre>
+<pre><code class="language-swift">// Swift：lazy 链——终端操作才真正执行
+let result = (0..&lt;10_000_000).lazy
+    .map { $0 * 3 }.filter { $0 % 7 == 0 }.prefix(5)
+
+// stride：等差数列不物化
+for i in stride(from: 0, to: 100, by: 5) { }
+
+// sequence(state:next:)：官方的&quot;无限流&quot;配方
+let fibs = sequence(state: (0, 1)) { pair -&gt; Int64? in
+    defer { pair = (pair.1, pair.0 + pair.1) }
+    return pair.0
+}
+Array(fibs.prefix(10))
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用序列？</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大集合 + 多步管道（&gt;2 步）</td>
+<td>✔</td>
+<td>免中间集合分配，GC 压力骤降</td>
+</tr>
+<tr>
+<td>提前终止（take/first/any）</td>
+<td>✔</td>
+<td>短路后剩余元素根本不计算</td>
+</tr>
+<tr>
+<td>无限流 / 分页拉取</td>
+<td>✔</td>
+<td>唯一可行方案</td>
+</tr>
+<tr>
+<td>文件/网络按行流式处理</td>
+<td>✔</td>
+<td>不可能全量载入</td>
+</tr>
+<tr>
+<td>几十上百个元素的小集合</td>
+<td>✘</td>
+<td>每层迭代器包装的固定开销反超收益</td>
+</tr>
+<tr>
+<td>需要随机访问 / size / 多次遍历</td>
+<td>✘</td>
+<td>序列一次性、无索引</td>
+</tr>
+<tr>
+<td>中间结果需要调试打印</td>
+<td>✘</td>
+<td>惰性链里的 println 时机反直觉</td>
+</tr>
+</tbody>
+</table></div>
+<p>【进阶】<strong>一次性消费</strong>是两边共同的大坑：Kotlin 由一次性源产生的 <code>Sequence</code>（Java Stream 转换、<code>constrainOnce()</code> 包装）第二次遍历会抛 <code>IllegalStateException</code>（"This sequence can be consumed only once"）；Swift 的 <code>Sequence</code> 协议<strong>不保证</strong>可多次遍历（文件行迭代器第二次就是空）。测试里"同一个序列断言两遍"是经典灵异现场。</p>
+<h3 id="27-字符串深水区分割拼接正则格式化基础进阶">2.7 字符串深水区：分割/拼接/正则/格式化【基础→进阶】</h3>
+<pre><code class="language-kotlin">// Kotlin
+&quot;a,b,,c&quot;.split(&quot;,&quot;)                        // [a, b, , c]——保留空段！
+&quot;a,b,,c&quot;.split(&quot;,&quot;, limit = 2)             // [a, &quot;b,,c&quot;]
+&quot;2026-09-28&quot;.split(&quot;-&quot;)                    // 正则分割可用 Regex(&quot;-&quot;) 或 &quot;-&quot;.toRegex()
+&quot;kotlin.swift&quot;.substringBeforeLast(&quot;.&quot;)    // kotlin（无分隔符时原样返回）
+&quot;  hi  &quot;.trim()                            // 去首尾空白
+listOf(&quot;a&quot;, &quot;b&quot;).joinToString(prefix = &quot;[&quot;, separator = &quot;,&quot;, postfix = &quot;]&quot;)
+&quot;7&quot;.padStart(3, '0')                       // 007
+&quot;%.1f&quot;.format(3.14159)                     // 3.1（默认跟系统 Locale，见坑 1）
+</code></pre>
+<pre><code class="language-swift">// Swift
+&quot;a,b,,c&quot;.split(separator: &quot;,&quot;)             // [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;]——默认丢空段！
+&quot;a,b,,c&quot;.split(separator: &quot;,&quot;, omittingEmptySubsequences: false)
+&quot;2026-09-28&quot;.split(separator: &quot;-&quot;).map(String.init)   // 结果是 [Substring]，要显式转 String
+&quot;kotlin.swift&quot;.prefix(while: { $0 != &quot;.&quot; })            // 无内建 lastIndexOf 切串家族
+&quot;  hi  &quot;.trimmingCharacters(in: .whitespacesAndNewlines)
+[&quot;a&quot;, &quot;b&quot;].joined(separator: &quot;,&quot;)
+String(format: &quot;%03d&quot;, 7)                  // 007（printf 风格；不感知 Locale，需手动传）
+</code></pre>
+<p>正则对照（历史代码里 NSRegularExpression 仍大量存在，新代码用 Swift 5.7 的 Regex 字面量）：</p>
+<pre><code class="language-kotlin">val orderNo = Regex(&quot;&quot;&quot;order-(\d{4})&quot;&quot;&quot;)   // 三引号原生串，免转义
+val m = orderNo.find(&quot;see order-2026 here&quot;)!!
+m.value                                    // order-2026
+m.groupValues[1]                           // 2026
+orderNo.matches(&quot;order-2026&quot;)              // 整串匹配
+orderNo.replace(&quot;id=order-2026&quot;) { &quot;No.${it.groupValues[1]}&quot; }
+</code></pre>
+<pre><code class="language-swift">let orderNo = /order-(\d{4})/              // Regex 字面量（Swift 5.7+）
+if let m = orderNo.firstMatch(in: &quot;see order-2026 here&quot;) {
+    m.output.1                            // &quot;2026&quot;（捕获组，强类型）
+}
+// 历史写法：Foundation 的 NSRegularExpression（NSString range 体系）
+let re = try NSRegularExpression(pattern: &quot;order-(\\d{4})&quot;)
+</code></pre>
+<p>数字格式化与本地化（NSNumberFormatter 家族对照）：</p>
+<pre><code class="language-kotlin">val nf = java.text.NumberFormat.getIntegerInstance()        // 千分位：1,234,568
+val money = java.text.NumberFormat.getCurrencyInstance(Locale.CHINA)
+val df = java.text.DecimalFormat(&quot;#,##0.00&quot;)
+df.format(1234567.891)                                     // 1,234,567.89
+</code></pre>
+<pre><code class="language-swift">let nf = NumberFormatter()
+nf.numberStyle = .decimal          // 1,234,568
+nf.numberStyle = .currency         // 货币（随 Locale）
+nf.numberStyle = .percent
+nf.string(from: 1234567.891)
+</code></pre>
+<p><strong>坑清单</strong>：
+1. <strong>Locale 陷阱</strong>：Kotlin <code>"%.1f".format(x)</code> 走默认 Locale（不同地区小数点/千分位符号不同），服务端对格式敏感时显式传 <code>Locale.US</code>；Swift <code>String(format:)</code> 是 C printf 家族、不做分组，本地化展示交给 NumberFormatter。
+2. <strong>Substring 持有原串内存</strong>【进阶】：Swift 的 split/前缀操作返回 Substring（零拷贝视图），长期持有会钉住整个原字符串——跨层传递前 <code>String(sub)</code> 物化。
+3. <strong>字符计数语义不同</strong>【进阶】：Kotlin String 基于 UTF-16，<code>"👍".length == 2</code>；Swift String 基于字素簇（grapheme cluster），<code>"👍".count == 1</code>。做长度校验（昵称、短信字数）时两端必须约定算法，否则双端表现不一致。
+4. <strong>NumberFormatter/DecimalFormat 均非线程安全</strong>【系统层】：共享缓存的实例在多线程下是崩溃/挂起源；Swift 5 的 FormatStyle 线程安全，可作为首选。</p>
+<h3 id="28-日期时间-api-对照javatime-foundation基础">2.8 日期时间 API 对照：java.time ↔ Foundation【基础】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Kotlin（java.time）</th>
+<th>Swift（Foundation）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>绝对时刻</td>
+<td><code>Instant</code></td>
+<td><code>Date</code></td>
+</tr>
+<tr>
+<td>本地日期</td>
+<td><code>LocalDate</code></td>
+<td><code>Date</code> + <code>Calendar.dateComponents</code> 组合</td>
+</tr>
+<tr>
+<td>本地日期时间</td>
+<td><code>LocalDateTime</code></td>
+<td>无直接对应（同上组合）</td>
+</tr>
+<tr>
+<td>带时区时间</td>
+<td><code>ZonedDateTime</code></td>
+<td><code>Calendar</code>（设置 timeZone）</td>
+</tr>
+<tr>
+<td>时/分/秒级时长</td>
+<td><code>Duration</code></td>
+<td><code>Duration</code>（Swift 5.7+）</td>
+</tr>
+<tr>
+<td>年月日级差值</td>
+<td><code>Period</code></td>
+<td><code>DateComponents</code></td>
+</tr>
+<tr>
+<td>格式化</td>
+<td><code>DateTimeFormatter</code>（不可变、线程安全）</td>
+<td><code>DateFormatter</code>（可变、非线程安全）/ <code>FormatStyle</code>（安全）</td>
+</tr>
+<tr>
+<td>ISO8601</td>
+<td><code>Instant.parse</code> / <code>DateTimeFormatter.ISO_*</code></td>
+<td><code>ISO8601DateFormatter</code> / <code>.formatted(.iso8601)</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-kotlin">import java.time.*
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+
+val now = LocalDateTime.now()                          // 本地墙上时间（无时区）
+val today = LocalDate.now(ZoneId.of(&quot;Asia/Shanghai&quot;))  // 指定时区的&quot;今天&quot;
+val instant = Instant.now()                            // 绝对时间线（对应 Date）
+val zoned = ZonedDateTime.now()                        // 带时区与夏令时规则
+
+val fmt = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm:ss&quot;)
+val text = now.format(fmt)
+val parsed = LocalDateTime.parse(&quot;2026-09-28 10:00:00&quot;, fmt)
+
+val nextWeek = today.plusWeeks(1)                      // 全套 plus/minus/truncatedTo
+val days = ChronoUnit.DAYS.between(today, nextWeek)
+val dur = Duration.ofMinutes(90)                       // 时分秒级
+val period = Period.ofMonths(3)                        // 年月日级
+</code></pre>
+<pre><code class="language-swift">import Foundation
+
+let now = Date()                                            // 绝对时刻（对应 Instant）
+var cal = Calendar.current
+cal.timeZone = TimeZone(identifier: &quot;Asia/Shanghai&quot;)!
+let comps = cal.dateComponents([.year, .month, .day, .hour], from: now)
+let startOfDay = cal.startOfDay(for: now)
+let nextWeek = cal.date(byAdding: .weekOfYear, value: 1, to: now)
+let days = cal.dateComponents([.day], from: now, to: nextWeek).day ?? 0
+
+// 格式化三世代：
+let legacy = DateFormatter()                                // ① 老将：可变、非线程安全
+legacy.dateFormat = &quot;yyyy-MM-dd HH:mm:ss&quot;
+legacy.timeZone = .current
+let iso = ISO8601DateFormatter().string(from: now)          // ② 专干 ISO8601
+let modern = now.formatted(date: .abbreviated, time: .shortened)  // ③ FormatStyle（Swift 5.5+，线程安全）
+let parsed = try Date(&quot;2026-09-28T10:00:00Z&quot;, strategy: .iso8601) // ③ 反向解析
+let ago = RelativeDateTimeFormatter().localizedString(for: past, relativeTo: now)
+let dur = Duration.seconds(90)                              // Swift 5.7+
+</code></pre>
+<p><strong>核心心智差异</strong>：Swift 的 <code>Date</code> 只是时间线上的一个点，<strong>没有时区、没有"日期"概念</strong>——"今天几点"必须借 <code>Calendar</code> + <code>timeZone</code> 算；Kotlin 把"本地语义"（LocalDate<em>）与"绝对语义"（Instant）拆成不同类型，选错类型是双端时间 bug 的第一来源。</em><em>坑</em>*：
+1. <code>yyyy</code> 与 <code>YYYY</code>：后者是"周年份"（week-based year），跨年周会差一年——两边格式器同样踩（年度固定 bug）。
+2. DateFormatter 非线程安全【系统层】：多线程共享实例是崩溃源；缓存要加锁或改用 FormatStyle。
+3. Android 的 <code>java.time</code> 需要 minSdk 26+，更低版本开启 coreLibraryDesugaring（<code>coreLibraryDesugaringEnabled true</code>）才能用【系统层】。</p>
+<h2 id="3-面向对象与协议d5-上午-">3. 面向对象与协议（D5 上午） 🔤</h2>
+<h3 id="31-类系统对照">3.1 类系统对照</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>继承</td>
+<td><code>open class A</code> 才可被继承；<code>final</code> 默认建议</td>
+<td><code>class A</code>；可用 <code>final</code>；无 abstract 类</td>
+</tr>
+<tr>
+<td>抽象</td>
+<td><code>abstract class</code> / <code>interface</code></td>
+<td><code>protocol</code>（可带默认实现 extension）</td>
+</tr>
+<tr>
+<td>多继承</td>
+<td>单继承 + 多接口</td>
+<td>单继承 + 多协议</td>
+</tr>
+<tr>
+<td>属性</td>
+<td>主构造器 + <code>val/var</code>；field/getter 统一</td>
+<td>stored property + computed property；<code>lazy</code></td>
+</tr>
+<tr>
+<td>构造</td>
+<td><strong>primary constructor</strong> + init 块 + secondary</td>
+<td>designated + convenience init（初始化规则更严）</td>
+</tr>
+<tr>
+<td>权限</td>
+<td>public/internal/private/protected；默认 internal</td>
+<td>public/internal/private/fileprivate/open；默认 internal</td>
+</tr>
+<tr>
+<td>数据载体</td>
+<td><code>data class</code>（equals/hashCode/copy 自动）</td>
+<td><code>struct</code> + <code>Codable</code>（值语义天然可拷贝）</td>
+</tr>
+<tr>
+<td>密封类型</td>
+<td><code>sealed class/interface</code>（受限层级）</td>
+<td><code>enum</code> 关联值 / 间接 enum（更彻底）</td>
+</tr>
+<tr>
+<td>单例</td>
+<td><code>object</code>（语言级）</td>
+<td>无（static/shared 约定）</td>
+</tr>
+<tr>
+<td>委托</td>
+<td><strong>by 委托</strong>（接口委托/属性委托 lazy/observable）</td>
+<td>无原生（协议扩展模拟）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-协议接口的本质差异本章最深考点进阶">3.2 协议/接口的本质差异（本章最深考点）【进阶】</h3>
+<ul>
+<li>Kotlin <code>interface</code>：可有默认实现（JVM 默认方法），可含抽象属性；实现是<strong>静态绑定</strong>（除接口方法外的多态与 Java 相同）。</li>
+<li>Swift <code>protocol</code>：可要求 init/关联类型（associatedtype，带泛型约束的协议）；extension 默认实现<strong>静态分发</strong>，但协议声明的方法走<strong>协议见证表（witness table）动态分发</strong>——这决定了性能与 ABI 行为差异。</li>
+<li><strong>Swift 协议扩展陷阱</strong>（必考）：在 protocol extension 里定义的方法（非协议声明）是静态分发——<code>let a: P = Impl()</code> 调用 extension 方法时会按 P 的版本执行而非 Impl 的重写版本。这是 Swift 最著名的行为陷阱之一，历史代码里见过无数因此产生的"灵异 bug"。</li>
+<li>Kotlin 对应物：接口方法默认动态分发；要静态分发用扩展函数（extension fun 是静态解析，无多态）——<strong>两门语言"extension 默认无多态"的精神一致</strong>。</li>
+</ul>
+<p><strong>图 2-3　方法分发表三方对比（Swift witness table vs Kotlin vtable vs 扩展静态绑定）</strong></p>
+<pre><code class="language-text">  [A] Swift：let p: P = Impl();  p.foo()
+
+      变量 p（existential 容器：值 + 类型元数据 + 见证表指针）
+        |
+        v
+      Impl 的 witness table（见证表：只登记&quot;协议本体声明过&quot;的要求）
+      +----------------------------------------------+
+      | 协议声明的 foo()  -&gt;  Impl.foo()              |   动态分发（查表）
+      | 协议声明的 bar()  -&gt;  Impl.bar()              |   动态分发（查表）
+      +----------------------------------------------+
+      extension P { func baz() }   &lt;- 协议没声明过 baz
+        -&gt; 不进见证表！按 p 的静态类型（P）找到 extension 版本执行
+        -&gt; Impl 里写了同名 baz() 也轮不到它               静态分发（陷阱）
+
+  [B] Kotlin：val p: P = Impl();  p.foo()
+
+      变量 p（对象头 -&gt; 类元数据）
+        |
+        v
+      Impl 的 vtable / 接口方法表
+      +----------------------------------------------+
+      | 接口声明的 foo()  -&gt;  Impl.foo()              |   动态分发（invokeinterface）
+      | 接口默认实现       -&gt;  子类未重写则用默认版本    |   默认方法也在表里
+      +----------------------------------------------+
+      fun P.baz() { ... }   &lt;- 扩展函数
+        -&gt; 不进任何表！编译期按接收者的静态类型解析            静态分发
+        -&gt; 子类写了同名成员也只是&quot;遮蔽&quot;，不影响调用结果
+
+  [C] 一句话总纲
+      Swift  ：协议声明的方法 -&gt; witness table 动态；extension 新增 -&gt; 静态
+      Kotlin ：接口方法/默认实现 -&gt; vtable 动态；扩展函数 -&gt; 静态
+      共同精神：extension 一律不承诺多态——想被覆盖？先声明进协议/接口
+</code></pre>
+<p>对照记忆锚点：<strong>"进表的才多态，不进表的按纸面类型（静态类型）办"</strong>。Swift 的坑在于同一个
+<code>extension</code> 关键字，写给协议与写给类型的语义不同；Kotlin 的坑在于扩展函数长得像成员方法，
+实则连虚函数都不是——评审时看到"在 extension 里加了方法又指望子类覆盖"的代码，直接标红。</p>
+<h3 id="33-扩展机制">3.3 扩展机制</h3>
+<pre><code class="language-kotlin">// Kotlin 扩展函数 = 静态方法语法糖（编译期解析）
+fun String.shout() = uppercase() + &quot;!&quot;
+// 扩展属性无 backing field，只能计算
+val String.first: Char get() = this[0]
+</code></pre>
+<pre><code class="language-swift">// Swift extension 可添加：计算属性、方法、遵循协议、convenience init；不能加存储属性
+extension String { var shout: String { uppercased() + &quot;!&quot; } }
+// retroactive modeling：为已有类型补遵循
+extension URLSession: Loggable {}
+</code></pre>
+<p><strong>共性认知</strong>：两边扩展都是<strong>静态解析、无侵入</strong>。用途：工具函数组织、第三方类型增强、协议默认实现。<strong>限制</strong>：不能存储状态、不能 override 真正的类方法多态。这些限制是刻意的（防止"到处 monkey patch"破坏可维护性——对照 ObjC 的 category 可以交换方法实现，那是另一个时代，见 03 章）。</p>
+<h3 id="34-泛型与型变难点逐步来">3.4 泛型与型变（难点，逐步来）</h3>
+<ul>
+<li>Kotlin：声明处型变 <code>out T</code>（协变）/<code>in T</code>（逆变）+ 使用处型变（<code>out Number</code>）；<code>where</code> 多上界；reified 泛型（内联函数保留泛型信息，<code>T::class</code> 可用！）。</li>
+<li>Swift：使用处型变（协变 naturally supported）；<code>associatedtype</code> 协议泛型；无 reified（运行时泛型信息存于 metadata，<code>type(of:)</code> 可取实例类型）；opaque types（<code>some P</code>，5.1+）与 primary associated types（5.7+）。</li>
+<li>对照 Java 通配符 <code>? extends</code>：Kotlin 用 out/in 替代——<strong>演进逻辑</strong>：Java 使用处型变噪声大 → Kotlin 声明处型变更符合直觉（Producer out, Consumer in，PECS）。</li>
+</ul>
+<pre><code class="language-kotlin">interface Source&lt;out T&gt; { fun next(): T }          // 只生产 T → 协变合法
+interface Comparable2&lt;in T&gt; { fun cmp(o: T): Int } // 只消费 T → 逆变合法
+inline fun &lt;reified T&gt; Gson.fromJson(json: String): T = fromJson(json, T::class.java)
+</code></pre>
+<p><strong>图 2-4　型变与 PECS（out/in 的位置语法）</strong></p>
+<pre><code class="language-text">                    &quot;T 在方法签名里出现在哪一侧？&quot;
+
+     out 位置（返回值：往外生产 T）         in 位置（参数：往里消费 T）
+  +----------------------------------+  +----------------------------------+
+  | interface Source&lt;out T&gt; {        |  | interface Comparer&lt;in T&gt; {       |
+  |     fun next(): T     &lt;- 出      |  |     fun cmp(o: T): Int   &lt;- 进   |
+  | }                                 |  | }                                |
+  +----------------------------------+  +----------------------------------+
+             协变 covariant                        逆变 contravariant
+     Source&lt;Circle&gt; 可以当                    Comparer&lt;Shape&gt; 可以当
+     Source&lt;Shape&gt; 用：                        Comparer&lt;Circle&gt; 用：
+     生产的东西更具体，当然兼容                能处理更宽的输入，处理
+                                              子集自然没问题
+
+     PECS 口诀（源自 Java 通配符实践）：
+       Producer Extends, Consumer Super
+     口语版：只出不进 -&gt; out；只进不出 -&gt; in；
+             又出又进（如 MutableList&lt;T&gt;）-&gt; 不变（invariant），只能精确匹配
+
+  Java  ：List&lt;? extends Shape&gt; —— 使用处每次写通配符，签名噪声大
+  Kotlin：声明处一次标 out/in，使用处零通配符 —— 声明处型变的进化
+  Swift ：没有声明处型变语法；编译器在证明安全的内建位置支持协变，
+          泛型约束的表达力交给 associatedtype + where 子句（见 3.5 案例）
+</code></pre>
+<p><strong>图 2-5　泛型的编译期知识：类型擦除 vs reified vs metadata</strong></p>
+<pre><code class="language-text">  同一个问题：&quot;跑到运行时，还知道 T 具体是谁吗？&quot;
+
+  [A] Kotlin/JVM：类型擦除（erasure）
+      List&lt;Int&gt; 与 List&lt;String&gt; 编译成字节码后都是 List，T 不见了
+        -&gt; 运行时拿不到 T::class，反射无从下手
+        -&gt; 例外通道：inline + reified —— 函数体被内联进每一个调用点，
+           T 在编译期被&quot;实字替换&quot;，于是 T::class、is 判断、
+           Gson.fromJson(json, T::class.java) 都能用
+        -&gt; @Serializable 的序列化器为什么必须由编译器插件生成？同理：
+           要在编译期把类型信息&quot;焊&quot;进代码，运行时已无从查起
+
+  [B] Swift：泛型元数据（metadata）随值保留
+      泛型值带着类型元数据走，type(of:) 可取实例的动态类型
+        -&gt; 不需要 reified 这种&quot;拿内联换信息&quot;的技巧
+        -&gt; 泛型函数的性能路径是特化：为每个用到的 T 生成专用版本，
+           WMO 开启时更彻底；走 metadata 的路径（any P）则装箱查表
+        -&gt; associatedtype 的落地信息同样藏在 metadata 与见证表里
+
+  [C] 工程直觉（背下来）
+      Kotlin：要运行时类型信息 -&gt; inline + reified（仅内联函数可用）
+      Swift ：天然可查；要性能就写具体泛型触发特化，少用 any P
+      共同点：两边的答案都是&quot;把类型信息的使用尽量留在编译期&quot;——
+      编译期知道得越多，运行时付的钱越少
+</code></pre>
+<p>一句话收束：型变（图 2-4）解决"T 之间能不能互换"，本图解决"T 的信息能活多久"——两个问题一起想通，泛型面试题就只剩语法细节了。</p>
+<h3 id="35-类设计完整案例协议-扩展-泛型容器进阶">3.5 类设计完整案例：协议 + 扩展 + 泛型容器【进阶】</h3>
+<p>把 3.2–3.4 串成一个可落库的案例：<strong>类型化缓存</strong>——"任意类型 + 任意存储后端"的复用件。完整走一遍接口、默认实现、泛型约束、扩展工厂。</p>
+<pre><code class="language-kotlin">// ① 能力接口：抽象属性 + 抽象方法 + 默认方法（默认方法可复用抽象成员）
+interface Serializer&lt;T&gt; {
+    val fileExtension: String
+    fun encode(value: T): ByteArray
+    fun decode(bytes: ByteArray): T
+
+    fun encodeToHex(value: T): String =
+        encode(value).joinToString(&quot;&quot;) { &quot;%02x&quot;.format(it) }
+}
+
+// ② 存储抽象
+interface Storage {
+    fun put(key: String, bytes: ByteArray)
+    fun get(key: String): ByteArray?
+}
+class MemoryStorage : Storage {
+    private val map = mutableMapOf&lt;String, ByteArray&gt;()
+    override fun put(key: String, bytes: ByteArray) { map[key] = bytes }
+    override fun get(key: String): ByteArray? = map[key]
+}
+
+// ③ 泛型容器：约束写在构造参数上
+class TypedCache&lt;T&gt;(
+    private val storage: Storage,
+    private val serializer: Serializer&lt;T&gt;,
+    private val maxEntries: Int = 128,
+) {
+    fun store(key: String, value: T) {
+        storage.put(&quot;$key.${serializer.fileExtension}&quot;, serializer.encode(value))
+    }
+    fun load(key: String): T? =
+        storage.get(&quot;$key.${serializer.fileExtension}&quot;)?.let { serializer.decode(it) }
+}
+
+// ④ 具体序列化器：object 单例 + data class 载体
+data class User(val id: Long, val name: String)
+
+object UserSerializer : Serializer&lt;User&gt; {
+    override val fileExtension = &quot;user&quot;
+    override fun encode(value: User) = &quot;${value.id}|${value.name}&quot;.toByteArray()
+    override fun decode(bytes: ByteArray): User {
+        val (id, name) = String(bytes).split(&quot;|&quot;, limit = 2)
+        return User(id.toLong(), name)
+    }
+}
+
+// ⑤ 泛型扩展函数：给所有 Storage 装上&quot;类型化视图&quot;（静态解析）
+fun &lt;T&gt; Storage.typed(serializer: Serializer&lt;T&gt;): TypedCache&lt;T&gt; = TypedCache(this, serializer)
+
+// 使用
+val cache = MemoryStorage().typed(UserSerializer)
+cache.store(&quot;u1&quot;, User(1, &quot;guazi&quot;))
+println(cache.load(&quot;u1&quot;))       // User(id=1, name=guazi)
+</code></pre>
+<pre><code class="language-swift">// ① 能力协议：关联类型 Value（交给实现者落地）+ 协议扩展默认实现
+protocol Serializer {
+    associatedtype Value
+    var fileExtension: String { get }
+    func encode(_ value: Value) -&gt; Data
+    func decode(_ data: Data) -&gt; Value
+}
+extension Serializer {
+    func encodeToHex(_ value: Value) -&gt; String {
+        encode(value).map { String(format: &quot;%02x&quot;, $0) }.joined()
+    }
+}
+
+// ② 存储抽象（用 class 演示引用语义）
+final class MemoryStorage {
+    private var dict: [String: Data] = [:]
+    func put(key: String, bytes: Data) { dict[key] = bytes }
+    func get(key: String) -&gt; Data? { dict[key] }
+}
+
+// ③ 泛型容器：struct（值语义）+ 泛型约束 S: Serializer
+struct TypedCache&lt;S: Serializer&gt; {
+    let storage: MemoryStorage
+    let serializer: S
+    init(storage: MemoryStorage, serializer: S) {   // Swift 无主构造器，初始化全靠显式 init
+        self.storage = storage
+        self.serializer = serializer
+    }
+    func store(_ key: String, _ value: S.Value) {   // S.Value：从约束&quot;透传&quot;关联类型
+        storage.put(key: &quot;\(key).\(serializer.fileExtension)&quot;, bytes: serializer.encode(value))
+    }
+    func load(_ key: String) -&gt; S.Value? {
+        storage.get(key: &quot;\(key).\(serializer.fileExtension)&quot;).map(serializer.decode)
+    }
+}
+
+// ④ 具体序列化器
+struct User: Codable { let id: Int; let name: String }
+
+struct UserSerializer: Serializer {
+    typealias Value = User                          // 关联类型在此落地
+    let fileExtension = &quot;user&quot;
+    func encode(_ value: User) -&gt; Data { Data(&quot;\(value.id)|\(value.name)&quot;.utf8) }
+    func decode(_ data: Data) -&gt; User {
+        let parts = String(decoding: data, as: UTF8.self).split(separator: &quot;|&quot;, maxSplits: 1)
+        return User(id: Int(parts[0])!, name: String(parts[1]))
+    }
+}
+
+// ⑤ 扩展提供便捷构造（等价于 Kotlin 的泛型扩展函数）
+extension MemoryStorage {
+    func typed&lt;S: Serializer&gt;(_ serializer: S) -&gt; TypedCache&lt;S&gt; {
+        TypedCache(storage: self, serializer: serializer)
+    }
+}
+
+// 使用
+let cache = MemoryStorage().typed(UserSerializer())
+cache.store(&quot;u1&quot;, User(id: 1, name: &quot;guazi&quot;))
+print(cache.load(&quot;u1&quot;) as Any?)
+</code></pre>
+<p><strong>四条结构差异（背下来）</strong>：
+1. <strong>泛型参数 vs 关联类型</strong>：Kotlin 把 T 写在接口上（<code>Serializer&lt;T&gt;</code>），实现者被动接受；Swift 用 <code>associatedtype</code> + <code>typealias</code> 落地，容器侧靠 <code>S: Serializer</code> + <code>S.Value</code> 透传。经验法：<strong>"能力载体"用关联类型，"与生俱来的参数"用泛型参数</strong>——需要在使用处任意指定 T 时选泛型参数。
+2. <strong>存在类型</strong>：Kotlin 接口可直接当属性类型（隐式存在量）；Swift 5.7 起要求显式 <code>any Serializer</code>，且泛型参数优先（编译期特化、无装箱，性能更好）。
+3. <strong>单例</strong>：Kotlin <code>object</code> 是语言级；Swift 用无状态 struct 或 <code>static let shared</code> 约定——值类型无状态时天然免单例问题。
+4. <strong>默认实现的分发</strong>回到 3.2 考点：Kotlin 接口默认方法参与动态分发（但扩展函数不参与）；Swift 协议扩展方法静态分发（协议声明过的才动态）。</p>
+<h3 id="36-默认参数与命名参数基础">3.6 默认参数与命名参数【基础】</h3>
+<pre><code class="language-kotlin">// Kotlin：默认值让重载族消失
+fun retry(times: Int = 3, delayMs: Long = 100, block: () -&gt; Unit) { }
+retry { }                       // 全默认（尾 lambda 出括号）
+retry(times = 5) { }            // 命名参数跳过中间
+retry(5, 50) { }                // 位置传参：必须从最左起连续，命名参数须在其后
+fun log(message: String) { }    // 调用无需标签：log(&quot;x&quot;)
+@JvmOverloads                   // Java 调用方需要重载族时
+fun scale(w: Int, h: Int = w) { }
+</code></pre>
+<pre><code class="language-swift">// Swift：标签默认&quot;必须写&quot;，默认值同样消除重载族
+func retry(times: Int = 3, delayMs: Double = 100, block: () -&gt; Void) { }
+retry {}                        // 全默认
+retry(times: 5) {}              // 命名跳参
+retry(times: 5, delayMs: 50) {}
+func log(_ message: String) { } // 参数名前加 _ 关闭标签：log(&quot;x&quot;)
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>调用标签</td>
+<td>默认不需要（纯位置）</td>
+<td>默认必须写（<code>_</code> 可关闭）</td>
+</tr>
+<tr>
+<td>默认值</td>
+<td>任意函数可用；<strong>override 不得重写默认值</strong>（继承生效）</td>
+<td>任意函数可用；协议要求不能带默认值（用协议扩展补重载实现）</td>
+</tr>
+<tr>
+<td>跳参</td>
+<td>命名参数可乱序、可跳过</td>
+<td>靠标签跳过，顺序不可乱</td>
+</tr>
+<tr>
+<td>互操作</td>
+<td>Java 侧需要 <code>@JvmOverloads</code> 生成重载</td>
+<td>ObjC 桥由编译器处理</td>
+</tr>
+<tr>
+<td>风险</td>
+<td>位置 + 命名混用时重载消解易出歧义</td>
+<td>靠标签区分的重载族在闭包推断时可能歧义</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="37-访问控制矩阵基础">3.7 访问控制矩阵【基础】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>可见范围</th>
+<th>Kotlin</th>
+<th>Swift</th>
+<th>跨模块</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全局可见且可继承/重写</td>
+<td>——</td>
+<td><code>open</code></td>
+<td>是</td>
+<td>Swift 独有：<code>public</code> 类跨模块<strong>不可</strong>被继承</td>
+</tr>
+<tr>
+<td>全局可见</td>
+<td><code>public</code></td>
+<td><code>public</code></td>
+<td>是</td>
+<td></td>
+</tr>
+<tr>
+<td>包（目录）内可见</td>
+<td>——</td>
+<td><code>package</code>（Swift 5.9+）</td>
+<td>否</td>
+<td>Swift 为跨 module 的"同包"协作设计</td>
+</tr>
+<tr>
+<td>模块内可见</td>
+<td><code>internal</code>（<strong>默认</strong>）</td>
+<td><code>internal</code>（<strong>默认</strong>）</td>
+<td>否</td>
+<td>两边默认恰好相同</td>
+</tr>
+<tr>
+<td>子类可见</td>
+<td><code>protected</code>（仅类成员，不可用于顶层）</td>
+<td>——（无 protected）</td>
+<td>否</td>
+<td>Swift 哲学：用协议与组合替代继承可见性</td>
+</tr>
+<tr>
+<td>文件内可见</td>
+<td><code>private</code>（修饰顶层声明时）</td>
+<td><code>fileprivate</code></td>
+<td>否</td>
+<td></td>
+</tr>
+<tr>
+<td>声明作用域可见</td>
+<td><code>private</code>（类成员）</td>
+<td><code>private</code>（Swift 4 起同文件 extension 也可访问）</td>
+<td>否</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>读写分离两边都有，语法方向相反：</p>
+<pre><code class="language-kotlin">class Counter {
+    var count: Int = 0
+        private set                          // 外部只读，内部可写
+    fun tick() { count += 1 }
+}
+</code></pre>
+<pre><code class="language-swift">final class Counter {
+    private(set) var count = 0               // 同样语义
+    func tick() { count += 1 }
+}
+</code></pre>
+<p>【进阶】三个延伸：① Kotlin <code>sealed</code> 的子类必须与父类同 module（1.5 起放宽到同 module 任意文件/包），这本身就是"编译期访问边界"；② Swift 没有 protected 是刻意设计——官方立场是"继承不是 API"；③ 【系统层】Swift 库演化模式下 enum 默认非冻结（non-frozen），跨模块 switch 需 <code>@unknown default</code> 兜底，<code>@frozen</code> 才锁死布局——SDK 升级后的"神秘告警"多源于此。</p>
+<h3 id="38-swift-初始化完整规则与常见崩溃点进阶系统层">3.8 Swift 初始化完整规则与常见崩溃点【进阶→系统层】</h3>
+<p>Swift 类初始化是<strong>两段式</strong>，四条规则：
+1. designated 初始化器必须<strong>先</strong>初始化本类引入的全部存储属性，之后才能使用 <code>self</code>；
+2. 属性齐了才能向上调 <code>super.init</code>（有父类时）；
+3. 调完 <code>super.init</code> 才能访问/修改<strong>继承来的</strong>属性、调用方法；
+4. convenience 初始化器必须<strong>最先</strong>横向委托 <code>self.init(...)</code>，委托完成后才能使用 <code>self</code>。</p>
+<pre><code class="language-swift">class Vehicle {
+    let wheels: Int
+    init(wheels: Int) { self.wheels = wheels }
+}
+class Car: Vehicle {
+    let brand: String
+    init(brand: String) {
+        self.brand = brand          // ① 先初始化自己的存储属性
+        // super.wheels = 4         // ✗ 'self.wheels' used before all stored properties...
+        super.init(wheels: 4)       // ② 再向上委托
+        describe()                  // ③ 之后才能用 self
+    }                               // 若漏掉 super.init：Super.init isn't called...
+    convenience init() {            // 便利构造器：横向委托
+        self.init(brand: &quot;guazi&quot;)   // 必须是第一条语句
+        // self.describe()          // ✗ 委托完成前用 self
+    }
+    func describe() { print(&quot;\(brand): \(wheels)&quot;) }
+}
+</code></pre>
+<p>另外两条配套规则：<strong>自动继承</strong>（子类未定义任何 designated 且新属性都有默认值时，自动继承父类全部 designated）；<strong>required init</strong>（父类标记 <code>required</code> 后，所有子类必须实现——iOS 经典：UIView 子类不实现 <code>init(coder:)</code> 直接编译不过）。failable init（<code>init?</code>）返回 Optional；<code>deinit</code> 仅 class 有。</p>
+<p>Kotlin 对照：主构造器把"属性初始化 + super 委托"压成一行，规则感弱但<strong>声明顺序即执行顺序</strong>：</p>
+<pre><code class="language-kotlin">open class Vehicle(val wheels: Int)
+class Car(val brand: String) : Vehicle(4)     // 一行完成初始化与继承
+
+class Order {
+    val a = b + 1        // ❌ 编译错：b 在后面才声明，前向引用未初始化
+    val b = 1
+}
+class WithPrimary(val y: Int) {
+    constructor() : this(0) {}   // 有主构造器时，secondary 必须 : this(...) 委托
+}
+</code></pre>
+<p><strong>常见崩溃点速查（Swift）</strong>【系统层】：
+1. IUO（<code>var x: Foo!</code>）未赋值被使用 → 运行时 <code>Fatal error: Unexpectedly found nil while implicitly unwrapping an Optional value</code>（IBOutlet 重灾区）；
+2. 便利构造器里改父类属性早于委托 → 编译期拦住（规则 4）；
+3. 两段式相关的三条编译错误原文与修复见"补充·常见报错手册"第 10–13 条；
+4. struct 无此体系（没有继承，全部属性有默认值时连 init 都可省）——这也是"能用 struct 就用 struct"的工程理由之一。</p>
+<p><strong>图 2-6　Swift 类两段式初始化时间线（为什么规则设计得这么严）</strong></p>
+<pre><code class="language-text">  designated init 的两段式（以 Car : Vehicle 为例）
+
+  第一段：自下而上补齐存储属性（此期间 self 是&quot;半成品&quot;，禁止使用）
+  +------------------------------------------------------------+
+  | Car.init(brand:)                                            |
+  |   (1) self.brand = brand      &lt;- 本类引入的属性全部就位       |
+  |   (2) super.init(wheels: 4)   &lt;- 属性齐了，才允许向上委托      |
+  +------------------------------------------------------------+
+                     |
+                     v   父类走完同样的流程，此刻对象&quot;完整&quot;
+  第二段：自上而下放开 self
+  +------------------------------------------------------------+
+  |   (3) 调用方法 / 修改继承属性 / 捕获 self     &lt;- 现在全部合法   |
+  +------------------------------------------------------------+
+
+  convenience init：横向委托，第一条语句必须是 self.init(...)
+  +----------------+   self.init(brand: &quot;guazi&quot;)   +------------------+
+  | convenience    | -----------------------------&gt; | designated       |
+  | 委托完成之前    |                                | （完整走两段式）   |
+  | 禁止使用 self   | &lt;-----------------------------  | 返回后，conve-   |
+  +----------------+     委托返回后才继续             | nience 才能收尾  |
+                                                     +------------------+
+
+  设计动机（一句话说透）：守住&quot;任何代码拿到 self 时，对象必然完整&quot;这一
+  不变量——方法体与继承属性全都建立在&quot;所有存储属性已初始化&quot;之上。
+  ObjC 时代的半成品对象/zombie 问题，就是这条不变量缺位的史前史。
+</code></pre>
+<h2 id="4-错误处理与并发初见d5-下午预科深挖在阶段二-03-章-">4. 错误处理与并发初见（D5 下午预科，深挖在阶段二 03 章） 🔤</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>受检异常</td>
+<td>无（Java 有，Kotlin 砍掉——演进：受检异常被实践证明噪声大于收益）</td>
+<td>无</td>
+</tr>
+<tr>
+<td>可失败操作</td>
+<td><code>Result&lt;T&gt;</code> / null / exception</td>
+<td><code>throws</code> + <code>try</code>（显式标注传播路径）+ <code>Result</code></td>
+</tr>
+<tr>
+<td>错误类型</td>
+<td>exception 类层级</td>
+<td>Error protocol（enum error 惯用）</td>
+</tr>
+<tr>
+<td>异步</td>
+<td>协程 suspend（无彩色函数但需作用域）</td>
+<td>async/await（函数标 async，调用必须 await）</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-kotlin">runCatching { api.fetch() }
+  .onSuccess { render(it) }
+  .onFailure { log(it) }
+</code></pre>
+<pre><code class="language-swift">do { let data = try await api.fetch(); render(data) }
+catch let e as ApiError { log(e) }
+catch { log(error) }
+</code></pre>
+<p><strong>语言哲学对照</strong>：Swift 把"可失败"做成类型系统签名的一部分（throws 进函数类型）；Kotlin 保持 JVM 异常体系但用 runCatching 收敛函数式风格。读历史代码：Java 时代的受检异常 try-catch 嵌套地狱、ObjC 的 NSError** 指针返回——都是被这些现代方案取代的过去。</p>
+<p>都是被这些现代方案取代的过去。</p>
+<p><strong>图 2-7　协程挂起-恢复全景（suspend 点 → Continuation 存档 → 线程释放 → 恢复回跳）</strong></p>
+<pre><code class="language-text">  launch {                                      调用线程（如主线程）
+    val u  = api.getUser()        -- (1)挂起点 --&gt;  [让出线程]
+    val os = api.getOrders(u.id)  -- (2)挂起点 --&gt;  [让出线程]
+    render(u, os)
+  }
+
+  时间线：
+  主线程              IO 调度器                   主线程（或其他线程）
+  ------+                +-----------+                +---------
+        |  (1)挂起       | 网络请求   |                | (1)恢复
+        +---------------&gt;| 执行中…   +---------------&gt; resumeWith(u)
+         线程被释放，     +-----------+  请求返回，      从断点之后继续，
+         回去刷帧/                        回调 Continuation  再执行(2)
+         处理点击
+
+  挂起点之间发生了什么（编译器视角）：
+  +------------------------------------------------------------------+
+  | suspend 函数被编译成&quot;状态机&quot;：                                      |
+  |   * 每个挂起点 = 状态机的一个状态（label）                          |
+  |   * 局部变量被提升为 Continuation 的字段（存档）                     |
+  |   * 挂起 = 把 Continuation 交给回调，函数直接 return                 |
+  |   * 恢复 = resumeWith(result) 携带结果跳回对应状态继续               |
+  +------------------------------------------------------------------+
+
+  四个纠偏（面试高频）：
+  1. suspend 不等于切线程——它只表示&quot;允许让出&quot;；withContext(Dispatchers.IO)
+     才是显式指定调度器
+  2. 挂起是协作式的、非阻塞：阻塞型调用要裹进 withContext(Dispatchers.IO)
+  3. 取消检查发生在挂起点——永不挂起的 tight loop 取消不掉，要主动
+     isActive / yield / ensureActive()
+  4. Swift async/await 完全同构：Job 对应 Task、CoroutineScope 对应结构化
+     任务树、调度器对应 executor/actor；两边的深挖都放在阶段二 03 章
+</code></pre>
+<p><strong>图 2-8　结构化并发：作用域树与失败传染（coroutineScope vs supervisorScope）</strong></p>
+<pre><code class="language-text">  [A] coroutineScope —— fail-fast：&quot;一个倒，全树倒&quot;
+
+      父作用域 launch
+       +----------+----------------+
+       |          |                |
+      子A        子B              子C
+       |
+       x 抛异常
+       |
+       v
+   异常向上传播 -&gt; 父作用域被取消 -&gt; 兄弟 B、C 一并取消 -&gt; 继续向上冒
+   （整棵子树保证在作用域结束前收尾，不会有&quot;孤儿任务&quot;泄漏）
+
+  [B] supervisorScope —— 失败隔离：&quot;各生各死&quot;
+
+      supervisorScope
+       +----------+----------------+
+       |          |                |
+      子A        子B              子C
+       |
+       x 抛异常
+       |
+       v
+   只取消子A自己；B、C 照常跑完；异常交给 supervisor 的
+   SupervisorJob handler 汇总，不传染兄弟
+
+  [C] Swift 对照
+   throwing TaskGroup：子任务抛错 -&gt; 取消整组并向上重抛（接近 fail-fast）
+   逐个 try await 子任务结果：可自行决定隔离与降级策略
+
+  选择口诀：一损俱损的业务流（登录 -&gt; 拉配置 -&gt; 拉首页）用
+  coroutineScope；互不相干的并行块（多个 tab、多张卡片）用
+  supervisorScope——判断标准永远是&quot;失败该不该传染&quot;。
+</code></pre>
+<p>这张树图与图 2-7 是一对：图 2-7 讲"单个协程怎么挂起与恢复"，本图讲"一群协程怎么同生共死"——结构化并发的全部纪律，就是"谁启动、谁负责收尸"。</p>
+<h3 id="41-完整范式密封错误层级-穷尽-switch-统一-ui-映射进阶">4.1 完整范式：密封错误层级 → 穷尽 switch → 统一 UI 映射【进阶】</h3>
+<p>错误处理的工业级范式三步走：<strong>定义封闭的错误层级 → 用穷尽分支处理 → 集中一处映射 UI 文案</strong>。新增错误种类时，编译器会把所有遗漏的处理点标红——这是密封类型送给人最大的礼物。</p>
+<pre><code class="language-kotlin">// ① 密封错误层级：集合在编译期封闭
+sealed interface LoadError {
+    data class Http(val code: Int, val message: String?) : LoadError
+    data object Offline : LoadError                     // data object：Kotlin 1.9+
+    data object Timeout : LoadError
+    data class Decode(val cause: Throwable) : LoadError
+}
+
+// ② 穷尽 when：不加 else——新增分支时，每处 when 立刻编译失败
+fun LoadError.toUserMessage(): String = when (this) {
+    is LoadError.Http   -&gt; if (code == 401) &quot;登录已过期&quot; else &quot;服务异常($code)&quot;
+    LoadError.Offline   -&gt; &quot;网络不可用，请检查连接&quot;
+    LoadError.Timeout   -&gt; &quot;请求超时，请重试&quot;
+    is LoadError.Decode -&gt; &quot;数据解析失败&quot;
+}
+// 注意细节：Http/Decode 是类 → is + 智能转换；Offline/Timeout 是单例 → 等值比较
+
+// ③ 生成端：把&quot;异常世界&quot;翻译成&quot;密封错误世界&quot;，配一个简化 Result 装载
+sealed interface Outcome&lt;out T&gt; {
+    data class Ok&lt;T&gt;(val value: T) : Outcome&lt;T&gt;
+    data class Err(val error: LoadError) : Outcome&lt;Nothing&gt;
+}
+
+fun Throwable.toLoadError(): LoadError = when (this) {
+    is UnknownHostException   -&gt; LoadError.Offline
+    is SocketTimeoutException -&gt; LoadError.Timeout
+    is HttpException          -&gt; LoadError.Http(code(), message)
+    else                      -&gt; LoadError.Decode(this)
+}
+
+fun &lt;T&gt; runCatchingLoad(block: () -&gt; T): Outcome&lt;T&gt; =
+    try {
+        Outcome.Ok(block())
+    } catch (e: CancellationException) {
+        throw e                                // 协程取消绝不能吞（阶段二考点）
+    } catch (e: Throwable) {
+        Outcome.Err(e.toLoadError())
+    }
+
+// 调用侧统一进 UI 状态
+fun render(outcome: Outcome&lt;Data&gt;) = when (outcome) {
+    is Outcome.Ok    -&gt; showContent(outcome.value)
+    is Outcome.Err   -&gt; showError(outcome.error.toUserMessage())
+}
+</code></pre>
+<pre><code class="language-swift">// ① 密封错误层级：enum + 关联值（比 sealed 更彻底的封闭）
+enum LoadError: Error {
+    case http(code: Int, message: String?)
+    case offline
+    case timeout
+    case decode(underlying: Error)
+}
+
+// ② 穷尽 switch：where 子句做条件分支
+extension LoadError {
+    var userMessage: String {
+        switch self {
+        case .http(let code, _) where code == 401: return &quot;登录已过期&quot;
+        case .http(let code, _):                    return &quot;服务异常(\(code))&quot;
+        case .offline:                              return &quot;网络不可用，请检查连接&quot;
+        case .timeout:                              return &quot;请求超时，请重试&quot;
+        case .decode:                               return &quot;数据解析失败&quot;
+        }
+    }
+}
+
+// ③ 生成端：do/catch 收口成统一 UI 状态（throws 签名天然传播）
+func load() async throws -&gt; Data { /* api.fetch() */ }
+
+func refresh() async {
+    do    { state = .loaded(try await load()) }
+    catch let e as LoadError { state = .failed(e.userMessage) }
+    catch { state = .failed(&quot;未知错误&quot;) }         // 非 LoadError 的兜底分支
+}
+</code></pre>
+<p>【进阶】两处不对称：Kotlin 的"密封 + data class"允许同分支携带复杂结构、还能被嵌套扩展；Swift 的 enum 关联值更轻，但<strong>每个 case 只能有一组关联值</strong>（要变体就得拆成多个 case 或嵌套 struct）。另外 Swift 的错误映射里兜底 <code>catch</code> 不可省（任何 Error 都可能飞进来）；Kotlin 侧因为我们用自定义 Outcome 装载，错误类型被钉死为 LoadError，<strong>不需要兜底</strong>——类型收窄换确定性。</p>
+<h3 id="42-手工实现-result一次吃透两边的泛型与代数数据类型进阶">4.2 手工实现 Result：一次吃透两边的泛型与代数数据类型【进阶】</h3>
+<p>标准库的 Result 直接用即可，但手写一遍是理解"泛型 + 密封类型 + 组合子"的最佳练习。</p>
+<pre><code class="language-kotlin">// Kotlin：错误类型泛型化的 Result（标准库把错误钉死为 Throwable，我们放开）
+sealed interface Outcome2&lt;out T, out E&gt; {
+    data class Ok&lt;T&gt;(val value: T) : Outcome2&lt;T, Nothing&gt;
+    data class Err&lt;E&gt;(val error: E) : Outcome2&lt;Nothing, E&gt;
+}
+
+inline fun &lt;T, E, R&gt; Outcome2&lt;T, E&gt;.map(f: (T) -&gt; R): Outcome2&lt;R, E&gt; = when (this) {
+    is Outcome2.Ok  -&gt; Outcome2.Ok(f(value))
+    is Outcome2.Err -&gt; this
+}
+
+inline fun &lt;T, E, R&gt; Outcome2&lt;T, E&gt;.flatMap(f: (T) -&gt; Outcome2&lt;R, E&gt;): Outcome2&lt;R, E&gt; =
+    when (this) {
+        is Outcome2.Ok  -&gt; f(value)
+        is Outcome2.Err -&gt; this
+    }
+
+inline fun &lt;T, E&gt; Outcome2&lt;T, E&gt;.getOrElse(f: (E) -&gt; T): T = when (this) {
+    is Outcome2.Ok  -&gt; value
+    is Outcome2.Err -&gt; f(error)
+}
+
+inline fun &lt;R, T, E&gt; Outcome2&lt;T, E&gt;.fold(ok: (T) -&gt; R, err: (E) -&gt; R): R = when (this) {
+    is Outcome2.Ok  -&gt; ok(value)
+    is Outcome2.Err -&gt; err(error)
+}
+
+// 使用
+fun parseInt(s: String): Outcome2&lt;Int, String&gt; =
+    s.toIntOrNull()?.let { Outcome2.Ok(it) } ?: Outcome2.Err(&quot;not a number: $s&quot;)
+
+val doubled  = parseInt(&quot;42&quot;).map { it * 2 }                 // Ok(84)
+val chained  = parseInt(&quot;42&quot;).flatMap { parseInt(&quot;$it&quot;) }    // 串接两段
+val fallback = parseInt(&quot;x&quot;).getOrElse { -1 }                // -1
+val text     = parseInt(&quot;x&quot;).fold({ &quot;ok $it&quot; }, { &quot;err: $it&quot; })
+</code></pre>
+<pre><code class="language-swift">// Swift：自定义 Outcome2 甚至不要求 E: Error（标准库 Result 有此约束）
+enum Outcome2&lt;Value, E&gt; {
+    case ok(Value)
+    case err(E)
+}
+
+extension Outcome2 {
+    func map&lt;R&gt;(_ f: (Value) -&gt; R) -&gt; Outcome2&lt;R, E&gt; {
+        switch self {
+        case .ok(let value): return .ok(f(value))
+        case .err(let e):    return .err(e)
+        }
+    }
+    func flatMap&lt;R&gt;(_ f: (Value) -&gt; Outcome2&lt;R, E&gt;) -&gt; Outcome2&lt;R, E&gt; {
+        switch self {
+        case .ok(let value): return f(value)
+        case .err(let e):    return .err(e)
+        }
+    }
+    func getOrElse(_ fallback: (E) -&gt; Value) -&gt; Value {
+        switch self {
+        case .ok(let value): return value
+        case .err(let e):    return fallback(e)
+        }
+    }
+}
+
+// 使用（与 Kotlin 版逐行对应）
+func parseInt(_ s: String) -&gt; Outcome2&lt;Int, String&gt; {
+    if let v = Int(s.trimmingCharacters(in: .whitespaces)) { return .ok(v) }
+    return .err(&quot;not a number: \(s)&quot;)
+}
+
+let doubled  = parseInt(&quot;42&quot;).map { $0 * 2 }
+let chained  = parseInt(&quot;42&quot;).flatMap { parseInt(&quot;\($0)&quot;) }
+let fallback = parseInt(&quot;x&quot;).getOrElse { _ in -1 }
+</code></pre>
+<p><strong>实现层对照（值得细品）</strong>：
+1. Kotlin <code>Err&lt;Nothing&gt;</code> 之所以能塞进 <code>Outcome2&lt;T, E&gt;</code>，靠 <code>out</code> 协变 + <code>Nothing</code>（底类型）；Swift 也有 <code>Never</code>，但<strong>用户自定义泛型默认不协变</strong>——<code>Outcome2&lt;Int, Never&gt;</code> 不能直接当 <code>Outcome2&lt;Int, String&gt;</code> 用，得 <code>.map { ... }</code> 换型。标准库的 Optional/Result 享受编译器内建规则，这是"亲儿子"待遇【进阶】。
+2. Kotlin 标准库 <code>Result</code> 用 <code>@JvmInline value class</code> 实现（成功值内联、失败装箱），并把错误钉死为 <code>Throwable</code>——想自定义错误类型就得像上面这样自己造轮子（或用 4.1 的 Outcome）。
+3. <code>inline fun</code> + lambda 在 Kotlin 是零成本内联；Swift 的泛型函数依赖编译器特化（WMO 开启时同样能优化掉调用开销）——性能直觉两边一致：小函数放心组合。</p>
+<h2 id="5-两门语言互为翻译词典速记-">5. 两门语言互为"翻译词典"（速记） 🔤</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Kotlin</th>
+<th>Swift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不可变引用</td>
+<td>val</td>
+<td>let</td>
+</tr>
+<tr>
+<td>可变引用</td>
+<td>var</td>
+<td>var</td>
+</tr>
+<tr>
+<td>字符串模板</td>
+<td>$x / ${}</td>
+<td>(x)</td>
+</tr>
+<tr>
+<td>空安全调用链</td>
+<td>a?.b?.c</td>
+<td>a?.b?.c</td>
+</tr>
+<tr>
+<td>类型转换安全</td>
+<td><code>as?</code>（失败 null）</td>
+<td><code>as?</code>（失败 nil）</td>
+</tr>
+<tr>
+<td>数据模型</td>
+<td>data class</td>
+<td>struct + Codable</td>
+</tr>
+<tr>
+<td>受限层级</td>
+<td>sealed class/interface</td>
+<td>enum(associated value)</td>
+</tr>
+<tr>
+<td>类型检查</td>
+<td><code>is</code> + 智能转换</td>
+<td><code>is</code> +（可选绑定/强制转换 as!）</td>
+</tr>
+<tr>
+<td>属性观察</td>
+<td>Delegates.observable</td>
+<td>willSet/didSet</td>
+</tr>
+<tr>
+<td>延迟初始化</td>
+<td>lazy val（线程安全默认）</td>
+<td>lazy var（非线程安全默认！）</td>
+</tr>
+<tr>
+<td>静态成员</td>
+<td>companion object</td>
+<td>static</td>
+</tr>
+<tr>
+<td>顶层函数</td>
+<td>有</td>
+<td>有（全局函数）</td>
+</tr>
+<tr>
+<td>运算符重载</td>
+<td>operator fun</td>
+<td>static func + (可定义)</td>
+</tr>
+<tr>
+<td>尾递归</td>
+<td><code>tailrec</code>（编译器保证优化为循环）</td>
+<td>无（无 TCO 保证，深层递归会栈溢出）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>差异陷阱 Top5（背下来）</strong>：
+1. Kotlin <code>lazy</code> 默认同步锁（SYNCHRONIZED 模式）；Swift <code>lazy</code> 无锁——多线程首访 Swift lazy 是竞态。
+2. Kotlin 属性初始化顺序宽松；Swift 类初始化两段式（所有存储属性先初始化才能用 self）——初始化崩溃多源于不懂此规则。
+3. Swift struct 方法修改属性需 <code>mutating</code>；Kotlin 无此概念。
+4. Kotlin 扩展可被同签名子类"遮蔽"误导；Swift extension 静态分发陷阱（3.2）。
+5. Swift 的 Array 是值类型（COW）；Kotlin List 是引用——跨线程传集合的行为完全不同。</p>
+<h2 id="补充序列化与数据建模-">补充·序列化与数据建模 🔤</h2>
+<p>双端与服务器打交道的日常：JSON ↔ 模型。Kotlin 的事实标准是 kotlinx.serialization（编译器插件生成序列化器，无反射）；Swift 是内建 Codable（编译器合成 decode/encode）。两边默认行为<strong>多处相反</strong>，坑表先行。</p>
+<p><strong>Kotlin 侧：kotlinx.serialization</strong></p>
+<pre><code class="language-kotlin">@Serializable
+data class UserDto(
+    val id: Long,
+    val name: String,
+    val nickname: String? = null,                    // 缺字段 → 用默认 null，稳
+    val vipLevel: Int = 0,                           // 缺字段 → 0
+    @SerialName(&quot;created_at&quot;) val createdAt: Long = 0,   // 字段改名（蛇形 → 驼峰）
+    @Transient val cacheNote: String = &quot;&quot;            // 不参与序列化（必须有默认值）
+)
+
+val json = Json {
+    ignoreUnknownKeys = true        // 服务端新增字段不崩（默认是 false，会抛！）
+    coerceInputValues = true        // JSON 里的 null/非法枚举 → 落到 Kotlin 默认值
+    explicitNulls = false           // 编码时 null 字段不写出
+    isLenient = true                // 宽松模式（允许无引号等非规范 JSON）
+    encodeDefaults = false          // 默认值字段不写出（这也是库的默认行为）
+}
+
+val user = json.decodeFromString&lt;UserDto&gt;(text)      // 泛型 reified 反序列化
+val text2 = json.encodeToString(user)
+</code></pre>
+<p>多态（密封层级 ↔ 判别字段自动双向）：</p>
+<pre><code class="language-kotlin">@Serializable
+sealed interface Payload {
+    @Serializable @SerialName(&quot;text&quot;)
+    data class Text(val body: String) : Payload
+
+    @Serializable @SerialName(&quot;image&quot;)
+    data class Image(val url: String, val width: Int, val height: Int) : Payload
+}
+
+val json = Json { classDiscriminator = &quot;type&quot; }      // 默认判别字段就是 &quot;type&quot;
+// {&quot;type&quot;:&quot;image&quot;,&quot;url&quot;:&quot;https://x&quot;,&quot;width&quot;:1,&quot;height&quot;:2}
+// 解码得到 Payload.Image，编码时自动写回 &quot;type&quot;:&quot;image&quot;
+</code></pre>
+<p><strong>Swift 侧：Codable</strong></p>
+<pre><code class="language-swift">struct UserDto: Codable {
+    let id: Int
+    let name: String
+    var nickname: String? = nil                 // Optional：缺字段/显式 null → nil
+    var vipLevel = 0
+    let createdAt: Int
+
+    enum CodingKeys: String, CodingKey {       // 字段改名（逐个映射）
+        case id, name, nickname, vipLevel
+        case vipLevelLegacy = &quot;vip_level&quot;      // 演示：改名映射写法
+        case createdAt = &quot;created_at&quot;
+    }
+}
+
+let decoder = JSONDecoder()
+decoder.keyDecodingStrategy = .convertFromSnakeCase   // 全局蛇形→驼峰（与 CodingKeys 改名二选一风格）
+decoder.dateDecodingStrategy = .millisecondsSince1970 // 日期策略
+let user = try decoder.decode(UserDto.self, from: data)
+</code></pre>
+<p><strong>默认值大坑</strong>：Swift 属性的默认值<strong>不参与解码</strong>——字段缺失照样抛 <code>keyNotFound</code>。修复靠自定义 decode：</p>
+<pre><code class="language-swift">extension UserDto {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        nickname = try c.decodeIfPresent(String.self, forKey: .nickname)   // nil 或值
+        vipLevel = (try? c.decode(Int.self, forKey: .vipLevel)) ?? 0      // 缺/类型错 → 0
+        createdAt = try c.decode(Int.self, forKey: .createdAt)
+        // 区分&quot;缺字段&quot;与&quot;显式 null&quot;：c.contains(.nickname)
+    }
+}
+</code></pre>
+<p>多态（Codable 无内建，手写判别字段）：</p>
+<pre><code class="language-swift">struct TextPayload: Codable  { let body: String }
+struct ImagePayload: Codable { let url: String; let width: Int; let height: Int }
+
+enum Payload: Codable {
+    case text(TextPayload)
+    case image(ImagePayload)
+
+    private enum CodingKeys: String, CodingKey { case type }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        switch try c.decode(String.self, forKey: .type) {
+        case &quot;text&quot;:  self = .text(try TextPayload(from: decoder))
+        case &quot;image&quot;: self = .image(try ImagePayload(from: decoder))
+        case let t:   throw DecodingError.dataCorrupted(.init(
+                          codingPath: c.codingPath, debugDescription: &quot;未知 type: \(t)&quot;))
+        }
+    }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .text(let p):  try c.encode(&quot;text&quot;,  forKey: .type); try p.encode(to: encoder)
+        case .image(let p): try c.encode(&quot;image&quot;, forKey: .type); try p.encode(to: encoder)
+        }
+    }
+}
+</code></pre>
+<p><strong>双端坑对照表</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>Kotlin（kotlinx.serialization）</th>
+<th>Swift（Codable）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字段缺失且无默认值</td>
+<td>抛 <code>MissingFieldException</code>（消息含字段名与 required 字样）</td>
+<td>抛 <code>DecodingError.keyNotFound</code>（codingPath 指路）</td>
+</tr>
+<tr>
+<td>字段缺失但有默认值</td>
+<td>静默用默认值</td>
+<td><strong>照样抛错</strong>——默认值不参与解码，须 <code>decodeIfPresent</code> + <code>??</code></td>
+</tr>
+<tr>
+<td>未知字段（服务端加字段）</td>
+<td>默认抛错 → <code>ignoreUnknownKeys = true</code></td>
+<td>默认忽略（方向相反！）</td>
+</tr>
+<tr>
+<td>字段改名忘配映射</td>
+<td>MissingFieldException</td>
+<td>keyNotFound（忘了 CodingKeys/@SerialName 都是这个下场）</td>
+</tr>
+<tr>
+<td>编码端默认值/空值</td>
+<td><code>encodeDefaults = false</code>（默认值不写出）</td>
+<td>全部照写（含默认值字段）——双端回传报文可能不一致</td>
+</tr>
+<tr>
+<td>类型不匹配（"1" vs 1）</td>
+<td><code>isLenient</code> 能救引号数字；不匹配抛 SerializationException</td>
+<td><code>dataCorrupted</code>；想容错用 <code>try?</code> + 默认值</td>
+</tr>
+<tr>
+<td>枚举未知值</td>
+<td><code>coerceInputValues = true</code> 落默认值</td>
+<td>无内建容错 → <code>try?</code> 或自定义 init</td>
+</tr>
+<tr>
+<td>null 与缺失想区分</td>
+<td><code>explicitNulls</code> 控制；解码端两者都落 null</td>
+<td><code>container.contains(key)</code> 区分</td>
+</tr>
+<tr>
+<td>ISO8601 带毫秒</td>
+<td>自定义 KSerializer / kotlinx-datetime</td>
+<td><code>.iso8601</code> 默认<strong>不带毫秒</strong>；带毫秒用 <code>.withFractionalSeconds</code> 选项或自定义 formatter</td>
+</tr>
+</tbody>
+</table></div>
+<p>【演进】历史纵深：Android 生态从 Gson（反射、宽松、默认值语义混乱）→ Moshi（注解生成）→ kotlinx.serialization（编译期插件，反射零成本）；iOS 从手工 JSON 解析 → Mantle/YYModel（ObjC 时代）→ Codable（2017 Swift 4 内建）。读老代码先识别是哪一代。</p>
+<p><strong>图 2-9　序列化数据流全景（对象 → 编码器 → 字节 → 网络 → 解码 → 对象）</strong></p>
+<pre><code class="language-text">   发送端（Kotlin 侧）                    传输                 接收端（Swift 侧）
+
+   @Serializable                          +---------+           struct UserDto
+   data class UserDto                     |  字节流  |           : Codable
+       |                                  |  UTF-8  |                ^
+       v                                  |  bytes  |                |
+   编译器插件生成的                         +----+----+           JSONDecoder
+   serializer（无反射）                         ^   ^            （编译器合成的
+       |     encode                           |   |             init(from:)）
+       v                                      |   |                ^
+   Json.encodeToString -----------------------+   +-------------  decoder.decode(
+   （encodeDefaults=false：                       网络传输           UserDto.self,
+    默认值字段不写出）                            TCP/TLS            from: data)
+
+   字段改名：@SerialName(&quot;created_at&quot;)   &lt;-&gt;   CodingKeys 枚举映射
+   多态判别：classDiscriminator = &quot;type&quot;  &lt;-&gt;   手写 enum + 判别字段（见上文）
+
+   字节流在半路可能遭遇的一切（双端默认策略相反，联调先对齐）：
+     字段缺失   Kotlin：有默认值 -&gt; 静默落默认  | Swift：照样抛 keyNotFound
+     未知字段   Kotlin：默认抛异常（ignoreUnknownKeys=true 解）| Swift：默认忽略
+     显式 null  Kotlin：explicitNulls 控制写出 | Swift：decodeIfPresent + contains
+     类型漂移   &quot;1&quot; vs 1：isLenient 救引号数字 | try? + 默认值兜底
+     枚举新值   coerceInputValues=true 落默认  | 无内建，自定义 init 容错
+
+   反向（回传）走同一条管道，注意编码端默认值策略：
+   Kotlin 默认值字段不写出，Swift 全部照写——双端回传报文可能不一致。
+</code></pre>
+<h2 id="补充单元测试起步-">补充·单元测试起步 🧪</h2>
+<p><strong>最小样例</strong></p>
+<pre><code class="language-kotlin">// Kotlin：JUnit4（src/test/ 目录）；反引号允许测试名写成自然语句（JVM 单测惯用）
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class PriceCalculatorTest {
+    @Test
+    fun `vip 用户打 8 折`() {
+        assertEquals(80, calc(100, vip = true))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `负数价格应抛异常`() { calc(-1) }
+}
+</code></pre>
+<pre><code class="language-swift">// Swift：XCTest（Tests target）；方法名必须 test 前缀才会被发现
+import XCTest
+final class PriceCalculatorTests: XCTestCase {
+    override func setUp() { super.setUp() }        // 每个测试方法前执行
+    override func tearDown() { super.tearDown() }  // 每个测试方法后执行
+
+    func testVipDiscount() { XCTAssertEqual(calc(100, vip: true), 80) }
+    func testNegativeThrows() throws { XCTAssertThrowsError(try calc(-1)) }
+}
+</code></pre>
+<p><strong>协程与 async 函数的测试</strong></p>
+<pre><code class="language-kotlin">// Kotlin：kotlinx-coroutines-test 的 runTest——虚拟时间，delay 不真等
+class RepositoryTest {
+    @Test
+    fun `fetch 失败后重试两次成功`() = runTest {
+        var attempts = 0
+        val repo = object : Repository {
+            override suspend fun fetch(): List&lt;Item&gt; {
+                attempts++
+                if (attempts &lt; 3) throw IOException(&quot;network&quot;)
+                return listOf(Item(1), Item(2), Item(3))
+            }
+        }
+        val result = repo.fetchWithRetry(times = 3)
+        assertEquals(3, result.size)
+        assertEquals(3, attempts)
+        advanceUntilIdle()                 // 把虚拟调度器排空
+    }
+
+    @Test
+    fun `超时被虚拟时间立刻触发`() = runTest {
+        assertFailsWith&lt;TimeoutCancellationException&gt; {
+            withTimeout(10) { delay(1_000) }   // 不会真等一秒
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-swift">// Swift：async 测试方法直接声明 async throws（Xcode 13.3+ 支持）
+final class RepositoryTests: XCTestCase {
+    func testFetchLoadsThreeItems() async throws {
+        let repo = FakeRepository(failuresBeforeSuccess: 2)
+        let result = try await repo.fetchWithRetry(times: 3)
+        XCTAssertEqual(result.count, 3)
+    }
+}
+</code></pre>
+<p><strong>框架对照与命名规范</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>事项</th>
+<th>JUnit4（Kotlin）</th>
+<th>XCTest（Swift）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标记测试</td>
+<td><code>@Test</code></td>
+<td><code>func test</code> 前缀</td>
+</tr>
+<tr>
+<td>断言</td>
+<td><code>assertEquals</code> / <code>assertTrue</code></td>
+<td><code>XCTAssertEqual</code> / <code>XCTAssertTrue</code></td>
+</tr>
+<tr>
+<td>异常断言</td>
+<td><code>@Test(expected = ...)</code> / <code>assertFailsWith&lt;T&gt;</code></td>
+<td><code>XCTAssertThrowsError</code> / <code>XCTAssertNoThrow</code></td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td><code>@Before</code> / <code>@After</code> / <code>@BeforeClass</code></td>
+<td><code>setUp</code> / <code>tearDown</code> / <code>setUpClass</code>（override）</td>
+</tr>
+<tr>
+<td>挂起/异步</td>
+<td><code>runTest</code>（虚拟时间）</td>
+<td><code>async throws</code> 测试方法</td>
+</tr>
+<tr>
+<td>参数化</td>
+<td>JUnit4 无内建（需 JUnit5 或自写循环）</td>
+<td>Swift Testing 的 <code>@Test(arguments:)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>命名建议（团队约定层）：<strong>一个测试只验证一个行为</strong>；方法名讲清"条件 + 预期"（Kotlin 反引号是天然载体，Swift 用 <code>test条件_预期</code> 驼峰拼）；结构按 AAA 三段——Arrange（造数据/替身）、Act（调被测）、Assert（断言）。</p>
+<p>【演进】Swift 侧新框架 Swift Testing 随 Xcode 16 登场：<code>@Test</code> 标记、<code>#expect(...)</code> 宏断言（失败信息自动带表达式上下文）、<code>@Test(arguments:)</code> 原生参数化、免继承 XCTestCase，可与 XCTest 在同一 target 共存——新工程建议直接采用。</p>
+<pre><code class="language-swift">import Testing
+
+@Test func vipDiscount() {
+    #expect(calc(100, vip: true) == 80)
+}
+
+@Test(arguments: [1, 2, 3])
+func positivePrices(_ price: Int) {
+    #expect(price &gt; 0)
+}
+</code></pre>
+<h2 id="补充常见报错手册-">补充·常见报错手册 🔧</h2>
+<p>高频报错按"原文 → 原因 → 修复"整理。编译器是这门语言的免费导师，读报错是基本功。</p>
+<p><strong>Kotlin 侧（报错手册）</strong></p>
+<p><strong>K1（编译期）<code>Null can not be a value of a non-null type String</code></strong>
+原因：把 null 或可空表达式的结果赋给了非空类型（含函数传参、返回值位置）。
+修复：类型改成 <code>String?</code> 并在出口收口（<code>?:</code> 默认值），或上游保证非空。评审红线：用 <code>!!</code> 强压此错。</p>
+<p><strong>K2（编译期）<code>Type mismatch: inferred type is String? but String was expected</code></strong>
+原因：安全调用 <code>a?.b</code> 的结果是可空，直接传给了要非空的参数。
+修复：<code>a?.b ?: default</code>，或把参数类型改可空。</p>
+<p><strong>K3（编译期）<code>Smart cast to 'User' is impossible, because 'user' is a mutable property that could have been changed by this time</code></strong>
+原因：智能转换只对"编译器能证明两次访问之间不变"的值生效——var 属性、自定义 getter、其他模块的 open 属性都不满足（检查与使用之间可能被另一线程改掉）。
+修复：<code>val local = user</code> 先做局部快照再判空/判型；或改 <code>val</code>；或显式 <code>as?</code>。</p>
+<p><strong>K4（编译期）<code>Unresolved reference: xxx</code></strong>
+原因：缺 import、模块依赖未加（build.gradle）、KMP 里 expect/actual 不匹配、或生成代码未同步。
+修复：先 Gradle Sync；确认依赖与源集；KMP 检查 actual 声明齐全。</p>
+<p><strong>K5（编译期）<code>Captured values initialization is forbidden due to possible reinitialization</code></strong>
+原因：在 lambda 里给被捕获的 <code>val</code> 赋值（确定赋值分析无法证明 lambda 只执行一次）：</p>
+<pre><code class="language-kotlin">val total: Int
+run { total = compute() }     // ❌ lambda 可能执行多次
+</code></pre>
+<p>修复：lambda 返回值接收（<code>val total = run { compute() }</code>）或改用可变引用 + 明确的单次执行。</p>
+<p><strong>K6（编译期）<code>Primary constructor call expected</code></strong>
+原因：类有主构造器，secondary 构造器却没先委托 <code>this(...)</code>。
+修复：<code>constructor() : this(默认值) { ... }</code>——Kotlin 强制"先到主构造器"。</p>
+<p><strong>K7（运行时）<code>UninitializedPropertyAccessException: lateinit property cache has not been initialized</code></strong>
+原因：<code>lateinit</code> 属性在注入/初始化前被访问。
+修复：访问前 <code>::cache.isInitialized</code> 检查，或改可空 + by lazy，或把依赖挪进构造参数。</p>
+<p><strong>K8（运行时）<code>NullPointerException</code>（来自 <code>!!</code> 或平台类型）</strong>
+原因：<code>!!</code> 用在可空值上；或调用 Java API 返回的<strong>平台类型</strong>（<code>String!</code>，空性未知）未判空。
+修复：平台类型在边界处显式标注并判空（<code>?.</code>/<code>?:</code>）；<code>!!</code> 仅用于"逻辑上绝不可能为空且崩溃可接受"的断言点。</p>
+<p><strong>Swift 侧（报错手册）</strong></p>
+<p><strong>S1（编译期）<code>Cannot assign to property: 'count' is a 'let' constant</code></strong>
+原因：给 let 常量赋值（struct 场景最常见：方法里改属性但实例是 let，或缺 <code>mutating</code>）。
+修复：声明改 <code>var</code>；struct 方法改属性要标 <code>mutating</code>；或走"返回新值"的不可变风格。</p>
+<p><strong>S2（编译期）<code>Return from initializer before initializing all stored properties</code></strong>
+原因：init 结束时还有存储属性没赋值（两段式规则 1）。
+修复：全部属性赋初值；可默认值的给默认值；确实可能没有的改 <code>init?</code>。</p>
+<p><strong>S3（编译期）<code>'self' used before all stored properties are initialized</code></strong>（变体：<code>'self.x' used before...</code>、<code>'self' used in method call 'x' before...</code>）
+原因：属性没齐就用了 self（调方法、闭包捕获、访问其他属性）。
+修复：把用 self 的语句挪到所有属性初始化之后。</p>
+<p><strong>S4（编译期）<code>Super.init isn't called before returning from initializer</code></strong>
+原因：designated init 结束前没向上调 <code>super.init</code>。
+修复：在 init 末尾前补 <code>super.init(...)</code>（注意 3.8 顺序：先自己属性、再 super、再用 self）。</p>
+<p><strong>S5（编译期）<code>Convenience initializer for 'Car' must delegate (with 'self.init') to another initializer of 'Car'</code></strong>
+原因：convenience init 的第一条语句不是 <code>self.init(...)</code>。
+修复：改为先横向委托；需要父类初始化路径时去掉 convenience（改 designated 并调 super.init）。</p>
+<p><strong>S6（编译期）<code>Variable used within its own initial value</code></strong>
+原因：<code>let x = x + 1</code> 式自引用（常见于重构改名后残留旧名）。
+修复：改回正确来源；确需自引用的是声明顺序问题，把依赖项提前声明。</p>
+<p><strong>S7（Swift 6）<code>capture of 'counter' with non-sendable type 'Counter' in a '@Sendable' closure</code></strong>
+原因：<code>Task { }</code> 等并发闭包是 <code>@Sendable</code>，捕获了非 Sendable 的引用类型（含可变状态）：</p>
+<pre><code class="language-swift">final class Counter { var count = 0 }
+Task { db.store(counter) }        // ❌
+</code></pre>
+<p>修复优先级：捕获 <code>let</code> 值拷贝 → 把可变状态搬进 actor → struct/let 化并遵循 <code>Sendable</code> → 最后手段 <code>@unchecked Sendable</code>（自己负责线程安全）或 <code>nonisolated(unsafe)</code>。</p>
+<p><strong>S8（Swift 6）<code>mutation of captured var in concurrently-executing code</code></strong>
+原因：并发闭包里修改捕获的局部 var（数据竞争温床）：</p>
+<pre><code class="language-swift">var hits = 0
+for _ in 0..&lt;3 { Task { hits += 1 } }   // ❌ Swift 5 是警告，Swift 6 是错误
+</code></pre>
+<p>修复：改用 actor 计数；或让 Task 返回值后聚合；或捕获不可变快照、写回放主线程。</p>
+<p><strong>S9（Swift 6）<code>main actor-isolated property 'title' can not be referenced from a nonisolated context</code></strong>
+原因：在非隔离上下文（detached Task、nonisolated 函数）访问 @MainActor 隔离的属性（UIKit/SwiftUI 成员默认主 Actor）。
+修复：调用方标 <code>@MainActor</code>；或 <code>await MainActor.run { ... }</code> 跳回主 Actor；或把需要的值作参数传入而非捕获隔离属性。</p>
+<p><strong>S10（运行时）<code>Fatal error: Unexpectedly found nil while implicitly unwrapping an Optional value</code></strong>
+原因：IUO（<code>var x: Foo!</code>）在赋值前被访问——IBOutlet 连线失败、初始化顺序错位是两大惯犯【系统层】。
+修复：改普通 Optional + <code>if let</code>；或保证"使用前必然初始化"（构造链里赋值）。</p>
+<p><strong>S11（运行时）<code>Fatal error: Index out of range</code></strong>
+原因：下标越界直接 trap（Swift 无异常保护），Kotlin 对应 <code>IndexOutOfBoundsException</code>（可用 getOrNull 预防）。
+修复：<code>indices.contains(i)</code> 预判；工程里放一个 <code>subscript(safe:)</code> 扩展（见 2.5）。</p>
+<h2 id="补充版本演进速览演进-">补充·版本演进速览【演进】 🕰️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Kotlin</th>
+<th>年份</th>
+<th>对移动端的关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>2016-02</td>
+<td>首个稳定版</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>2017</td>
+<td>协程（实验）；同年 Google I/O 宣布 Android 一级支持</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>2018-10</td>
+<td>协程 stable——异步模型的分水岭</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>2021</td>
+<td>sealed interface、value class 转 stable</td>
+</tr>
+<tr>
+<td>1.7–1.8</td>
+<td>2022–2023</td>
+<td>K2 前端预览/Alpha（手动开启）</td>
+</tr>
+<tr>
+<td>1.9.x</td>
+<td>2023</td>
+<td><code>-language-version 2</code> 试水；1.9.20 起 K2 进入 Beta</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>2024-05</td>
+<td><strong>K2 编译器默认</strong>：新前端带来更快编译与更智能的类型解析；语言版本与编译器版本解耦</td>
+</tr>
+<tr>
+<td>2.1</td>
+<td>2024-11</td>
+<td>guard conditions（实验）；K2 生态工具链跟进</td>
+</tr>
+<tr>
+<td>2.2</td>
+<td>2025-06</td>
+<td>context parameters 预览（取代 context receivers 设计）；guard conditions 转 stable；类型驱动解析增强</td>
+</tr>
+<tr>
+<td>2.3–2.4</td>
+<td>2025–2026</td>
+<td>2.4 将 context parameters、显式 backing fields、注解 use-site target 转 stable</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Swift</th>
+<th>年份</th>
+<th>对移动端的关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.0</td>
+<td>2019-03</td>
+<td><strong>ABI 稳定</strong>——二进制兼容的基石</td>
+</tr>
+<tr>
+<td>5.1</td>
+<td>2019-09</td>
+<td>不透明返回类型 <code>some</code>、property wrappers（SwiftUI 状态属性的地基）</td>
+</tr>
+<tr>
+<td>5.5</td>
+<td>2021</td>
+<td><strong>async/await、actor、Sendable</strong>——并发模型大革命；枚举关联值的 Codable 合成</td>
+</tr>
+<tr>
+<td>5.7</td>
+<td>2022</td>
+<td>Regex 字面量与 builder、参数位 <code>some</code>、显式 <code>any P</code></td>
+</tr>
+<tr>
+<td>5.9</td>
+<td>2023-09</td>
+<td>宏（Macro）、<code>package</code> 访问级别</td>
+</tr>
+<tr>
+<td>6.0</td>
+<td>2024-09</td>
+<td><strong>Swift 6 语言模式</strong>：严格并发数据竞争检查默认报错、typed throws</td>
+</tr>
+<tr>
+<td>6.1→6.2</td>
+<td>2025</td>
+<td>6.2 随 iOS 26/Xcode 26（2025-09）落地：新工程默认 Swift 6 模式、Subprocess、Span，并发迁移路径更平滑</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>机制层要点</strong>（比背版本号更重要）：
+1. <strong>语言模式 ≠ 编译器版本</strong>。Swift 编译器同时支持多档语言模式（4/4.2/5/6），按 target/包逐步切换——这是大型工程平滑迁移到严格并发的官方路径；Kotlin 2.0 起语言版本与编译器发布解耦（<code>-language-version</code> 可回拨），K2 只换前端，不动产物兼容性。
+2. <strong>K2 是"前端"重写</strong>：解析/类型解析/智能转换更准更快，代价是极少数历史代码会撞上更严格的报错（如本手册 K3 的 smart cast 判定）——升级前跑全量测试即可兜住。
+3. 工程建议：新项目直接上最新稳定（Kotlin 2.x / Swift 6 模式）；存量项目小步跟随，先升编译器后切语言模式，两步分开验证。</p>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<p>用法：先遮住参考答案，口头作答 60–90 秒，再对照补漏。标签含义——【基础】必须秒答；【进阶】要能讲出机理与例子；【系统层】要能联系到崩溃现场、线程模型与工程决策。15 问覆盖本章全部最深考点，也是双端面试的真实高频题。</p>
+<p><strong>Q1【基础】Kotlin 的 <code>==</code>、<code>===</code> 与 Swift 的 <code>==</code>、<code>===</code> 分别是什么语义？</strong></p>
+<p>答：Kotlin 的 <code>==</code> 是结构相等，编译器翻译成 <code>equals()</code> 并顺带处理了两侧为 null
+的情况（两个 null 相等也成立）；<code>===</code> 是引用相等，比的是不是同一个对象。data class
+自动生成的 equals 让 <code>==</code> 开箱即用；普通 class 不重写 equals 时 <code>==</code> 退化为引用
+比较。Swift 的 <code>==</code> 是值相等，前提是类型遵循 Equatable——struct 声明遵循且成员
+可比时编译器自动合成实现；<code>===</code> 是同一性，只对 class 实例有意义。最典型的跨语言
+误会：以为 Swift 的 <code>==</code> 像 Java 那样比引用——其实它对应 Kotlin 的 <code>==</code>，而两边
+的 <code>===</code> 倒是同一个意思。</p>
+<p><strong>Q2【基础】<code>val</code> 和 <code>let</code> 到底锁住了什么？语义边界在哪里？</strong></p>
+<p>答：都只锁"引用不可重新赋值"，不锁"对象不可变"。Kotlin <code>val list =
+mutableListOf(1)</code> 不能再指向别的对象，但照样 add；Swift <code>let arr = [C()]</code> 数组
+结构不能变，可元素是 class 时元素的内部属性照样能改。真正的不对称在 struct：
+Swift 的 <code>let</code> 配 struct 是彻底冻结——值语义下改属性等于产生新值，与"引用不可
+变"直接冲突；Kotlin 没有值对象，<code>val</code> 只是把变量焊死，对象内部随便动。面试答出
+三个层次就是满分：引用不可变两边一致；对象不可变两边都不保证；let + struct 是
+唯一彻底冻结的组合。</p>
+<p><strong>Q3【进阶】data class 与 struct 的本质差异？在集合和多线程里各有什么后果？</strong></p>
+<p>答：本质一句话——data class 是引用类型（equals/copy 只是赠品），struct 是值类型。
+集合后果：data class 塞进 List 或当 HashMap 的 key 之后再改字段，集合里那个对象
+跟着变，且 hashCode 已经失配、可能再也取不出来，是经典灵异 bug 来源；struct 进
+数组是独立快照，改副本不影响原件。多线程后果：struct 拷贝着传，没有共享就没有
+竞争，成员满足 Sendable 即可安全跨线程；data class 跨线程共享就是共享可变状态，
+要么全 val 加不可变集合，要么上同步原语。Kotlin 的工程补偿是"约定不可变"：全
+val 字段、只读集合、copy 式修改。</p>
+<p><strong>Q4【基础】密封类和枚举怎么选？</strong></p>
+<p>答：判断标准是"分支要不要携带异构数据"。纯状态标签、所有分支载荷形状相同，用
+枚举——两边 enum 都有单例语义、可遍历 values、可比可哈希。每个分支字段不同、
+还要各自带行为甚至嵌套，用密封——Kotlin sealed interface 下每个子类可以是
+data class、data object，独立建模；Swift 的 enum 关联值天然承担这个角色，一个
+case 一组关联值。共同福利是穷尽性检查：when/switch 不写 else，新增分支时所有
+处理点被编译器标红——这是敢大改错误模型的底气。细节差异：Swift 一个 case 只能
+有一组关联值，要变体就得拆 case 或嵌套 struct；Kotlin 密封子类可以任意复杂。</p>
+<p><strong>Q5【进阶】讲一下 Swift 协议扩展静态分发陷阱的完整机理。</strong></p>
+<p>答：结合图 2-3 讲。协议本体声明的方法，遵循时会在 witness table（见证表）登记
+实现，经协议类型调用时查表、动态分发到具体类型；而 extension 里额外定义的方法
+（协议没声明的）根本不进表，编译期按变量的静态类型解析——<code>let p: P = Impl()</code>
+调用时执行 P 的 extension 版本，Impl 写了同名方法也轮不到它。所以"覆盖默认
+实现"的正确姿势是把方法写进协议声明。Kotlin 对照：接口方法和默认实现都走
+vtable 动态分发，真正的静态绑定是扩展函数——按接收者静态类型解析、无多态。两
+边精神一致：extension 一律不承诺多态。</p>
+<p><strong>Q6【进阶】用口语解释泛型型变与 PECS。</strong></p>
+<p>答：看 T 出现在方法签名的哪一侧。只出现在返回值（往外生产 T）标 out（协变）：
+Source<Circle> 可以当 Source<Shape> 用，给的东西更具体不会出错；只出现在参数
+（往里消费 T）标 in（逆变）：Comparer<Shape> 可以当 Comparer<Circle> 用，能
+处理更宽的输入、处理子集自然没问题。又出又进的容器只能不变、精确匹配。PECS 是
+Java 通配符时代的口诀：Producer Extends、Consumer Super；Kotlin 的进化是声明处
+型变——接口定义时一次标好 out/in，使用处零通配符。Swift 没有声明处型变语法，
+安全方向的协变由编译器内建支持，其余表达力交给 associatedtype 与 where 约束。</p>
+<p><strong>Q7【进阶】defer、finally、supervisorScope 的异常语义分别是什么？</strong></p>
+<p>答：defer 和 finally 都是"退出路径兜底"：Swift 的 defer 挂在作用域上，正常返回、
+提前 return、抛错都会执行，多个 defer 后注册的先执行（LIFO）；Kotlin 的 finally
+与 try/catch 配套，语义近似。差别在协程世界：协程被取消后，finally 里再调挂起
+函数不会执行——要清理必须包 withContext(NonCancellable)。supervisorScope 管的
+是失败传染性：coroutineScope 里一个子协程失败会取消所有兄弟并向上抛；
+supervisorScope 里子协程各生各死互不影响，适合"一个 tab 加载失败不拖垮其他
+tab"。Swift 的 throwing TaskGroup 默认接近 fail-fast：子任务抛错会取消整组并
+向上重抛。</p>
+<p><strong>Q8【系统层】什么时候用 actor，什么时候用锁？</strong></p>
+<p>答：优先级先背住：消灭共享（不可变、值语义、单线程 confinement）&gt; actor &gt; 锁。
+Swift 的 actor 是语言级隔离：编译器保证互斥，跨隔离域访问必须 await，Swift 6
+严格并发模式下共享可变状态不放 actor 基本编译不过；但要提防可重入——await 挂起
+期间同一 actor 可以处理别的消息，跨 await 的状态假设会翻车，关键变更要压缩进无
+挂起点的同步段。锁（NSLock、os_unfair_lock、Kotlin 的 Mutex.withLock）适合极小
+临界区、性能敏感、不涉及挂起的场景。Kotlin 没有语言级 actor，kotlinx.coroutines
+的旧 actor 构建器已标记废弃（ObsoleteCoroutinesApi），惯用 Channel 消息循环或
+Mutex 手工达成 actor 模式。</p>
+<p><strong>Q9【进阶】@Observable 和 ObservableObject 有什么差异？</strong></p>
+<p>答：ObservableObject 是 Combine 体系（2019）：class 遵循它，@Published 属性变化
+触发 objectWillChange，SwiftUI 收到后对视图做整体 diff——订阅粒度粗，且与
+Combine 的订阅生命周期耦合。@Observable 是 2023 年 Observation 框架加 Swift 宏
+（要求 iOS 17）：宏在编译期为类生成存储与访问跟踪，视图读到哪个属性就只订阅
+哪个属性，按属性精确刷新；不再需要 @Published、不再发 objectWillChange，非 UI
+的纯逻辑代码同样可观察。这也是宏价值的最佳例证——手写访问跟踪又长又易错，编译
+期生成一份类型安全的。迁移期两者可共存；新代码 iOS 17 起直接 @Observable。</p>
+<p><strong>Q10【进阶】Kotlin 属性委托的原理是什么？</strong></p>
+<p>答：<code>by</code> 的本质是把属性的读写转发给一个委托对象。编译器为 <code>val x by delegate</code>
+生成隐藏字段与访问器：读 x 调 delegate.getValue(this, ::x)，写 x 调 setValue。
+lazy 就是一个标准库委托——内部持有 Lazy 对象，首次 getValue 在 synchronized
+块里执行初始化并缓存（默认 LazyThreadSafetyMode.SYNCHRONIZED），之后直接命中
+缓存；Delegates.observable 则是把 setValue 包一层新旧值回调。自定义委托只需实现
+getValue/setValue 操作符。Swift 的对应物是 property wrapper：@State、@Binding
+都是它——同样编译期展开成存储 + 计算属性，差别是 wrapper 在初始化时注入，且能
+投射出 <code>$</code> 前缀的投影值供绑定使用。</p>
+<p><strong>Q11【系统层】Swift 两段式初始化为什么要设计得这么严？</strong></p>
+<p>答：为了一个不变量——任何代码能拿到 self 时，对象必然完整。如果允许属性没初始
+化完就调方法，方法体可能读到未定义的值，ObjC 时代的僵尸对象与诡异崩溃大半源于
+此（对照图 2-6）。所以流程被钉死：第一段自下而上，先把本类存储属性全部赋值
+（期间禁用 self），再 super.init 向上委托；第二段对象完整后才能调方法、改继承
+属性。convenience init 必须第一条语句横向委托 self.init，保证每条构造路径都汇入
+某个 designated 的完整两段式。收益是初始化类崩溃几乎全被赶到编译期——报错手册
+的 S2/S3/S4/S5 就是四条规则各自的守门员。Kotlin 的近似解是主构造器收口 + 声明
+顺序即执行顺序，前向引用直接编译错。</p>
+<p><strong>Q12【进阶】associatedtype 和泛型参数是什么关系？怎么选？</strong></p>
+<p>答：associatedtype 是"协议自己的泛型参数"，但不由使用方指定，而由遵循方落地：
+<code>struct UserSerializer: Serializer</code> 里 <code>typealias Value = User</code>，或靠方法签名自动
+推断。使用侧两条路：泛型约束 <code>S: Serializer</code> 走编译期特化、还能用 <code>S.Value</code>
+透传关联类型，无装箱最快；<code>any Serializer</code> 是存在类型，值装箱 + witness table
+分发，灵活但有开销，Swift 5.7 起必须显式写 any。选型经验：一个实现只对应一种
+载荷的"能力型协议"用 associatedtype；调用方要任意指定类型的"容器"用泛型参数——
+后者正是 Kotlin 接口直接写 <code>Serializer&lt;T&gt;</code> 的风格，3.5 案例两边可逐行对读。</p>
+<p><strong>Q13【系统层】单元测试为什么重要？协程/异步测试的要点是什么？</strong></p>
+<p>答：三重价值——回归防护（改一处立刻知道砸没砸别处）、重构勇气（有绿色测试兜底
+才敢动结构）、活文档（测试名是最诚实的用法示例）；学语言阶段写测试还是最好的
+语法练习。协程测试的核心是虚拟时间：kotlinx-coroutines-test 的 runTest 用
+TestDispatcher 接管调度，delay/withTimeout 瞬间走完、测试不真等，配
+advanceUntilIdle 排空队列。两个高频翻车点：被测代码硬编码 Dispatchers.IO 会逃出
+虚拟时间——把 dispatcher 做成构造注入；替身用接口注入的 fake repository，绝不
+在测试里发真网络请求。另外测试代码同样不能吞 CancellationException。Swift 侧
+async throws 测试方法直接写；Xcode 16 起还可用 Swift Testing 的 #expect 与参数化。</p>
+<p><strong>Q14【基础】智能转换在哪些场景下失效？怎么补救？</strong></p>
+<p>答：前提是编译器能证明"检查之后、使用之前值没变"。失效清单：var 属性（其他
+线程可能在两次访问之间改掉）、自定义 getter（每次访问都可能不同）、跨模块的
+open 属性（子类可覆写）、委托属性（值在别人手里）。报错原文就是 K3 的 smart
+cast to 'User' is impossible。修复三板斧：局部快照 <code>val local = user</code> 再判、
+把属性改 val、或显式 <code>as?</code>。Swift 没有智能转换，等价物是 if let/guard let——
+啰嗦但每次绑定都生成新的不可变常量，不存在失效问题。K2 前端让判定更准也更严，
+升级时个别旧代码会新冒出这类报错，属预期行为，补快照即可。</p>
+<p><strong>Q15【进阶】K2 和 Swift 宏分别解决什么问题？</strong></p>
+<p>答：两类成本。K2 解决"编译体验"：它是编译器前端（解析、类型解析、智能转换
+分析）的整体重写，Kotlin 2.0 起默认——编译显著变快、错误信息更准、后续语言
+特性更好落地；不改产物语义，且语言版本与编译器版本从此解耦。Swift 宏（5.9
+引入）解决"样板代码"：分 freestanding（# 开头，如 #Predicate）与 attached
+（@ 开头，如 @Observable）两类，在编译期把声明展开为类型检查过的代码，把又长
+又易错的手写样板交给编译器。放在一起看是同一思潮的两面：把人类写代码的成本与
+运行时才暴露的错误，统统往编译期搬——与空安全把 NPE 前移，是同一条工程学曲线
+上的不同刻度。</p>
+<p><strong>自测评分参考</strong>：【基础】4 问答不出，回读第 1、3 节；【进阶】只背得出结论讲不出机理的，对照图 2-3/2-4/2-6 重走一遍；【系统层】3 问要求能主动联系崩溃现场与线程模型——这是初中级工程师的分水岭。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<p>以下条目全部来自双端 code review 与面试中的真实高频错误。逐条自检：如果"误解"一侧你曾这样想过，读完"事实"一侧再回到正文对应小节。</p>
+<ul>
+<li><strong>误解</strong>：<code>==</code> 在 Kotlin 和 Swift 里都是比较内容。<strong>事实</strong>：Kotlin <code>==</code> 是结构相等（equals）、<code>===</code> 是引用相等；Swift <code>==</code> 是需要 Equatable 的值相等、<code>===</code> 是同一性（仅 class 实例）——两边 <code>===</code> 同义，<code>==</code> 各有前提。</li>
+<li><strong>误解</strong>：<code>val</code>/<code>let</code> 让对象不可变。<strong>事实</strong>：只锁引用重新赋值；<code>val</code> 的 MutableList 照样 add，<code>let</code> 数组里的 class 元素属性照样改。唯一彻底冻结的组合是 Swift <code>let</code> + struct。</li>
+<li><strong>误解</strong>：data class 的 <code>copy()</code> 是深拷贝。<strong>事实</strong>：浅拷贝——引用类型字段（List、嵌套对象）依旧共享，改副本的列表原件看得见。</li>
+<li><strong>误解</strong>：Kotlin 的 <code>String?</code> 运行时是另一种类型。<strong>事实</strong>：运行时仍是同一个引用，可空性只是编译器检查；Java 互操作与反射可以绕过，这正是 Kotlin 仍有 NPE 的原因。</li>
+<li><strong>误解</strong>：Swift 的 Optional 只是语法糖。<strong>事实</strong>：它是真正的枚举类型 <code>Optional&lt;Wrapped&gt;</code>，可模式匹配、自带 map/flatMap。</li>
+<li><strong>误解</strong>：协议扩展里的默认实现可以被遵循者覆盖。<strong>事实</strong>：未在协议本体声明的方法是静态分发，永远执行 extension 版本；要多态必须写进协议声明（图 2-3）。</li>
+<li><strong>误解</strong>：suspend 函数会自动切到后台线程。<strong>事实</strong>：suspend 只表示"可能让出线程"；在哪个线程执行由调度器决定，withContext(Dispatchers.IO) 才是显式切换。</li>
+<li><strong>误解</strong>：进了 actor 就不用担心并发问题。<strong>事实</strong>：Swift actor 是可重入的——await 挂起期间同一 actor 可处理其他消息，跨 await 的状态假设会翻车。</li>
+<li><strong>误解</strong>：两边的 <code>lazy</code> 线程安全程度一样。<strong>事实</strong>：Kotlin <code>lazy</code> 默认 SYNCHRONIZED 模式（线程安全）；Swift <code>lazy</code> 无锁，多线程首访是竞态。</li>
+<li><strong>误解</strong>：数组越界 Swift 会返回 nil 或抛可捕获异常。<strong>事实</strong>：Swift 直接 trap 进程崩溃，没有异常可 catch；Kotlin 抛 IndexOutOfBoundsException，可用 getOrNull 预防。</li>
+<li><strong>误解</strong>：Swift 属性写了默认值，解码缺字段时会自动用它。<strong>事实</strong>：默认值不参与 Codable 解码，缺字段照样 keyNotFound；要 decodeIfPresent + <code>??</code> 手动兜底。</li>
+<li><strong>误解</strong>：kotlinx.serialization 和 Gson 一样靠反射。<strong>事实</strong>：编译器插件在编译期生成序列化器，无反射、对混淆友好。</li>
+<li><strong>误解</strong>：finally 里的清理代码永远完整执行。<strong>事实</strong>：协程取消后 finally 中的挂起调用不会执行，清理必须用 withContext(NonCancellable) 包裹。</li>
+<li><strong>误解</strong>：struct 一定比 class 快。<strong>事实</strong>：大 struct 频繁值传递是拷贝开销（COW 只救集合族）；class 有堆分配与引用计数成本。按数据大小与共享需求选型。</li>
+<li><strong>误解</strong>：<code>!!</code>（Kotlin）与 <code>!</code>（Swift）只是写法差异。<strong>事实</strong>：都是崩溃断言点、评审红线；能用 <code>?:</code>/<code>??</code>、checkNotNull、if let 替换就别留 <code>!!</code>。</li>
+</ul>
+<p>以上 15 条与第 5 节"差异陷阱 Top5"互为补充：Top5 管最常踩的五个，这里管最常"想错"的十五个。面试前最后一晚，建议两份清单连读一遍。</p>
+<h2 id="6-lab-与下探-">6. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 2.1（D3）：实现"用户/订单"领域模型各一版：data class vs struct+Codable；含可空字段解析与默认值；写 20 个空安全断言用例。</li>
+<li>⌨ Lab 2.2（D4）：取一段 50 行命令式集合处理代码，双语言函数式重构（filter/map/fold），对比可读性；再改写为惰性序列版本，用 10 万元素计时对比（<code>measureTimeMillis</code> ↔ <code>ContinuousClock</code>）。</li>
+<li>⌨ Lab 2.3（D5）：设计一个"日志门面"：协议 Logger + 两个实现（控制台/内存缓冲）+ 扩展注入；Kotlin 用 by 委托实现属性注入版。</li>
+<li>🔬 下探 1：反编译 Kotlin data class（AS 的 Show Kotlin Bytecode → Decompile），看生成的 equals/hashCode/copy/toString。</li>
+<li>🔬 下探 2：Swift REPL 检验协议扩展分发陷阱（3.2）与 lazy 竞态。</li>
+<li>🔬 下探 3：Kotlin <code>inline + reified</code> 去掉后为什么编译不过？看内联后字节码差异。</li>
+</ul>
+<h2 id="7-checkpointd5-答辩要点-">7. Checkpoint（D5 答辩要点） ✅</h2>
+<ol>
+<li>【基础】口述 Kotlin/Swift 空安全五件套对照（可空/安全链/默认值/断言/绑定）。</li>
+<li>【进阶】Swift Optional 是枚举意味着什么？Kotlin 可空在运行时是什么？（类型系统 vs 编译器检查）</li>
+<li>【进阶】为什么 SwiftUI 依赖值语义？值语义解决了什么工程问题？</li>
+<li>【进阶】Swift 协议扩展静态分发陷阱复现并解释（3.2）。</li>
+<li>【基础】<code>val</code>/<code>let</code> 修饰的集合，元素能改吗？为什么？</li>
+<li>【演进】Java 受检异常为什么被 Kotlin 移除？ObjC 的 NSError** 模式被什么取代？</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">← 上一页：阶段一 · 01 开发环境与工具链 ≈16h（D</a><a class="pn next" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">下一页：阶段一 · 03 历史语言：Java 与 Obj →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

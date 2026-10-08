@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class=" cur" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段一-06-组件生命周期与应用架构-8hd13-">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</h1>
+<blockquote>
+<p><strong>先修</strong>：04、05 章（页面已能写，再学生命周期）
+学习目标：掌握双平台"应用级/页面级/碎片级"三级生命周期全景与对照；掌握配置变更与进程死亡恢复（SaveInstanceState ↔ state restoration）；理解后台任务与进程优先级的联动。生命周期是移动端与后端/前端最大的差异点，也是新人线上事故的高发区。</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<blockquote>
+<p>生命周期不是一串要背的回调名，而是一份系统与你签订的合同：每条回调对应系统的一项承诺，也对应你的一项义务。</p>
+</blockquote>
+<p>本章是阶段一的大章，也是与后端/前端经验冲突最剧烈的一章。在这里，你的进程不再是"部署上去就常驻"的服务，而是系统手里的临时住户：系统随时可能暂停你、冻结你、甚至不辞而别地杀掉你。生命周期就是双方就这件事写下的合同条款；读懂合同，你才能理解 ViewModel、SavedStateHandle、WorkManager 这些工具为什么长成这样——它们全是历代工程师为"履行合同"造出来的工具。</p>
+<p>阅读路线：先读第 1 节全景表建立坐标；主战场是第 2 节（页面生命周期）与第 4 节（状态保存恢复），第 3 节（后台与进程优先级）是"为什么"的系统层解释，第 5-7 节可第二遍再细读。Lab 6.1 的打点器是本章的灵魂实验——所有回调都亲眼看过一遍，合同才算签到你手上。文末的高频考点问答与误解澄清，建议在 Lab 之后自测。</p>
+<p>本章四张图的用法（先读图再读文，效率翻倍）：</p>
+<ul>
+<li>图 06-1（并排时序）：Lab 6.1 的对照底稿——日志逐条往泳道上贴，贴不上的就是特有行为</li>
+<li>图 06-2（优先级分层）：解释"为什么状态要落盘"的系统层依据；配合下探 3 观测 oom_score_adj</li>
+<li>图 06-3（WorkManager 状态机）：3.4 运行输出示例的注脚；排"任务怎么一直不跑"类问题先查约束门</li>
+<li>图 06-4（配置变更哲学）：Checkpoint 第 2 题的答案底稿；答辩前默画一遍左右两栏</li>
+</ul>
+<h3 id="深读生命周期是系统与你的契约">深读：生命周期是系统与你的契约</h3>
+<p>这份合同有三个特点。<strong>其一，条款由系统单方面拟定</strong>：你不能新增回调、不能改变调用顺序、不能拒绝响应——你唯一的自由是选择怎么履约。<strong>其二，强制执行、违约即罚</strong>：罚则不由你上诉，而由三个"执法者"执行——主线程看门狗（Android 的 ANR、iOS 的 Watchdog）、内存管理机制（LMKD 与 Jetsam）、后台限制规则（宽限期、前台服务类型声明）。<strong>其三，合同随系统版本不断修订</strong>：Android 8.0 收紧后台服务、14 强制 FGS 类型声明、iOS 13 缩短后台宽限期——每次大版本更新都是一次修法，老代码里"当年合规"的写法会随修法变成违规；3.1 节的保活黑魔法史，就是一部"钻空子—修法"的攻防史。</p>
+<p>这份合同还有第四个特点：<strong>双平台条款不对等</strong>。同样是"页面回前台"，Android 有一对 onRestart/onStart 恢复可见性、onResume 恢复前台性的两级条款，iOS 只有一个 viewWillAppear 再来一遍；同样是"配置变更"，一边销毁重建、一边原地适应（图 06-4）；同样是"后台执行"，一边给可控的状态机、一边只给申请单（图 06-3 对照 3.5）。所以背"对照表"只是第一步，第二步是接受"对照表填不满"这个事实——填不满的格子才是平台性格所在，也正是事故与面试深挖的高发区（2.1 关键不对称的三条就是填不满的典型）。</p>
+<p>你方的核心义务有三条。<strong>第一，回调快进快出</strong>。生命周期回调本质是系统投递到主线程消息队列的消息（2.2 的结论）——你在回调里做 10ms 以上的工作，堵住的不只是自己：切换动画、后续生命周期消息、输入事件全部排队等你。违约罚则在 Android 叫 ANR：输入事件约 5 秒内无响应即触发，前台广播与服务各有各的超时；在 iOS 叫 Watchdog：主线程被卡住，系统直接杀进程，崩溃报告里留下 0x8badf00d 这个著名的异常码。<strong>第二，状态自觉持久化</strong>。合同最大的免责条款是"进程随时可杀、且不另行通知"—— onDestroy 可能永远不来，iOS 那边连 deinit 都没有。任何"下次回来还得在"的状态，必须在"不可见"的时机（onStop / didEnterBackground 的宽限期）落盘或交给系统快照轨，第 4 节的双轨制就是这条义务的工程化。<strong>第三，后台克制</strong>。现代合同对后台的全部态度是"申请制"——前台服务要声明类型、后台任务交给调度器、宽限期用尽必须停手；想"常驻后台"这个诉求本身，就是被历次修法淘汰掉的条款。</p>
+<p>用合同视角回看本章所有知识点，会发现它们都在回答三个问题：条款是什么（回调时序与语义）、违约怎么罚（ANR / Watchdog / LMKD / Jetsam）、如何合规（ViewModel、SavedStateHandle、WorkManager、BGTaskScheduler）。面试被问"生命周期为什么重要"，高分的答法从来不是背回调顺序，而是讲清楚这份契约与它的三个执法者——那才是系统级理解，也是本章把"系统与你的契约"列为深读主题的原因。</p>
+<p>违约代价速查（把上面三段义务翻译成"罚单"，Lab 与自测时按单对号）：</p>
+<ul>
+<li>主线程堵住（回调里做重活）→ Android：ANR 对话框 / 崩溃上报；iOS：Watchdog 0x8badf00d 直接杀——注意 iOS 的罚单连"对话框"都不给，用户只看到 App 闪退</li>
+<li>内存超标或优先级低 → Android：LMKD 静默回收；iOS：Jetsam 静默回收——两张罚单都无通知、无日志（除非主动观测，见下探 3）</li>
+<li>后台超时（宽限期用尽仍不停手）→ expirationHandler 强制回调后仍不停 → SIGKILL；FGS 超时不停 → RemoteServiceException 崩溃（3.6）</li>
+<li>状态不落盘就进后台 → 进程死亡即丢，无任何补救通道——事后无罚单，因为"证据"也没了（事故表 #4）</li>
+<li>试图保活对抗调度 → 修法后全部违规：被系统限制、被商店审核拒、被用户卸载（3.1 黑魔法史）</li>
+</ul>
+<p>与前后章的接口：2.2 的"生命周期回调 = 主线程消息队列里的一条消息"将在阶段二 04/05 章打通全链路（Binder IPC 与启动链路）；宽限期与进程优先级将在阶段三稳定性章（被杀恢复、内存治理）反复回响；SavedStateHandle 的 1MB 限制要到阶段二 Binder 章才算讲透根因。</p>
+<h2 id="1-三级组件全景对照-">1. 三级组件全景对照 🧩</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>层级</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应用级</td>
+<td>Application（+ ActivityLifecycleCallbacks 全局观测）</td>
+<td>AppDelegate（+ SceneDelegate 多窗口时代）</td>
+</tr>
+<tr>
+<td>页面级</td>
+<td>Activity（任务栈/回退栈管理）</td>
+<td>UIViewController（UINavigationController 栈管理）</td>
+</tr>
+<tr>
+<td>碎片级</td>
+<td>Fragment（自带生命周期，依附 Activity）</td>
+<td>无直接对应（childViewController 是最近亲）</td>
+</tr>
+<tr>
+<td>后台服务</td>
+<td>Service / WorkManager</td>
+<td>BGTaskScheduler（后台任务）</td>
+</tr>
+<tr>
+<td>广播</td>
+<td>BroadcastReceiver</td>
+<td>Notification/UNUserNotificationCenter（机制不同）</td>
+</tr>
+<tr>
+<td>内容共享</td>
+<td>ContentProvider</td>
+<td>无（App Group/URL scheme 等替代）</td>
+</tr>
+<tr>
+<td>多窗口/多屏</td>
+<td>多窗口模式（Nougat+）/折叠屏</td>
+<td>UISceneSession（iPad 多窗口/visionOS）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-页面级生命周期逐对对照本章核心-">2. 页面级生命周期：逐对对照（本章核心） ♻️</h2>
+<h3 id="21-全景图">2.1 全景图</h3>
+<pre><code>Android Activity                    iOS UIViewController
+─────────────────────               ─────────────────────
+onCreate    ←创建(仅一次)            viewDidLoad        ←视图层级加载(仅一次)
+onStart     ←可见(不可交互)          viewWillAppear     ←将要显示(可多次)
+onResume    ←前台可交互              viewDidAppear      ←已显示
+onPause     ←失去前台(可被杀临界点)   viewWillDisappear  ←将要消失
+onStop      ←不可见                 viewDidDisappear   ←已消失
+onDestroy   ←销毁                   deinit             ←释放(ARC)
+onRestart   ←stop→start 回前台       viewWillAppear 再来
+─────────────────────               ─────────────────────
+onSaveInstanceState ←状态快照(早于onStop, SDK28+) viewWillDisappear 前/后
+                                    encodeRestorableState(需要 opt-in)
+</code></pre>
+<p><strong>精确对应表</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>语义</th>
+<th>Android</th>
+<th>iOS</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一次性初始化</td>
+<td>onCreate + setContentView</td>
+<td>viewDidLoad</td>
+<td>绑定 UI、注入依赖</td>
+</tr>
+<tr>
+<td>每次可见前</td>
+<td>onStart / onRestart</td>
+<td>viewWillAppear</td>
+<td>刷新数据（如返回刷新列表）</td>
+</tr>
+<tr>
+<td>可交互</td>
+<td>onResume</td>
+<td>viewDidAppear</td>
+<td>启动动画/计时器</td>
+</tr>
+<tr>
+<td>失去前台</td>
+<td>onPause（必须快，会阻塞下一步）</td>
+<td>viewWillDisappear</td>
+<td>暂停动画/传感器</td>
+</tr>
+<tr>
+<td>完全不可见</td>
+<td>onStop</td>
+<td>viewDidDisappear</td>
+<td>停止耗时工作</td>
+</tr>
+<tr>
+<td>销毁</td>
+<td>onDestroy（不确定调用！）</td>
+<td>deinit（ARC 决定）</td>
+<td>释放资源</td>
+</tr>
+<tr>
+<td>重建恢复</td>
+<td>onCreate(bundle)/onRestoreInstanceState</td>
+<td>decodeRestorableState</td>
+<td>恢复 UI 状态</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>关键不对称（新人必踩坑）</strong>：
+1. Android <code>onDestroy</code> 不保证调用（进程被杀/系统回收）；iOS <code>deinit</code> 同样受对象图持有关系影响——<strong>资源释放逻辑不能只挂在"销毁回调"上</strong>，重要清理要在"不可见"时机做（onStop/viewDidDisappear）。
+2. iOS 没有 onStart/onResume 的区分粒度——Android 的可见性（start/stop）与前台性（resume/pause）是两个维度！多窗口下"可见但不前台"（onStart 未 onResume）是真实状态，iOS 对应 didEnterBackground 之外的 scene 级事件。
+3. Fragment 生命周期 = 宿主 Activity 生命周期 + 自身视图生命周期（onCreateView/onDestroyView 与 onCreate/onDestroy 分离）——<strong>Fragment 的字段持有 View 是泄漏经典</strong>（View 层销毁但 Fragment 对象还在 back stack）。iOS childViewController 无此二段性。这是 Android 独有的复杂度，也是历史上"Fragment 是设计失误吗"争论的来源（Google 官方承认其学习曲线问题，导航场景由 Navigation Compose 替代）【演进】。</p>
+<p>2.1 的全景图给出了"回调对齐"，这张并排时序图补上"场景穿越"：三条最常见的场景线——旋转、回后台、杀进程——各自击穿哪些回调、又跳过哪些回调。被跳过的部分，就是新人事故的藏身处。</p>
+<pre><code class="language-text">图 06-1 · 双平台页面生命周期并排时序（两条泳道，三条场景线穿越）
+
+ 时间 ↓          Android Activity                    iOS UIViewController
+              ════════════════════════            ════════════════════════
+ 前台运行态     onResume                             viewDidAppear
+              │  （可见且可交互）                     │  （完全显示）
+              │                                     │
+ ─ ① 旋转 ───┼────────────────────────────────►   ├───────────────────────►
+              │  onPause                            │  viewWillLayoutSubviews
+              │  onStop                             │  viewDidLayoutSubviews
+              │  onSaveInstanceState                │  （控制器与视图实例都没死，
+              │  onDestroy (isFinishing=false)      │   只重跑一轮布局求解——
+              │  onCreate(恢复 bundle)              │   没有销毁重建！）
+              │  onStart → onResume ← 原地满血      │  ← 原地回到运行态
+              │                                     │
+ ─ ② 回后台 ──┼────────────────────────────────►   ├───────────────────────►
+              │  onPause                            │  viewWillDisappear
+              │  onStop                             │  viewDidDisappear
+              │  （进程降级为 cached：               │  （App 层：DidEnterBackground
+              │   oom_score_adj 升高，               │   → 宽限期约 30s
+              │   LMKD 眼里的优先猎物）              │   → Suspended 冻结，CPU 停）
+              │                                     │
+ ─ ③ 杀进程 ──┼────────────────────────────────►   ├───────────────────────►
+              │  （无任何回调：onDestroy 不来，       │  （Suspended 被 Jetsam
+              │   进程从进程表直接消失）              │   直接 SIGKILL，同样
+              │                                     │   没有 deinit 机会）
+              │                                     │
+ 再次打开       ▼ 冷启动 onCreate(savedInstanceState)  ▼ 冷启动重走 launch 链：
+                  ≠null → 回放快照（Bundle /              恢复靠 SceneStorage /
+                  SavedStateHandle）；ViewModel 全新，      NSUserActivity / 持久层
+                  内存态归零
+</code></pre>
+<p>读图三条要点：①旋转场景两条泳道形状完全不同——左边一条完整的"死亡谷"（六连回调），右边只是原地小抖动（两条布局回调），这就是 4.3"大差异"的图形化，也是第 6 节两个官方架构"趋同但各留一块自留地"的总根源；②回后台时 Android 停在 onStop、iOS 停在 Suspended，两者在系统眼里都是"随时可下手"的状态（对应图 06-2 的最底层）；③杀进程场景两条泳道都是空白——没有任何回调，这是"资源清理不能只挂销毁回调"（2.1 关键不对称 1）的图形证据，也是第 4 节整节存在的理由。</p>
+<p>一个读图练习：把三条场景线的"最后一条收到的回调"圈出来——①旋转是 Android 的 onCreate(带 bundle) 与 iOS 的布局回调；②回后台是 onStop 与 Suspended；③杀进程是空白。你会发现规律：<strong>真正可靠的收尾点永远在"更早的、更确定的"回调里</strong>——这就是本章反复强调"清理与落盘前移"的图形化依据，也是导读里"第二义务"的可视化。</p>
+<p>把这张图与 2.3 的打点模板配合使用：跑 Lab 6.1 时，把日志逐条贴到对应泳道位置，三条场景线各走一遍——贴不上任何位置的日志（比如 Fragment 回退栈场景的多出来的 onDestroyView），就是你需要额外消化的平台特有行为。</p>
+<h3 id="22-事件驱动的生命周期真相进阶">2.2 事件驱动的生命周期真相【进阶】</h3>
+<p>生命周期不是"系统调你的回调"这么简单——双平台都由<strong>进程外/系统服务驱动</strong>：
+- Android：AMS（system_server）通过 <strong>Binder IPC（ApplicationThread.scheduleTransaction）</strong> 驱动你的主线程 Handler 执行回调（阶段二 04/05 章打通全链路）。
+- iOS：SpringBoard/backboardd 经 Mach 端口派发事件，UIApplicationMain 主 RunLoop 分发（阶段二启动章打通）。
+<strong>先记住结论：生命周期回调 = 主线程消息队列里的一条消息</strong>。所以在 onPause 里做 10ms+ 的工作会直接拖慢切换动画；主线程被堵 → 生命周期消息排不上 → ANR/Watchdog（阶段三稳定性章的核心命题）。</p>
+<h3 id="23-生命周期打点模板双平台完整代码基础">2.3 生命周期打点模板（双平台完整代码）【基础】</h3>
+<p>Lab 6.1 的地基：先让"每一次回调都说话"，再谈理解。</p>
+<p><strong>Android：BaseActivity 模板</strong></p>
+<pre><code class="language-kotlin">open class BaseLoggerActivity : AppCompatActivity() {
+    private val tag = &quot;LC&quot;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Log.i(tag, &quot;onCreate ${javaClass.simpleName} 恢复自快照=${savedInstanceState != null}&quot;)
+    }
+    override fun onRestart() { super.onRestart(); Log.i(tag, &quot;onRestart&quot;) }
+    override fun onStart()   { super.onStart();   Log.i(tag, &quot;onStart&quot;) }
+    override fun onResume()  { super.onResume();  Log.i(tag, &quot;onResume&quot;) }
+    override fun onPause()   { super.onPause();   Log.i(tag, &quot;onPause&quot;) }
+    override fun onStop()    { super.onStop();    Log.i(tag, &quot;onStop&quot;) }
+    override fun onDestroy() { super.onDestroy(); Log.i(tag, &quot;onDestroy isFinishing=$isFinishing&quot;) }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        Log.i(tag, &quot;onSaveInstanceState&quot;)
+    }
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        Log.i(tag, &quot;onRestoreInstanceState&quot;)
+    }
+}
+</code></pre>
+<p><code>isFinishing</code> 是关键辨析位：旋转重建时 <code>isFinishing=false</code>、用户按返回时 <code>=true</code>——同一个 onDestroy，两种命运。</p>
+<p><strong>Fragment 二段生命周期：文字版完整时序</strong>（自身周期与视图周期分离，背下这四段）：</p>
+<pre><code>① 首次挂载（replace + addToBackStack）：
+   onAttach → onCreate → onCreateView → onViewCreated → onStart → onResume
+   └── 自身周期 ──────────┘└── 视图周期开始 ──┘└── 对齐宿主可见性 ──┘
+
+② 退到回退栈（视图拆掉，实例还在）：
+   onPause → onStop → onDestroyView     ← 视图死了，Fragment 对象与字段还活着！
+   此时字段里缓存的 View/binding = 悬垂引用（下次回来是全新 View 对象）
+
+③ 从回退栈返回：
+   onCreateView → onViewCreated → onStart → onResume   ← 视图全新建，字段仍是旧的
+
+④ 彻底销毁（宿主销毁/被弹出）：
+   onPause → onStop → onDestroyView → onDestroy → onDetach
+</code></pre>
+<pre><code class="language-kotlin">// Fragment 打点：重点盯视图二段的边界
+class LoggerFragment : Fragment(R.layout.fragment_logger) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        Log.i(&quot;LC&quot;, &quot;onViewCreated&quot;)      // View 每次回来都是新对象——引用别提升到字段外
+    }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        Log.i(&quot;LC&quot;, &quot;onDestroyView&quot;)      // 这里必须把 binding 置 null（事故表 #9）
+    }
+}
+</code></pre>
+<p><strong>iOS：UIViewController 子类 hook</strong></p>
+<pre><code class="language-swift">class LoggerViewController: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        print(&quot;LC \(type(of: self)) viewDidLoad&quot;)
+    }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        print(&quot;LC \(type(of: self)) viewWillAppear&quot;)
+    }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated); print(&quot;LC \(type(of: self)) viewDidAppear&quot;)
+    }
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated); print(&quot;LC \(type(of: self)) viewWillDisappear&quot;)
+    }
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated); print(&quot;LC \(type(of: self)) viewDidDisappear&quot;)
+    }
+    deinit { print(&quot;LC \(type(of: self)) deinit&quot;) }   // 是否打印 = 泄漏探针（pop 后没打=有环）
+}
+</code></pre>
+<p><strong>打点对照操作与预期输出（旋转场景）</strong>：</p>
+<pre><code>Android 旋转：                          iOS 旋转：
+LC onPause                              （iOS 不销毁重建：只触发
+LC onStop                                viewWillLayoutSubviews 等布局回调——
+LC onSaveInstanceState                   见 4.3 的&quot;大差异&quot;）
+LC onDestroy isFinishing=false
+LC onCreate 恢复自快照=true
+LC onStart / LC onResume / LC onRestoreInstanceState
+</code></pre>
+<p>注意 API 28 起 onSaveInstanceState 已移到 onStop <strong>之后</strong>（更早版本在 onPause 与 onStop 之间）——不同年代设备上打点顺序不同，属正常。</p>
+<h2 id="3-应用级生命周期与后台规则平台哲学大分野-">3. 应用级生命周期与后台规则（平台哲学大分野） ♻️</h2>
+<h3 id="31-android-后台执行限制演进演进">3.1 Android 后台执行限制演进【演进】</h3>
+<ol>
+<li>早期（≤7.0）：后台 Service 几乎永生 → 保活大战（START_STICKY、双进程互拉、前台 Service）。</li>
+<li>8.0（2017）：后台 Service 几分钟内被回收，必须 <code>startForegroundService</code> + 通知；后台广播大幅受限（manifest 注册的隐式广播失效）。</li>
+<li>9.0+：App Standby Buckets（按使用频率分配资源配额）、深度休眠。</li>
+<li>现代正解：<strong>WorkManager</strong>（可延迟、可约束的网络/充电条件下后台任务，系统统筹调度）取代 Service 大多数场景；<strong>前台服务（FGS）类型强制声明</strong>（14.0+，如 location/mediaProjection 需在 Manifest 声明类型与权限）。
+- 识读历史代码：见 <code>START_STICKY</code>/双进程守护/1px 像素 Activity = 保活黑魔法时代（2015 前后）遗产，现在全部失效或违规。</li>
+</ol>
+<h3 id="32-ios-后台模型状态机-短暂宽限">3.2 iOS 后台模型：状态机 + 短暂宽限</h3>
+<pre><code>Not Running → Active → Inactive（如来了电话/下拉通知栏）→ Background（约几秒~30s 宽限期）
+   → Suspended（冻结内存，CPU 停）→ （内存紧张时）直接杀掉（不给回调！）
+</code></pre>
+<ul>
+<li><code>applicationDidEnterBackground</code> 里用 <code>beginBackgroundTask</code> 换取有限时长的后台执行（历史值 3min/30s 视版本）；音乐/导航/VOIP 等用 <strong>Background Modes 声明</strong>。</li>
+<li>现代正解：BGTaskScheduler（BGAppRefreshTaskRequest/BGProcessingTaskRequest，系统启发式决定何时跑）。</li>
+<li><strong>哲学对照</strong>：Android 给"协议内的可控后台"（前台服务+调度器），iOS 给"系统全权调度、App 申请制"。iOS 的 Suspended→直接 kill（无回调）意味着<strong>任何重要数据必须在前台/宽限期内落盘</strong>——读老代码时看到DidEnterBackground 里疯狂 flush 的代码就是这个原因。</li>
+</ul>
+<h3 id="33-进程优先级与低内存">3.3 进程优先级与低内存</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>优先级体系</td>
+<td>oom_adj 分级：前台 &gt; 可见 &gt; 服务 &gt; 缓存(后台) &gt; 空</td>
+<td>前台 &gt; 后台宽限 &gt; Suspended</td>
+</tr>
+<tr>
+<td>杀进程者</td>
+<td>LMKD（内核态/用户态演进）低内存时按优先级杀</td>
+<td>Jetsam/Memorystatus 按内存水位杀</td>
+</tr>
+<tr>
+<td>进程死亡通知</td>
+<td>无（被杀即消失）</td>
+<td>无（无回调）</td>
+</tr>
+<tr>
+<td>恢复机制</td>
+<td>SaveInstanceState + ViewModel</td>
+<td>State Restoration（encode/decode）</td>
+</tr>
+<tr>
+<td>双平台共性</td>
+<td><strong>进程随时可能死，且不打招呼</strong> → 状态持久化是移动端第一等工程问题</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table></div>
+<p>3.3 的表格是文字对照，这张图把它画成分层靶子：内存压力自下而上挤压，杀手按优先级从最不重要的一层开始动手。把它与图 06-1 的"②回后台、③杀进程"两条场景线对照着看——你回后台的那一刻，就是从靶子上层掉到下层的那一刻。</p>
+<pre><code class="language-text">图 06-2 · 进程优先级分层与两个&quot;杀手&quot;（LMKD / Jetsam）
+
+ 内存压力 ▲
+          │   杀戮顺序：自下而上（先回收最不重要的层）
+          │
+ 高优先级 ┌───────────────────────────────────────────────────┐
+ (最后死) │  前台进程：用户正在交互                               │
+          │    Android: oom_score_adj≈0 ｜ iOS: 前台（水位最高）  │
+          ├───────────────────────────────────────────────────┤
+          │  可见/服务进程：被遮挡但可见、FGS 挂着                 │
+          ├───────────────────────────────────────────────────┤
+          │  后台缓存进程：onStop 之后 ｜ Suspended 冻结体        │
+          ├───────────────────────────────────────────────────┤
+ (最先死) │  空进程：只剩壳，随时回收                              │
+ 低优先级 └───────────────────────────────────────────────────┘
+
+           Android 侧                          iOS 侧
+           ─────────────                       ─────────────
+           分级：oom_score_adj                  分级：jetsam priority +
+           （-1000~1000，AMS 按组件              per-process 内存水位线
+           状态实时调整）                        （前台超额同样会被杀）
+           执法者：LMKD，用户态守护进程，          执法者：Jetsam / memorystatus
+           监听内核内存压力事件                   按水位选 target 发 SIGKILL
+           （vmpressure/PSI；Android 10 起      （内核态执行，无任何
+           取代旧的内核 lowmemorykiller 驱动）    用户态回调）
+           手段：SIGKILL，无通知                 手段：SIGKILL，无通知
+
+ 写给应用的合同条款（呼应本章导读）：
+   ① 优先级是&quot;内存配额的资格证&quot;——想多活，就要保持对用户可见或有用；
+   ② 两个杀手都不通知、不给善后机会——持久化必须发生在被杀之前；
+   ③ cached / Suspended 不是安全屋，是待宰区——别把未落盘的状态托付给它；
+   ④ 两个杀手都可观测——Android 看 oom_score_adj（下探 3），iOS 看内存足迹曲线
+</code></pre>
+<p>一个容易忽略的不对称：Android 的分级以"组件状态"为主轴（有没有前台 Activity、有没有 FGS 在跑），iOS 的分级以"内存水位"为主轴（你占了多少，超过你这一档的上限就杀）——所以 Android 侧优化的关键词是"降级时少占资源"，iOS 侧是"全程控制内存足迹"。做双平台同一功能时，这两套逻辑会同时落在你头上。</p>
+<p>观测手段备忘（把"静默执法"变成可看见的证据）：Android 侧 <code>adb shell dumpsys activity processes</code> 能看到本进程 oom_score_adj 随前后台切换实时变化（下探 3 的实验就是它），开发者选项的"不保留活动"可以低成本模拟回收；iOS 侧没有等价命令行，Xcode 的 Memory Report 与 Instruments 的 Virtual Memory Track 提供足迹曲线，模拟器的 Simulate Memory Warning 用来演练降级逻辑。把执法者变成可观测对象，是稳定性工程的第一步——阶段三会专门展开。</p>
+<h3 id="34-后台任务完整代码workmanager-全样例android基础">3.4 后台任务完整代码：WorkManager 全样例（Android）【基础】</h3>
+<pre><code class="language-kotlin">// build.gradle.kts
+dependencies {
+    implementation(&quot;androidx.work:work-runtime-ktx:2.10.0&quot;)   // 2024-10 稳定版；KMP 支持自 2.11 alpha 通道推进
+}
+</code></pre>
+<pre><code class="language-kotlin">// ① Worker 本体：CoroutineWorker 是现代默认（doWork 即协程）
+class SyncWorker(appContext: Context, params: WorkerParameters) :
+    CoroutineWorker(appContext, params) {
+    override suspend fun doWork(): Result {
+        return try {
+            val since = inputData.getLong(&quot;since&quot;, 0L)
+            val count = Repo.sync(since)
+            Result.success(workDataOf(&quot;synced_count&quot; to count))   // 产物也走 Data（同样是小体积键值）
+        } catch (e: IOException) {
+            if (runAttemptCount &lt; 3) Result.retry()               // 重试上限自己管
+            else Result.failure()
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-kotlin">// ② 约束 + 重试 + 周期
+val constraints = Constraints.Builder()
+    .setRequiredNetworkType(NetworkType.CONNECTED)   // 有网
+    .setRequiresCharging(true)                       // 充电中
+    .setRequiresBatteryNotLow(true)
+    .build()
+
+val syncRequest = OneTimeWorkRequestBuilder&lt;SyncWorker&gt;()
+    .setConstraints(constraints)
+    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+    // 默认即指数退避、起点 30 秒；联网失败类任务换 LINEAR 更平滑
+    .setInputData(workDataOf(&quot;since&quot; to System.currentTimeMillis()))
+    .build()
+
+val dailySync = PeriodicWorkRequestBuilder&lt;SyncWorker&gt;(6, TimeUnit.HOURS)
+    .setConstraints(constraints)                     // 周期任务最短 15 分钟（对齐系统配额）
+    .build()
+</code></pre>
+<pre><code class="language-kotlin">// ③ 入队：单次 / 唯一（防重复）/ 链式
+val context = applicationContext
+WorkManager.getInstance(context).enqueue(syncRequest)
+
+// 唯一周期任务：KEEP = 已有同名未完成任务就不重排——每次 App 启动都能安全调用
+WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+    &quot;daily_sync&quot;, ExistingPeriodicWorkPolicy.KEEP, dailySync)
+
+// 链式：上传 → 计算 → 同步，任一失败整链停止
+WorkManager.getInstance(context)
+    .beginWith(uploadRequest)
+    .then(computeRequest)
+    .then(syncRequest)
+    .enqueue()
+
+// 加急版（用户点&quot;立即同步&quot;这种不能等的）：
+val expedited = OneTimeWorkRequestBuilder&lt;SyncWorker&gt;()
+    .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+    .build()   // API 31+ 走 JobScheduler 加急通道，配额由系统按前后台状态分配
+</code></pre>
+<pre><code class="language-kotlin">// ④ 观察：状态流
+WorkManager.getInstance(context).getWorkInfoByIdFlow(syncRequest.id)
+    .onEach { Log.i(&quot;WM&quot;, &quot;state=${it.state} count=${it.outputData.getLong(&quot;synced_count&quot;, -1)}&quot;) }
+    .launchIn(lifecycleScope)
+</code></pre>
+<p>运行输出示例：</p>
+<pre><code>I/WM: state=ENQUEUED count=-1        ← 约束不满足（未充电）时长期停在这里
+I/WM: state=RUNNING count=-1
+I/WM: state=RETRYING count=-1        ← IOException → retry()，按退避节奏再来
+I/WM: state=SUCCEEDED count=142
+</code></pre>
+<p>调试命令：<code>adb shell dumpsys jobscheduler | grep -A 5 com.guazi.handbook</code>（API 23+ WorkManager 即 JobScheduler 的封装，能看到底层 Job 状态与约束）。</p>
+<p>3.4 的运行输出示例打印了任务先后经过的几个状态，这张状态机图把状态间的关系补全：约束是闸门，重试是回路，终态有出口。</p>
+<pre><code class="language-text">图 06-3 · WorkManager 任务状态机（约束门控 → 执行 → 重试 / 终态）
+
+                      enqueue()
+                         │
+                         ▼
+                 ┌───────────────┐
+          ┌─────►│   ENQUEUED    │   约束未满足（无网 / 未充电 / 电量低…）
+          │      └───────┬───────┘   ⇒ 长期停留在此，不消耗执行配额
+          │              │  约束全部满足 + 系统配额允许 + 调度时机到
+          │              │  （链式任务的前置未完成 ⇒ 处于 BLOCKED）
+          │              ▼
+          │      ┌───────────────┐
+          │      │   RUNNING     │◄─────────────────────────────────┐
+          │      └──┬─────────┬──┘                                  │
+          │         │         │  doWork() 返回 Result.retry()        │
+          │         │         └─ 按退避节奏等待后重派                 │
+          │         │            （指数 30s→60s→120s…即示例日志      │
+          │         │              中看到的 RETRYING）───────────────┘
+          │         │
+          │         ├─ Result.success() ──► SUCCEEDED（终态，outputData 可读）
+          │         │
+          │         └─ Result.failure() / 重试次数用尽 ──► FAILED（终态）
+          │
+          └─ 系统择机重派：App 重启、约束重新满足、退避到期、系统广播唤醒
+              注意：重派可以发生在 App 进程未运行时——任务表持久化在
+              WorkManager 自己的数据库里，跨进程死亡与设备重启不丢
+
+   任何状态 × cancel() ⇒ CANCELLED（终态）
+</code></pre>
+<p>读图两句话：其一，WorkManager 的承诺是"最终会执行、跨重启不丢"，从来不是"马上执行"——ENQUEUED 停留多久由约束、配额与系统省电策略共同决定，这也是"用户点了按钮要立刻干活"应该走 expedited 或前台、而不是普通 WorkManager 的原因；其二，RUNNING 可能发生在你的进程刚被拉活、UI 全不存在的时刻——Worker 里绝不能假设任何 Activity/ViewModel 还活着，这是它与"页面级后台"最大的心智差异。</p>
+<p>与 3.5 的 iOS 侧对照一句：BGTaskScheduler 没有 WorkManager 这种可观察的状态机——任务提交后归系统全权调度，你的 App 进程在任务真正开跑前可以全程不在；它对外的"状态"只有 submit 成功与否与 handler 里的 expirationHandler 通牒。两相对照，正好体现 3.2 的哲学分野：Android 给"协议内的可控后台"（状态可见、约束可配、重试可管），iOS 给"系统全权、App 申请"。同一份"每晚同步"需求落在两个平台，一个写成状态机，一个写成申请单——读完 3.4/3.5 两节回头再看这张图，体会会更深。</p>
+<h3 id="35-后台任务完整代码bgtaskscheduler-全样例ios基础">3.5 后台任务完整代码：BGTaskScheduler 全样例（iOS）【基础】</h3>
+<pre><code class="language-xml">&lt;!-- Info.plist：注册任务 ID（漏了这步 submit 直接失败） --&gt;
+&lt;key&gt;BGTaskSchedulerPermittedIdentifiers&lt;/key&gt;
+&lt;array&gt;
+    &lt;string&gt;com.guazi.handbook.refresh&lt;/string&gt;
+    &lt;string&gt;com.guazi.handbook.processing&lt;/string&gt;
+&lt;/array&gt;
+&lt;!-- Xcode → Signing &amp; Capabilities → Background Modes：
+     勾选 Background fetch 与 Background processing --&gt;
+</code></pre>
+<pre><code class="language-swift">// AppDelegate.swift —— handler 注册必须在 didFinishLaunching 完成前
+@main
+class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -&gt; Bool {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: &quot;com.guazi.handbook.refresh&quot;,
+                                        using: nil) { task in
+            self.handleRefresh(task: task as! BGAppRefreshTask)
+        }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: &quot;com.guazi.handbook.processing&quot;,
+                                        using: nil) { task in
+            self.handleProcessing(task: task as! BGProcessingTask)
+        }
+        return true
+    }
+
+    private func handleRefresh(task: BGAppRefreshTask) {
+        scheduleNextRefresh()                          // ① 先排下一次（本次随时可能被中断）
+        Task {
+            do { try await FeedStore.shared.refresh() }
+            catch { NSLog(&quot;refresh failed: \(error)&quot;) }
+            task.setTaskCompleted(success: true)
+        }
+        task.expirationHandler = {                     // ② 宽限到期的最后通牒：必须停工上报
+            task.setTaskCompleted(success: false)
+        }
+    }
+
+    private func handleProcessing(task: BGProcessingTask) {
+        task.expirationHandler = { task.setTaskCompleted(success: false) }
+        Task {
+            let ok = await Cleanup.run()               // requiresExternalPower=true 时系统挑充电+锁屏跑
+            task.setTaskCompleted(success: ok)
+        }
+    }
+
+    private func scheduleNextRefresh() {
+        let request = BGAppRefreshTaskRequest(identifier: &quot;com.guazi.handbook.refresh&quot;)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)  // 最小 15 分钟
+        do { try BGTaskScheduler.shared.submit(request) }
+        catch { NSLog(&quot;submit 失败: \(error)&quot;) }
+    }
+}
+
+// BGProcessingTaskRequest 额外开关：
+let proc = BGProcessingTaskRequest(identifier: &quot;com.guazi.handbook.processing&quot;)
+proc.requiresExternalPower = true          // 只在充电时跑（大清理类任务）
+proc.requiresNetworkConnectivity = false
+try? BGTaskScheduler.shared.submit(proc)
+</code></pre>
+<p>验证/调试：</p>
+<ul>
+<li>Xcode 模拟触发（不等 15 分钟真跑）：App 断点暂停后在 lldb 执行
+  <code>e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.guazi.handbook.refresh"]</code></li>
+<li>submit 常见报错与修法：</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>报错（BGTaskSchedulerError）</th>
+<th>含义与修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unavailable</code></td>
+<td>该场景不可用：用户关了"后台 App 刷新"、设备处于低电量模式——检测后降级为前台刷新</td>
+</tr>
+<tr>
+<td><code>unregisteredTaskIdentifier</code></td>
+<td>Info.plist 没注册此 ID；或 register 晚于 submit 被调用</td>
+</tr>
+<tr>
+<td><code>tooManyPendingTaskRequests</code></td>
+<td>同一 ID 挂起请求过多：先 cancel 旧的再提交</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="36-前台服务与类型声明样例android-14进阶系统层">3.6 前台服务与类型声明样例（Android 14+）【进阶】【系统层】</h3>
+<pre><code class="language-xml">&lt;!-- AndroidManifest.xml --&gt;
+&lt;uses-permission android:name=&quot;android.permission.FOREGROUND_SERVICE&quot; /&gt;
+&lt;!-- 类型级权限（14+ 每种类型各一个，定位型如下）： --&gt;
+&lt;uses-permission android:name=&quot;android.permission.FOREGROUND_SERVICE_LOCATION&quot; /&gt;
+
+&lt;service
+    android:name=&quot;.TrackingService&quot;
+    android:exported=&quot;false&quot;
+    android:foregroundServiceType=&quot;location&quot; /&gt;   &lt;!-- 14+ 缺声明直接 MissingForegroundServiceTypeException --&gt;
+</code></pre>
+<pre><code class="language-kotlin">class TrackingService : Service() {
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val notification = NotificationCompat.Builder(this, &quot;tracking&quot;)
+            .setContentTitle(&quot;行程记录中&quot;)
+            .setSmallIcon(R.drawable.ic_location)
+            .setOngoing(true)
+            .build()
+        if (Build.VERSION.SDK_INT &gt;= 34) {
+            ServiceCompat.startForeground(this, 1001, notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)   // 与 manifest 声明一致
+        } else {
+            startForeground(1001, notification)
+        }
+        startTracking()                       // 真正的工作
+        return START_NOT_STICKY
+    }
+    override fun onBind(intent: Intent?): IBinder? = null
+}
+
+// 启动侧（startForegroundService 之后必须尽快 startForeground，否则抛
+// RemoteServiceException: &quot;did not then call Service.startForeground&quot;）：
+ContextCompat.startForegroundService(context, Intent(context, TrackingService::class.java))
+</code></pre>
+<p>三个连带要求：①location 类型必须同时持有运行时定位权限（ACCESS_FINE_LOCATION），否则 startForeground 抛 SecurityException；②通知渠道需已创建；③Android 15 起 dataSync、mediaProcessing 等类型追加约 6 小时运行上限（超时经 onTimeout 回调）——长跑任务应迁 WorkManager。</p>
+<h2 id="4-状态保存与恢复必考必练-">4. 状态保存与恢复（必考必练） 💾</h2>
+<h3 id="41-android-双轨制">4.1 Android 双轨制</h3>
+<ul>
+<li><strong>onSaveInstanceState / Restore</strong>：轻量 UI 快照（Bundle，经 Binder 传输有 1MB 限制，TransactionTooLargeException 崩溃经典），进程被杀后重建时回放。<strong>数据要小而精</strong>（滚动位置、输入草稿），不是业务数据仓库。</li>
+<li><strong>ViewModel</strong>：配置变更（旋转屏）时跨重建存活（保留在 ViewModelStore，存在"无 UI 的 Fragment"—— HolderFragment 技巧的历史实现；SDK 28+ 存在 Activity 的 NonConfigurationInstances）；<strong>进程死亡不存活</strong>（那要用 SavedStateHandle 合并两轨）。</li>
+<li>【演进】纯 onSaveInstanceState（远古）→ ViewModel（2017 分离"配置变更"与"进程死亡"）→ SavedStateHandle/<code>SavedStateHandle</code> + Compose <code>rememberSaveable</code>（两轨合一）。演进逻辑：把"生命周期所有者"与"状态"解耦。</li>
+</ul>
+<h3 id="42-ios-轨道">4.2 iOS 轨道</h3>
+<ul>
+<li><code>encodeRestorableState(with:)</code>/<code>decodeRestorableState</code>（需 restorationIdentifier + AppDelegate opt-in）——历史上用得少（重启用得少）。</li>
+<li>现代主轨：<strong>SwiftUI 的 @State 自动恢复（部分）+ 场景存储 <code>@SceneStorage</code>/<code>@AppStorage</code></strong>；UIKit 场景级 <code>NSUserActivity</code>（状态快照 + Handoff + Spotlight 集成）。</li>
+<li>数据模型持久化（SwiftData/CoreData/文件）承担"真正的状态恢复"——<strong>与 Android 的 Repository 层殊途同归：UI 状态走快照、业务状态走存储</strong>。</li>
+</ul>
+<h3 id="43-对照速记">4.3 对照速记</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UI 快照</td>
+<td>onSaveInstanceState(Bundle)</td>
+<td>SceneStorage / encodeRestorableState</td>
+</tr>
+<tr>
+<td>配置变更存活</td>
+<td>ViewModel（内存中）</td>
+<td>无需（不销毁 view controller，旋转只更新布局）※</td>
+</tr>
+<tr>
+<td>进程死亡恢复</td>
+<td>Restore Bundle + SavedStateHandle</td>
+<td>SceneStorage / NSUserActivity + 持久层</td>
+</tr>
+<tr>
+<td>禁用重建</td>
+<td>manifest <code>configChanges</code>（反模式除非特殊）</td>
+<td>不适用</td>
+</tr>
+</tbody>
+</table></div>
+<p>※ <strong>大差异</strong>：iOS 旋转屏幕<strong>默认不销毁 ViewController</strong>（只触发布局更新 viewWillLayoutSubviews），Android 默认销毁重建 Activity——这一差异让 Android 需要整个 ViewModel 体系而 iOS 不需要。这是两平台架构分歧的<strong>单一最大根源</strong>，答辩高频题。</p>
+<p>4.3 的 ※ 号段落是本手册最重要的一处分歧。这张图把两边各自的"旋转时刻"展开成对照时序——一个把旋转判为"环境变更，对象必须换"，一个判为"参数变更，对象自己适应"。</p>
+<pre><code class="language-text">图 06-4 · 配置变更的两种哲学：Android 销毁重建 vs iOS 原地重布局
+
+【Android：旋转 = 一次配置变更 = 页面对象死亡】           时间 ──►
+
+   旧实例 A#1                      系统侧(AMS)              新实例 A#2
+   ┌───────────────┐
+   │ window 上的视图  │  旋转!
+   │ ViewModelStore ─┼──►  代为保管 ────────┐
+   │ 状态字段        │                      │
+   └───────┬───────┘                      │      ┌────────────────┐
+           │ onSaveInstanceState           │      │  全新的视图树    │
+           │  → Bundle ───────────────────┼────► │  Bundle 回放     │
+           ▼                              │      │  ViewModelStore ─┼──┘ 取回
+   onPause → onStop → onDestroy           └────► │ （同一批对象，    │
+   （实例 A#1 彻底死亡）                          │  跨越了死亡）    │
+                                                 └───────┬────────┘
+                                                  onCreate→onStart→onResume
+
+   代价：状态必须自己搬运（Bundle + ViewModel 两轨）→ 整个 ViewModel
+         体系因此而生；manifest configChanges 可&quot;逃逸&quot;重建但属反模式
+
+【iOS：旋转 = 一次 trait 变化 = 原地适应】                  时间 ──►
+
+   同一个 ViewController V ──────────────────────────────► 依旧活着
+   │ 旋转!  viewWillTransition(to: size)
+   ▼        viewWillLayoutSubviews → 约束重新求解
+            → viewDidLayoutSubviews → traitCollection 变化通知
+   （V 实例、view 实例、全部属性原封未动——状态零搬运）
+
+   代价：几乎没有 → 历史上不需要 ViewModel 的对应物；真正的难题
+         让给了&quot;场景状态恢复&quot;（SceneStorage / NSUserActivity）
+         与内存足迹（图 06-2 的 Jetsam 可不管你前不前台）
+</code></pre>
+<p>读图两句话：其一，同一物理事件（转个屏幕），两平台给出的"法律解释"完全不同——Android 的世界观源自"资源体系必须可整体切换"（横竖屏两套 layout、语言两套文案，换个环境就换个对象最干净），iOS 的世界观源自"运行时足够动态，布局可以现场重算"；其二，把这张图与图 06-1 的场景①对照，能一眼看懂 Checkpoint 第 2 题"为什么 Android 需要 ViewModel 而 iOS 不需要"的答案结构——先讲分歧（左图 vs 右图），再讲后果（ViewModel 体系 vs 无需对应物），最后补一句 iOS 的真难题（场景恢复与内存），就是满分节奏。</p>
+<p>第三句留给你做思想实验：如果 Google 当年默认不销毁重建（后来 Compose 时代实质上就是这么演进的——重组替代了重建），ViewModel 还会被发明吗？大概率不会，但"进程死亡恢复"的问题依然存在，SavedStateHandle 这类快照轨依然必要。这个反事实推演能帮你分清：ViewModel 解决的是"高频的对象死亡"，SavedStateHandle 解决的是"低频但致命的进程死亡"——两者根本不是一类问题，这正是 4.1 双轨制最容易被新人混为一谈的地方。</p>
+<h3 id="44-进程死亡恢复完整案例android-三层进阶">4.4 进程死亡恢复完整案例：Android 三层【进阶】</h3>
+<p>"编辑到一半被系统杀，回来要原样"——三层代码从 UI 快照到业务草稿。</p>
+<pre><code class="language-kotlin">// 层 1：SavedStateHandle——ViewModel 内&quot;杀进程也活着&quot;的键值仓
+class DraftViewModel(private val state: SavedStateHandle) : ViewModel() {
+    var draft: String
+        get() = state.get&lt;String&gt;(&quot;draft&quot;) ?: &quot;&quot;
+        set(value) { state[&quot;draft&quot;] = value }        // 写入即进快照体系
+}
+</code></pre>
+<pre><code class="language-kotlin">// 层 2：View 体系的 Activity 用法
+class DraftActivity : AppCompatActivity() {
+    private val vm: DraftViewModel by viewModels()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_draft)
+        val edit = findViewById&lt;EditText&gt;(R.id.et_draft)
+        edit.setText(vm.draft)                        // 旋转与进程死亡都从这里回来
+        edit.doAfterTextChanged { vm.draft = it?.toString().orEmpty() }
+    }
+}
+</code></pre>
+<pre><code class="language-kotlin">// 层 3：Compose——rememberSaveable 管 UI 细节，SavedStateHandle 管业务草稿
+@Composable
+fun DraftScreen(vm: DraftViewModel = viewModel()) {
+    var title by rememberSaveable { mutableStateOf(&quot;&quot;) }   // 输入框/开关/滚动位置类 UI 快照
+    Column {
+        TextField(value = title, onValueChange = { title = it })
+        Text(&quot;已存草稿：${vm.draft}&quot;)
+        Button(onClick = { vm.draft = title }) { Text(&quot;保存草稿&quot;) }
+    }
+}
+</code></pre>
+<p><strong>验证步骤</strong>（务必亲手走一遍）：</p>
+<ol>
+<li>旋转：直接旋转模拟器 → 打点日志走完整 destroy/create，标题与草稿俱在（ViewModel 层即可扛住旋转）。</li>
+<li>进程死亡（关键场景）：
+   <code>adb shell am kill com.guazi.handbook      # 温和杀后台进程，模拟系统回收</code>
+   操作序：输入草稿 → 按 Home（App 进后台）→ 执行 am kill → 从最近任务点回 → onCreate 日志显示"恢复自快照=true"，草稿仍在。注意不要用 <code>am force-stop</code>：强杀会连任务栈与快照一起清掉，验证不了恢复。</li>
+<li>反例对照：把 <code>vm.draft</code> 改回普通 <code>var draft = ""</code>（不进 SavedStateHandle），重复步骤 2 → 草稿丢失——亲眼看到"ViewModel 扛旋转、SavedStateHandle 扛进程死亡"的两轨分工。</li>
+</ol>
+<h3 id="45-进程死亡恢复完整案例ios进阶">4.5 进程死亡恢复完整案例：iOS【进阶】</h3>
+<pre><code class="language-swift">import SwiftUI
+
+struct DraftScene: View {
+    // 层 1：@SceneStorage——场景级 UI 快照，系统托管持久化（进程死亡可恢复；用户强杀除外）
+    @SceneStorage(&quot;draft.text&quot;) private var text = &quot;&quot;
+    // 层 2：业务级草稿——手动落盘（重要数据永远不赌系统快照）
+    @State private var lastFlush = Date.distantPast
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        TextEditor(text: $text)
+            .onChange(of: text) { _, newValue in flush(newValue, throttle: true) }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background {          // Suspended 前最后的可靠落盘时机
+                    flush(text, throttle: false)
+                }
+            }
+    }
+
+    private func flush(_ value: String, throttle: Bool) {
+        let now = Date()
+        guard !throttle || now.timeIntervalSince(lastFlush) &gt; 2 else { return }   // 节流
+        try? value.write(to: DraftStore.fileURL, atomically: true, encoding: .utf8)
+        lastFlush = now
+    }
+}
+
+enum DraftStore {
+    static let fileURL = FileManager.default
+        .urls(for: .documentDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent(&quot;draft.txt&quot;)
+}
+</code></pre>
+<pre><code class="language-swift">// 层 3：NSUserActivity——&quot;这次在做什么&quot;的语义级快照（兼服务 Handoff/Spotlight）
+struct EditorScene: View {
+    @State private var content = &quot;&quot;
+    @State private var draftID = UUID().uuidString
+
+    var body: some View {
+        TextEditor(text: $content)
+            .userActivity(&quot;com.guazi.handbook.edit&quot;) { activity in
+                activity.title = &quot;编辑草稿&quot;
+                activity.userInfo = [&quot;draftID&quot;: draftID]   // 只存指针级信息，不存大内容
+                activity.isEligibleForHandoff = true
+            }
+            .onContinueUserActivity(&quot;com.guazi.handbook.edit&quot;) { activity in
+                if let id = activity.userInfo?[&quot;draftID&quot;] as? String {
+                    // 从持久层按 id 载入草稿
+                }
+            }
+    }
+}
+</code></pre>
+<p><strong>验证步骤</strong>：</p>
+<ol>
+<li>旋转：iOS 不销毁 ViewController——打点日志只见布局回调，<code>text</code> 天然还在（对照 Android 的 destroy/create 链，体会 4.3 的"大差异"）。</li>
+<li>进程死亡恢复：输入内容 → Cmd+Shift+H 退后台（系统此刻存档场景状态）→ Xcode 停止按钮（⏹）杀进程 → 重新 Run → <code>@SceneStorage</code> 内容恢复。</li>
+<li>强杀反例：App 切换器里手动上滑强杀 → 重新打开 → <code>@SceneStorage</code> 为空（系统设计如此：用户强杀即丢弃 UI 状态恢复），但手动落盘的 draft.txt 仍在——这就是"系统快照 + 手动持久化"双轨并存的理由。</li>
+<li>落盘验证：Xcode → Devices and Simulators → 下载 App 容器，查看 Documents/draft.txt。</li>
+</ol>
+<h2 id="5-页面栈与导航-">5. 页面栈与导航 🧭</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>栈结构</td>
+<td>Task/Back Stack（每个任务一个栈；launchMode：standard/singleTop/singleTask/singleInstance + Intent Flags，允许跨 App 跳转）</td>
+<td>UINavigationController 的 viewControllers 栈（push/pop）</td>
+</tr>
+<tr>
+<td>系统返回</td>
+<td><strong>全局返回手势/按钮</strong>（predictive back，14+）系统级拦截：onBackPressedDispatcher</td>
+<td>swipe back 由导航控制器提供，<code>navigationBarBackButtonHidden</code> 后需自己实现返回</td>
+</tr>
+<tr>
+<td>深链</td>
+<td>Intent FILTER + App Links（域名校验）</td>
+<td>URL scheme + Universal Links（apple-app-site-association 域名关联文件）</td>
+</tr>
+<tr>
+<td>声明式导航</td>
+<td>Navigation Compose（路由图，类型安全路由 2.8+）</td>
+<td>NavigationStack（SwiftUI，iOS 16+）</td>
+</tr>
+<tr>
+<td>降级安全</td>
+<td><code>startActivity</code> 可能撞 NO_ACTIVITY_FOUND（需 try-catch/判断）</td>
+<td>canOpenURL（需白名单声明 LSApplicationQueriesSchemes）</td>
+</tr>
+</tbody>
+</table></div>
+<p>【进阶】launchMode 是 Android 面试超高频，工程意义在于<strong>跨 App 协作与去重</strong>：singleTop 挡通知连点重复开页；singleTask 用于"主页去重"（清掉其上 activity 并复用 onNewIntent）；<code>FLAG_ACTIVITY_CLEAR_TOP</code> 与 launchMode 组合语义。历史代码里 launchMode 滥用导致的诡异栈序是导航 bug 重灾区。</p>
+<h3 id="51-launchmode-效果矩阵含-flag-组合进阶">5.1 launchMode 效果矩阵（含 Flag 组合）【进阶】</h3>
+<p>四种模式 + 两个常用 Flag 的组合语义，每行"触发场景 → 栈内结果"。设初始栈自底向顶为 <code>[A, B, C]</code>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>场景（初始栈 [A,B,C]）</th>
+<th>配置</th>
+<th>结果栈（底→顶）</th>
+<th>回调与说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动 D</td>
+<td>D=standard</td>
+<td>[A,B,C,D]</td>
+<td>D.onCreate；最普通</td>
+</tr>
+<tr>
+<td>再启动 C</td>
+<td>C=standard</td>
+<td>[A,B,C,C']</td>
+<td>新 C'.onCreate；每次都是新实例</td>
+</tr>
+<tr>
+<td>再启动 C</td>
+<td>C=singleTop</td>
+<td>[A,B,C]</td>
+<td>C.onNewIntent（不重建）——栈顶去重</td>
+</tr>
+<tr>
+<td>启动 C（C 不在栈顶）</td>
+<td>C=singleTop</td>
+<td>[A,B,C,C']</td>
+<td>新 C'.onCreate——只对栈顶生效</td>
+</tr>
+<tr>
+<td>启动 A</td>
+<td>A=singleTask</td>
+<td>[A]</td>
+<td>A.onNewIntent；B、C 被 onDestroy 清掉——"回主页"</td>
+</tr>
+<tr>
+<td>启动 E</td>
+<td>E=singleTask</td>
+<td>[A,B,C,E]</td>
+<td>E.onCreate；栈内无实例则新建</td>
+</tr>
+<tr>
+<td>启动 F</td>
+<td>F=singleInstance</td>
+<td>task1:[A,B,C]，task2:[F]</td>
+<td>F.onCreate；F 独占新任务栈，任何 App 再启 F 都复用 task2</td>
+</tr>
+<tr>
+<td>启动 C</td>
+<td>C=standard + FLAG_ACTIVITY_CLEAR_TOP</td>
+<td>[A,B,C']</td>
+<td>旧 C onDestroy、新 C'.onCreate——standard 遇 CLEAR_TOP"自毁重建"</td>
+</tr>
+<tr>
+<td>启动 C</td>
+<td>C=singleTop + FLAG_ACTIVITY_CLEAR_TOP</td>
+<td>[A,B,C]</td>
+<td>C.onNewIntent——去重且不重建（最常用组合）</td>
+</tr>
+<tr>
+<td>启动 B</td>
+<td>B=standard + FLAG_ACTIVITY_CLEAR_TOP</td>
+<td>[A,B]</td>
+<td>B 之上的 C 被 destroy；B 若被重建走 onCreate</td>
+</tr>
+</tbody>
+</table></div>
+<p>工程读法：<strong>singleTop 挡通知连点</strong>（连点三次只有一个详情页）；<strong>singleTask 做主页去重</strong>（从任意深层"回首页"顺带清栈拿 onNewIntent）；singleInstance 极少用（来电页/全局地图页这类唯一页面）；<code>CLEAR_TOP + singleTop</code> 是"去重但不重建"的日常手段。launchMode 滥用（到处 singleTask）= 诡异栈序与 onNewIntent 丢失的事故温床。</p>
+<p>栈状态验证命令：</p>
+<pre><code>$ adb shell dumpsys activity activities | grep -E &quot;Task\{|Hist #&quot;
+  * Task{2a41f #1 type=standard ... com.guazi.handbook}
+      Hist #2: ActivityRecord{... com.guazi.handbook/.DetailActivity t1}
+      Hist #1: ActivityRecord{... com.guazi.handbook/.MainActivity t1}
+</code></pre>
+<h3 id="52-深链完整配置androidurl-scheme-app-links基础">5.2 深链完整配置：Android（URL Scheme + App Links）【基础】</h3>
+<pre><code class="language-xml">&lt;!-- AndroidManifest.xml：autoVerify=&quot;true&quot; 表示申请域名校验 --&gt;
+&lt;activity android:name=&quot;.DetailActivity&quot; android:exported=&quot;true&quot;&gt;
+    &lt;intent-filter&gt;                                        &lt;!-- ① 私有 scheme：无需服务端 --&gt;
+        &lt;action android:name=&quot;android.intent.action.VIEW&quot; /&gt;
+        &lt;category android:name=&quot;android.intent.category.DEFAULT&quot; /&gt;
+        &lt;category android:name=&quot;android.intent.category.BROWSABLE&quot; /&gt;
+        &lt;data android:scheme=&quot;guazi&quot; android:host=&quot;car&quot; /&gt;
+    &lt;/intent-filter&gt;
+    &lt;intent-filter android:autoVerify=&quot;true&quot;&gt;              &lt;!-- ② App Links：https + 域名证明 --&gt;
+        &lt;action android:name=&quot;android.intent.action.VIEW&quot; /&gt;
+        &lt;category android:name=&quot;android.intent.category.DEFAULT&quot; /&gt;
+        &lt;category android:name=&quot;android.intent.category.BROWSABLE&quot; /&gt;
+        &lt;data android:scheme=&quot;https&quot; android:host=&quot;m.guazi.com&quot; android:pathPrefix=&quot;/car/&quot; /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+</code></pre>
+<p>服务端放 <code>https://m.guazi.com/.well-known/assetlinks.json</code>（HTTPS、无重定向、Content-Type application/json）：</p>
+<pre><code class="language-json">[{
+  &quot;relation&quot;: [&quot;delegate_permission/common.handle_all_urls&quot;],
+  &quot;target&quot;: {
+    &quot;namespace&quot;: &quot;android_app&quot;,
+    &quot;package_name&quot;: &quot;com.guazi.app&quot;,
+    &quot;sha256_cert_fingerprints&quot;: [&quot;AC:9B:2C:...:F2&quot;]
+  }
+}]
+</code></pre>
+<p>指纹获取：<code>keytool -list -v -keystore release.jks -alias upload</code> 取 SHA256 行。注意调试/发布/Google Play 应用签名是三套证书——Play 托管签名的指纹要从 Play Console 复制。</p>
+<p><strong>验证命令与输出</strong>：</p>
+<pre><code>$ adb shell pm verify-app-links --re-verify com.guazi.app    # 强制重新校验（改配置后手动触发）
+$ adb shell pm get-app-links com.guazi.app
+com.guazi.app:
+    [com.guazi.app/m.guazi.com status=verified]              # 目标状态
+$ adb shell am start -a android.intent.action.VIEW -d &quot;https://m.guazi.com/car/1024&quot;   # 端到端
+</code></pre>
+<p>status 排查表：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>status</th>
+<th>含义</th>
+<th>排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>verified</td>
+<td>校验通过</td>
+<td>—</td>
+</tr>
+<tr>
+<td>none</td>
+<td>校验未发起/未完成</td>
+<td>autoVerify 是否声明；装包后等待或 <code>--re-verify</code></td>
+</tr>
+<tr>
+<td>legacy_failure</td>
+<td>域名校验失败</td>
+<td>curl 检查 assetlinks.json 可达性/JSON 合法性/指纹与当前签名是否一致</td>
+</tr>
+<tr>
+<td>denied</td>
+<td>用户在系统设置里手动拒绝</td>
+<td>设置 → 应用 → 默认打开 → 恢复</td>
+</tr>
+</tbody>
+</table></div>
+<p>【演进】私有 scheme（可被任何 App 抢占伪造、无归属证明）→ App Links（域名 + 签名双重证明，直达无弹窗）——与 iOS 的 Universal Links 动机完全同源。</p>
+<h3 id="53-深链完整配置iosurl-scheme-universal-links基础">5.3 深链完整配置：iOS（URL Scheme + Universal Links）【基础】</h3>
+<pre><code class="language-xml">&lt;!-- Info.plist：自定义 scheme --&gt;
+&lt;key&gt;CFBundleURLTypes&lt;/key&gt;
+&lt;array&gt;
+  &lt;dict&gt;
+    &lt;key&gt;CFBundleURLName&lt;/key&gt;
+    &lt;string&gt;com.guazi.app&lt;/string&gt;
+    &lt;key&gt;CFBundleURLSchemes&lt;/key&gt;
+    &lt;array&gt;&lt;string&gt;guazi&lt;/string&gt;&lt;/array&gt;
+  &lt;/dict&gt;
+&lt;/array&gt;
+&lt;!-- 查询其它 App 是否安装需白名单（iOS 9+，上限 50 个） --&gt;
+&lt;key&gt;LSApplicationQueriesSchemes&lt;/key&gt;
+&lt;array&gt;&lt;string&gt;otherapp&lt;/string&gt;&lt;/array&gt;
+</code></pre>
+<pre><code class="language-swift">// SwiftUI 统一入口：冷启动与运行中都走 onOpenURL
+struct RootView: View {
+    var body: some View {
+        ContentView()
+            .onOpenURL { url in
+                // guazi://car/1024 与 https://m.guazi.com/car/1024 在这里分流
+                guard let route = Route(url: url) else { return }
+                router.push(route)
+            }
+    }
+}
+</code></pre>
+<p>Universal Links（系统校验域名后直达、无中间弹窗）三步：</p>
+<ol>
+<li>Xcode → Signing &amp; Capabilities → Associated Domains → 添加 <code>applinks:m.guazi.com</code>（<code>applinks:</code> 前缀不能少）。</li>
+<li>服务端放 <code>https://m.guazi.com/.well-known/apple-app-site-association</code>（<strong>无 .json 后缀</strong>、HTTPS、不重定向、Content-Type application/json、不超过 128KB）：</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;applinks&quot;: {
+    &quot;details&quot;: [
+      {
+        &quot;appIDs&quot;: [&quot;TEAM123456.com.guazi.app&quot;],
+        &quot;components&quot;: [
+          { &quot;/&quot;: &quot;/car/*&quot;, &quot;comment&quot;: &quot;车辆详情走 App&quot; },
+          { &quot;/&quot;: &quot;/help/*&quot;, &quot;exclude&quot;: true, &quot;comment&quot;: &quot;帮助页留给 Web&quot; }
+        ]
+      }
+    ]
+  }
+}
+</code></pre>
+<ol start="3">
+<li>验证途径：
+   - 首选实测：备忘录粘贴 <code>https://m.guazi.com/car/1024</code>，长按 → 选择"在 App 中打开"；或在 Safari <strong>页面内点击</strong>该链接（直接敲地址栏不触发跳转，这是最常见的误判点）。
+   - 服务端自检：<code>curl -sI https://m.guazi.com/.well-known/apple-app-site-association</code> 确认 200、application/json、无 30x 重定向。
+   - 系统侧：真机 Console.app 过滤进程 <code>swcd</code>（共享网页凭据守护进程），能看到域名关联文件的拉取与解析结果。</li>
+</ol>
+<p>"点了链接却进浏览器"排查清单：TeamID.bundleid 与文件不一致；文件带 .json 后缀/被 CDN 重定向；Associated Domains 缺 <code>applinks:</code> 前缀；用户曾点过 Safari 顶栏"打开网页版"（系统记住用户偏好，需在 Safari 清除网站数据后恢复）。</p>
+<h2 id="6-应用架构模式速览阶段五深挖此处建立词汇-">6. 应用架构模式速览（阶段五深挖，此处建立词汇） 🏗️</h2>
+<p>双平台 Google/Apple 官方推荐惊人趋同（2017-2023 收敛过程）：
+- 分层：<strong>UI 层（声明式 UI + 状态持有）→ 领域层（可选 use case）→ 数据层（Repository → 数据源）</strong>。
+- UI 层模式：<strong>MVVM + UDF</strong>（Android：ViewModel + StateFlow；iOS：@Observable 模型 + 不可变 UI State struct）。
+- 对照关键词：<code>ViewModel ↔ ObservableObject/@Observable</code>、<code>StateFlow ↔ AsyncStream/Combine</code>、<code>Repository ↔ Repository</code>（同名同义）、<code>Hilt ↔ Swinject</code>（DI）。
+- 【演进】为什么官方都收敛到"UDF + 单一状态源"：命令式双向同步的组合爆炸（N 个状态 × M 个视图 = 同步边失控）——与声明式 UI 的动机一脉相承。</p>
+<h2 id="7-横切面必修无障碍国际化与深色模式-">7. 横切面必修：无障碍、国际化与深色模式 ♿</h2>
+<p>三件事不属于任何"功能模块"，却贯穿全部页面——新人最常欠账、上线前最难补的三块。</p>
+<h3 id="71-无障碍accessibility">7.1 无障碍（Accessibility）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>事项</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标签</td>
+<td><code>contentDescription</code>（图片/图标必须给）</td>
+<td><code>accessibilityLabel</code></td>
+</tr>
+<tr>
+<td>角色/作用</td>
+<td><code>accessibilityRole</code>/<code>semantics</code>（Compose）</td>
+<td><code>accessibilityTraits</code> → <code>isButton</code> 等</td>
+</tr>
+<tr>
+<td>焦点顺序</td>
+<td><code>accessibilityTraversalBefore/After</code></td>
+<td><code>accessibilityElements</code> 数组排序</td>
+</tr>
+<tr>
+<td>自定义控件朗读</td>
+<td>AccessibilityNodeInfo 暴露虚拟树</td>
+<td>UIAccessibilityElement 虚拟元素</td>
+</tr>
+<tr>
+<td>动态字号</td>
+<td>sp 单位 + <code>sp-to-dp</code> 约束（fontSize 适配）</td>
+<td>Dynamic Type（preferredContentSizeCategory）</td>
+</tr>
+</tbody>
+</table></div>
+<p>工程要点：无障碍不是"公益选项"—— TalkBack/VoiceOver 用户量真实存在，且部分市场/政企采购<strong>强制要求</strong>；动态字号支持是双平台共同的"文字被截断"事故来源（布局要允许文字换行/伸缩，而不是写死高度）。</p>
+<h3 id="72-国际化i18n与-rtl">7.2 国际化（i18n）与 RTL</h3>
+<ul>
+<li>资源分层：<code>res/values-zh-rCN/</code> ↔ <code>zh-Hans.lproj/</code>（String Catalog，Xcode 15+ 的 .xcstrings 统一管理）；代码中<strong>禁止硬编码文案</strong>（lint 的 StringFormat 检查）。</li>
+<li>RTL（阿拉伯语/希伯来语从右到左）：布局用 start/end 而非 left/right（Android <code>layoutDirection</code> 自动镜像；iOS <code>leading/trailing</code> 约束 + <code>semanticContentAttribute</code>）。</li>
+<li>测试技巧：<strong>伪本地化</strong>（pseudo-locale，把文案拉长 30% + 加重音符号）提前暴露截断与硬编码。</li>
+</ul>
+<h3 id="73-深色模式">7.3 深色模式</h3>
+<ul>
+<li>Android：DayNight 主题（<code>values-night/</code> 资源限定符；AppCompat.Delegate 切换）→ Material 3 动态取色。</li>
+<li>iOS：<code>traitCollection.userInterfaceStyle</code>（<code>UIUserInterfaceStyle</code>），资源放 <code>Any/Dark</code> Appearance；SwiftUI <code>.preferredColorScheme</code>/<code>.environment</code>。</li>
+<li>工程要点：<strong>颜色语义化</strong>（定义 <code>colorPrimary</code>/<code>textSecondary</code> 语义 token，而不是在页面里写死颜色值）——这是深色模式改造成本的决定性因素；图片同样需要 dark 变体（Asset Catalog 的 Any/Dark）。</li>
+</ul>
+<h2 id="补充生命周期与组件常见事故现场系统层-">补充·生命周期与组件常见事故现场【系统层】 🔧</h2>
+<p>每条"症状/堆栈特征 → 根因 → 修法"，均为新人高频线上/联调事故：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>事故</th>
+<th>症状/堆栈特征</th>
+<th>根因</th>
+<th>修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>onSaveInstanceState 超限崩溃</td>
+<td><code>TransactionTooLargeException: data parcel size … bytes</code>，栈停在 onSaveInstanceState/Binder 事务</td>
+<td>把图片/大列表/整页 Model 塞进 Bundle（Binder 事务缓冲为全进程共享的约 1MB）</td>
+<td>Bundle 只存 ID/位置/开关位；大对象走文件/DB，恢复时按 ID 查回</td>
+</tr>
+<tr>
+<td>2</td>
+<td>旋转丢状态</td>
+<td>旋转后列表滚动位置、输入内容清空；日志有 destroy→create 链</td>
+<td>状态放在局部变量，未走 ViewModel/Bundle 双轨</td>
+<td>按 4.4 三层写法补齐；禁止用 manifest configChanges 掩盖</td>
+</tr>
+<tr>
+<td>3</td>
+<td>静态持有 Activity</td>
+<td>LeakCanary：<code>static sInstance → MainActivity leaking</code>；旋转多次内存上涨</td>
+<td>单例/静态回调表持有 Activity、View、Fragment</td>
+<td>换 applicationContext / WeakReference / onStop 注销</td>
+</tr>
+<tr>
+<td>4</td>
+<td>iOS 后台未落盘丢数据</td>
+<td>用户反馈"写一半的表单没了"，无崩溃无日志</td>
+<td>只写内存缓存，进入 Suspended 后被杀（无任何回调）</td>
+<td>scenePhase=.background / didEnterBackground 落盘（4.5 层 2 模板）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>前台服务被拒（Android 14+）</td>
+<td><code>MissingForegroundServiceTypeException</code> 或 <code>SecurityException: Starting FGS … requires permission</code></td>
+<td>manifest 未声明 foregroundServiceType / 缺类型级权限 / 缺运行时权限</td>
+<td>三件套齐活（3.6 样例）：type + 权限 + ServiceCompat.startForeground 传 type</td>
+</tr>
+<tr>
+<td>6</td>
+<td>manifest 注册收不到广播（8.0+）</td>
+<td>广播回调"再也不进来"，无报错</td>
+<td>targetSdk 26+ 后大多数隐式广播不再投给 manifest 注册的接收器</td>
+<td>运行时注册：<code>ContextCompat.registerReceiver(…, RECEIVER_EXPORTED)</code>（33+ 必须给 flag）；或改 WorkManager 周期任务</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Scene 与旧 API 混用</td>
+<td>SceneDelegate 工程：AppDelegate 里读 <code>self.window</code> 无效、openURL 回调不触发</td>
+<td>UIScene 架构下 window/打开 URL/生命周期钩子全部移到 SceneDelegate</td>
+<td>改用 <code>scene(_:willConnectTo:)</code>、<code>scene(_:openURLContexts:)</code>、<code>sceneDidBecomeActive</code> 等对应回调</td>
+</tr>
+<tr>
+<td>8</td>
+<td>SwipeBack 手势冲突</td>
+<td>iOS 侧滑返回偶发"卡死"（页面推得进滑不回）；或 WebView 横滑与返回手势互抢</td>
+<td>隐藏导航栏后系统 interactivePopGestureRecognizer 失效；自定义手势与 WebView/轮播同时识别竞争</td>
+<td>保留导航栏自绘返回按钮；自定义返回手势实现 <code>gestureRecognizer(_:shouldRecognizeSimultaneouslyWith:)</code> 放行；卡死时检查连续 push 只 pop 一次导致导航栈空</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Fragment 字段持 View 泄漏</td>
+<td>LeakCanary：<code>Fragment.instance → binding</code>，View 已 destroy</td>
+<td>视图二段性：onDestroyView 后 binding 字段仍引用旧 View（见 2.3 时序②）</td>
+<td><code>onDestroyView</code> 里 <code>_binding = null</code>；或整体 Compose 化</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Handler/NSTimer 残留</td>
+<td>页面销毁后回调仍在跑，偶发崩溃或 UI 更新到已死对象</td>
+<td>未在销毁时 removeCallbacks / invalidate</td>
+<td>Android：onDestroy <code>removeCallbacksAndMessages(null)</code>；iOS：deinit invalidate 定时器、Combine 订阅随 cancellables 释放</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<blockquote>
+<p>覆盖"生命周期语义 / 状态恢复 / 后台与进程死亡"三大块的高频面试题，与正文章节对应。建议先口头自答再对照；每题按面试口语体长度组织。</p>
+</blockquote>
+<p>答题心法：本章考题大多考"边界与例外"——什么时候回调不来、什么时候限制生效、什么时候状态丢失。答任何一题都先亮结论（"可靠/不可靠""能/不能"），再给机制（存储位置、管道限制、系统规则），最后主动给一个真实场景或事故编号收尾。面试官问生命周期，其实是在问你有没有被系统"教育"过。</p>
+<p><strong>Q1【系统层】onDestroy 为什么不可靠？把"不会回调"的情形列全。</strong></p>
+<p>答：因为 onDestroy 只服务"正常死亡"，而进程的死亡方式大多不正常。完整清单：①低内存时
+LMKD 回收 cached 进程——直接 SIGKILL，全部回调跳过（3.3）；②用户从最近任务划掉——
+进程被杀，同样不给回调；③ANR 被系统杀、崩溃自杀——自身都顾不上；④<code>adb shell am kill</code>
+/ force-stop 一类外部干预；⑤设备关机或重启——系统会尝试保存状态，但不保证走完销毁
+链。结论：onDestroy 只在"用户明确离开或 finish()"时可靠；资源清理必须前移到
+onStop（Android 官方建议把重清理放"不可见"时机），iOS 对应 viewDidDisappear 与
+didEnterBackground 宽限期。一句话：销毁回调是"可选项"，不可见回调才是"承诺项"。</p>
+<p><strong>Q2【进阶】onPause 里为什么不能做重活？和 ANR 什么关系？</strong></p>
+<p>答：两个层面。时序层面：Activity 切换的顺序是"旧页 onPause 返回 → 新页才启动"，你在
+onPause 里同步写 50ms 的文件，用户就盯着 50ms 的卡顿——切换动画、新页首帧全部排队
+等你；官方因此明确要求 onPause 只做轻量收尾，重活放 onStop。系统层面：生命周期回调
+本身就是主线程消息队列里的一条消息（2.2），你占着主线程，后续所有生命周期消息与输入
+事件都进不来；输入事件约 5 秒无响应就是 ANR，广播和服务还有各自的超时。iOS 同理：
+viewWillDisappear 要轻，重活放 viewDidDisappear 或进后台宽限期。一句话：onPause 是
+全世界都在等的单行道，别在路中间停车。</p>
+<p><strong>Q3【进阶】ViewModel 为什么旋转不死、进程死？</strong></p>
+<p>答：看存储位置。配置变更（旋转）时，Activity 实例虽然销毁，但系统在重建路径上通过
+NonConfigurationInstances 把 ViewModelStore 整个代为保管、新实例取回——所以 ViewModel
+活在"进程内、Activity 对象外"的夹层里，天然跨越对象死亡。但这个夹层就是进程的普通
+内存：进程被杀，夹层随进程蒸发，ViewModel 必死。这就是 SavedStateHandle 存在的理由
+——把关键状态序列化进 Bundle，交给 system_server 侧保管，跨进程死亡存活。口诀：
+ViewModel 扛"对象死亡"，SavedStateHandle 扛"进程死亡"，两轨分工、缺一不可（4.4 的
+三层代码就是两轨合一的工程形态）。</p>
+<p><strong>Q4【系统层】SavedStateHandle 的数据和 Bundle 的 1MB 限制是什么关系？讲讲链路。</strong></p>
+<p>答：链路是：SavedStateHandle 写入 → 打包进 onSaveInstanceState 的 Bundle → 经 Binder
+事务发给 system_server 侧保管（存进 ActivityRecord，进程死亡后随任务栈持久化）。而
+Binder 给异步事务留的缓冲区是全进程共享的约 1MB——这条管道同时还要跑 startActivity
+传参、返回结果等所有事务，所以超限崩的是 TransactionTooLargeException（事故表 #1），
+实际可用比 1MB 还少。结论有三条：SavedStateHandle 不是法外之地，它就建在这条管道上；
+只存 ID、位置、开关位这类小状态，大对象走文件/DB、恢复时回查；同样别把大 Intent
+Extras 当作"管道很宽"的证据——它们共用同一条 1MB。</p>
+<p><strong>Q5【基础】launchMode 四种的栈行为，口语讲一遍。</strong></p>
+<p>答：设栈自底向顶 [A,B,C]。standard：每次启动都新建实例压栈，最普通。singleTop：栈顶
+去重——目标已在栈顶则不新建、改调 onNewIntent（挡通知连点的标配）；不在栈顶则照常
+新建。singleTask：全任务栈唯一——目标已在栈中，清掉它上面的所有 Activity 并回调
+onNewIntent（"回主页"惯用，顺带清栈）；不在则新建，通常作为新栈的组织者。
+singleInstance：更极端——独占一个任务栈且全局复用，任何 App 再启动它都进同一个栈；
+只留给来电页、全局地图页这类唯一页面。日常最常用组合是 singleTop +
+FLAG_ACTIVITY_CLEAR_TOP：去重且不重建（5.1 矩阵的最后两行）。</p>
+<p><strong>Q6【进阶】为什么 Android 需要 ViewModel，iOS 却不需要？讲根因。</strong></p>
+<p>答：根因是两平台对"配置变更"的法律解释不同（图 06-4）。Android 默认把旋转、语言、
+深色模式、键盘变化都判为"运行环境变更"——Activity 销毁重建，换一套资源；于是状态
+随对象一起死，工程师就必须有个"比 Activity 活得久、比进程短"的容器，ViewModel 就
+是这个容器。iOS 默认旋转不销毁 ViewController，只做 trait 更新与布局重算，状态原地
+不动，自然不需要对应物——它真正的难题让给了场景状态恢复与内存足迹。答题结构建议：
+先讲分歧（销毁重建 vs 原地重布局），再讲后果（ViewModel 体系 vs 无需对应物），最后
+补 iOS 的真难题，层次就完整了。</p>
+<p><strong>Q7【基础】deep link 和 app link（Universal Links）的验证差异在哪？</strong></p>
+<p>答：私有 scheme（guazi://car/1024）零验证：任何 App 都能声明同一个 scheme，系统只能
+弹"用哪个打开"，甚至被恶意 App 抢占，降级体验差（没装 App 就直接报错）。App Links
+（Android）/ Universal Links（iOS）是"域名证明"：HTTPS 域名下放声明文件
+（assetlinks.json / apple-app-site-association），把域名与 App 的签名指纹或
+TeamID.bundleID 绑定；系统在安装后后台拉取校验，通过则点链接直达 App、无弹窗，
+不通过或没装则优雅降级为网页。要点：校验是系统做的，不是你代码做的；配置链路
+任何一环断（HTTPS、无重定向、指纹不一致、缺前缀）都会静默降级——5.2/5.3 的排查
+清单就是为这条静默链路准备的。</p>
+<p><strong>Q8【系统层】前台服务的类型声明是哪个版本开始强制的？为什么这么设计？</strong></p>
+<p>答：Android 14（targetSdk 34）起强制：manifest 必须声明 foregroundServiceType、加对应
+类型级权限、startForeground 时传同类型，缺任何一件就是
+MissingForegroundServiceTypeException 或 SecurityException（3.6 三件套）。动机：8.0
+把后台服务收紧后，前台服务成了"万能保活后门"，系统只知道"有个通知"，不知道你在
+干什么；强制类型等于强制"申报用途"，系统才能按类型做差异化管控——定位型必须持有
+运行时定位权限、麦克风型限制前后台使用、dataSync 限时。Android 15 再加码：
+dataSync、mediaProcessing 每应用约 6 小时 / 24 小时上限，onTimeout 里不停下就直接
+RemoteServiceException。趋势一句话：后台权利持续收窄，声明式申请制是终局，
+能迁 WorkManager 的都该迁。</p>
+<p><strong>Q9【系统层】iOS 后台宽限期到底多长？用尽了会怎样？</strong></p>
+<p>答：进入后台后默认约 30 秒（iOS 13 起如此；更早版本曾是 3 分钟、远古是 10 分钟）。
+关键是认识这个数字的性质：它是系统动态决定的额度，Apple 从未承诺固定值，低电量、
+系统负载都会压缩它——工程上用 <code>backgroundTimeRemaining</code> 实测（下探 2），别把 30
+写死进任何逻辑。用 <code>beginBackgroundTask(expirationHandler:)</code> 申请的是同一额度的
+正式使用权；用尽后果：expirationHandler 被调用，这是最后通牒——必须停工并调
+endBackgroundTask，还不停的话系统直接 SIGKILL，没有第二次回调。之后 App 进入
+Suspended（内存冻结、CPU 停摆），内存紧张时被 Jetsam 无声杀掉。所以"落盘"的最后
+可靠时机就是 didEnterBackground 的宽限期内，这不是建议，是生存边界。</p>
+<p><strong>Q10【进阶】Fragment 的"视图二段"生命周期是怎么回事？事故形态是什么？</strong></p>
+<p>答：Fragment 有两条命：自身生命周期（onCreate/onDestroy）与视图生命周期
+（onCreateView/onDestroyView）。退回回退栈时走 onDestroyView 但不走 onDestroy——视图
+死了、Fragment 对象与字段还活着；返回时 onCreateView 造出全新 View，字段里缓存的
+旧 View 引用全部悬垂。事故两种形态：一是泄漏——字段持有 binding/View，把已销毁的
+视图树整棵拖住（LeakCanary 的经典报告，事故表 #9）；二是"更新不上屏"——拿旧 View
+引用做操作，改的是上辈子的视图。修法：onDestroyView 里把 binding 置 null；更彻底
+的是迁移 Compose。iOS 没有这套二段性，childViewController 的视图随控制器同生共死
+——这是 Android 独有的复杂度来源（2.1 关键不对称 3）。</p>
+<p><strong>Q11【进阶】onSaveInstanceState / onRestoreInstanceState 的触发条件分别是什么？</strong></p>
+<p>答：onSaveInstanceState 只在"系统认为你可能会被杀"时调用：按 Home、切 App、锁屏、
+旋转——用户明确 finish（按返回）则不调，因为状态确定作废。onRestoreInstanceState
+只在"确实死过又被救活"时调用：进程被杀后重建、旋转重建；全新启动不调。由此得到
+那个最重要的判别式：onCreate 里 <code>savedInstanceState != null</code> 等价于"这是恢复，不是
+首启"（2.3 打点模板里专门打了它）。年代细节：API 28 起 onSave 移到 onStop 之后，
+更早版本在 onPause 与 onStop 之间——不同年代设备打点顺序不同，别当成灵异。</p>
+<p><strong>Q12【系统层】LMKD 和 Jetsam 有什么相同与不同？</strong></p>
+<p>答：相同三点：都按优先级选受害者；都不给应用任何通知（SIGKILL，无回调）；目标一致
+——保前台体验，杀后台换内存。不同三点：分级主轴不同——Android 用 oom_score_adj
+数值分级、AMS 按组件状态实时调整，iOS 用 jetsam priority 加每进程内存水位线，前台
+超额照样杀；执法者形态不同——Android 是用户态 LMKD 守护进程监听内核内存压力
+（vmpressure/PSI，Android 10 起取代旧的内核驱动），iOS 的 memorystatus/Jetsam 在
+内核态执行；由此优化方向不同——Android 侧"降级时少占资源、少保活"，iOS 侧"全程
+控制内存足迹"（图 06-2 的不对称注解）。对开发的共同含义：内存不是够用就行，是
+优先级资格；而优先级资格由用户行为决定，不由你的代码决定。</p>
+<p><strong>Q13【基础】WorkManager 入队之后，任务到底什么时候真正执行？</strong></p>
+<p>答：enqueue 只是登记入册，真正执行要过三道门：约束全满足（网络/充电/电量不低），
+系统配额允许（Doze、App Standby 桶都会压你），调度时机到（系统倾向批量、省电地择
+机）。周期任务下限 15 分钟，且不保证准点——系统可以平移到充电或空闲时段。任务表
+持久化在 WorkManager 自己的数据库里，进程死亡、设备重启都不丢，系统可以在你的
+App 没运行时拉活进程去跑（图 06-3 的重派回路）。所以它的承诺是"最终会执行 +
+跨重启不丢"，不是"马上执行"——用户点按钮要立刻反馈的活，走 expedited 或前台
+服务，别用普通 WorkManager。</p>
+<p><strong>Q14【进阶】iOS 旋转不销毁控制器，那分屏、拖窗口、改字号、切深色呢？</strong></p>
+<p>答：全是同一个哲学的延伸——"控制器不死，只变 trait"。iPad 分屏拖动改变窗口尺寸、
+进入 Slide Over、深色模式切换、动态字号调整，统统走 traitCollection 变化 →
+viewWillTransition(to:) → 布局回调链路，同一个 ViewController 实例原地适应，size
+class 变化只是参数；SwiftUI 里则体现为 environment 值变化触发重算。对照 Android：
+同样这些场景默认全是"配置变更 → 销毁重建"，除非 manifest configChanges 逐项声明
+自己扛。一句话总结这对镜像：iOS 把变化当"参数"，Android 把变化当"环境"——参数
+更新可以原地消化，环境更换则要换对象。理解了这层，双平台适配同一功能时的代码
+形状差异就都能解释了。</p>
+<p><strong>Q15【基础】状态恢复到底该存什么、不该存什么？怎么分工？</strong></p>
+<p>答：三原则。原则一，UI 细节走系统快照轨：滚动位置、tab 选中、输入草稿——用
+onSaveInstanceState / SavedStateHandle / rememberSaveable / @SceneStorage 这层，系统
+托管、够快、够小。原则二，业务数据走持久层：列表内容、用户资料、订单——Repository
++ 数据库，快照里只存 ID 或指针，恢复时回查（4.4 层 3 与 4.5 层 3 的"只存指针级信息"
+都是这个原则）。原则三，大对象永不进快照：图片、文件、整页 Model——1MB 的 Binder
+管道不容商量（事故表 #1）。判别口诀："丢了用户会骂街的进持久层，丢了只是'状态怪
+怪的'进快照。"这条分工双平台同构，Android 的两轨制与 iOS 的"系统快照 + 手动落盘"
+殊途同归（4.2/4.3）。</p>
+<p><strong>考点串联：一道"丢状态"工单的系统级排查路径（综合 Q1/Q3/Q4/Q15）</strong></p>
+<p>线上收到"写一半的表单没了"，按合同思维排查四步。第一步定性：问清楚丢状态的时刻——旋转丢？切后台回来丢？还是杀进程重开丢？三种时刻对应三套嫌疑。旋转丢 = 状态没进 ViewModel/快照轨（Q3、事故表 #2）；切后台回来丢 = 进程还活着但走了重建，查配置变更与多窗口；杀进程重开丢 = 状态没进 SavedStateHandle/持久层，或者进了但超 1MB 被 Binder 拒收（Q4）。第二步看证据：日志有没有"恢复自快照=true"、崩溃平台有没有 TransactionTooLargeException、iOS 控制台有没有 Jetsam 记录。第三步定位层级：UI 快照轨、内存轨（ViewModel/控制器字段）、持久层，逐层确认状态落在哪层。第四步给方案：按 Q15 的三原则分工补齐，并验证三条场景（旋转、am kill、force-stop）——4.4/4.5 的验证步骤就是现成的回归清单。把这条路径讲顺，等于同时覆盖了本章一半的考点。</p>
+<p>三个高频追问（面试官常在这道工单后面接着问）：①"为什么不干脆每次都全量落盘？"——答：落盘有成本（IO、序列化、电量），节流与分级才是工程答案（4.5 层 2 的 throttle 就是节流模板）；②"ViewModel 里的 LiveData/Flow 在进程死后怎么处理？"——答：随 ViewModel 蒸发，重建后是全新实例，靠 SavedStateHandle 或 Repository 重新灌数据；③"iOS 没有对等的 ViewModel，你们的 iOS 同事怎么活？"——答：不需要对等物（旋转不死），真正的对等物是 SceneStorage + NSUserActivity + 持久层的组合——这一问专门筛"背答案"的人。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<blockquote>
+<p>每条都是新人（以及不少在职工程师）对生命周期的真实误解：左列是"下意识的想法"，右列是事实与出处。</p>
+</blockquote>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>误解</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"onDestroy 是兜底清理钩子，资源都放那里释放"</td>
+<td>系统杀进程、用户划掉最近任务、ANR、崩溃都不给 onDestroy；清理前移到 onStop（iOS 对应 viewDidDisappear / 进后台宽限期）（Q1、图 06-1 场景③）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"onPause 之后页面就看不见了，可以开始干重活"</td>
+<td>onPause 只丢前台，页面仍部分可见（多窗口、对话框遮挡），完全不可见是 onStop；重活放 onStop 才不阻塞切换（Q2）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"manifest 加上 configChanges 就彻底解决旋转问题了"</td>
+<td>反模式：只挡你声明的那几种变更，键盘、分屏、语言、density 变更照样重建；自己扛尺寸切换的历史 bug 一箩筐——正解是 ViewModel 体系（4.3 注、图 06-4）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"ViewModel 什么都能扛，进程死了也在"</td>
+<td>ViewModel 只扛配置变更；它活在进程内存的夹层里，进程死亡即蒸发——跨进程死亡靠 SavedStateHandle 与持久层（Q3）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"1MB 是 onSaveInstanceState 专用的配额"</td>
+<td>那是全进程共享的 Binder 异步事务缓冲，startActivity 传参、onActivityResult 也走同一条管道，实际留给你的更少（Q4）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"singleTask 就是单例 Activity"</td>
+<td>是"目标任务栈内唯一 + 复用时清掉其上所有 Activity 并回调 onNewIntent"；不同任务栈语境下语义有出入，滥用是诡异栈序的事故温床（5.1）</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"iOS 后台就是固定 30 秒"</td>
+<td>数值由系统动态决定且 Apple 从未承诺固定值，历史值 10 分钟/3 分钟/30 秒随版本变迁；用 backgroundTimeRemaining 实测，别写死（Q9）</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"用户强杀之后，SceneStorage 还能恢复界面状态"</td>
+<td>用户强杀 = 系统明确丢弃 UI 恢复态（4.5 步骤 3 的反例）；Android 侧 force-stop 同样连任务栈与快照一起清——手动落盘的数据才是唯一的幸存者</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"WorkManager 的周期任务会准点跑"</td>
+<td>15 分钟只是下限，系统按 Doze/配额/充电状态择机平移；它是"最终一致"不是"准点"（Q13、图 06-3）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"前台服务只要挂个通知就能一直跑"</td>
+<td>14+ 要"类型声明 + 类型级权限 + 运行时权限"三件套；15+ 起 dataSync、mediaProcessing 约 6 小时/24 小时上限，onTimeout 不停直接抛异常（Q8、3.6）</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"deinit 一定会被调用"</td>
+<td>ARC 下仅当引用归零才调；循环引用、闭包强捕获都让 deinit 永不执行——pop 后没打 deinit 日志就是泄漏实锤（2.3 探针）</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"Universal Links 配置了就一定生效"</td>
+<td>校验链路是系统静默完成的：域名关联文件（无后缀、HTTPS、不重定向、不超限）+ Associated Domains 前缀 + 用户未选过"网页版"偏好，任何一环断都静默降级成网页（5.3）</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"旋转重建会把 ViewModel 里的数据也丢掉"</td>
+<td>恰恰相反：ViewModel 就是为扛旋转设计的——重建时 ViewModelStore 被系统代管后取回；真正丢的是没进 ViewModel 的裸字段与没进快照轨的 UI 细节（Q3、事故表 #2）</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"onRestart 每次回前台都会调"</td>
+<td>只走"stop→start"路径（从后台回可见）才调；首次启动、重建、锁屏瞬间往返都各有各的序列——把它当"回前台钩子"必然漏场景（2.1 全景图）</td>
+</tr>
+</tbody>
+</table></div>
+<p>一句总括：这 14 条误解的共同根源，是把"我期望的系统行为"当成了"合同里写的系统行为"——期望是连续的（清理总会被调用、后台总能跑完、配置总能生效），合同却是离散的（每种情形各有条款）。把期望换成条款，误解自动消失。</p>
+<p><strong>章末自测清单（Lab 后逐条打勾，勾不满回到对应小节）</strong></p>
+<ul>
+<li>[ ] 能默画图 06-1 两条泳道，说出三条场景线各自"跳过"了什么回调</li>
+<li>[ ] 能列出 onDestroy 不会回调的完整情形清单，并给出清理时机的正解</li>
+<li>[ ] 能讲清 ViewModel / SavedStateHandle / 持久层三层各自扛哪种死亡</li>
+<li>[ ] 能复述 1MB 限制的 Binder 链路，并说出三类不该进 Bundle 的东西</li>
+<li>[ ] 能对着 5.1 矩阵口语讲解四种 launchMode 与最常用组合</li>
+<li>[ ] 能讲出 FGS 三件套与 Android 15 时限、iOS 宽限期的性质（动态额度，不是常量）</li>
+<li>[ ] 能按"考点串联"的路径完整排查一条丢状态工单</li>
+<li>[ ] 能说出 Android/iOS 两个"杀手"的分级主轴差异，以及各自对应的优化方向</li>
+<li>[ ] 能画出 WorkManager 状态机，并解释 ENQUEUED 长期停留与 RUNNING 无 UI 两种现象</li>
+<li>[ ] 能对着图 06-1 说出三条场景线里"最后一条可靠回调"分别是什么，并解释清理前移的依据</li>
+</ul>
+<h2 id="8-lab-与下探-">8. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 6.1（D13）：双平台"生命周期打点器"：在所有回调打 log（含 Fragment 的视图二段生命周期），依次执行：旋转屏幕（Android）/旋转+进入分屏（iOS）、回主页、杀进程、低内存模拟（开发者选项"不保留活动"/iOS 模拟器 Hardware → Simulate Memory Warning），整理成时序记录表。</li>
+<li>⌨ Lab 6.2（D13）：实现"编辑草稿不丢"：输入框内容在 旋转 + 进程死亡 双场景下恢复（Android：ViewModel + SavedStateHandle 双轨对比；iOS：@SceneStorage + 手动持久化）。</li>
+<li>🔬 下探 1：Android 打开"不保留活动"，观察返回时 Activity 重建链（onCreate 带 bundle）；把 1MB 大对象塞 Bundle 复现 TransactionTooLargeException。</li>
+<li>🔬 下探 2：iOS 在 didEnterBackground 打 <code>application.backgroundTimeRemaining</code>（宽限期实测）与 bgTask 过期 handler 调用。</li>
+<li>🔬 下探 3：adb <code>dumpsys activity processes</code>（或 <code>activities</code>）看进程 oom_adj 随前后台变化；对照 iOS 无法直接看，讨论设计差异。</li>
+</ul>
+<h2 id="9-checkpointd13-答辩要点-">9. Checkpoint（D13 答辩要点） ✅</h2>
+<ol>
+<li>【基础】默写双平台页面生命周期回调对应表；说出 3 个"语义不对称"。</li>
+<li>【进阶】为什么 Android 需要 ViewModel 而 iOS 不需要？（配置变更销毁重建差异）</li>
+<li>【进阶】onSaveInstanceState 的 Bundle 为什么有 1MB 限制？（Binder 事务缓冲，阶段二 05 章呼应）</li>
+<li>【进阶】onDestroy/deinit 为什么不可靠？资源清理的正确时机选择？</li>
+<li>【进阶】双平台后台限制演进各有什么里程碑？（Android 8.0 FGS / iOS 宽限期 + BGTaskScheduler）</li>
+<li>【演进】SavedStateHandle 解决了 ViewModel 的什么缺陷？</li>
+<li>【基础】双平台深色模式的技术核心各是什么？为什么“颜色语义化”决定改造工作量？</li>
+<li>【基础】动态字号支持不到位最常见的表现是什么？如何预防？</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">← 上一页：阶段一 · 05 声明式 UI：Compose </a><a class="pn next" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">下一页：阶段一 · 07 构建、签名与发布流程 ≈8h（ →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

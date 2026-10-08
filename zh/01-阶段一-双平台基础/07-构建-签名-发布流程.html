@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/01-阶段一-双平台基础/07-构建-签名-发布流程.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class=" cur" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段一-07-构建签名与发布流程-8hd14-">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</h1>
+<blockquote>
+<p><strong>先修</strong>：01-06 章（阶段一收官）
+学习目标：独立走通"源码 → 签名包 → 设备/商店"全流程；理解签名体系的安全原理（阶段三安全章的地基）；建立构建系统基础词汇（Gradle 深度在阶段五 02 章）。
+本章是阶段一收官章：做完本章即进入阶段一考核与 P1 项目收尾。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<ul>
+<li><strong>1. 构建流程总览</strong>：双平台构建管线全图与关键概念（R8/desugaring/AAB/Asset Catalog/Bitcode），附可抄改的 build.gradle.kts、Version Catalog 与 R8 keep 规则 cookbook。</li>
+<li><strong>2. 签名体系（安全原理，双平台对照）</strong>：为什么签名、Android v1→v4 演进、iOS 证书与描述文件迷宫，以及双端签名命令实操。</li>
+<li><strong>3. 发布流程与渠道现实</strong>：Play/App Store 双轨、fastlane 与 CI 接入、国内多渠道打包（Walle/VasDolly）与 AAB/APK 双线发布差异。</li>
+<li><strong>4. 版本与兼容性管理</strong>：versionCode/targetSdk/SDK Policy 的年度死线与"无法回滚"的工程推论。</li>
+<li><strong>补充·构建报错对照手册与版本政策速查</strong>：12 类构建/签名报错的认脸修复，与 2024-2026 版本政策速查。</li>
+<li><strong>补充·高频考点问答</strong>：按【基础】【进阶】【系统层】分级的高频面试问答，答案为成段口语化表述。</li>
+<li><strong>补充·常见误解澄清</strong>：以"误解 → 事实"对照表逐条纠正签名、混淆、分发环节最易形成的错误认知。</li>
+<li><strong>5. Lab 与下探</strong>：keystore/apksigner/codesign 全链路实操与三个下探实验。</li>
+<li><strong>6. Checkpoint（D14 答辩要点）</strong>：本章答辩自检题。</li>
+<li><strong>阶段一总结与考核指引</strong>：阶段考核的形式与三份配套文档索引。</li>
+</ul>
+<hr>
+<h2 id="1-构建流程总览-">1. 构建流程总览 🏗️</h2>
+<h3 id="11-androidgradle-agp-管线">1.1 Android（Gradle + AGP 管线）</h3>
+<pre><code>源码(.kt/.java) ─┐
+资源(res/ assets)─┤→ AAPT2(编译资源/链接→resources.arsc + R类) ┐
+AIDL ────────────┤                                              ├→ javac/kotlinc → .class
+                 ┘                                              ┘
+      → D8/R8 (desugar + 转 DEX + R8: shrink/obfuscate/optimize)
+      → 打包对齐(zipalign) → 签名(apksigner) → APK
+      （或 bundletool → AAB：按设备拆分语言/密度/ABI 动态下发）
+</code></pre>
+<p>关键概念：
+- <strong>R8</strong>：收缩（shrink 无用代码，基于可达性分析）+ 混淆（obfuscate：改名压缩）+ 优化（inline/去虚化）。<strong>反射/序列化会破坏可达性分析</strong> → 需要 keep 规则（proguard-rules.pro）——历史上"混淆后崩溃"九成是 keep 缺失。
+- <strong>desugaring</strong>：把新语言特性（lambda/默认方法/var）降级转译为旧字节码，使新语法可跑在旧设备——语言演进与碎片化生态的折衷产物。
+- <strong>AAB 与 Split APK</strong>：Google Play 按 device config 下发最小资源集（语言/abi/密度），动态功能模块（Dynamic Feature）按需安装。国内渠道生态（无 Play）仍以整包 APK + 多渠道打包（Walle/VasDolly 签名段注入渠道号）为主——<strong>国内外的分发差异是工程现实，必须知道</strong>。
+- <strong>Build 变体</strong>：flavor（渠道维度：免费/付费、国内/海外）× buildType（debug/release）矩阵。</p>
+<p>把 §1.1 的管线展开成一张带中间产物文件名的全图。上一章的图 1-1 是"骨架版"，这里的图 7-1 是"工作台版"——排构建问题时，你要能把自己的报错钉到图上的某一步，而不是对着满屏日志猜。</p>
+<pre><code class="language-text">图 7-1 Android 构建流水线全图（Gradle + AGP 管线，含中间产物文件名）
+
+  .kt/.java ──► [kotlinc / javac] ──► *.class（JVM 字节码）
+  res/ + values/ ─► [AAPT2 compile] ─► *.flat（编译期二进制资源）
+        │                                     │
+        └──[AAPT2 link]──► resources.arsc + R.java（与 .class 汇合）
+  AIDL ──► [aidl] ──► stub *.java ─────────────┤（同汇合）
+  .aidl                                          ▼
+                                       [D8]（desugar + 转 DEX）──► classes.dex
+                                               │
+                        （release 时由 R8 接管，追加三件事）
+                        [R8] shrink（可达性分析删代码）
+                        │   → obfuscate（改名）→ optimize（inline 等）
+                        │   └─► 产出 mapping.txt（混淆名字典，发版必归档！）
+                        ▼
+        未签名 APK（ZIP 容器：dex + resources.arsc + res/ + assets/
+                    + AndroidManifest.xml + lib/&lt;abi&gt;/*.so）
+                        │
+                        ▼
+        [zipalign]（未压缩条目与 .so 对齐 4K 边界）
+                        │
+                        ▼
+        [apksigner]（v1/v2/v3 签名，写入 APK Signing Block）──► app-release.apk
+                        │
+                        └─（另一条路）[bundletool] ──► app-release.aab
+                            （上传格式：交 Play 后由服务端按设备生成 Split APK 下发）
+</code></pre>
+<p>对着产物目录读这张图效率最高：<code>app/build/outputs/</code> 下的 apk/、bundle/、mapping/ 分别对应管线的三个出口。排障时先定位报错发生在哪一格——kotlinc 报的是语言错，D8/R8 报的是字节码与收缩错，AAPT2 报的是资源错，apksigner 报的是签名错；层级一定位，搜索关键词就有了。另外注意 R8 那一格的旁路产物 mapping.txt：它不进包，但和包同等重要（线上堆栈还原全靠它，见 §1.5 的归档纪律）。</p>
+<h3 id="12-iosxcode-build-system">1.2 iOS（Xcode Build System）</h3>
+<pre><code>源码(.swift/.m/.h) → swiftc/clang 模块化编译(按 target；增量) → .o
+      → 链接 ld → Mach-O 可执行文件（模拟器/真机架构 slice 不同）
+      → 资源打包（Asset Catalog actool 编译、Storyboard 编译为 storyboardc）
+      → 签名 codesign（对每个 Mach-O 与资源）
+      → .app（目录结构） → (发布) 归档 xcodebuild archive → .xcarchive
+      → 导出 IPA（App Store Connect 分发 / Ad Hoc / TestFlight）
+</code></pre>
+<p>关键概念：
+- <strong>Asset Catalog</strong>（.xcassets）：图片按 1x/2x/3x + App Icon，<code>actool</code> 编译时做<strong>App Thinning</strong>（设备只下载匹配密度的资源）；与 Android 按 density 目录（hdpi/xhdpi…）机制对照。
+- <strong>Bitcode【演进化石】</strong>：2015 引入（上传中间表示，Apple 服务端再编译/裁剪），2022 起随 Xcode 14 移除——见过老文档提 bitcode = 2015-2022 世代代码。
+- <strong>框架</strong>：动态 framework（dylib，多 target 共享，启动时 dyld 加载）vs 静态库（链接期合并进主二进制，包体与启动更优，<strong>大厂趋势：动态转静态</strong>——阶段二启动优化呼应）。<strong>Embed Frameworks 签名</strong>：framework 也要签，缺签 = 发布被拒。</p>
+<p>同样给 iOS 侧一张带产物的全图。与图 7-1 对照着看，会发现两条管线"形状"高度同构——编译、链接、资源加工、签名、封装五段一个不少，差异只在每段用的工具与产物格式（LLVM 家族对 kotlinc/AAPT2 家族、Mach-O 对 DEX、codesign 对 apksigner）。</p>
+<pre><code class="language-text">图 7-2 iOS 构建流水线全图（Xcode Build System）
+
+  .swift ──► [swiftc（前端 + LLVM）] ─┐
+  .m/.h ───► [clang（LLVM）] ─────────┴─► *.o（目标文件，按 target/
+                                            架构分目录存放）
+                                               │
+                                               ▼
+                             [ld 链接] ──► Mach-O 可执行文件
+                             （真机 arm64 slice；模拟器是另一套 slice）
+  Assets.xcassets ─► [actool] ──► Assets.car（App Thinning 裁剪后）─┐
+  .storyboard/.xib ─► [ibtool] ──► *.storyboardc ──────────────────┤
+  字符串表 / plist 等资源拷贝 ─────────────────────────────────────┤
+                                                                    ▼
+                                      [组装 &lt;App&gt;.app 目录（含 Info.plist）]
+                                                                    │
+                                                                    ▼
+              [codesign] 主二进制 + 每个 framework/插件/资源逐个签名
+              （Mach-O 页级哈希写入 CodeDirectory；开发/Ad Hoc 分发
+                另嵌入 embedded.mobileprovision）
+              （archive 时另产出 &lt;App&gt;.dSYM —— 符号化崩溃全靠它，须归档）
+                                                                    │
+                              ┌─────────────────────────────────────┴────────┐
+                              ▼                                              ▼
+                Debug-iphonesimulator/&lt;App&gt;.app                    xcodebuild archive
+                （直装模拟器）                                     ──► .xcarchive
+                                                                               │
+                                                                               ▼
+                                                       export（app-store / ad-hoc / …）
+                                                                               │
+                                                                               ▼
+                                                                           &lt;App&gt;.ipa
+</code></pre>
+<p>读图两个要点：其一，模拟器与真机是两条不同的编译目标（slice 不同），所以"模拟器能跑、真机链接失败"这类问题本质是产物口径不一致；其二，archive 路径上那个不起眼的 dSYM 与 Android 的 mapping.txt 地位完全对等——它是 iOS 崩溃符号化的字典，CI 上丢了它，线上崩溃就只能看到一堆地址。</p>
+<p><strong>构建系统是"类型检查之后的第二道防线"。</strong> 编译器的类型检查保证"这段代码自身是自洽的"，但挡不住"类型正确的错误工程"：多模块各自引了同一个库的不同版本（版本漂移）、调试口径的包混进了发布渠道（口径混乱）、没人调用但类型完全正确的代码照样编进包里（死代码膨胀）、产物在签名后被脚本改动（完整性破坏）。构建系统逐层补上这些口子：Version Catalog 把版本收敛到一处声明；flavor × buildType 矩阵把"给谁的包、什么口径"变成机器可枚举的变体而不是人肉记忆；R8 用可达性分析删掉"正确但无用"的代码；lint 在打包前拦截 API 误用；最后由签名把产物封印。带着这个视角回看 §1.3 那份 build.gradle.kts——它不是"能跑就行"的配置噪音，而是这道防线的具体布防图。</p>
+<h3 id="13-buildgradlekts-完整注释样例基础">1.3 build.gradle.kts 完整注释样例【基础】</h3>
+<p>新工程模板的每一块都要能"指认"。以下是一份可直接抄改的模块级脚本（Kotlin DSL）：</p>
+<pre><code class="language-kotlin">// app/build.gradle.kts
+plugins {
+    alias(libs.plugins.android.application)   // 版本号统一收敛到 libs.versions.toml（见 1.4）
+    alias(libs.plugins.kotlin.android)
+}
+
+android {
+    namespace = &quot;com.example.weather&quot;       // AGP 7.3+ 起 R 类的包名；取代旧 manifest 的 package 属性
+    compileSdk = 35                         // 用哪版 SDK 编译（35 = Android 15）
+
+    defaultConfig {
+        applicationId = &quot;com.example.weather&quot;  // 商店唯一身份；一旦上架永不可改（想换=新 App）
+        minSdk = 24                         // 最低支持系统；决定可用 API 与覆盖人群的折衷
+        targetSdk = 35                      // &quot;我适配到 35 的行为变更&quot;——商店合规硬指标
+        versionCode = 10207                 // 整数，每次发版必须递增（Play/商店校验）
+        versionName = &quot;1.2.7&quot;               // 给人看的版本号
+        testInstrumentationRunner = &quot;androidx.test.runner.AndroidJUnitRunner&quot;
+    }
+
+    signingConfigs {
+        create(&quot;release&quot;) {
+            // 密码从环境变量/CI Secret 注入，绝不写进 git（历史泄漏重灾区）
+            storeFile = file(System.getenv(&quot;KS_PATH&quot;) ?: &quot;weather.jks&quot;)
+            storePassword = System.getenv(&quot;KS_PASS&quot;)
+            keyAlias = System.getenv(&quot;KEY_ALIAS&quot;) ?: &quot;weather&quot;
+            keyPassword = System.getenv(&quot;KEY_PASS&quot;)
+            enableV1Signing = true    // 兼容 Android 10 及以下老设备
+            enableV2Signing = true    // Android 7+ 全文件保护，必开
+            enableV3Signing = true    // Android 9+ 密钥轮换证明，为将来换钥留余地
+            enableV4Signing = false   // 仅 ADB 流式/增量安装场景需要
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true     // 开 R8：shrink + obfuscate + optimize
+            isShrinkResources = true   // 资源收缩（必须先开代码收缩才有意义）
+            proguardFiles(
+                getDefaultProguardFile(&quot;proguard-android-optimize.txt&quot;),  // 官方优化基线
+                &quot;proguard-rules.pro&quot;                                      // 项目自定义 keep（见 1.5）
+            )
+            signingConfig = signingConfigs.getByName(&quot;release&quot;)
+        }
+        debug {
+            applicationIdSuffix = &quot;.debug&quot;   // .debug 后缀：与 release 包共存一台设备
+            versionNameSuffix = &quot;-dev&quot;
+            isMinifyEnabled = false          // debug 不混淆：保住可调试性与构建速度
+        }
+    }
+
+    productFlavors {
+        create(&quot;google&quot;) { dimension = &quot;channel&quot; }   // Play 渠道 → 出 AAB
+        create(&quot;china&quot;)  { dimension = &quot;channel&quot; }   // 国内渠道 → 整包 APK + 渠道号注入（见 3.4）
+    }
+
+    splits {
+        abi {
+            isEnable = true            // 按 ABI 拆 APK（国内多渠道直发场景）
+            reset()
+            include(&quot;armeabi-v7a&quot;, &quot;arm64-v8a&quot;, &quot;x86_64&quot;)
+            isUniversalApk = true      // 兜底：再产一个全 ABI 整包（国内商店要求）
+        }
+    }
+    // 注意：splits 只影响 APK；上传 Play 用 AAB（./gradlew bundleGoogleRelease），
+    // 设备级拆分由 Play 服务端完成——AAB 与 splits 是两套并行机制，别混着理解。
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)   // 版本引用同样收敛于 libs.versions.toml
+    testImplementation(libs.junit)
+}
+</code></pre>
+<p>变体矩阵由此生成：<code>googleRelease / googleDebug / chinaRelease / chinaDebug</code>，对应任务名如 <code>assembleGoogleRelease</code>、<code>bundleGoogleRelease</code>（bundle=AAB）。</p>
+<h3 id="14-libsversionstomlversion-catalog样例进阶">1.4 libs.versions.toml（Version Catalog）样例【进阶】</h3>
+<p>版本目录解决"多模块版本漂移"：声明一次，处处引用（Gradle 7.4+ 内置支持，2022 年后新工程标配）。</p>
+<pre><code class="language-toml"># gradle/libs.versions.toml
+[versions]
+agp = &quot;8.9.0&quot;            # 需 Gradle ≥ 8.11.1（见第 01 章补充节的匹配表）
+kotlin = &quot;2.0.21&quot;
+coreKtx = &quot;1.15.0&quot;
+appcompat = &quot;1.7.0&quot;
+material = &quot;1.12.0&quot;
+junit = &quot;4.13.2&quot;
+
+[libraries]
+androidx-core-ktx = { group = &quot;androidx.core&quot;, name = &quot;core-ktx&quot;, version.ref = &quot;coreKtx&quot; }
+androidx-appcompat = { group = &quot;androidx.appcompat&quot;, name = &quot;appcompat&quot;, version.ref = &quot;appcompat&quot; }
+material = { group = &quot;com.google.android.material&quot;, name = &quot;material&quot;, version.ref = &quot;material&quot; }
+junit = { group = &quot;junit&quot;, name = &quot;junit&quot;, version.ref = &quot;junit&quot; }
+
+[plugins]
+android-application = { id = &quot;com.android.application&quot;, version.ref = &quot;agp&quot; }
+kotlin-android = { id = &quot;org.jetbrains.kotlin.android&quot;, version.ref = &quot;kotlin&quot; }
+</code></pre>
+<p>升级纪律：<strong>一次只动一个版本号</strong>，先升补丁位（8.9.0→8.9.x）再动次版本；AGP/Kotlin/Gradle 三者联动升级要按"Gradle → AGP → Kotlin"顺序单独提交，方便二分回退。</p>
+<p>在 Version Catalog 出现之前，多模块项目的版本号散落在各模块的构建脚本里，
+"同一个库三个版本"是常态，Gradle 要么静默取最高版本、要么直接抛
+Duplicate class，排查起来极其痛苦。Version Catalog 的本质是把"版本"从
+模块私有配置提升为工程公共声明——声明一次、处处引用，漂移在源头被消灭。
+它治的是组织问题而不是技术问题：依赖版本一致性从来不是编译器能保证的，
+只能靠约定与工具。这也解释了为什么升级纪律那么严格：收敛后的版本号是
+全工程杠杆，一次错误的联动升级会让所有模块同时翻车，所以"一次一个、
+单独提交、可二分回退"不是仪式感，是这个杠杆必须配的安全阀。</p>
+<h3 id="15-r8-keep-规则-cookbook进阶">1.5 R8 keep 规则 cookbook【进阶】</h3>
+<p>R8 做可达性分析时<strong>看不见反射</strong>——凡"运行时按名字找类/字段/方法"的代码都要 keep。历史经验：混淆后崩溃九成是下面某一条漏了。每条都注明用途，按需取用：</p>
+<pre><code class="language-proguard"># proguard-rules.pro
+
+# ── 0. 先保留崩溃栈可读性（所有项目第一条）────────────────────────────
+# 保留源文件名与行号，配合 mapping.txt 上传后可在线反混淆
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+# 保留泛型签名（反射读泛型参数、Gson TypeToken 都依赖 Signature 属性）
+-keepattributes Signature
+# 保留注解（运行时注解处理器、序列化框架按注解扫描）
+-keepattributes *Annotation*,InnerClasses,EnclosingMethod
+
+# ── 1. 官方注解兜底：被 @Keep 标注的类/成员自动保留（AGP 内置支持）──
+-keep @androidx.annotation.Keep class * { *; }
+-keepclassmembers class * { @androidx.annotation.Keep *; }
+
+# ── 2. 数据模型（Gson/Moshi/JSON 序列化）─────────────────────────────
+# 字段名是数据格式的一部分，改名=改协议；且模型经反射实例化
+-keep class com.example.weather.model.** { *; }
+# Gson 的 TypeToken 模板参数在编译后靠 Signature 属性还原，必须连带保留
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+
+# ── 3. 序列化接口的标准四件套（java.io.Serializable）──────────────────
+-keepclassmembers class * implements java.io.Serializable {
+    static final long serialVersionUID;                      # 版本校验字段
+    private static final java.io.ObjectStreamField[] serialPersistentFields;
+    private void writeObject(java.io.ObjectOutputStream);   # 自定义写
+    private void readObject(java.io.ObjectInputStream);     # 自定义读
+    java.lang.Object writeReplace();
+    java.lang.Object readResolve();
+}
+
+# ── 4. Parcelable 的 CREATOR（系统按字段名反射取）─────────────────────
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}
+
+# ── 5. 枚举 values()/valueOf()（大量库按约定反射枚举）─────────────────
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# ── 6. JNI：native 层按名字回调 Java 方法（RegisterNatives/按名查找）──
+# 类名方法名就是绑定契约，一个都不能改
+-keepclasseswithmembernames class * {
+    native &lt;methods&gt;;
+}
+
+# ── 7. WebView JS 桥：JS 端按名字调方法 ─────────────────────────────
+-keepclassmembers class com.example.weather.bridge.** {
+    @android.webkit.JavascriptInterface &lt;methods&gt;;
+}
+
+# ── 8. 可选依赖的缺类警告（确认运行时确实用不到才许静音）──────────────
+# R8 报 &quot;Missing class org.slf4j.impl.Xxx&quot; 但该实现只在特定环境存在时：
+-dontwarn org.slf4j.**
+
+# ── 9. 混淆字典（可选）：用 aaa/bbb 式短名进一步压包体 ────────────────
+-obfuscationdictionary proguard-dict.txt
+</code></pre>
+<p>配套纪律：release 构建产物 <code>app/build/outputs/mapping/&lt;variant&gt;/mapping.txt</code> <strong>每次发版必须归档</strong>（崩溃平台上传后才能还原线上堆栈）；本地可用 SDK 自带的 <code>retrace</code> 工具或 AS 的 Analyze Stack Trace 对话框人工还原。</p>
+<h2 id="2-签名体系安全原理双平台对照-">2. 签名体系（安全原理，双平台对照） ⚖️</h2>
+<h3 id="21-为什么需要签名">2.1 为什么需要签名</h3>
+<p>三个目标：<strong>完整性</strong>（内容未被篡改）、<strong>身份</strong>（谁发布的）、<strong>权限</strong>（升级只有原作者能发）。移动端签名是<strong>代码签名</strong>（签整个包），与 Web 的 TLS（通道签名）不同维度。</p>
+<p>把这三个目标各自对应的机制说透。"完整性"靠摘要：对内容计算哈希、哈希参与
+签名，内容变一个字节摘要就对不上——注意这同时意味着签名后的包不能再做任何
+"顺手优化"（重压缩、改元数据），多少上传被拒事故源于此。"身份"靠非对称
+密钥与证书链：私钥签名、公钥验证，公钥再由信任根背书，发布者无法抵赖。
+"权限"由前两者派生：设备记录"这个包名当初是谁签的"，升级时要求签名一致，
+于是只有原作者能发升级——Android 的升级签名校验与 iOS 的同团队校验都是
+这个逻辑的具体实现。与 TLS 的对照再强调一次：TLS 保护的是"传输通道"
+（防中间人），代码签名保护的是"静态产物"（防篡改与冒名），两者维度不同、
+互不替代；HTTPS 分发加本地验签，是两者同时在场、各管一段的典型场景。</p>
+<h3 id="22-android-签名演进演进">2.2 Android 签名演进【演进】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>引入</th>
+<th>签什么</th>
+<th>验证时机</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1 (JAR)</td>
+<td>最初</td>
+<td>每个 jar 条目（META-INF/MANIFEST.MF 摘要链）</td>
+<td>安装时逐条</td>
+<td>慢；只保护文件条目，ZIP 元数据可被篡改</td>
+</tr>
+<tr>
+<td>v2 (APK)</td>
+<td>7.0</td>
+<td>整个 APK 字节（1MB 分块 Merkle 哈希树式摘要）</td>
+<td>安装时一次性</td>
+<td>全文件保护 + 快；<strong>v2 签名后不能改动任何字节</strong> → 渠道包必须在签名前注入（Walle 原理：写入 APK Signing Block 的 ID-value 段，不参与 v2 摘要）</td>
+</tr>
+<tr>
+<td>v3</td>
+<td>9.0</td>
+<td>同 v2 + <strong>密钥轮换证明</strong>（key lineage：旧钥签名的新钥证明链）</td>
+<td>同上</td>
+<td>解决"密钥泄露要换钥但保升级"难题</td>
+</tr>
+<tr>
+<td>v4</td>
+<td>11</td>
+<td>增量 fs-verity 树</td>
+<td>流式安装/ADB 增量</td>
+<td>配合大 App 流式安装</td>
+</tr>
+<tr>
+<td>- 密钥：keystore 文件（.jks/.keystore）+ 别名 + 双密码。<strong>debug.keystore</strong>（AS 自动生成，所有机器默认同源历史版本）vs release keystore（丢失 = 永远无法同包名升级！历史上大厂丢钥事故多次）→ <strong>Play App Signing</strong>（2018+，Google 托管上传密钥→分发密钥分离，可重置上传密钥）即为解法。</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- 目标 platform 校验：<code>targetSdk 30+</code> 装要求至少 v2；Android 14 起 targetSdk&lt;23 的 App 禁止安装（淘汰旧签名时代的极端老 App）。</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>v1→v2 的演进动力，落到文件结构上就是"摘要覆盖范围"的变化。v2 把 APK 从字节层面切成三段分别计算摘要、一次验完，而 APK Signing Block 被有意设计成摘要的"旁观区"——这个豁免区既是签名数据的安身之处，也意外成了后来渠道号注入（§3.4）的藏身处。一张图钉死它：</p>
+<pre><code class="language-text">图 7-3 APK v2 签名结构：Signing Block 的位置与摘要覆盖范围
+
+ ┌──────────────────────────────┐ ◄── ① ZIP 条目区
+ │ classes.dex                   │      （从文件头到中央目录之前的全部字节，
+ │ resources.arsc / res/ …       │        含各条目的本地文件头——zipalign 的
+ │ lib/arm64-v8a/*.so …          │        padding 就落在这里，所以必须先对齐后签名）
+ ├──────────────────────────────┤
+ │ APK Signing Block             │ ◄── ✗ 不参与 v2 摘要计算
+ │  ┌──────────────────────────┐ │      （v2 块 ID 为 0x7109871a，v3 块另有 ID；
+ │  │ v2 块：签名者信息 =        │ │        自定义 ID-value 段也放这里——
+ │  │  签名 + 证书链 + 公钥      │ │        Walle/VasDolly 渠道号的藏身处）
+ │  └──────────────────────────┘ │
+ ├──────────────────────────────┤ ◄── ② Central Directory
+ │ 中央目录（ZIP 条目索引）        │
+ ├──────────────────────────────┤ ◄── ③ End of Central Directory
+ │ EOCD                          │      （其中&quot;中央目录偏移&quot;字段按规则特殊
+ └──────────────────────────────┘        处理：插入签名块不会使签名失效）
+
+ 验签：①②③ 三段各自计算摘要 → 组合后与 Signing Block 中 v2 块的签名比对 → 全部吻合才通过
+ 推论：三段之内任何一个字节被改动 = 验签失败；
+       Signing Block 内追加自定义段 = 验签不受影响（渠道包的生存空间）
+</code></pre>
+<p>对照 v1 就能看清演进逻辑：v1 只逐条保护 ZIP 条目内容，安装时逐条校验又慢，ZIP 元数据还不在保护圈内（改了 Central Directory 的条目名等元数据，v1 察觉不到）；v2 把三段字节全部纳入摘要，既补了元数据的洞，又把校验变成一次性的。v3 没有改这个结构，只是往 Signing Block 里加了"密钥谱系"（key lineage：旧钥签名背书新钥的证明链），解决换钥不断代的问题。这也解释了 §2.5 那条顺序铁律的机理：zipalign 靠在本地文件头里填 padding 实现对齐，而本地文件头在 v2 的①段覆盖范围内——签名之后再对齐必然破坏签名。</p>
+<h3 id="23-ios-签名与描述文件新人最大迷宫一次讲透">2.3 iOS 签名与描述文件（新人最大迷宫，一次讲透）</h3>
+<p>链条：<strong>开发者证书（私钥+公钥，由 Apple 签发的身份）← 用证书私钥对 App 签名 ← Provisioning Profile（描述文件：谁+哪台设备+哪些 entitlements+对应证书）在打包时嵌入 App 并被 Apple WWDR 中间证书签名</strong>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>是什么</th>
+<th>类比 Android</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开发者账号</td>
+<td>Apple Developer Program（$99/年，组织账号）</td>
+<td>无对应（开放生态）</td>
+</tr>
+<tr>
+<td>证书（Cert）</td>
+<td>身份公私钥对（开发/发布两类）</td>
+<td>keystore 的密钥对</td>
+</tr>
+<tr>
+<td>App ID</td>
+<td>Bundle Identifier 注册</td>
+<td>applicationId</td>
+</tr>
+<tr>
+<td>Entitlements</td>
+<td>能力声明（推送/钱包/HealthKit…）</td>
+<td>uses-permission + 签名级强制</td>
+</tr>
+<tr>
+<td>Provisioning Profile</td>
+<td>证书+AppID+设备+entitlements 的"签证"（有有效期！）</td>
+<td>无对应（v2 签名自包含）</td>
+</tr>
+<tr>
+<td>UUID/UDID</td>
+<td>设备标识（Ad Hoc 测试需注册）</td>
+<td>无限制</td>
+</tr>
+<tr>
+<td>- 验证时机：<strong>安装时 + 每次进程启动时</strong>（dyld/amfid 校验 Mach-O 代码签名，页级 hash——这解释了 iOS 越狱环境关闭的正是这套校验）。</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- 【演进】自动签名（Xcode 8+ Automatic Signing）解决手配 profile 的痛苦；免费账号 7 天签名过期（个人开发限制）；<strong>TestFlight</strong>（Beta 分发，Apple 审一次管 90 天）与<strong>企业证书 In-House 分发</strong>（$299，被灰产滥用后 Apple 收紧，频繁吊销——历史代码/公司遇到"企业签"分发要知道其风险性）。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>§2.3 的文字链条画成图就是一条"信任瀑布"：设备出厂时只认 Apple Root CA 这一个根，所有信任都从这一点逐级"流"下来，最后落到你手里那个 App 上。顺着箭头读一遍，iOS 签名的三环（证书、App 自身签名、描述文件）就串起来了。</p>
+<pre><code class="language-text">图 7-4 iOS 代码签名信任链：从开发者证书到设备验证
+
+  Apple Root CA（设备出厂内置的信任根，一切的起点）
+      │ 签发
+      ▼
+  WWDR 中间 CA（Apple Worldwide Developer Relations）
+      │ 签发
+      ▼
+  开发者证书（Apple Development / Distribution，内含团队 ID）
+      │ 持有对应私钥的开发者执行 codesign
+      ▼
+  ┌─ App ──────────────────────────────────────────────
+  │  Mach-O 内嵌 CodeDirectory（代码按页计算哈希，逐页登记）
+  │  CMS 签名 blob（开发者证书 → WWDR → Apple Root 的证书链）
+  │  entitlements（能力声明，签名级强制）
+  │  embedded.mobileprovision（Apple 签发的&quot;签证&quot;：
+  │    证书 + App ID + 设备清单 + entitlements 四要素，有有效期）
+  └─────────────────────────────────────────────────────
+      │ 安装时：installd 校验描述文件（有效期/设备/能力）与 App 签名
+      ▼
+  设备验证：证书链逐级验到内置 Apple Root CA
+            → CodeDirectory 页哈希核对 Mach-O
+            → entitlements 与描述文件逐键匹配
+      │ 每次进程启动
+      ▼
+  dyld/内核（AMFI）按页加载时再次校验——越狱环境关闭的正是这一层
+</code></pre>
+<p><strong>概念澄清：签名是信任链，不是加密。</strong> 新人最常见的心智错位，是把"签名"理解成"把包锁起来不给人看"。恰恰相反：APK 是明文 ZIP，IPA 是明文目录，任何人解包都能看到全部内容；签名从头到尾不提供机密性。它提供的是另外两样东西——完整性（内容任何一个字节被动过，验签就失败）与身份（顺着信任链能追溯到"是谁发布的"），以及由身份派生出的权限（只有原作者的签名能升级同包名的 App）。iOS 这条链上每一环都在回答"设备凭什么信这个包"：Root CA 是出厂预置的信任起点，证书是 Apple 为你做的身份背书，CodeDirectory 是内容的封印，描述文件是分发范围的签证。理解了"信任链"这个定性，就能推出很多结论：为什么防逆向要靠混淆/加固而不是签名、为什么"签名被破解"的真实含义是私钥或信任根失守、为什么 Android 丢了 keystore 等于包名报废——因为信任锚点没了，链就接不回去。</p>
+<h3 id="24-对照总结">2.4 对照总结</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>签名对象</td>
+<td>APK 整体（v2+）</td>
+<td>每个 Mach-O + 资源 + profile</td>
+</tr>
+<tr>
+<td>密钥来源</td>
+<td>自建 keystore</td>
+<td>Apple 签发的证书</td>
+</tr>
+<tr>
+<td>设备绑定</td>
+<td>无</td>
+<td>profile 绑定（开发/Ad Hoc）</td>
+</tr>
+<tr>
+<td>能力绑定</td>
+<td>安装时查 uses-permission（运行时另算）</td>
+<td>entitlements <strong>签名级</strong>强制</td>
+</tr>
+<tr>
+<td>密钥丢失</td>
+<td>永久无法升级（除非 Play App Signing）</td>
+<td>可重置（账号体系内）</td>
+</tr>
+<tr>
+<td>升级校验</td>
+<td>签名必须一致</td>
+<td>证书必须同团队</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="25-android-签名命令-cookbook基础">2.5 Android 签名命令 cookbook【基础】</h3>
+<p>工具都在 <code>$ANDROID_HOME/build-tools/&lt;版本&gt;/</code> 下（该目录已在 SDK 安装时配好 PATH 的话可直接调用）。</p>
+<pre><code class="language-bash"># ① keytool（JDK 自带）生成密钥库；现代 JDK 默认且推荐 PKCS12（JKS 是私有老格式）
+$ keytool -genkeypair -v -keystore weather.jks -alias weather \
+    -keyalg RSA -keysize 2048 -validity 10000
+输入密钥库口令:  ********
+...（按提示填 CN/组织/城市）
+正在为以下对象生成 2,048 位 RSA 密钥对…
+
+# 查看证书指纹（对接第三方平台要填的 SHA1/SHA256 就是它；debug/release 各一份！）
+$ keytool -list -v -keystore weather.jks -alias weather
+别名: weather
+…指纹:
+         SHA256: 4E:0B:5A:…:9F    # 微信/地图等 SDK 后台绑定的是这个
+
+# ② zipalign：对齐检查（4K 边界；-p 额外页对齐未压缩的 .so——Android 15 起强化要求）
+$ zipalign -c -p 4 app-release.apk
+Verification successful        # 失败则输出具体未对齐条目，需重新对齐后重签
+
+# ③ apksigner：v1/v2/v3/v4 签名与校验（现代标准工具）
+$ apksigner sign --ks weather.jks --ks-key-alias weather --out app-signed.apk app-release.apk
+$ apksigner verify --print-certs -v app-signed.apk
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v4 scheme (APK Signature Scheme v4): false
+Signer #1 certificate DN: CN=Weather Release, OU=Mobile, O=Example, L=Beijing, C=CN
+Signer #1 certificate SHA-256 digest: 4e0b5a…9f
+WARNING: No JAR signatures…    # 若只有 v2+ 会提示 v1 缺失——是否致命取决于 minSdk
+
+# ④ jarsigner（遗留）：只认 v1（JAR 签名），读懂老 CI 脚本用
+$ jarsigner -verify -verbose:certs app-legacy.apk
+jar 已验证。    # &quot;jar is verified&quot;；老项目迁移 CI 时统一换成 apksigner
+</code></pre>
+<p>【进阶】顺序铁律：<strong>zipalign 必须在 apksigner 之前</strong>——v2+ 签名覆盖整个文件字节，对齐再签名会破坏签名，签名后再对齐同理。AGP 走 Gradle 任务链时自动保证此顺序；手搓脚本最容易在这里翻车。</p>
+<h3 id="26-ios-签名命令-cookbook基础">2.6 iOS 签名命令 cookbook【基础】</h3>
+<pre><code class="language-bash"># ① 解析描述文件（embedded.mobileprovision 是 CMS 封装的 plist，不能直接 cat）
+# 先从 IPA 里拿到它：
+unzip -q Weather.ipa -d payload/          # 得到 payload/Payload/Weather.app
+$ security cms -D -i payload/Payload/Weather.app/embedded.mobileprovision &gt; profile.plist
+$ plutil -p profile.plist | grep -E &quot;Name|ExpirationDate|TeamName&quot; 
+  &quot;Name&quot; =&gt; &quot;match AppStore com.example.weather&quot;
+  &quot;ExpirationDate&quot; =&gt; 2026-08-31T07:58:19Z      # 过期日——Ad Hoc/开发包真机装不上的第一怀疑点
+  &quot;TeamName&quot; =&gt; &quot;Example Co., Ltd.&quot;
+$ plutil -p profile.plist | grep -A 6 Entitlements    # 能力清单（aps-environment 等）
+# 另外关注四个键：ProvisionedDevices（Ad Hoc 设备清单）、DeveloperCertificates（
+# 允许的签名证书，base64）、ApplicationIdentifierPrefix、CreationDate
+
+# ② codesign：验证 .app 的签名身份与完整性
+$ codesign -dv --verbose=4 payload/Payload/Weather.app
+Identifier=com.example.weather
+TeamIdentifier=ABC123DEF4                        # 团队 ID（账号体系内的身份）
+Authority=iPhone Distribution: EXAMPLE CO., LTD. (ABC123DEF4)   # 证书链：发布证书
+Authority=Apple Worldwide Developer Relations Certification Authority  # ← Apple WWDR
+Authority=Apple Root CA                          # ← 根（链条终点）
+CodeDirectory v=2050 size=… flags=0x100(rewrite) …   # 代码目录版本（对应 iOS 9+ 新格式）
+
+$ codesign --verify --deep --strict --verbose=2 payload/Payload/Weather.app
+payload/Payload/Weather.app: valid on disk
+payload/Payload/Weather.app: satisfies its Designated Requirement
+# --deep 会连带校验内嵌的 framework/插件——&quot;缺 framework 签名&quot;在这里现形
+
+# ③ 看 App 的 entitlements（能力声明的最终真相，以签名内的为准而非源文件）
+$ codesign -d --entitlements :- payload/Payload/Weather.app
+&lt;?xml …&gt;
+&lt;plist version=&quot;1.0&quot;&gt;&lt;dict&gt;
+    &lt;key&gt;application-identifier&lt;/key&gt;&lt;string&gt;ABC123DEF4.com.example.weather&lt;/string&gt;
+    &lt;key&gt;aps-environment&lt;/key&gt;&lt;string&gt;production&lt;/string&gt;
+    &lt;key&gt;com.apple.developer.team-identifier&lt;/key&gt;&lt;string&gt;ABC123DEF4&lt;/string&gt;
+&lt;/dict&gt;&lt;/plist&gt;
+
+# ④ otool：从 Mach-O 层面看签名指令与结构
+$ otool -l payload/Payload/Weather.app/Weather | grep -A 4 LC_CODE_SIGNATURE
+      cmd LC_CODE_SIGNATURE       # Load Command：告诉 dyld 内核&quot;签名数据在哪&quot;
+  cmdsize 16
+  dataoff 2469120                 # 签名 blob 在文件中的偏移
+   datasize 258432
+$ otool -l payload/Payload/Weather.app/Weather | grep -A 2 LC_UUID   # crash 报告对账用的 UUID
+</code></pre>
+<p>【进阶】校验链全景：<code>security cms -D</code> 看的是<strong>描述文件</strong>（Apple 签的"签证"），<code>codesign</code> 看的是<strong>App 自身签名</strong>（开发者证书签的），<code>otool</code> 看的是<strong>Mach-O 里的签名 load command</strong>（装载器入口）。三者对应 §2.3 链条的三环，排签权问题时逐环核对。</p>
+<h2 id="3-发布流程与渠道现实-">3. 发布流程与渠道现实 📦</h2>
+<h3 id="31-google-play-app-store-双轨">3.1 Google Play / App Store 双轨</h3>
+<pre><code>Android(Google Play):  构建 AAB → Play Console 上传 → 内部测试→封闭→开放测试→生产
+                       （分阶段发布 staged rollout：先放 5%…观察崩溃率再放量）
+iOS:                   xcodebuild archive → Organizer/Xcode Cloud/fastlane 上传 App Store Connect
+                       → TestFlight（内测/外测）→ 提审 App Review（1-3 天人工+自动）→ 发布
+                       （Phased Release 7 天自动放量；加急审核通道）
+</code></pre>
+<ul>
+<li><strong>审核差异</strong>：Play 上架一次性审核（之后更新多数秒过，2023 后对高权限 App 加强人工）；App Store <strong>每次都审</strong>，4.2/5.1 类拒审（最小功能/隐私）是迭代节奏的最大约束——这直接影响了双平台发版策略（iOS 提审排期、热更新冲动的根源，阶段三动态化章呼应）。</li>
+<li><strong>国内现实</strong>：Android 无 Play → 数十家应用商店（华为/小米/OV/应用宝…），各家人工审核 + 各自加固/重签规则（<strong>加固：360/腾讯乐固等对 DEX 加密壳保护，本质是 ClassLoader 套壳——阶段三安全与动态化章会拆穿其原理</strong>）；iOS 中国区 App Store 正常。</li>
+<li><strong>CI/CD 接入点</strong>（阶段五深挖）：Git tag → CI（GitHub Actions/GitLab CI/Jenkins/fastlane）→ 自动构建+签名+上传测试分发。本章先跑通本地 fastlane 一键打包。</li>
+</ul>
+<h3 id="32-fastlane-最小可用样例进阶">3.2 fastlane 最小可用样例【进阶】</h3>
+<p>fastlane 是双端通用的 Ruby 工具链（2026 年仍在活跃维护），核心概念：<strong>action</strong>（原子动作，如 <code>gym</code>/<code>supply</code>/<code>pilot</code>）→ <strong>lane</strong>（按顺序串动作的"一条流水线"）→ <strong>Fastfile</strong>（lane 的定义处）。装好 gem 后在工程根目录 <code>fastlane init</code> 生成骨架。</p>
+<p><strong>Android（fastlane/Fastfile）</strong>——出 AAB 传 Play 内部测试轨道：</p>
+<pre><code class="language-ruby">default_platform(:android)
+
+platform :android do
+  desc &quot;构建 Release AAB 并上传 Play 内部测试轨道&quot;
+  lane :internal do
+    gradle(
+      task: &quot;bundle&quot;,                       # 等价 ./gradlew bundleGoogleRelease
+      build_type: &quot;Release&quot;,
+      properties: {                          # 签名四要素从环境变量注入，不落盘
+        &quot;android.injected.signing.store.file&quot;     =&gt; ENV[&quot;KS_PATH&quot;],
+        &quot;android.injected.signing.store.password&quot; =&gt; ENV[&quot;KS_PASS&quot;],
+        &quot;android.injected.signing.key.alias&quot;       =&gt; ENV[&quot;KEY_ALIAS&quot;],
+        &quot;android.injected.signing.key.password&quot;    =&gt; ENV[&quot;KEY_PASS&quot;],
+      }
+    )
+    upload_to_play_store(                    # = supply：上传 AAB + 元数据到 Play Console
+      track: &quot;internal&quot;,                     # internal → closed → open → production 逐级轨道
+      aab: &quot;app/build/outputs/bundle/googleRelease/app-google-release.aab&quot;,
+      skip_upload_metadata: true
+    )
+  end
+end
+</code></pre>
+<p><strong>iOS（fastlane/Fastfile）</strong>——archive、导出 IPA、传 TestFlight：</p>
+<pre><code class="language-ruby">default_platform(:ios)
+
+platform :ios do
+  desc &quot;打 App Store 包并上传 TestFlight&quot;
+  lane :beta do
+    increment_build_number(xcodeproj: &quot;Weather.xcodeproj&quot;)   # CFBundleVersion 自动 +1（TestFlight 要求递增）
+    build_app(                                   # = gym：封装 xcodebuild archive + exportIPA
+      workspace: &quot;Weather.xcworkspace&quot;,
+      scheme: &quot;Weather&quot;,
+      export_method: &quot;app-store&quot;,                # app-store / ad-hoc / enterprise / development
+      export_options: {
+        provisioningProfiles: { &quot;com.example.weather&quot; =&gt; &quot;match AppStore com.example.weather&quot; }
+      }
+    )
+    upload_to_testflight(                        # = pilot（App Store Connect 上传，走 deliver 的 API 通道）
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
+</code></pre>
+<p><strong>记忆锚点</strong>：<code>gym</code>=打包（iOS）、<code>supply</code>=供给 Play、<code>deliver</code>=投递 App Store、<code>pilot</code>=TestFlight、<code>match</code>=证书与描述文件的团队同步（私钥加密存 git，解决"证书只在某同事电脑上"）。<strong>版本注意</strong>：Play 上传需要先在 Play Console 生成一次 <strong>API 密钥（service account JSON）</strong>；App Store Connect 上传推荐用<strong>App Store Connect API 密钥</strong>（免双因素验证打扰，CI 必备）。</p>
+<h3 id="33-github-actions-双端构建矩阵样例进阶">3.3 GitHub Actions 双端构建矩阵样例【进阶】</h3>
+<p>一份 yaml 同时驱动两端（tag 触发 → 矩阵分发 → 产物归档）：</p>
+<pre><code class="language-yaml"># .github/workflows/release.yml
+name: mobile-release
+on:
+  push:
+    tags: [&quot;v*&quot;]            # 打 tag 才发版：git tag v1.2.7 &amp;&amp; git push --tags
+
+jobs:
+  build:
+    name: build-${{ matrix.platform }}
+    strategy:
+      fail-fast: false       # 一端失败不连坐取消另一端
+      matrix:
+        include:
+          - platform: android
+            os: ubuntu-latest    # Android 构建不需要 Mac
+          - platform: ios
+            os: macos-15         # iOS 构建/签名只能 macOS（runner 计费约为 Linux 的 10 倍，能并行的全并行）
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: &quot;17&quot; }
+
+      - name: Restore Gradle cache
+        if: matrix.platform == 'android'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode keystore
+        if: matrix.platform == 'android'
+        run: echo &quot;${{ secrets.ANDROID_KEYSTORE_BASE64 }}&quot; | base64 -d &gt; weather.jks
+
+      - name: Build AAB
+        if: matrix.platform == 'android'
+        run: ./gradlew :app:bundleGoogleRelease
+        env:
+          KS_PATH: weather.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+
+      - name: iOS build &amp; upload (fastlane)
+        if: matrix.platform == 'ios'
+        run: fastlane ios beta
+        env:
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}      # match 仓库的解密口令
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.ASC_KEY_JSON }}  # 免 2FA 的 API 密钥
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-artifact
+          path: |
+            app/build/outputs/bundle/**/**.aab
+            Weather.ipa
+</code></pre>
+<p>CI 上的 iOS 签名要点：证书+私钥要先导入临时钥匙串（fastlane match 自动做，或手搓 <code>create_keychain</code> + <code>import_certificate</code>），构建结束销毁——<strong>云 Mac 的钥匙串不保证清空，私钥用完即焚</strong>是安全底线。</p>
+<h3 id="34-多渠道打包walle-vasdolly-原理与接入进阶">3.4 多渠道打包：Walle / VasDolly 原理与接入【进阶】</h3>
+<p><strong>为什么存在</strong>：国内几十家商店要统计"这个安装来自哪个渠道"，但 v2 签名后<strong>改任何字节都会破坏签名</strong>——渠道号不能事后再塞进常规字段。解法殊途同归：把渠道串写进<strong>不参与 v2 摘要计算的区域</strong>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>出处</th>
+<th>写入位置</th>
+<th>读取方式</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Walle</td>
+<td>美团</td>
+<td>APK Signing Block 中的自定义 ID-value 段（该块不计入 v2 摘要）</td>
+<td>启动时 Java 层直接读本包文件</td>
+<td>快（毫秒级）、支持 v2</td>
+</tr>
+<tr>
+<td>VasDolly</td>
+<td>腾讯</td>
+<td>生成 v1 渠道包写 ZIP comment 区 + 生成 v2 渠道包写 Signing Block</td>
+<td>Java 层读 ZIP comment；取不到时降级读 Signing Block</td>
+<td>v1/v2 双通道、命令行可独立使用</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>接入要点（Walle 为例）</strong>：</p>
+<pre><code class="language-kotlin">// 根 build.gradle.kts：classpath/插件版本走仓库
+// app/build.gradle.kts
+plugins { id(&quot;walle&quot;) }                 // 项目插件名以所用发行版文档为准
+walle {
+    apkOutputFolder = file(&quot;${project.buildDir}/outputs/channels&quot;)
+    channelFile = file(&quot;channel&quot;)       // 纯文本一行一个渠道：huawei\n xiaomi\n oppo…
+}
+</code></pre>
+<pre><code class="language-bash">./gradlew assembleChinaReleaseChannels   # 一个基础包 → 秒级生成 N 个渠道包
+</code></pre>
+<p>VasDolly 的差异：同样挂 Gradle 插件（任务形如 <code>channelRelease</code> 一体生成、<code>buildChannel</code> 基于已有基础包补生成），也提供<strong>独立 jar 命令行</strong>——<code>java -jar VasDolly.jar put -c channel.txt base.apk out/</code> 写入、<code>get -i xxx.apk</code> 读取，方便与任何加固/重签流水线拼接。</p>
+<p>工程注意三条：① 渠道写入发生在 <strong>v2 签名之后</strong>（对签名块的追加不改摘要），因此<strong>加固必须在渠道写入之前</strong>（加固会重打包重签，顺序错了渠道号就没了）；② 上 Play 的包<strong>不需要也不要</strong>渠道信息（Play 自有归因），只给 china flavor 接渠道；③ 统计口径 = 启动时读自身渠道号上报埋点，读取失败要有默认值兜底。</p>
+<h3 id="35-play-aab-与国内-apk-双线发布工程差异表进阶">3.5 Play AAB 与国内 APK 双线发布工程差异表【进阶】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Google Play（AAB 线）</th>
+<th>国内商店（APK 线）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产物格式</td>
+<td>AAB（上传格式，非安装格式）</td>
+<td>整包 APK（含 universal 兜底包）</td>
+</tr>
+<tr>
+<td>资源/ABI 拆分</td>
+<td>Play 服务端按设备下发 Split APK，用户下载量最小</td>
+<td>构建端 splits/ABI 拆分自担；商店各自重分发</td>
+</tr>
+<tr>
+<td>签名</td>
+<td>Play App Signing：上传密钥 + Play 托管分发密钥（可重置上传钥）</td>
+<td>自持 keystore 全程自签；丢了=该包名报废（无法重置）</td>
+</tr>
+<tr>
+<td>渠道归因</td>
+<td>Play 自有归因/referrer API</td>
+<td>Walle/VasDolly 渠道号注入</td>
+</tr>
+<tr>
+<td>加固</td>
+<td>无（且 Play 对壳检测严格）</td>
+<td>常见（360/乐固等 DEX 加壳，之后重签）</td>
+</tr>
+<tr>
+<td>版本管理</td>
+<td>versionCode 严格递增，Play 校验</td>
+<td>各商店独立审核节奏，versionCode 同样递增但无统一校验</td>
+</tr>
+<tr>
+<td>放量策略</td>
+<td>分阶段发布（staged rollout 按百分比）</td>
+<td>商店后台灰度能力不一；通常自建 App 内升级/热修复兜底</td>
+</tr>
+<tr>
+<td>更新触达</td>
+<td>Play 自动更新，生态统一</td>
+<td>依赖商店推送 + 应用内升级弹窗（拉起商店或直接下载 APK）</td>
+</tr>
+<tr>
+<td>工程组织</td>
+<td>google flavor，<code>./gradlew bundleGoogleRelease</code></td>
+<td>china flavor，<code>assembleChinaReleaseChannels</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>记住结论：<strong>双线不是"打个包传两处"，而是两条签名、加固、归因、放量策略都不同的发布管线</strong>——flavor 隔离的就是这件事。</p>
+<p>把 §3.5 的表格画成三条并行的管线图，"flavor 隔离"这件事就有了具象的画面：同一个代码仓库，从构建那一步起就走上了三条完全不同的路。</p>
+<pre><code class="language-text">图 7-5 双平台三条发布管线（Play AAB 线 / 国内 APK 线 / App Store 线）
+
+ A. Google Play 线（google flavor）
+   ./gradlew bundleGoogleRelease ──► AAB ──► Play Console 上传（校验上传密钥）
+        └► Play App Signing：剥离上传钥签名，换 Play 托管的分发密钥重签
+             └► Play 服务端按设备配置生成 Split APK 组（语言/ABI/密度）
+                  └► 分阶段发布（staged rollout：5% → 观察 → 放量）
+
+ B. 国内商店线（china flavor）
+   ./gradlew assembleChinaRelease ──► 整包 APK（含 universal 兜底包）
+        └► 加固（360/乐固等：DEX 加壳）──► 重新签名
+             └► Walle/VasDolly 注入渠道号（写入 APK Signing Block，图 7-3 的豁免区）
+                  └► 逐家商店上传、人工审核、各自重分发
+                       └► 归因靠渠道号上报；升级触达靠商店+应用内自建升级弹窗
+
+ C. App Store 线
+   xcodebuild archive ──► .xcarchive ──► export（app-store）──► IPA
+        └► App Store Connect 上传（校验证书/描述文件/构建号递增/封印完整性）
+             └► TestFlight 内外测（每个构建 90 天有效）
+                  └► App Review 人工+自动审核（每个版本必审）
+                       └► Phased Release：7 天自动逐级放量
+</code></pre>
+<p><strong>国内多渠道生态的由来。</strong> 这三条管线的差异不是技术偏好，而是分发格局的产物。海外 Android 的 Play 同时承担着分发、归因（referrer API）、拆分下发（AAB 服务端生成 Split APK）、托管签名（Play App Signing）四重基础设施角色；国内没有这一级，取而代之的是几十家厂商商店各审各的、各有加固与重签习惯。于是工程侧被迫长出一整套"渠道工程"：flavor 隔离两条口径、Walle/VasDolly 在签名豁免区注入渠道号、universal 包兜底、应用内自建升级与热修复兜更新触达。看懂这一点还能回答两个"为什么"：为什么 AAB 的设备级拆分红利国内吃不到（缺服务端拆分基础设施，splits 只能构建端自担）；为什么历史上热修复、插件化在国内格外繁荣（商店更新链路慢且不可控，App 只能自救）。渠道包工具的兴衰是分发格局的晴雨表——评估它们的去留，看的不是技术优劣，而是格局变没变。</p>
+<p>顺带一提 flavor 的边界：它隔离的是构建期差异（产物、签名、渠道号），
+隔离不了代码层差异——两个 flavor 共享同一份源码，运行时行为分叉要靠
+编译期注入的渠道常量或依赖配置，而不是在业务代码里到处写渠道判断。
+渠道工程做得越深，越要把"渠道差异"收敛到入口层，否则 flavor 会从
+隔离工具退化成分裂工具：同一个 App 在两条管线上渐行渐远，
+最后变成两个要双倍维护成本的产品。</p>
+<h2 id="4-版本与兼容性管理-">4. 版本与兼容性管理 📦</h2>
+<ul>
+<li>Android：<code>versionCode</code>（整数，必须递增）+ <code>versionName</code>；<strong>targetSdk 声明"我适配到了哪个行为变更"</strong>（compileSdk/minSdk/targetSdk 三者的语义必须能脱口而出）；Google Play 年年强制提升 targetSdk（2024 要求 34、2025 要求 35）——行为变更清单（Behavior Changes 页）是 Android 工程师的年度必修。</li>
+<li>iOS：CFBundleShortVersionString（营销版本）+ CFBundleVersion（构建号，TestFlight 递增）；<code>MinimumOSVersion</code>；<strong>SDK Policy</strong>：每年 4 月起新提交必须用最近一年内 Xcode/iOS SDK 构建——Apple 的强制现代化节奏。</li>
+<li>灰度与回滚：双平台商店都无法"回滚版本"（只能再发新版本或下架）→ <strong>服务端开关/配置化降级</strong>是移动端必备基建（老代码里大量远程开关的由来）。</li>
+</ul>
+<p>把本章的版本词汇放进一条时间线里理解。一个版本的生命周期是：代码冻结 →
+构建出包（此刻才有 versionCode/构建号与符号产物）→ 商店审核 → 分阶段放量 →
+全量 → 被下一版覆盖。每个环节都有它的"身份凭证"：构建号给商店排序，
+mapping.txt/dSYM 给崩溃平台翻译堆栈，targetSdk 给系统定行为口径——
+凭证缺失的那个环节，就是事故发生的那个环节。工程上最容易低估的是
+"发布是不可逆的"这一条：包一旦放量就再也收不回来，只能用更高的构建号
+去覆盖，而覆盖还要过审、还要时间。所以成熟的移动端团队把"可逆性"搬到
+了服务端：功能开关、配置下发、动态兜底——代码不可逆，行为必须可逆。
+理解了这个不对称，你就理解了移动端工程与后端工程在发布哲学上的根本分野，
+也就理解了为什么老代码里总是躺着那么多远程开关。</p>
+<h2 id="补充构建报错对照手册与版本政策速查-">补充·构建报错对照手册与版本政策速查 🔧</h2>
+<h3 id="补-1-常见构建签名报错对照表认脸-修复基础">补-1 常见构建/签名报错对照表（认脸 + 修复）【基础】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>报错原文（认脸）</th>
+<th>平台</th>
+<th>根因</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Missing class com.foo.Bar, referenced from: com.example.X</code>（R8）</td>
+<td>Android</td>
+<td>代码引用了不在依赖里的类（常见于 optional 依赖/SDK 裁剪）</td>
+<td>确认真的用不到 → <code>-dontwarn com.foo.**</code>；要用 → 补依赖；是自己的反射模型 → 补 keep（1.5 §2）</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Lint found fatal errors while assembling a release build</code></td>
+<td>Android</td>
+<td>release 构建默认跑 lintVital，发现致命问题（典型 NewApi：调用了 minSdk 之上才有的 API）</td>
+<td>正道：按报告修（<code>@RequiresApi</code>/版本分支）；确认为误报 → <code>lint { checkReleaseBuilds = false }</code>（知其然再关）</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Duplicate class kotlin.jvm.internal.Intrinsics found in modules …</code></td>
+<td>Android</td>
+<td>传递依赖拖入同一库的不同版本</td>
+<td><code>./gradlew :app:dependencies</code> 找冲突源；<code>constraints/force</code> 统一版本，或 <code>exclude group:</code> 二选一</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ITMS-90426 "Invalid Bundle - Invalid or unsupported format for bitcode"</code> 等上传报错</td>
+<td>iOS</td>
+<td>老工程残留 Bitcode 配置（2022 年随 Xcode 14 宣布弃用并移除该选项）</td>
+<td>Build Settings 关 <code>ENABLE_BITCODE=NO</code>；老脚本里删 <code>--enable-bitcode</code> 参数</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>Provisioning profile "…" has expired</code></td>
+<td>iOS</td>
+<td>描述文件过了 ExpirationDate（开发/Ad Hoc 包必踩）</td>
+<td>Xcode 自动签名重新生成；或 <code>fastlane sigh</code>/<code>match</code> 重取；用 §2.6 的 <code>security cms -D</code> 核对新到期日</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>Provisioning profile doesn't support the Push Notifications capability</code></td>
+<td>iOS</td>
+<td>App ID 没开该 capability，或 profile 未随 entitlements 重新生成</td>
+<td>开发者后台 App ID 勾选能力 → 重新生成 profile → Xcode 里 Team 重新选择刷新；entitlements 与 profile 必须逐键匹配</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>Signing for "Weather" requires a development team.</code></td>
+<td>iOS</td>
+<td>target 没设 Team（新工程/CI 首次构建）</td>
+<td>Signing &amp; Capabilities 选 Team；CI 上给 xcodebuild 传 <code>DEVELOPMENT_TEAM=ABC123DEF4</code> 或在 xcconfig 里固化</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>Minimum supported Gradle version is 8.11.1. Current version is 8.9…</code></td>
+<td>Android</td>
+<td>AGP 比 Gradle 新，版本不匹配</td>
+<td><code>./gradlew wrapper --gradle-version 8.13</code>（或改 distributionUrl）；核对第 01 章补充节匹配表</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>Unsupported class file major version 65</code></td>
+<td>Android</td>
+<td>CI 的 JDK（21）比项目 Gradle 支持的更新</td>
+<td>setup-java 固定 <code>java-version: "17"</code>，或升级 Gradle ≥ 8.5 后再用 21</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>ITMS-90035 "Invalid Signature - A sealed resource is missing or has been modified"</code></td>
+<td>iOS</td>
+<td>签名后包内文件又被改动（脚本/资源处理/zip 往返）</td>
+<td>Clean 后完整重建；签名后任何步骤不得再动包内文件；本机解包再打包的产物重新 <code>codesign -f</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Play Console：<code>Your Android App Bundle is signed with the wrong key</code></td>
+<td>Android</td>
+<td>上传密钥与 Play 登记的不一致（换机器/换 keystore）</td>
+<td>用原上传密钥；确实丢了 → Play App Signing 申请<strong>重置上传密钥</strong>（分发密钥不受影响）</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>Execution failed for task ':app:lintVitalGoogleRelease'</code></td>
+<td>Android</td>
+<td>#2 的任务级形态（只跑致命级检查）</td>
+<td>同 #2；或 <code>android { lint { checkReleaseBuilds = false } }</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>通用排障心法</strong>：先看报错归属哪一层——<strong>依赖解析（Gradle/SPM/pod）→ 编译器（javac/swiftc）→ 收缩混淆（R8）→ 打包（AAPT2/actool）→ 签名（apksigner/codesign）→ 商店校验（ITMS-x/Console）</strong>。层级定位了，搜索关键词才有命中率。</p>
+<h3 id="补-2-版本政策速查2024-2026-现状基础">补-2 版本政策速查（2024-2026 现状）【基础】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>政策</th>
+<th>内容</th>
+<th>生效节奏</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Play targetSdk</td>
+<td>新提交/更新须 targetSdk ≥ 35（Android 15）；下一轮要求 ≥ 36（Android 16）</td>
+<td>2025-08-31 起 35；2026-08-31 起 36（可申请延期至当年 11 月）</td>
+</tr>
+<tr>
+<td>Apple SDK Policy</td>
+<td>新提交须用近一年内发布的 Xcode/iOS SDK 构建：2025-04 起要求 Xcode 16 / iOS 18 SDK，按机制 2026-04 轮到 Xcode 26 / iOS 26 SDK</td>
+<td>每年 4 月</td>
+</tr>
+<tr>
+<td>AGP/Gradle</td>
+<td>AGP 8.x 最低 JDK 17；Gradle 8.5+ 才完整支持 JDK 21；AGP 9 起内置 Kotlin 编译器</td>
+<td>持续演进</td>
+</tr>
+<tr>
+<td>Android 安装底线</td>
+<td>Android 14 起拒绝安装 targetSdk &lt; 23 的 App（调试可 <code>adb install --bypass-low-target-sdk-block</code> 绕过）</td>
+<td>已生效</td>
+</tr>
+</tbody>
+</table></div>
+<p>【演进】两个商店的"年度死线"本质是<strong>平台治理哲学</strong>的体现：Google 用 targetSdk 强推碎片化生态前进（兼容是 App 的责任），Apple 用 SDK Policy 强推工具链统一（兼容是平台的责任）——和 §1 的"开放 vs 封闭"元差异一脉相承。</p>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<p>以下问答按【基础】【进阶】【系统层】三级标注，答案全部按"面试口语"成段表述——
+先给结论，再讲机制链，最后点边界。</p>
+<p><strong>Q1【基础】compileSdk、minSdk、targetSdk 三者的语义分别是什么？最常见的混淆是什么？</strong></p>
+<p>compileSdk 是编译期概念：用哪一版 SDK 的 API 和工具编译，决定代码里"看得见"
+哪些新 API，与运行时无关；minSdk 是"最低能装到哪版设备"，决定可用 API 集合
+与覆盖人群的折衷；targetSdk 是"我声明已适配到哪一版的行为变更"，系统在
+运行时按它决定要不要对你启用新行为（后台限制、通知运行时行为等都看它）。
+最典型的混淆是以为"targetSdk 越高兼容性越好"——恰恰相反，升 targetSdk
+等于主动接受更严格的新行为，必须逐条做行为变更适配；另一个混淆是拿
+compileSdk 当 targetSdk 用，编译能引用新 API 不代表运行时设备上有。
+纪律记一句话：compileSdk ≥ targetSdk ≥ minSdk，三者各管一段，谁也替代不了谁。</p>
+<p><strong>Q2【基础】为什么 versionCode / CFBundleVersion 必须单调递增？</strong></p>
+<p>因为商店把它当作构建身份的排序键：Play 与 App Store Connect 都拒绝与历史
+版本号相同或更小的构建，分阶段放量、灰度对比、崩溃归因（按构建号区分）
+全都建立在"构建号能比较先后"上。工程上的连带要求是发版流水线自动递增
+（fastlane 的 increment_build_number 就是干这个的），否则人工改号迟早撞车。
+还要注意一个边界：构建号递增解决的是"新版本能发出去"，但两个商店都无法
+真正"回滚"——线上出事只能发一个更高的版本去覆盖，审核还要时间，所以
+真正的事故兜底从来不是版本号，而是服务端开关与配置化降级，这是移动端
+必备基建的由来。</p>
+<p><strong>Q3【进阶】v1 → v2 → v3 签名方案的演进动力链是什么？</strong></p>
+<p>每一代都是被上一代的具体缺陷推着走的。v1 是 JAR 签名：只保护 ZIP 条目内容，
+安装时逐条校验慢，ZIP 元数据（中央目录等）不在保护圈内，可以被篡改而签名
+依旧通过。v2 的动力是"整包完整性 + 校验提速"：把 APK 按字节切三段
+（ZIP 条目区、中央目录、EOCD）整体摘要，一次验完，从此改任何字节都过不了关。
+v3 的动力是密钥轮换：v2 体系下"同包名升级必须同签名"，密钥一旦泄露等于
+包名报废；v3 用 key lineage——旧钥给新钥签名背书的证明链——让换钥不断代。
+v4 则是为增量/流式安装服务的 fs-verity 树。注意每代都是叠加兼容而不是替代：
+一台现代设备可以同时验 v1/v2/v3，这也是签名配置里三个开关同时打开的原因。</p>
+<p><strong>Q4【进阶】为什么 v2 之后"改任何字节都破坏签名"？Walle 是怎么绕过的？</strong></p>
+<p>v2 的摘要覆盖 ZIP 条目区、中央目录、EOCD 三段，这三段里任何一个字节变化
+都会让重新计算的摘要与签名对不上，验签直接失败；唯一豁免区是
+APK Signing Block——它是摘要的"旁观者"，自己不参与计算。Walle 的原理
+就是往 Signing Block 追加一段自定义 ID-value（渠道号字符串），完全不碰
+三段内容，所以验签照常通过、启动时 App 又能读本包文件读到这段自定义数据。
+由此可以推出工程顺序：渠道写入必须在 v2 签名之后（对豁免区的追加不影响
+签名），而加固必须在此之前——加固要重打包重签，放在渠道写入后面就会
+把渠道号冲掉。</p>
+<p><strong>Q5【进阶】R8 为什么会"弄坏"反射代码？keep 规则的本质是什么？</strong></p>
+<p>R8 的收缩靠可达性分析：从入口集合（manifest 声明的组件、main 方法、
+keep 规则指定的类）出发，沿"编译期看得见的引用"构建调用图，图中走不到的
+类和成员直接删除，再对留下来的改名压缩。而反射恰恰是"运行时拿字符串名字
+去找类/字段/方法"——字符串对图分析不可见，这条边它连不上。所以
+Gson/Moshi 的数据模型、Parcelable 的 CREATOR、枚举的 values()、JNI 的
+按名绑定、WebView JS 桥全部会被误判为不可达而删除或改名，运行时一调就崩。
+keep 规则的本质由此清晰：它是在手工把"运行时才知道的边"补回可达性图。
+还有一层独立的问题：混淆改字段名等于改序列化协议——字段名是数据格式的
+一部分，这就是模型类必须整类保留的原因。</p>
+<p><strong>Q6【基础】desugaring 是什么？为什么需要它？</strong></p>
+<p>desugaring 是 D8 在转 DEX 时顺带做的一件事：把较新的 Java/Kotlin 语言特性
+（lambda、接口默认方法、switch 模式等语法糖）降级转译为旧版本运行环境能
+执行的等价字节码。它存在的原因是 Java 生态的碎片化：语言演进快，但设备上的
+运行环境（老版本 Android 的 ART/旧 Dalvik）更新极慢，中间的鸿沟由编译器
+兜底——语言特性与运行环境解耦。边界必须分清：语言特性可以 desugar，
+但新 API 不行——minSdk 之下不存在的类和方法，编译期引用要靠版本分支，
+行为兼容要靠 androidx 兼容库，这两件事 desugaring 都帮不了你。</p>
+<p><strong>Q7【基础】描述文件（Provisioning Profile）包含哪四要素？为什么 Android 不需要它？</strong></p>
+<p>四要素：证书（哪些签名证书有效，对应谁有权签这个包）、App ID（这个 profile
+属于哪个应用身份）、设备清单（哪些 UDID 上可以安装，开发与 Ad Hoc 分发用）、
+entitlements（允许声明哪些能力）——四者打包成 plist，由 Apple 签名后作为
+embedded.mobileprovision 嵌进 .app，且整个文件有有效期。Android 不需要
+它的原因在信任模型：Android 的安装校验是"APK 自包含签名 + 同包名升级校验
+签名一致"，不把"哪台设备、哪个账号"写进包里——开发者自签即合法。
+iOS 则把分发授权（谁、给谁、装到哪、带什么能力）也纳入了签名链，等于在
+代码签名之上又加了一层由 Apple 签发的"签证"。</p>
+<p><strong>Q8【进阶】为什么 iOS 重签名后上传会被拒（ITMS-90035）？</strong></p>
+<p>因为签名后的 .app 是"封印"状态：codesign 对包内每个文件都登记了摘要，
+sealed resources 校验要求签名之后包内一个字节都不能再变。而解压再压缩、
+脚本后处理资源、zip 往返拷贝，都可能改动文件内容或元数据，于是上传时
+App Store Connect 报 Invalid Signature: A sealed resource is missing or
+has been modified。正确姿势是：一切改动发生在签名之前，或者改完用
+codesign -f 完整重签（内嵌 framework 要逐个签）。同一族的上传期校验还有
+profile 过期、Team 与证书不匹配、构建号未递增、Bitcode 残留配置——
+它们共同说明一件事：Apple 的校验链是逐环的，任何一环对不上都是硬拒绝，
+不存在"侥幸通过"。</p>
+<p><strong>Q9【进阶】AAB 与 APK 的分发差异是什么？AAB 能直接安装吗？</strong></p>
+<p>不能，AAB 是上传格式不是安装格式：<code>adb install</code> 装不了 AAB，设备上真正
+运行的永远是 Play 服务端从 AAB 生成的 Split APK 组（base APK + 按设备
+语言/ABI/密度的配置拆分），而且落到用户设备上的签名是 Play App Signing
+托管的分发密钥，不是你的上传密钥。APK 则是自包含的安装格式，国内整包
+分发加 universal 兜底包、构建端自己 splits。这个差异的工程推论很实在：
+Play 线的包体优化（按设备最小化下发）平台替你做了，国内线要构建端自担；
+两条线的签名主体、归因方式、灰度能力全都不同——所以必须用 flavor
+隔离成两条管线，而不是"打个包传两处"。</p>
+<p><strong>Q10【基础】包体瘦身从哪里下手？优先级怎么排？</strong></p>
+<p>先测量再动手：Android 用 apkanalyzer 看构成，iOS 看 App Store Connect 的
+App Size 报告，知道大头在哪再决定砍哪。经验上的优先级：第一是图片与
+资源——大图、多密度冗余、未压缩 PNG 是最常见的大头，WebP 化、按需精简、
+开 shrinkResources 清理无引用资源；第二是 native 库——按 ABI 拆分砍掉
+冗余架构，检查三方 SDK 拖进来的 so；第三是代码与资源字符串——R8 收缩
+加混淆字典、按市场裁剪语言资源；第四才是功能层——数字资源改为按需下载、
+动态功能模块。注意口径问题：Play 线按设备下发后用户实付大小不等于整包
+大小，优化要对着"用户实付"这个口径看，否则会优化错方向。</p>
+<p><strong>Q11【进阶】Play App Signing 解决了什么事故风险？</strong></p>
+<p>解决"丢钥 = 包名报废"。传统模式下 release keystore 一旦丢失，同包名永远
+无法再发升级——升级校验要求签名一致，没有原钥就造不出一致签名，历史上
+多家大厂为此付出过惨痛代价，唯一出路是换包名从零开始。Play App Signing
+把密钥拆成两层：你保留上传密钥（仅用于 Play 验证你上传的构建，丢了可以
+申请重置），Play 托管的分发密钥才是真正签进用户设备的——相当于把
+"最要命的那把钥匙"放进了 Google 的保险柜。边界要知道：这套机制只在
+Play 线生效，国内 APK 线自持 keystore 全程自签，丢钥依旧不可逆，所以
+国内团队的 keystore 管理制度（备份、多人分持、CI 注入而不落盘）
+依然是生死线。</p>
+<p><strong>Q12【系统层】iOS 的签名校验发生在哪些时机？</strong></p>
+<p>至少三环，每环管一段。构建/上传期：App Store Connect 校验证书与描述文件的
+有效性、entitlements 匹配、构建号递增、封印资源完整性。安装期：installd
+校验描述文件（是否过期、设备是否在清单内、能力是否匹配 App ID）和
+Mach-O 的代码签名。运行期：每次进程启动、每个内存页按需加载时，
+dyld 与内核的 AMFI 机制对照 CodeDirectory 里的页哈希逐页校验——
+代码目录是"每 4KB 页一个哈希"登记的。运行期这一环信息量最大：它解释了
+为什么越狱要关闭的正是这套校验（否则代码注入与篡改无法实现），也解释了
+为什么未越狱设备上改动态库、注入代码这条路走不通——不是权限问题，
+是每一页都要对账。</p>
+<p><strong>Q13【进阶】为什么 zipalign 必须在 apksigner 之前？</strong></p>
+<p>zipalign 通过在 ZIP 条目的本地文件头 extra 字段里填 padding，把未压缩数据
+（尤其 .so）对齐到 4K 边界，运行时可以直映射省内存；而这些 padding 字节
+落在 v2 摘要覆盖的 ZIP 条目区里——所以先签名再对齐必然改动被摘要的字节、
+破坏签名，反过来"对齐后签名"则一次成型。历史注脚：v1/jarsigner 时代的
+顺序正好相反——jarsigner 签名会重写 ZIP 条目、破坏对齐，所以老流程是
+先签名后对齐，而 zipalign 只动元数据不动条目内容，不会破坏 v1。很多
+老工程师的记忆错乱就来源于此。今天的纪律一句话：apksigner 时代固定
+"先对齐、后签名"，AGP 的任务链自动保证这个顺序，手搓脚本才是翻车高发区。</p>
+<p><strong>Q14【基础】buildType 与 productFlavor 的区别是什么？变体矩阵怎么读？</strong></p>
+<p>buildType 描述"同一份功能的构建口径"：debug/release 的差异是可调试性、
+优化、签名、检查严格度——面向开发者自己的工作流。productFlavor 描述
+"同一款产品的发布变体"：google/china、免费/付费的差异是渠道、归因、
+分发策略——面向市场。两者做笛卡尔积生成变体全集（googleRelease、
+chinaDebug……），任务名规则 assemble<Flavor><BuildType>。设计纪律：
+口径差异只放 buildType，市场差异只放 flavor，一旦把 debug/release 语义
+塞进 flavor，变体数量会以乘积膨胀且语义混乱；同时 flavor 维度要克制，
+每多一个维度，测试矩阵和 CI 成本都按乘积增长。</p>
+<p><strong>Q15【系统层】"签名是信任链，不是加密"——这句话怎么理解？</strong></p>
+<p>核心是分清签名提供什么、不提供什么。它不提供机密性：APK 是明文 ZIP、
+IPA 是明文目录，谁都能解包看到全部内容；混淆和加固也只是提高阅读成本，
+不是加密。它提供的是完整性与身份：对内容计算摘要、用私钥签名，设备用
+出厂内置的信任根（iOS 的 Apple Root CA、Android 平台的签名校验逻辑）
+逐级验证到发布者身份，再由身份派生出权限——同包名升级必须原作者签名、
+entitlements 与签名绑定。所以"签名被破解"的真实含义从来不是"被解密"，
+而是信任链失守：私钥泄漏、信任根被攻破、或校验环节被绕过（越狱本质
+就是绕过校验环节）。把这个定性立住，v2/v3 的演进、描述文件、
+Play App Signing 的密钥托管就全部串成一条主线：它们都在回答同一个
+问题——系统凭什么相信这个包。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>误解</th>
+<th>事实</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"签名是为了加密，防止别人看代码"</td>
+<td>签名不提供机密性：APK/IPA 都是明文容器，解包即见全部内容；签名只保证完整性与身份，防读要靠混淆/加固（也只是提高成本）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"v2 签名后还能像 v1 时代那样改包塞东西"</td>
+<td>v2 覆盖 ZIP 条目区/中央目录/EOCD 三段字节，任何改动即验签失败；唯一豁免区是 Signing Block（渠道号的藏身处）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"混淆等于加密"</td>
+<td>混淆是改名+删代码（可达性分析），可被逆向还原；把它当安全边界是事故思维，防的是低成本抄袭不是逆向工程师</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"targetSdk 越高兼容性越好"</td>
+<td>恰相反：它声明"我接受更新版本的系统行为约束"，升级必须逐条做行为变更适配，否则新行为会改变 App 表现</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"minSdk 越低用户覆盖越多越好"</td>
+<td>低 minSdk 意味着放弃新 API、写更多版本分支；且 Android 14 起拒绝安装 targetSdk&lt;23 的 App，极端兼容没有回报</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"描述文件过期只影响新打包"</td>
+<td>开发/Ad Hoc 包装在设备上，到 ExpirationDate 后连已安装的 App 都无法启动——"昨天还能跑今天打不开"的第一怀疑点</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"用户从 Play 下载的就是 AAB"</td>
+<td>AAB 只是上传格式；用户拿到的是 Play 服务端按设备生成的 Split APK 组，且签名是 Play 托管的分发密钥而非上传密钥</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"企业证书可以随意对外分发 App"</td>
+<td>In-House 分发仅限本企业员工内部使用，对外分发违反协议会被 Apple 吊销证书——灰产滥用后管控已大幅收紧</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"加固之后 App 就绝对安全"</td>
+<td>加固是 ClassLoader 套壳/DEX 加密，提高的是逆向成本而非建立不可破的屏障；且 Play 对壳检测严格，海外线慎用</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"TestFlight 的包可以长期测试"</td>
+<td>每个构建 90 天过期，且构建号必须递增；过期后测试员装不了，要重传重装</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"商店支持回滚到旧版本"</td>
+<td>双平台商店都不能回滚，只能发布更高版本或下架；真正的回滚手段是服务端开关与配置化降级</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"debug 包能直接覆盖升级线上的 release 包"</td>
+<td>签名不一致无法覆盖安装：Android 要求同包名升级签名一致，iOS 要求同 Bundle ID 同团队——两种口径的包只能共存不能互升</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"开了混淆就万事大吉，崩溃反正能还原"</td>
+<td>还原依赖 mapping.txt 归档齐全，且行号对齐要求 keep 里保留 SourceFile/LineNumberTable 属性——缺一样，堆栈就残缺</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些误解的共同模式，是混淆了"签名的目的"与"签名的副作用"、把分发基础设施当成了普适能力。本章的落点始终是机制层：机制清楚了，每一条误解都能自己推倒。</p>
+<h2 id="5-lab-与下探-">5. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 7.1（D14）：Android：生成 keystore → 命令行构建 release APK → apksigner verify --print-certs 验证 → zipalign 检查 → 安装。再打一个仅含 v1 签名、targetSdk 30+ 的包，验证 Android 11+ 拒装（targetSdk 30+ 的包在新系统上必须有 v2+ 签名）。</li>
+<li>⌨ Lab 7.2（D14）：iOS：archive → 导出 Ad Hoc IPA → 解压查看 embedded.mobileprovision（<code>security cms -D -i</code>）→ codesign -dv 验证签名 → 真机安装。</li>
+<li>⌨ Lab 7.3（D14）：给 P1 项目接入 fastlane（Android：supply 之外的本地构建；iOS：gym 打包），实现一条命令出包。</li>
+<li>🔬 下探 1：解压 APK，读 META-INF 内容对照 v1 签名结构；用 apksigner 查看是否有 v2/v3 块。</li>
+<li>🔬 下探 2：在 IPA 中用 <code>otool -l</code> 查看 LC_CODE_SIGNATURE 与 entitlements 段。</li>
+<li>🔬 下探 3：故意修改 release APK 一个字节再安装 → 观察安装器报错（完整性校验生效现场）。</li>
+</ul>
+<h2 id="6-checkpointd14-答辩要点-">6. Checkpoint（D14 答辩要点） ✅</h2>
+<ol>
+<li>【基础】compileSdk/minSdk/targetSdk 语义？Play 的 targetSdk 政策说明什么管理哲学？</li>
+<li>【进阶】v1→v2 签名解决什么问题？为什么 v2 之后"改任何字节都破坏签名"？渠道包（Walle）如何绕过？</li>
+<li>【进阶】iOS 描述文件里包含哪 4 类信息？为什么真机运行需要它而 Android 不需要？</li>
+<li>【进阶】R8 混淆为什么会引发运行时崩溃？keep 规则的本质是什么？</li>
+<li>【演进】Bitcode 为什么出现又为什么被移除？Play App Signing 解决什么事故风险？</li>
+<li>【实操】现场演示从命令行完成一次签名构建并验证签名链。</li>
+</ol>
+<hr>
+<h2 id="阶段一总结与考核指引-">阶段一总结与考核指引 🧾</h2>
+<p>完成 D1-D14 后，D15 进行阶段一考核：
+1. 笔试：《06-考核与实战/01-各阶段考核题库.md》阶段一部分（60 分钟）。
+2. 项目走查：P1 双平台天气 App（需求与评分见《06-考核与实战/02-实战项目清单.md》）。
+3. 自评：对照《00-总览/03-能力模型与考核体系.md》语言/UI/生命周期/工程流四行自评，与导师校准。</p>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">← 上一页：阶段一 · 06 组件、生命周期与应用架构 ≈8</a><a class="pn next" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">下一页：阶段二 · 01 渲染管线与绘制原理 ≈24h（ →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

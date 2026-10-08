@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈16h（D44-D45） 🔥 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/04-阶段四-跨平台框架/03-KMP-架构与原理.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class=" cur" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段四-03-kmpkotlin-multiplatform架构与原理-16hd44-d45-">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈16h（D44-D45） 🔥</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段四 01 章 + 阶段一 02 章（Kotlin）
+学习目标：掌握 KMP"逻辑共享"架构的原理（Kotlin/Native 编译器、内存模型演进、互操作边界）、Compose Multiplatform 的渲染路径、以及 KMP 工程的构建与混编模式。学完你能评估"哪些代码适合下沉 KMP、边界怎么切"。</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章主线一句话：<strong>KMP 把跨平台的边界从运行时挪到了编译期——共享代码被编译成
+各平台原生二进制，跨界即普通函数调用；换来零通信成本，交出运行时灵活性
+（热更结构性不存在）</strong>。全章的性能优势、工程坑、选型限制，都是“边界位置”
+这一个决定的下游后果。</p>
+<p>阅读路径建议：</p>
+<ul>
+<li><strong>1-2 节</strong>：立住“编译期边界 vs 运行时边界”这个答辩核心句，再过一遍生态
+  底数（2.1 表格是 2026-09 时点值，动手前以官方发布页复核）。</li>
+<li><strong>3 节（K/N 深潜）</strong>：系统层重点——编译链与产物解剖、内存模型演进、
+  构建慢的四步治理法；对照图 03-2 理解冻结时代到新 GC 的对象图变化。</li>
+<li><strong>4 节（CMP）</strong>：核心是认清“iOS 上是 Skia 自绘”这个事实及其全部后果
+  （对照图 03-3 的两条渲染通道）。</li>
+<li><strong>5 节 + 两个补充</strong>：工程实操主体——cookbook、业务层样例、下沉方法论、
+  iOS 互操作手册、坑手册，可直接抄用；互操作手册是 iOS 同学必读件。</li>
+<li><strong>收尾</strong>：问答自测、误解澄清纠偏，再进 Lab 21.x 与 Checkpoint。</li>
+</ul>
+<p>分级标注沿用全书惯例：【基础】必须一次学会；【进阶】面试区分度所在；
+【系统层】源码级理解；【演进】架构判断力。</p>
+<h2 id="1-定位与核心思想-">1. 定位与核心思想 🧭</h2>
+<p>KMP = <strong>Kotlin 编译器家族的多目标能力</strong>：同一份 Kotlin 源码，编译到 JVM（Android）、Native 二进制（iOS via LLVM）、JS/WASM（Web）。<strong>默认主张：共享 business logic（网络/存储/领域/工具），UI 各端正统实现</strong>；可选激进：Compose Multiplatform（CMP）连 UI 也共享。</p>
+<p><strong>与前两代的本质差异（答辩核心句）</strong>：RN/Flutter 是"<strong>运行时边界</strong>"方案（JS/Dart 引擎与原生之间永远有通信层）；KMP 是"<strong>编译期边界</strong>"方案——共享代码被编译成各平台的<strong>原生二进制</strong>，调用它就是普通函数调用，<strong>没有运行时跨界成本</strong>。代价：灵活性（不能运行时下发逻辑=不支持热更）与"Kotlin 单语言依赖"。</p>
+<p><strong>图 03-1 · KMP 编译目标图：一份 commonMain，三条编译链</strong></p>
+<pre><code class="language-text">                     commonMain／（一份 Kotlin 源码）
+                    纯逻辑：模型 / 网络 / 存储 / 领域 / 工具
+                              │
+        ┌─────────────────────┼──────────────────────┐
+        ▼                     ▼                      ▼
+   Kotlin/JVM             Kotlin/Native            Kotlin/JS(WASM)
+   编译为 JVM 字节码         源码 → FIR/IR → LLVM IR     编译为 JS/WASM 产物
+        │                   → arm64/x64 机器码              │
+        ▼                         ▼                        ▼
+   Android App             shared.framework /           Web 产物
+   project(&quot;:shared&quot;)       XCFramework                  （npm/浏览器消费）
+   直接依赖                      │
+        │                        │ 生成 ObjC 兼容头文件
+        ▼                        ▼
+   与 Java 同 VM 互操作      Swift 经 ObjC 桥 import Shared
+  （零边界：同一个虚拟机）    （薄映射层：映射规则在此生效）
+
+ 互操作边界对比：Android 侧“同 VM、零边界”；iOS 侧“ObjC 桥薄映射层”；
+               Web 侧 JS 互操作。三条链均为 AOT/打包产物。
+ 热更推论：产物在编译期固化、与 App 同生命周期 → 结构性不支持运行时下发逻辑
+</code></pre>
+<p>图注：这张图同时解释了 KMP 的两大卖点与一大限制——卖点一是“一份逻辑三端
+复用”（所有平台共享同一份源码与测试）；卖点二是“产物是原生的”（iOS 侧是
+真机器码，不是解释执行）；限制是“边界在编译期”（改一行逻辑必须重新编译、
+随 App 发版）。答辩时把边界指在图上的“生成 ObjC 头文件”那一格，比背概念
+有说服力。</p>
+<h2 id="2-架构分层官方-stable-模型-">2. 架构分层（官方 stable 模型） 🏗️</h2>
+<pre><code>┌─────────── Android App ───────────┐   ┌─────────── iOS App ─────────────┐
+│ Compose/View UI (Kotlin)          │   │ SwiftUI/UIKit UI (Swift)        │
+├───────────────────────────────────┤   ├─────────────────────────────────┤
+│        shared (Kotlin 模块)        │──▶│ shared.framework (K/N 产物)      │
+│  commonMain   ← 平台无关 Kotlin    │   │  导出为 framework/XCFramework    │
+│  androidMain ← expect 实现(JVM)    │   │  (含 Kotlin runtime + 产物)      │
+│  iosMain      ← expect 实现(Native)│   │  Swift 直接 import Shared        │
+└───────────────────────────────────┘   └─────────────────────────────────┘
+expect/actual 机制：commonMain 声明&quot;我需要平台能力 X&quot;，各平台 main 提供 actual 实现
+（对照 C 的头文件/实现分离，或 Swift 的 protocol + 平台分文件）
+</code></pre>
+<p><strong>关键工程事实（必知）</strong>：
+- iOS 侧集成形态：CocoaPods 插件 / SPM 支持 / 直接嵌 XCFramework；构建产物里<strong>捆着 Kotlin/Native 运行时（gc、runtime 库）</strong>——首次接入包体增量 ~1-2MB 级。
+- Swift 调 Kotlin：Kotlin 类导出为 ObjC 兼容类（K/N 生成 ObjC header，Swift 经 ObjC 桥互操作）——<strong>不是直接 Swift 映射</strong>（Swift Export 在演进中，当前 2025 仍在完善），由此带来若干类型映射规则（Kotlin 的 suspend → completion handler 回调；String/集合桥接；泛型擦除限制；sealed class → 子类簇）。
+- <strong>互操作边界成本极低但存在映射层</strong>：跨 Kotlin/Swift 传对象 = 传 ObjC 兼容对象（引用语义，K1 时代有对象冻结概念——见下节演进）。</p>
+<h3 id="21-生态快照与工具链现状2026-09-核实基础">2.1 生态快照与工具链现状（2026-09 核实）【基础】</h3>
+<blockquote>
+<p>下表版本/状态为 2026-09 经检索核实的时点值；动手抄作业前以各官方 release 页为准（KMP 库发版很勤）。</p>
+</blockquote>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>时点状态（2026-09）</th>
+<th>关键事实</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kotlin</td>
+<td>最新稳定 <strong>2.4.20</strong>（2026-09-07），2.5.0-Beta1 已出</td>
+<td>版本线：2.2（2025-06）→ 2.3（2025 下半年，2.3.20/2.3.21 补丁）→ 2.4.0（2026-06：支持 Java 26、<strong>Swift 包作为依赖</strong>、Swift 互操作改进）→ 2.4.10 / 2.4.20</td>
+</tr>
+<tr>
+<td>K2 编译器</td>
+<td>2.0 起 stable</td>
+<td>KMP 项目与 IDE 分析已全面跑在 K2 前端</td>
+</tr>
+<tr>
+<td>KMP</td>
+<td>stable（1.9.20 起，2023-11）</td>
+<td>争议早已从"稳不稳定"变成"怎么下沉、怎么治理构建"</td>
+</tr>
+<tr>
+<td>Swift Export</td>
+<td><strong>实验性</strong>：2.2.20 引入，2.4.x 仍在活跃修 bug</td>
+<td>生产仍走 ObjC 头导出；别在生产开启（见坑 6）</td>
+</tr>
+<tr>
+<td>Compose Multiplatform</td>
+<td>iOS <strong>stable 自 1.8.0（2025-05）</strong>；当前 1.12.x（1.13 在 alpha）</td>
+<td>1.12.1（2026-09）仍在修 iOS 文本选择崩溃、toolbar 可见性等</td>
+</tr>
+<tr>
+<td>Ktor</td>
+<td>3.6.0（2026-09-16）</td>
+<td>3.x 线基于 kotlinx-io，KMP 网络层默认选</td>
+</tr>
+<tr>
+<td>Koin</td>
+<td>4.2.x（2026-06）</td>
+<td>4.2.0 基于 Kotlin 2.3.20</td>
+</tr>
+<tr>
+<td>Room KMP</td>
+<td>2.8.5（2026-09-09）</td>
+<td>KMP 支持自 2.7.0（2025-04）；2.8.0 起含 watchOS/tvOS</td>
+</tr>
+<tr>
+<td>SQLDelight</td>
+<td>2.4.0（2026-09-18）</td>
+<td>SQL 优先的老牌 KMP DB</td>
+</tr>
+<tr>
+<td>coil3</td>
+<td>3.6.3（2026-09-18）</td>
+<td>3.x 起为多平台图片库</td>
+</tr>
+<tr>
+<td>kotlinx-coroutines</td>
+<td>1.11.x</td>
+<td>全平台协程基座</td>
+</tr>
+<tr>
+<td>kotlinx-serialization</td>
+<td>1.11.x（1.12 在 RC）</td>
+<td>JSON 模型序列化事实标准</td>
+</tr>
+<tr>
+<td>SKIE（Touchlab）</td>
+<td>0.10.x 紧随 Kotlin（0.10.15 已支持 2.4.20）</td>
+<td>Swift 侧 async/await、AsyncSequence、默认参数补强</td>
+</tr>
+<tr>
+<td>Xcode 工具链</td>
+<td>Xcode 16：Kotlin 2.0.20+ 即支持；Xcode 26：2025 beta 期 K/N 一度与 iOS SDK 26 不兼容，随后 bug-fix 版本加入支持，2.4.0 继续改进</td>
+<td><strong>升级 Xcode 前先确认当前 Kotlin 版本已支持该 SDK</strong>（见坑 4）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>读表结论（答辩可用）</strong>：2026 年的 KMP 没有"生态够不够"的问题——网络/DB/DI/图片/序列化全是稳定多平台库；剩余工程风险集中在三件事：<strong>iOS 互操作体验（Swift Export 未转正）</strong>、<strong>K/N 构建耗时</strong>、<strong>团队 Swift 侧接受度</strong>。</p>
+<h2 id="3-kotlinnative-深潜系统层-">3. Kotlin/Native 深潜【系统层】 🔬</h2>
+<h3 id="31-编译路径">3.1 编译路径</h3>
+<pre><code>Kotlin 源码 → FIR/IR（中间表示）→ LLVM IR → 各 CPU 架构机器码（arm64 等）
+（K2 编译器：2023 起统一 IR 前端，编译速度与跨平台一致性的基建）
+</code></pre>
+<ul>
+<li>无 VM、无 JIT：<strong>纯 AOT</strong>（呼应阶段二：iOS 的执行模型，Android 侧则是 JVM 字节码——同一源码两种执行模型并存）。</li>
+<li>与 C 互操作一流（cinterop 工具直接吃 C 头文件生成 Kotlin 绑定）——这是 K/N 选 ObjC 桥接 iOS 的技术底座。</li>
+</ul>
+<h3 id="32-内存模型演进演进kmp-最著名的历史包袱与修正">3.2 内存模型演进【演进】（KMP 最著名的历史包袱与修正）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>时期</th>
+<th>模型</th>
+<th>痛点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K/N 早期（2017-2020）</td>
+<td><strong>对象冻结（frozen）</strong>：跨线程共享对象必须冻结（只读）；每线程独立堆</td>
+<td>心智负担极大；与 JVM 语义分裂（"一个 Kotlin 两种内存规则"）</td>
+</tr>
+<tr>
+<td>新内存模型（2022, Kotlin 1.7+）</td>
+<td><strong>全局共享堆 + 追踪式 GC</strong>（Swift/ObjC 堆与 Kotlin 堆之间引用计数桥接）</td>
+<td>与 JVM 语义统一；GC 采用（STW 极短的标记-压缩族）；与 ObjC 引用计数互联（对象跨界存活正确维护）</td>
+</tr>
+<tr>
+<td>- <strong>答辩要点</strong>：新模型后，Kotlin 对象在 iOS 上由 <strong>K/N GC 管理</strong>，而 Kotlin 引用的 Swift 对象由 ARC 管理且 Kotlin 持 strong ref——两套内存系统协作（GC root 里包含 Kotlin 持有的 ObjC 引用）。“为什么 RN 有内存问题而 KMP 少得多”的一半答案在这里（另一半：无桥接层缓存）。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>图 03-2 · K/N 内存模型演进：对象图的变化</strong></p>
+<pre><code class="language-text"> 冻结时代（2017-2020，K/N 旧模型）        新内存模型（2022 起，Kotlin 1.7+）
+┌──────────────┐   ┌──────────────┐      ┌────────────────────────────────┐
+│ 线程 A 的堆    │   │ 线程 B 的堆    │      │          全局共享堆             │
+│  objA（frozen）│──▶│  只读共享      │      │   objA ←─→ objB ←─→ objC        │
+│  可变副本各持  │   │  不可变引用    │      │  （任意线程自由共享可变对象）      │
+└──────────────┘   └──────────────┘      └───────────────┬────────────────┘
+ 每线程独立堆；跨线程共享必须 freeze()                        │
+ → 对象变只读图，可变性靠不可变拷贝传递                      ▼
+ 心智负担大 + 与 JVM 语义分裂              Kotlin 堆：K/N 追踪式 GC（STW 极短）
+（“一个 Kotlin，两种内存规则”）           Swift/ObjC 堆：ARC 引用计数
+                                          两套系统引用计数桥接互联，
+                                          GC root 正确维护 Kotlin 持有的
+                                          ObjC 引用（跨界存活与回收正确）
+                                          → 语义与 JVM 统一，freeze 退场
+</code></pre>
+<p>图注：左边的问题是“共享即冻结”——写代码前要先想清楚对象会不会跨线程、
+跨了要不要冻结，这个心智税每个 iOS 上的 Kotlin 开发者都要交；右边把税取消：
+对象图回到所有人熟悉的形态（一个堆、随便引用、GC 兜底）。面试常追问
+“那 iOS 上谁管内存”——答案是两套系统协作：Kotlin 对象归 K/N GC，Kotlin
+引用的 Swift/ObjC 对象归 ARC，桥接层保证计数正确，这也是坑 8、坑 12 的背景。</p>
+<h3 id="33-并发模型">3.3 并发模型</h3>
+<ul>
+<li>协程全平台可用（Dispatchers.Main 在 iOS 桥接到主队列/MainActor）；<code>@SharedImmutable</code> 冻结语义在新模型下淡化。</li>
+<li>新内存模型下不再需要冻结，但<strong>与 Swift Concurrency 的互操作</strong>是工程现实课题（suspend 函数导出为 completion handler；SKIE 等社区工具生成 async/await 原生签名——知道"官方互操作裸、社区补强"的现状）。</li>
+</ul>
+<h3 id="34-kn-构建性能诊断与治理进阶">3.4 K/N 构建性能：诊断与治理【进阶】</h3>
+<p>K/N 慢的根源是"LLVM 全链路 × 多目标（x64 / Arm64 / SimulatorArm64 各来一遍）"。治理套路固定四步：<strong>先量化 → 砍目标 → 上缓存 → 拆模块</strong>。</p>
+<p><strong>第一步：量化（诊断命令，先拿基线数据再动手）</strong></p>
+<pre><code class="language-bash"># 1) Build Scan：逐任务看 compileKotlinIosArm64 / linkDebugFrameworkIosArm64 真实耗时
+./gradlew :shared:linkDebugFrameworkIosArm64 --scan
+
+# 2) 纯本地 HTML 报告（零插件）：产物在 build/reports/profile/
+./gradlew :shared:build --profile
+
+# 3) 确认是否命中增量编译
+./gradlew :shared:compileKotlinIosArm64 --info | grep -iE &quot;incremental|compilation&quot;
+
+# 4) 基线对照实验（治理前后各跑一次，写进团队 wiki）
+./gradlew clean :shared:assemble   # 全量
+./gradlew :shared:assemble         # 增量
+</code></pre>
+<p><strong>第二步：开发期砍目标</strong>——本地开发多数时候只需要模拟器（Apple Silicon 即 SimulatorArm64）：</p>
+<pre><code class="language-kotlin">// shared/build.gradle.kts：用 -Pios_targets=sim 缩小编译面
+val iosTargets: List&lt;org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget&gt; =
+    if (project.hasProperty(&quot;sim&quot;)) {
+        listOf(iosSimulatorArm64())                              // 日常开发：编译量 1/3
+    } else {
+        listOf(iosX64(), iosArm64(), iosSimulatorArm64())        // CI/发版：全目标
+    }
+</code></pre>
+<p>日常开发命令：<code>./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 -Pios_targets=sim</code>。</p>
+<p>配套 <code>gradle.properties</code>（缓存三件套，KGP 均已支持）：</p>
+<pre><code class="language-properties">org.gradle.caching=true              # 构建缓存：CI 换机器也能命中
+org.gradle.configuration-cache=true  # 配置缓存
+org.gradle.parallel=true
+org.gradle.jvmargs=-Xmx4g
+kotlin.daemon.jvmargs=-Xmx3g
+</code></pre>
+<p>CI 额外缓存两处目录：<code>~/.gradle/caches</code>（含 build cache）与 <code>~/.konan</code>（K/N 工具链与依赖缓存——没它，新机器首次构建要多等几分钟下载）。</p>
+<p><strong>第三步：Xcode 集成技巧</strong>
+- Xcode 每次构建可能触发 Gradle（external build tool / SPM 插件路线）：确保 Gradle daemon 存活、上述缓存开启，否则 iOS 同学一次"顺手构建"就是 10 分钟冷编译。
+- shared 未改动时，集成层应<strong>直接消费上一次产物</strong>（SPM 本地包 / 固定路径 XCFramework），别每次重跑 link 任务。
+- "改一行 Kotlin 等 8 分钟"的常见真相：Xcode 触发了<strong>三目标全量 re-link</strong> + 缓存没开。先做第二步/第三步，仍慢再拆模块。</p>
+<p><strong>第四步：模块拆分</strong>（前三步不够时）：shared 拆 <code>core-model</code>（纯模型，秒级编译）/ <code>core-network</code> / <code>core-db</code> / <code>shared</code>（聚合 facade）。K/N 以模块为增量单位，改 Presenter 不该重编 SQLDelight 生成代码。</p>
+<h2 id="4-compose-multiplatformcmpui-也共享-">4. Compose Multiplatform（CMP）：UI 也共享？ ✨</h2>
+<h3 id="41-渲染架构">4.1 渲染架构</h3>
+<pre><code>Compose（共享 UI 代码）
+  → Android：走原生 Compose（DisplayList，阶段一 05 章已学）
+  → iOS/桌面/Web：Compose 渲染到 **Skia（Skiko：Kotlin 的 Skia 绑定）自绘**
+     （自绘 = Flutter 同通道；Skia 的 Metal 后端上屏）
+</code></pre>
+<ul>
+<li><strong>深刻结论</strong>：CMP 在 iOS 上<strong>不是</strong>原生控件映射——它是"Compose 编程模型 + Skia 自绘"（与 Flutter 同渲染通道，只是语言/UI 范式不同）。这决定了：iOS 上 CMP 的观感一致性/控件行为（文本选择、无障碍、输入法）要按自绘方案评估（Flutter 的老课题 CMP 同样要面对）。</li>
+<li>产物形态（2024-2025 演进）：iOS 上从"嵌入 UIKit 的 ComposeUIViewController"到<strong> Kotlin/ObjC 导出完整 App 的路径成熟</strong>（CMP app targets stable 2025）。</li>
+</ul>
+<p><strong>图 03-3 · CMP 渲染通道图：Android 原生 vs iOS 自绘</strong></p>
+<pre><code class="language-text">                Compose 共享 UI 代码（@Composable 树）
+                        │ 重组（state 变化驱动，平台无关）
+                        ▼
+                Compose 渲染层（平台无关的节点树）
+          ┌─────────────┴───────────────────┐
+          ▼ Android                         ▼ iOS / 桌面 / Web
+   Android 原生渲染管线                  Skia 自绘（Skiko 绑定）
+   Canvas → DisplayList                  Compose 节点 → Skia 绘制指令
+   → RenderThread GPU 上屏               → Metal/OpenGL 后端上屏
+   （与原生 View 同一条通道）             （与 Flutter 同一条渲染通道）
+          │                                     │
+          ▼                                     ▼
+   观感/无障碍/IME 与原生一致             观感一致但“自成体系”：
+   系统级能力天然可用                     文本选择/编辑、复杂 IME、无障碍、
+                                         动态字体等需按自绘方案逐项评估
+                                         体积增量数 MB（嵌入整套 Skia 栈）
+</code></pre>
+<p>图注：关键在“同一份 Compose 代码，两条上屏通道”。Android 侧 CMP 就是
+原生 Compose，没有额外渲染栈；iOS 侧是自绘——继承 Flutter 的全部课题
+（文本、输入法、无障碍、系统联动），只是编程模型从 Widget 换成了 Compose。
+评估 CMP 时先问“这个页面对平台观感和输入体验的要求有多高”，再决定它
+适不适合走自绘通道。</p>
+<h3 id="42-何时选-cmp-vs-各端原生-ui">4.2 何时选 CMP vs 各端原生 UI</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>团队 Kotlin 强、UI 定制重（不追求平台原生观感）、B 端工具/内部 App</td>
+<td>CMP 全共享</td>
+</tr>
+<tr>
+<td>C 端主 App、体验要求高、平台差异大</td>
+<td>KMP 逻辑共享 + 各端原生 UI</td>
+</tr>
+<tr>
+<td>既有双端 App 渐进迁移</td>
+<td>KMP 逐模块下沉（网络层→存储层→领域层），UI 保持原生</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="43-完整跨平台页面样例导航列表资源图片可抄进阶">4.3 完整跨平台页面样例（导航/列表/资源/图片，可抄）【进阶】</h3>
+<blockquote>
+<p>前置：用向导选 Compose Multiplatform 模板（Android+iOS），CMP 走 1.12.x 线。<strong>导航手写状态栈</strong>（零第三方依赖，最稳）；字符串/图片用 CMP 自带 <code>compose.resources</code>；网络图用 coil3。模型与 <code>RepoListPresenter</code> 见 5.4 样例（两段代码同属一个工程）。</p>
+</blockquote>
+<pre><code class="language-kotlin">// composeApp/src/commonMain/kotlin/App.kt
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
+// Res 由 compose.resources 编译期生成，包名形如 &lt;模块包名&gt;.generated.resources
+import composapp.composeapp.generated.resources.Res
+import composapp.composeapp.generated.resources.app_title
+
+// 1) 手写导航：密封屏幕栈（不引第三方导航库）
+sealed interface Screen {
+    data object List : Screen
+    data class Detail(val repoId: String) : Screen
+}
+
+@Composable
+fun App(presenter: RepoListPresenter) {
+    var stack by remember { mutableStateOf&lt;List&lt;Screen&gt;&gt;(listOf(Screen.List)) }
+    val back: () -&gt; Unit = { if (stack.size &gt; 1) stack = stack.dropLast(1) }
+    MaterialTheme {
+        when (val top = stack.last()) {
+            is Screen.List -&gt; RepoListScreen(presenter) { stack = stack + Screen.Detail(it.id) }
+            is Screen.Detail -&gt; RepoDetailScreen(top.repoId, presenter, back)
+        }
+    }
+}
+
+@Composable
+fun RepoListScreen(presenter: RepoListPresenter, onOpen: (Repo) -&gt; Unit) {
+    val state by presenter.state.collectAsState()      // StateFlow → Compose 状态
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(Res.string.app_title)) }) }) { padding -&gt;
+        when (val s = state) {
+            is RepoListState.Loading -&gt; Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            is RepoListState.Error -&gt; Column(Modifier.fillMaxSize().padding(padding), Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(s.message)
+                Button(onClick = presenter::refresh) { Text(&quot;重试&quot;) }
+            }
+            is RepoListState.Data -&gt; LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+                items(s.repos, key = { it.id }) { repo -&gt;
+                    ListItem(
+                        headlineContent = { Text(repo.name) },
+                        supportingContent = { Text(repo.description) },
+                        leadingContent = {
+                            AsyncImage(                      // coil3 多平台网络图
+                                model = repo.ownerAvatarUrl,
+                                contentDescription = null,
+                                modifier = Modifier.size(40.dp),
+                            )
+                        },
+                        modifier = Modifier.clickable { onOpen(repo) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun RepoDetailScreen(repoId: String, presenter: RepoListPresenter, onBack: () -&gt; Unit) {
+    val state by presenter.state.collectAsState()
+    val repo = (state as? RepoListState.Data)?.repos?.firstOrNull { it.id == repoId }
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text(repo?.name ?: repoId) },
+            navigationIcon = { TextButton(onClick = onBack) { Text(&quot;＜ 返回&quot;) } },
+        )
+    }) { padding -&gt;
+        Column(Modifier.padding(padding).padding(16.dp)) {
+            repo?.let {
+                AsyncImage(model = it.ownerAvatarUrl, contentDescription = null, modifier = Modifier.size(64.dp))
+                Spacer(Modifier.height(8.dp))
+                Text(it.description)
+                Text(&quot;★ ${it.starCount}&quot;)
+            }
+        }
+    }
+}
+</code></pre>
+<p>依赖与资源约定（composeApp 模块）：</p>
+<pre><code class="language-kotlin">// composeApp/build.gradle.kts 关键片段
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.kotlin.plugin.compose)        // org.jetbrains.kotlin.plugin.compose
+    alias(libs.plugins.compose.multiplatform)        // org.jetbrains.compose，1.12.x
+}
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(compose.components.resources)   // Res.string / Res.drawable
+            implementation(project(&quot;:shared&quot;))             // 业务层（5.4 样例）
+            implementation(&quot;io.coil-kt.coil3:coil-compose:3.6.3&quot;)
+            implementation(&quot;io.coil-kt.coil3:coil-network-ktor3:3.6.3&quot;) // 网络图复用 Ktor 引擎
+        }
+    }
+}
+</code></pre>
+<pre><code>composeApp/src/commonMain/composeResources/
+├── values/strings.xml      → &lt;resources&gt;&lt;string name=&quot;app_title&quot;&gt;热门仓库&lt;/string&gt;&lt;/resources&gt;
+└── drawable/placeholder.xml  → 列表占位图
+</code></pre>
+<h3 id="44-把-cmp-嵌进现有-ios-app进阶">4.4 把 CMP 嵌进现有 iOS App【进阶】</h3>
+<p>Kotlin 侧暴露一个入口函数（导出成 ObjC 类方法）：</p>
+<pre><code class="language-kotlin">// composeApp/src/commonMain/kotlin/MainViewController.kt
+import androidx.compose.ui.window.ComposeUIViewController
+
+fun MainViewController() = ComposeUIViewController { App(RepoListPresenter(createRepository())) }
+</code></pre>
+<p>Swift 侧两种接法（增量嵌入，不必全 App 重写）：</p>
+<pre><code class="language-swift">import ComposeApp    // framework baseName 决定的模块名
+
+// 接法一：UIKit 工程整页替换
+func application(_ application: UIApplication,
+                 didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -&gt; Bool {
+    window?.rootViewController = MainViewControllerKt.MainViewController()
+    return true
+}
+
+// 接法二：SwiftUI 工程嵌一页（UIViewControllerRepresentable）
+struct ComposeScreen: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -&gt; UIViewController {
+        MainViewControllerKt.MainViewController()   // 只会创建一次，别放 body 里反复 new
+    }
+    func updateUIViewController(_ vc: UIViewController, context: Context) {}
+}
+
+struct ContentView: View {
+    var body: some View { ComposeScreen().ignoresSafeArea() }
+}
+</code></pre>
+<ul>
+<li><code>ComposeUIViewController</code> 把整棵 Compose 树挂进 UIKit 视图层级；一个页面一个实例，SwiftUI body 重求值不会重建 <code>makeUIViewController</code>。</li>
+<li>反方向互操作：CMP 提供 <code>UIKitView</code> composable 把任意 UIKit 视图嵌进 Compose 树（旧版本名 <code>UIViewFactory</code>）——适合嵌地图/视频等原生重度控件。</li>
+<li>生命周期：页面退出时释放 Presenter（调 <code>onCleared()</code>，见坑 8）。</li>
+</ul>
+<h3 id="45-cmp-已知限制清单按-2026-09-可核实现状进阶">4.5 CMP 已知限制清单（按 2026-09 可核实现状）【进阶】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>领域</th>
+<th>现状</th>
+<th>工程对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文本选择/编辑</td>
+<td>自绘文本栈，长按选择/光标/编辑体验与原生有差距；1.12.1 仍在修文本选择崩溃</td>
+<td>重文本编辑页（发帖/富文本评论）保留原生；CMP 用于浏览型页面</td>
+</tr>
+<tr>
+<td>输入法（IME）</td>
+<td>中文联想/marked text 等复杂 IME 场景是历史弱项，逐版改进</td>
+<td>每次升 CMP 真机回归输入场景</td>
+</tr>
+<tr>
+<td>无障碍</td>
+<td>1.8.0 起 iOS 接原生无障碍（VoiceOver 基本可用）；自定义组件需手写 Semantics</td>
+<td>无障碍硬要求的页面走原生或补全 Semantics</td>
+</tr>
+<tr>
+<td>系统联动</td>
+<td>不自动跟随系统级设置（如动态字体），需自行桥接</td>
+<td>读系统设置映射到 MaterialTheme 字号</td>
+</tr>
+<tr>
+<td>体积/内存</td>
+<td>嵌入 Skia 自绘栈：体积增量数 MB 级，常驻内存高于原生 View</td>
+<td>用 release 产物评估（debug 虚大，见坑 9）</td>
+</tr>
+<tr>
+<td>SwiftUI 互操作</td>
+<td>只有"整树嵌入"，没有组件级 SwiftUI 互操作</td>
+<td>混编粒度 = 页面级，别想"一个按钮也共享"</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-kmp-工程实战体系-">5. KMP 工程实战体系 🌉</h2>
+<h3 id="51-构建链gradle-深度在阶段五此处讲-kmp-特有">5.1 构建链（Gradle 深度在阶段五，此处讲 KMP 特有）</h3>
+<pre><code class="language-kotlin">// shared/build.gradle.kts 骨架
+kotlin {
+    androidTarget()
+    listOf(iosX64(), iosArm64(), iosSimulatorArm64())  // 三目标（真机/模拟器架构）
+    sourceSets {
+        commonMain.dependencies { implementation(&quot;org.jetbrains.kotlinx:kotlinx-coroutines-core&quot;) }
+        iosMain.dependencies { /* 平台库 */ }
+    }
+}
+</code></pre>
+<ul>
+<li>iOS 编译产物：<code>linkDebugFrameworkIosArm64</code> 等任务 → framework/XCFramework；<strong>构建时间</strong>：K/N 编译慢（LLVM 全链路）是团队最先撞到的墙——缓解：模块拆分增量、cocoapods/SPM 集成方式选型、XcodeCloud/GHA 的缓存策略。</li>
+<li>库生态（stable 度是选型生命线）：Ktor（网络）、SQLDelight/Room KMP（DB）、kotlinx.serialization、DataStore、Koin（DI）、 coil-3（图片，2024 跨平台化）——<strong>"官方+JetBrains 系库已覆盖 80% 基建"是 2023 后 KMP 可用性跃升的原因</strong>。</li>
+</ul>
+<h3 id="52-代码组织策略专家经验">5.2 代码组织策略（专家经验）</h3>
+<ol>
+<li><strong>下沉顺序</strong>：纯工具/模型 → 序列化 → 网络 → 存储 → 领域逻辑 → 轻量 ViewModel（StateFlow 驱动，各端 UI 订阅）。</li>
+<li><strong>expect/actual 最小化</strong>：平台能力用<strong>接口注入</strong>（common 定义接口，各端实现后 DI 注入）而非到处 expect——expect 泛滥=维护灾难（经验法则：expect 个位数）。</li>
+<li><strong>测试</strong>：commonMain 测试跑全平台（Kotlin test）——共享层的单测一份全跑，是 KMP 最大质量红利。</li>
+<li><strong>类型边界纪律</strong>：跨 Swift 边界的 API 面尽量窄（facade 化），减少 ObjC 映射规则暴露面（泛型/默认参数/密封类导出的坑）。</li>
+</ol>
+<h3 id="53-工程搭建-cookbookshared-模块从零到双端接入进阶">5.3 工程搭建 cookbook：shared 模块从零到双端接入【进阶】</h3>
+<p><strong>步骤 0</strong>：用 KMP 向导（Android Studio / JetBrains IDE 的 KMP 向导，或官方在线向导）生成 Android+iOS 模板，得到根工程 + <code>shared</code> 模块 + <code>composeApp</code>/<code>iosApp</code>。向导生成后，下面的三件套可逐块对照手抄。</p>
+<p><strong>① 版本目录（<code>gradle/libs.versions.toml</code>，2026-09 参考值）</strong></p>
+<pre><code class="language-toml">[versions]
+kotlin = &quot;2.4.20&quot;
+agp = &quot;8.11&quot;              # 以工程实际 AGP 为准
+coroutines = &quot;1.11.0&quot;
+serialization = &quot;1.11.0&quot;  # 1.12 尚在 RC
+ktor = &quot;3.6.0&quot;
+sqldelight = &quot;2.4.0&quot;
+koin = &quot;4.2.2&quot;
+
+[libraries]
+kotlinx-coroutines-core = { module = &quot;org.jetbrains.kotlinx:kotlinx-coroutines-core&quot;, version.ref = &quot;coroutines&quot; }
+kotlinx-serialization-json = { module = &quot;org.jetbrains.kotlinx:kotlinx-serialization-json&quot;, version.ref = &quot;serialization&quot; }
+ktor-client-core = { module = &quot;io.ktor:ktor-client-core&quot;, version.ref = &quot;ktor&quot; }
+ktor-client-okhttp = { module = &quot;io.ktor:ktor-client-okhttp&quot;, version.ref = &quot;ktor&quot; }        # androidMain
+ktor-client-darwin = { module = &quot;io.ktor:ktor-client-darwin&quot;, version.ref = &quot;ktor&quot; }       # iosMain
+ktor-client-content-negotiation = { module = &quot;io.ktor:ktor-client-content-negotiation&quot;, version.ref = &quot;ktor&quot; }
+ktor-client-logging = { module = &quot;io.ktor:ktor-client-logging&quot;, version.ref = &quot;ktor&quot; }
+ktor-serialization-json = { module = &quot;io.ktor:ktor-serialization-kotlinx-json&quot;, version.ref = &quot;ktor&quot; }
+sqldelight-driver-android = { module = &quot;app.cash.sqldelight:android-driver&quot;, version.ref = &quot;sqldelight&quot; }
+sqldelight-driver-native = { module = &quot;app.cash.sqldelight:native-driver&quot;, version.ref = &quot;sqldelight&quot; }
+
+[plugins]
+kotlin-multiplatform = { id = &quot;org.jetbrains.kotlin.multiplatform&quot;, version.ref = &quot;kotlin&quot; }
+kotlin-serialization = { id = &quot;org.jetbrains.kotlin.plugin.serialization&quot;, version.ref = &quot;kotlin&quot; }
+android-library = { id = &quot;com.android.library&quot;, version.ref = &quot;agp&quot; }
+sqldelight = { id = &quot;app.cash.sqldelight&quot;, version.ref = &quot;sqldelight&quot; }
+</code></pre>
+<p><strong>② shared 模块（<code>shared/build.gradle.kts</code> 完整骨架）</strong></p>
+<pre><code class="language-kotlin">plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.android.library)
+}
+
+kotlin {
+    androidLibrary {
+        namespace = &quot;com.example.shared&quot;
+        compileSdk = 36          // 以工程实际为准
+        minSdk = 24
+    }
+    // iOS 三目标：真机(arm64) / Intel 模拟器(x64) / Apple Silicon 模拟器(simulatorArm64)
+    // 默认层级模板自动生成共享的 iosMain source set（1.9.20 起默认开）
+    val xcf = XCFramework()
+    listOf(iosArm64(), iosX64(), iosSimulatorArm64()).forEach { target -&gt;
+        target.binaries.framework {
+            baseName = &quot;shared&quot;   // Swift 侧 import 的名字
+            isStatic = true       // 静态 framework：体积/启动更优，推荐
+            xcframework = xcf     // 同时聚合 XCFramework（路线 C 用）
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.client.logging)
+            implementation(libs.ktor.serialization.json)
+        }
+        androidMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
+            implementation(libs.sqldelight.driver.android)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+            implementation(libs.sqldelight.driver.native)
+        }
+        commonTest.dependencies {
+            implementation(kotlin(&quot;test&quot;))
+        }
+    }
+}
+</code></pre>
+<p><strong>③ iOS 集成三路线对照与推荐</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>A. CocoaPods 插件</th>
+<th>B. SPM（Swift Package 导出）</th>
+<th>C. XCFramework 直嵌</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>机制</td>
+<td><code>kotlin("native.cocoapods")</code> 生成 podspec，Xcode <code>pod install</code></td>
+<td>Gradle 生成 <code>swiftpm</code> 本地包，Xcode Add Local 引用</td>
+<td>聚合 XCFramework 产物拖进 Xcode</td>
+</tr>
+<tr>
+<td>优点</td>
+<td>历史最久、存量教程多；还能顺带管理 iOS 三方 Pod 依赖</td>
+<td>Xcode 原生解析，无 Ruby/CocoaPods 环境依赖；Kotlin 2.4 起还能反向消费 Swift 包；JetBrains 当前主推方向</td>
+<td>零额外构建工具耦合；CI 产物版本完全可控</td>
+</tr>
+<tr>
+<td>缺点</td>
+<td>需要 CocoaPods/Ruby 环境；Kotlin 升级常与 pods 环境联动排障；生态整体在迁离</td>
+<td>需要较新 Xcode；团队要熟 SPM</td>
+<td>产物入库或脚本搬运；多人协作易漂移；升级靠人肉</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>存量重度 Pod 大仓（不必急迁）</td>
+<td><strong>新工程默认推荐</strong></td>
+<td>Xcode 版本锁死的老工程 / 深度定制 CI</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>推荐</strong>：2026-09 时点新工程选 B；存量 Pod 工程可 A 起步、按模块节奏迁 B。三条路线的最小接入步骤：</p>
+<pre><code class="language-bash"># 路线 B（SPM，推荐）：生成本地 Swift 包（任务名/目录以当前版本文档为准，Kotlin 2.1+ 可用）
+./gradlew :shared:createSwiftPackage
+# Xcode: File → Add Package Dependencies… → Add Local… 选 shared/build/swiftpm → target 勾上 → import shared
+</code></pre>
+<pre><code class="language-kotlin">// 路线 A（CocoaPods）：shared/build.gradle.kts 追加
+plugins { kotlin(&quot;native.cocoapods&quot;) }
+kotlin {
+    cocoapods {
+        summary = &quot;Shared business logic&quot;
+        homepage = &quot;https://example.com&quot;
+        ios.deploymentTarget = &quot;16.0&quot;
+        framework { baseName = &quot;shared&quot; }
+        pod(&quot;SomeObjcLib&quot;) { version = &quot;~&gt; 1.0&quot; }   // 顺带管理 iOS 三方依赖
+    }
+}
+</code></pre>
+<pre><code class="language-bash">cd iosApp &amp;&amp; pod install    # 之后用 .xcworkspace 打开
+</code></pre>
+<pre><code class="language-bash"># 路线 C（XCFramework）：聚合任务名可在任务列表查（形如 assembleSharedXCFramework）
+./gradlew :shared:tasks --all | grep -i xcframework
+./gradlew :shared:assembleSharedXCFramework
+# 产物：shared/build/XCFrameworks/&lt;variant&gt;/shared.xcframework → 拖入 Xcode
+# Xcode: General → Frameworks, Libraries, and Embedded Content → Embed &amp; Sign
+</code></pre>
+<p><strong>④ Android 端接入（shared 就是普通依赖，一切照旧）</strong></p>
+<pre><code class="language-kotlin">// app/build.gradle.kts
+dependencies { implementation(project(&quot;:shared&quot;)) }
+</code></pre>
+<pre><code class="language-kotlin">// Android 任意处（示例：Compose 里订阅 Presenter）
+val presenter = remember { RepoListPresenter(createRepository()) }
+LaunchedEffect(Unit) { presenter.start() }
+val state by presenter.state.collectAsStateWithLifecycle()   // lifecycle 扩展
+</code></pre>
+<p><strong>⑤ iOS 端接入（Swift）</strong></p>
+<pre><code class="language-swift">import shared   // 名字 = framework baseName
+
+let repository = createRepository(driverFactory: NativeDatabaseDriverFactory()) // 5.4 的 facade
+let presenter = RepoListPresenter(repository: repository)
+presenter.start()                            // 具体形态见「补充·iOS 互操作手册」
+</code></pre>
+<blockquote>
+<p>接入注解：iOS 看到的都是 Kotlin 导出符号——<code>import</code> 名跟 <code>baseName</code>；对外 API 按 5.2-4 facade 化，别把整个仓库层裸暴露给 Swift。</p>
+</blockquote>
+<h3 id="54-完整业务层样例ktor-repository-sqldelight-stateflow-presenter进阶">5.4 完整业务层样例：Ktor + Repository + SQLDelight + StateFlow Presenter【进阶】</h3>
+<blockquote>
+<p>目录约定：以下代码全在 <code>shared/src/commonMain/kotlin/com/example/</code>（Driver 的平台实现在对应 main）。模型/接口/Presenter 是主体，约百行可直接抄跑。</p>
+</blockquote>
+<p><strong>① 模型（kotlinx-serialization）</strong></p>
+<pre><code class="language-kotlin">@Serializable
+data class Repo(
+    val id: String,
+    val name: String,
+    val description: String = &quot;&quot;,
+    @SerialName(&quot;avatar_url&quot;) val ownerAvatarUrl: String = &quot;&quot;,
+    @SerialName(&quot;stargazers_count&quot;) val starCount: Int = 0,
+)
+</code></pre>
+<p><strong>② Ktor client（引擎按平台解析 + JSON/超时/重试/日志）</strong></p>
+<pre><code class="language-kotlin">import io.ktor.client.*
+import io.ktor.client.plugins.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.client.plugins.logging.*
+import io.ktor.serialization.kotlinx.json.*
+
+// common 侧不指定引擎：各平台 gradle 只挂一个引擎
+// （androidMain→okhttp，iosMain→darwin），HttpClient{} 自动选中
+fun createHttpClient(): HttpClient = HttpClient {
+    expectSuccess = true
+    install(ContentNegotiation) {
+        json(Json { ignoreUnknownKeys = true; coerceInputValues = true })
+    }
+    install(HttpTimeout) {
+        requestTimeoutMillis = 15_000
+        connectTimeoutMillis = 5_000
+    }
+    install(HttpRequestRetry) {
+        retryOnServerErrors = true
+        maxRetries = 3
+        exponentialDelay()                 // 指数退避
+    }
+    install(Logging) { level = LogLevel.INFO }   // release 构建改 NONE
+    install(DefaultRequest) {
+        url(&quot;https://api.example.com/&quot;)
+    }
+}
+</code></pre>
+<p><strong>③ 数据库（SQLDelight；与 Room KMP 的选择表附后）</strong></p>
+<pre><code class="language-kotlin">// commonMain：DB 驱动用接口注入（平台构造参数差异交给各端，见 5.6 对照）
+interface DatabaseDriverFactory { fun createDriver(): SqlDriver }
+</code></pre>
+<pre><code class="language-kotlin">// androidMain
+class AndroidDatabaseDriverFactory(private val context: Context) : DatabaseDriverFactory {
+    override fun createDriver(): SqlDriver =
+        AndroidSqliteDriver(AppDatabase.Schema, context, &quot;app.db&quot;)
+}
+// iosMain
+class NativeDatabaseDriverFactory : DatabaseDriverFactory {
+    override fun createDriver(): SqlDriver =
+        NativeSqliteDriver(AppDatabase.Schema, &quot;app.db&quot;)
+}
+</code></pre>
+<pre><code class="language-kotlin">// commonMain：缓存仓库（AppDatabase/repoQueries 由 SQLDelight 生成）
+class RepoCache(private val database: AppDatabase) {
+    fun saveAll(repos: List&lt;Repo&gt;) {
+        database.repoQueries.transaction {
+            repos.forEach {
+                database.repoQueries.insertOrReplace(it.id, it.name, it.description, it.ownerAvatarUrl, it.starCount)
+            }
+        }
+    }
+    fun readAll(): List&lt;Repo&gt; = database.repoQueries.selectAll(::mapRepo).executeAsList()
+    private fun mapRepo(id: String, name: String, description: String, avatarUrl: String, starCount: Long) =
+        Repo(id, name, description, avatarUrl, starCount.toInt())
+}
+</code></pre>
+<pre><code class="language-sql">-- shared/src/commonMain/sqldelight/com/example/db/Repo.sq
+CREATE TABLE repoCache (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    avatarUrl TEXT NOT NULL,
+    starCount INTEGER NOT NULL
+);
+
+insertOrReplace:
+INSERT OR REPLACE INTO repoCache(id, name, description, avatarUrl, starCount)
+VALUES (?, ?, ?, ?, ?);
+
+selectAll:
+SELECT * FROM repoCache ORDER BY starCount DESC;
+</code></pre>
+<pre><code class="language-kotlin">// shared/build.gradle.kts 追加（生成器配置）
+sqldelight {
+    databases {
+        create(&quot;AppDatabase&quot;) { packageName.set(&quot;com.example.db&quot;) }
+    }
+}
+</code></pre>
+<p><strong>④ Repository（接口 + 实现：网络优先/缓存兜底）</strong></p>
+<pre><code class="language-kotlin">interface RepoRepository {
+    suspend fun loadRepos(forceRefresh: Boolean): List&lt;Repo&gt;
+}
+
+class KtorRepoRepository(
+    private val client: HttpClient = createHttpClient(),
+    private val cache: RepoCache,
+) : RepoRepository {
+    override suspend fun loadRepos(forceRefresh: Boolean): List&lt;Repo&gt; {
+        if (!forceRefresh) cache.readAll().takeIf { it.isNotEmpty() }?.let { return it }
+        return try {
+            val repos: List&lt;Repo&gt; = client.get(&quot;repos/hot&quot;).body()
+            cache.saveAll(repos)
+            repos
+        } catch (e: Exception) {
+            cache.readAll().takeIf { it.isNotEmpty() } ?: throw e   // 断网回退旧缓存
+        }
+    }
+}
+
+// 组装 facade（Swift/Compose 都从这一个函数进门；driverFactory 由各平台传入）
+fun createRepository(driverFactory: DatabaseDriverFactory): RepoRepository =
+    KtorRepoRepository(cache = RepoCache(AppDatabase(driverFactory.createDriver())))
+</code></pre>
+<p>（各端调 <code>createRepository(AndroidDatabaseDriverFactory(ctx))</code> / <code>createRepository(NativeDatabaseDriverFactory())</code>，或直接上 Koin 4.2.x 声明模块统一装配。）</p>
+<p><strong>⑤ StateFlow 驱动的 Presenter</strong></p>
+<pre><code class="language-kotlin">sealed interface RepoListState {
+    data object Loading : RepoListState
+    data class Data(val repos: List&lt;Repo&gt;) : RepoListState
+    data class Error(val message: String) : RepoListState
+}
+
+class RepoListPresenter(
+    private val repository: RepoRepository,
+    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default),
+) {
+    private val _state = MutableStateFlow&lt;RepoListState&gt;(RepoListState.Loading)
+    val state: StateFlow&lt;RepoListState&gt; = _state.asStateFlow()
+    private var job: Job? = null
+
+    fun start() {                       // 首次进入
+        if (job?.isActive == true) return
+        job = scope.launch { load(false) }
+    }
+    fun refresh() {                     // 下拉刷新
+        job?.cancel()
+        job = scope.launch { load(true) }
+    }
+    private suspend fun load(forceRefresh: Boolean) {
+        _state.value = RepoListState.Loading
+        _state.value = try {
+            RepoListState.Data(repository.loadRepos(forceRefresh))
+        } catch (e: CancellationException) {
+            throw e                     // 协程取消绝不能吞（经典坑）
+        } catch (e: Exception) {
+            RepoListState.Error(e.message ?: &quot;unknown&quot;)
+        }
+    }
+    fun onCleared() {                   // Swift deinit / Android onDestroy 必须调（坑 8）
+        job?.cancel()
+        scope.cancel()
+    }
+}
+</code></pre>
+<p><strong>⑥ Room KMP vs SQLDelight 选择表（本样例选 SQLDelight，与 Lab 21.1 一致）</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Room KMP（androidx.room 2.8.x）</th>
+<th>SQLDelight（2.4.x）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DSL</td>
+<td>Kotlin 注解 + KSP 代码生成</td>
+<td><code>.sq</code> SQL 文件为主体，生成类型安全 Kotlin API</td>
+</tr>
+<tr>
+<td>迁移</td>
+<td>手写 Migration / schema 导出</td>
+<td><code>.sqm</code> 迁移文件，版本化直观</td>
+</tr>
+<tr>
+<td>平台</td>
+<td>Android/iOS/JVM/macOS/Linux（2.8.0 起含 watchOS/tvOS）</td>
+<td>目标更广（含 JS/WASM）</td>
+</tr>
+<tr>
+<td>Flow</td>
+<td>查询直接返回 Flow</td>
+<td>协程 Flow 扩展（<code>asFlow</code>）</td>
+</tr>
+<tr>
+<td>团队背景</td>
+<td>Android 团队零学习成本、对齐 androidx</td>
+<td>SQL 亲和 / DBA 友好、SQL 审查</td>
+</tr>
+<tr>
+<td>建议</td>
+<td>已有 Room 经验、想统一 androidx 栈</td>
+<td>SQL 优先文化、要更多目标平台</td>
+</tr>
+</tbody>
+</table></div>
+<p>Room KMP 等价起步（若选它）：</p>
+<pre><code class="language-kotlin">@Database(entities = [RepoEntity::class], version = 1)
+@ConstructedBy(AppDatabaseCtor::class)     // KMP 生成构造器
+abstract class AppDatabase : RoomDatabase() { abstract fun repoDao(): RepoDao }
+
+fun createDb(path: String) = Room.databaseBuilder&lt;AppDatabase&gt;(name = path)
+    .setDriver(BundledSQLiteDriver())      // 各平台自带 SQLite
+    .setQueryCoroutineContext(Dispatchers.IO)
+    .build()
+</code></pre>
+<h3 id="55-单元测试一份代码全目标跑进阶">5.5 单元测试：一份代码全目标跑【进阶】</h3>
+<p><strong>配置</strong>：<code>commonTest</code> 挂 <code>kotlin("test")</code>（5.3 已配）+ coroutines 测试库：</p>
+<pre><code class="language-toml">kotlinx-coroutines-test = { module = &quot;org.jetbrains.kotlinx:kotlinx-coroutines-test&quot;, version.ref = &quot;coroutines&quot; }
+</code></pre>
+<pre><code class="language-kotlin">commonTest.dependencies { implementation(libs.kotlinx.coroutines.test) }
+</code></pre>
+<p><strong>跑法与命令</strong>（Mac 开发机可跑 JVM + iOS 模拟器架构的原生测试）：</p>
+<pre><code class="language-bash">./gradlew :shared:testDebugUnitTest       # 只 Android/JVM（最快，日常迭代）
+./gradlew :shared:iosSimulatorArm64Test   # commonTest 在 K/N 原生跑（Apple Silicon）
+./gradlew :shared:check                   # 本机可跑的全目标全跑（CI 用）
+</code></pre>
+<blockquote>
+<p>iosArm64（真机架构）测试默认不在本地跑；惯例用 x64/SimArm64 覆盖 Native 语义——<strong>共享层一份单测全平台执行，是 KMP 最大的质量红利</strong>（呼应 5.2-3）。</p>
+</blockquote>
+<p><strong>测试代码（runTest + 手写 fake；接口注入让 mock 需求最小化）</strong></p>
+<pre><code class="language-kotlin">class FakeRepoRepository(
+    private val block: suspend (forceRefresh: Boolean) -&gt; List&lt;Repo&gt;,
+) : RepoRepository {
+    var calls = 0
+    override suspend fun loadRepos(forceRefresh: Boolean): List&lt;Repo&gt; {
+        calls++
+        return block(forceRefresh)
+    }
+}
+
+class RepoListPresenterTest {
+
+    @Test
+    fun 成功路径进入Data态() = runTest {
+        val fake = FakeRepoRepository { listOf(Repo(id = &quot;1&quot;, name = &quot;ktor&quot;)) }
+        val presenter = RepoListPresenter(fake, backgroundScope)
+
+        presenter.start()
+        advanceUntilIdle()
+
+        assertTrue(presenter.state.value is RepoListState.Data)
+        assertEquals(1, fake.calls)
+    }
+
+    @Test
+    fun 失败路径进入Error态() = runTest {
+        val fake = FakeRepoRepository { throw IllegalStateException(&quot;network down&quot;) }
+        val presenter = RepoListPresenter(fake, backgroundScope)
+
+        presenter.start()
+        advanceUntilIdle()
+
+        assertTrue(presenter.state.value is RepoListState.Error)
+    }
+}
+</code></pre>
+<p><strong>mock 惯例</strong>：KMP common 侧没有 mockk 级别的全能 mock 库——主流做法是<strong>手写 fake</strong>（如上，接口注入天然可替）+ 需要成批生成时用 <strong>MocKMP</strong>（Kodein 出品的 KMP 专用 mock 生成器，KSP 在编译期生成 mock/fake 类）。经验法则：发现想 mock 类而非接口，先回头把依赖抽成接口。</p>
+<h3 id="56-下沉判定与迁移路线方法论实操版进阶">5.6 下沉判定与迁移路线（方法论实操版）【进阶】</h3>
+<p><strong>① "能不能进 common" checklist（逐条过，全过才下沉）</strong></p>
+<pre><code>□ 纯逻辑：算法/校验/状态机/协议解析，不 import 任何平台 SDK
+□ 类型边界：输入输出只用 Kotlin 基础类型 + 自定义数据类（可 @Serializable）
+□ 无 UI：不依赖 Compose/View/UIKit
+□ 可测试：commonTest 能写出全平台一致的断言
+□ 依赖可用：三方库有 multiplatform 版本（先查生态，再定方案）
+□ 无高频平台回调：不依赖&quot;每帧回调&quot;类平台 API（那种留在平台侧）
+</code></pre>
+<p><strong>② expect/actual vs 接口注入：同一功能两种写法对照</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>expect/actual</th>
+<th>接口注入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语义</td>
+<td>编译期"平台必须有"，编译器强制实现</td>
+<td>运行时装配，DI 注入</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>平台底座能力（日志/驱动/线程调度），数量少</td>
+<td>业务性平台差异（埋点/路由/权限弹窗）</td>
+</tr>
+<tr>
+<td>可测试</td>
+<td>需各平台各测 actual</td>
+<td>common 注 fake 即测（见 5.5）</td>
+</tr>
+<tr>
+<td>构造限制</td>
+<td>expect/actual 构造签名必须一致（带 Context 的实现会很别扭）</td>
+<td>各平台构造随意</td>
+</tr>
+<tr>
+<td>泛滥后果</td>
+<td>每加一个都动平台模块，编译耦合</td>
+<td>接口爆炸（用 facade 收敛）</td>
+</tr>
+<tr>
+<td>经验法则</td>
+<td>个位数</td>
+<td>绝大多数平台差异</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-kotlin">// 写法一：expect/actual——底座能力（无构造差异）
+// commonMain
+expect class PlatformLogger() { fun log(tag: String, message: String) }
+// androidMain
+actual class PlatformLogger actual constructor() {
+    actual fun log(tag: String, message: String) = android.util.Log.d(tag, message)
+}
+// iosMain
+actual class PlatformLogger actual constructor() {
+    actual fun log(tag: String, message: String) = NSLog(&quot;%@: %@&quot;, tag, message)
+}
+</code></pre>
+<pre><code class="language-kotlin">// 写法二：接口注入——业务差异（5.4 的 DatabaseDriverFactory 即此模式）
+// commonMain
+interface Analytics { fun track(event: String, props: Map&lt;String, String&gt;) }
+class LoginService(private val analytics: Analytics) {
+    fun loginOk() = analytics.track(&quot;login_ok&quot;, emptyMap())
+}
+// androidMain / iosMain 各自实现，构造时注入（或 Koin 声明）
+</code></pre>
+<p>结论：<strong>expect/actual 管"底座"，接口注入管"业务"，两者是分工不是二选一</strong>。</p>
+<p><strong>图 03-4 · expect/actual 与接口注入对照图</strong></p>
+<pre><code class="language-text">                expect/actual（编译期合同）              接口注入（运行时装配）
+ commonMain    expect class Logger()                    interface Analytics
+                 { fun log(tag, msg) }                  class LoginService(analytics)
+               编译器强制每个平台提供 actual              common 只见接口，不见实现
+                    │                                        │
+      ┌─────────────┴─────────────┐          ┌──────────────┴──────────────┐
+      ▼                           ▼          ▼                             ▼
+ androidMain                  iosMain      androidMain                  iosMain
+ actual class Logger          actual class  class FirebaseAnalytics      class iOSAnalytics
+ （android.util.Log）         （NSLog）      （构造随意，可带 Context）    （构造随意）
+      │                           │          └───────── DI 注入同一份 common 代码 ─┘
+      └─ 每加一个 expect，所有平台模块都要动    业务差异走接口：common 侧注 fake 即测
+         （编译耦合；构造签名必须严格一致）      （测试只在 common 做一次）
+
+ 定位：平台“底座”能力（日志/驱动/调度）        定位：业务性平台差异（埋点/路由/权限）
+      expect 个位数，越少越好                       绝大多数平台差异的正确归宿
+</code></pre>
+<p>图注：两者不是二选一而是分工——左边是“编译器替你检查平台都实现了”，右边是
+“装配时机延后、测试与构造都自由”。判断标准一句话：这个平台差异有没有业务
+语义？没有（日志、DB 驱动）归 expect；有（埋点上报到哪个后台、路由怎么跳）
+归接口注入。expect 泛滥的团队，最后会把 KMP 用成“每个平台写三遍”的反模式。</p>
+<p><strong>③ 迁移路线图：4 阶段计划模板（从网络层开始）</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>周期(参考)</th>
+<th>动作</th>
+<th>出口标准（不达标不进下一阶段）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 试点</td>
+<td>1-2 周</td>
+<td>选独立纯逻辑（加密/协议/配置解析）建 shared 模块，双端各接一个调用点</td>
+<td>双端单测同绿；K/N 构建时长基线建立（3.4 命令出数）</td>
+</tr>
+<tr>
+<td>1 网络层</td>
+<td>2-4 周</td>
+<td>Ktor+serialization 替换/包装各端网络栈，Model 统一</td>
+<td>一条业务线端到端走 shared 网络栈；抓包对齐旧行为</td>
+</tr>
+<tr>
+<td>2 存储+领域</td>
+<td>4-8 周</td>
+<td>DB/Repository/用例下沉，平台侧只留 UI + 平台服务</td>
+<td>该领域共享率 &gt;60%；双端行为一致性用例全过</td>
+</tr>
+<tr>
+<td>3 Presenter</td>
+<td>持续</td>
+<td>StateFlow Presenter 下沉，各端 UI 纯订阅（5.4 样例形态）</td>
+<td>新业务默认双端共用一份 Presenter</td>
+</tr>
+</tbody>
+</table></div>
+<p>每阶段保留回滚预案：旧平台实现保留一个发版周期，feature flag 切换。</p>
+<h2 id="6-双视角对比为-05-章选型积累素材-">6. 双视角对比（为 05 章选型积累素材） 🧭</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>KMP vs RN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通信</td>
+<td>无运行时边界（编译期） vs JSI 直调（仍有语言边界）</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>原生等价 vs 接近原生（JS 线程/渲染 diff 有账）</td>
+</tr>
+<tr>
+<td>UI 一致性</td>
+<td>默认各端原生观感 vs 同一份 React UI 双端映射</td>
+</tr>
+<tr>
+<td>热更新</td>
+<td>不支持 vs bundle 下发</td>
+</tr>
+<tr>
+<td>团队栈</td>
+<td>Kotlin/双端 vs 前端 React</td>
+</tr>
+<tr>
+<td>渐进性</td>
+<td>模块级下沉极平滑 vs 页面级替换平滑</td>
+</tr>
+<tr>
+<td>生态风险</td>
+<td>JetBrains+Google 双背书 vs Meta 独扛（社区活跃）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="补充ios-互操作手册swift-调-kotlin-的真实规则进阶-">补充·iOS 互操作手册（Swift 调 Kotlin 的真实规则）【进阶】 🍎</h2>
+<p>前提：<strong>生产默认走 ObjC 桥</strong>（K/N 生成 ObjC header，Swift 再桥接）；Swift Export（直出 Swift 接口）仍实验（2.2.20 引入，2.4.x 仍在修），见坑 6。</p>
+<p><strong>图 03-5 · Swift 调 Kotlin 的桥接路径</strong></p>
+<pre><code class="language-text"> Kotlin 源码（shared 模块）
+   class GreetingService { suspend fun load(name: String): String }
+        │
+        │  Kotlin/Native 编译（FIR/IR → LLVM IR → arm64 机器码）
+        ▼
+ shared.framework ／ XCFramework
+   （业务机器码 + Kotlin/Native runtime：GC、标准库）
+        │
+        │  K/N 导出生成 ObjC 兼容头文件（shared.h）
+        ▼
+ ┌─ 映射转换点：ObjC 桥的规则在此生效 ────────────────────────────┐
+ │ suspend fun      → completion handler 回调方法                  │
+ │ Flow             → Flow 协议（Swift 手写 collector 订阅）        │
+ │ sealed class     → 子类簇（嵌套类名平铺，switch 须留 default）    │
+ │ 默认参数          → 丢失，Swift 侧需全量传参                      │
+ │ 泛型              → 擦除为 Any?（reified/inline 不可导出）        │
+ │ String/集合       → NSString/NSArray 桥接                        │
+ └──────────────────────────────────────────────────────────────┘
+        │
+        ▼  Swift 经 ObjC 桥 import Shared
+        │  （Swift Export 直出 Swift 接口仍处 Alpha，生产勿开）
+ GreetingService().load(name: &quot;iOS&quot;) { result, error in ... }
+        │
+        ▼  可选：SKIE 再包一层 Swift 友好签名
+ try await service.load(name: &quot;iOS&quot;)      // async/await／AsyncSequence／默认参数
+</code></pre>
+<p>图注：Swift 同学每天面对的“怪形态”，全部诞生在中间那个映射转换点——它不是
+bug，是 ObjC 桥的规则表。治理思路自上而下三层：源头收窄（跨边界 API
+facade 化，别把泛型和复杂类型暴露出去）、表层包装（SKIE 恢复 async/await 与
+默认参数）、消费适配（手写 collector 时记得调 completionHandler）。理解了
+这张图，互操作手册的映射总表就不用背了。</p>
+<h3 id="映射总表">映射总表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Kotlin 概念</th>
+<th>Swift 侧看到（默认导出）</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>suspend fun</td>
+<td>completion handler 回调方法</td>
+<td>Kotlin 2.0.20 起任意线程可调；SKIE 转 async/await</td>
+</tr>
+<tr>
+<td>Flow</td>
+<td><code>Flow</code> 协议，需手写 collector 订阅</td>
+<td>无原生 AsyncSequence；SKIE 补齐</td>
+</tr>
+<tr>
+<td>sealed class/interface</td>
+<td>子类簇（嵌套类名<strong>平铺</strong>）</td>
+<td>无 Swift enum 映射，switch 要留 default</td>
+</tr>
+<tr>
+<td>data class</td>
+<td>类 + 属性；equals/hashCode 桥为 isEqual/hash</td>
+<td>copy()/解构不导出</td>
+</tr>
+<tr>
+<td>顶层函数/扩展函数</td>
+<td>文件类 <code>XxxKt</code> 上的方法（扩展→类别）</td>
+<td>文件名即类名</td>
+</tr>
+<tr>
+<td>默认参数</td>
+<td>默认值丢失，Swift 需全量传参</td>
+<td>SKIE 可恢复</td>
+</tr>
+<tr>
+<td>泛型</td>
+<td>类型参数擦除（Any? / 集合根类型）</td>
+<td>泛型 API 别跨边界暴露</td>
+</tr>
+<tr>
+<td>companion object</td>
+<td><code>Foo.companion</code> 上的实例方法</td>
+<td></td>
+</tr>
+<tr>
+<td>object 单例</td>
+<td><code>Foo.sharedInstance</code></td>
+<td>不是 Swift 习惯的 <code>.shared</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="逐条最小代码">逐条最小代码</h3>
+<p><strong>1. suspend → completion handler</strong></p>
+<pre><code class="language-kotlin">class GreetingService {
+    suspend fun loadGreeting(name: String): String = &quot;hi $name&quot;
+}
+</code></pre>
+<pre><code class="language-swift">GreetingService().loadGreeting(name: &quot;iOS&quot;) { result, error in
+    if let error { print(error); return }          // Swift 5.7+ 简写
+    print(result ?? &quot;&quot;)
+}
+</code></pre>
+<p><strong>2. Flow → 手写 collector（不装 SKIE 的原生方案）</strong></p>
+<pre><code class="language-kotlin">val ticker: Flow&lt;Int&gt; = flow { for (i in 1..3) { emit(i); delay(1000) } }
+</code></pre>
+<pre><code class="language-swift">final class IntCollector: Kotlinx_coroutines_coreFlowCollector {
+    func emit(value: Any?, completionHandler: @escaping () -&gt; Void) {
+        print(&quot;tick \(value ?? -1)&quot;)
+        completionHandler()      // 必须调！否则挂起点泄漏，Flow 永远卡住
+    }
+}
+let scope = CoroutineScope(dispatcher: Dispatchers.shared)
+SharedKt.ticker.subscribe(       // 具体签名以生成的头文件为准
+    scope: scope, collector: IntCollector()
+) { error in print(&quot;done \(String(describing: error))&quot;) }
+</code></pre>
+<p><strong>3. sealed class → 子类簇（注意类名平铺 + default 分支）</strong></p>
+<pre><code class="language-kotlin">sealed interface LoginResult {
+    data class Success(val token: String) : LoginResult
+    data class Failure(val code: Int) : LoginResult
+}
+</code></pre>
+<pre><code class="language-swift">switch result {
+case let s as LoginResultSuccess:   // 嵌套类名被平铺，不是 LoginResult.Success
+    use(s.token)
+case let f as LoginResultFailure:
+    show(f.code)
+default: break                      // ObjC 侧&quot;密封&quot;不封闭，default 必须留
+}
+</code></pre>
+<p><strong>4. 顶层函数/扩展 → <code>文件名Kt</code> 类别方法</strong></p>
+<pre><code class="language-kotlin">// StringUtils.kt
+fun String.sha256(): String = ...
+fun formatPrice(cents: Long): String = ...
+</code></pre>
+<pre><code class="language-swift">StringUtilsKt.sha256(&quot;abc&quot;)            // 扩展函数 → 类别方法
+StringUtilsKt.formatPrice(cents: 9900) // 顶层函数 → 类方法
+</code></pre>
+<p><strong>5. 默认参数丢失</strong></p>
+<pre><code class="language-kotlin">fun greet(name: String, punctuate: Boolean = true): String = ...
+</code></pre>
+<pre><code class="language-swift">greet(name: &quot;a&quot;, punctuate: true)   // 默认值没了，必须传全
+</code></pre>
+<p><strong>6. 泛型擦除</strong></p>
+<pre><code class="language-kotlin">class Box&lt;T&gt;(val value: T)
+fun &lt;T&gt; pickFirst(list: List&lt;T&gt;): T? = list.firstOrNull()
+</code></pre>
+<pre><code class="language-swift">let box = Box&lt;KotlinAny?&gt;(value: 42)     // T 变成 KotlinAny?
+let first = pickFirst(list: [1, 2]) as? Int   // 返回 Any?，手动转型
+</code></pre>
+<p>（<code>inline</code>/<code>reified</code> 泛型不可导出——反射型泛型 API 留在 Kotlin 侧内部。）</p>
+<p><strong>7. object / companion</strong></p>
+<pre><code class="language-kotlin">object AppConfig { fun version(): String = &quot;1.0&quot; }
+class User { companion object { fun default(): User = User() } }
+</code></pre>
+<pre><code class="language-swift">AppConfig.sharedInstance.version()
+User.companion.default()
+</code></pre>
+<h3 id="skie是什么装了之后代码形态">SKIE：是什么、装了之后代码形态</h3>
+<p><strong>是什么</strong>：Touchlab 开源的 Swift 互操作增强 Gradle 插件——在 K/N 导出的 ObjC 头之外再生成一层 Swift 包装（不改你的 Kotlin 代码），把 completion handler 变 <code>async/await</code>、Flow 变 <code>AsyncSequence</code>、恢复默认参数等。0.10.x 紧跟 Kotlin 版本发版（0.10.15 已支持 Kotlin 2.4.20）。</p>
+<pre><code class="language-kotlin">// 根 build.gradle.kts（一行接入）
+plugins { id(&quot;co.touchlab.skie&quot;) version &quot;0.10.15&quot; }
+</code></pre>
+<p>装完之后 Swift 侧代码形态（对照上表）：</p>
+<pre><code class="language-swift">// suspend → async/await 原生
+let greeting = try await service.loadGreeting(name: &quot;iOS&quot;)
+
+// Flow → AsyncSequence，可直接 for await（Presenter 订阅一步到位）
+for await state in presenter.states {
+    render(state)
+}
+
+// 默认参数恢复
+greet(&quot;a&quot;)            // punctuate 不用传了
+</code></pre>
+<blockquote>
+<p>纪律：SKIE 版本与 Kotlin 版本强配套——升 Kotlin 必同步升 SKIE（见坑 11）；不装 SKIE 就按上面的手写方案走，别赌"以后再说"。</p>
+</blockquote>
+<h2 id="补充常见坑手册12-条按踩坑频率排序系统层-">补充·常见坑手册（12 条，按踩坑频率排序）【系统层】 🔧</h2>
+<ol>
+<li><strong>按旧文到处 freeze 对象</strong>。症状/误导：2020-2022 的文章要求跨线程对象 <code>freeze()</code>/<code>ensureNeverFrozen()</code>，照抄报错或平白心智负担。原因：旧内存模型早已废除（新模型 1.7.20+ 默认，2022 起）。修复：升到现代 Kotlin，删除一切冻结相关代码与"会不会冻"的焦虑（<code>@SharedImmutable</code> 仅剩极特殊场景，常规 iOS/Android 工程无关）。</li>
+<li><strong>Swift 侧拿 Flow 没法 <code>for in</code>/<code>async</code> 消费</strong>。原因：默认导出不映射 AsyncSequence。修复：手写 FlowCollector（上文互操作手册第 2 条，记得调 <code>completionHandler()</code>）；或装 SKIE 直接 <code>for await</code>；或窄化边界——把 Flow 收成"当前值快照 + 回调"的 facade。</li>
+<li><strong>泛型与反射限制</strong>。症状：<code>kotlin-reflect</code> 在 iOS 目标不可用；导出 API 泛型全变 <code>Any?</code>。修复：序列化自省用 kotlinx-serialization；跨边界 API 面避免泛型（写具体类型的 facade）；<code>reified</code> 泛型不跨界。</li>
+<li><strong>Xcode 版本与 Kotlin 工具链不匹配</strong>。症状：升级 Xcode 后 link/编译报 iOS SDK 相关错误。原因：K/N 对新 SDK 有适配窗口（Xcode 26 beta 期曾不兼容，Xcode 16 自 Kotlin 2.0.20+ 支持）。修复：<code>xcode-select -p</code> 确认命令行工具指向；升级 Kotlin 到已支持该 SDK 的版本；然后 clean 全链路（见坑 5 顺序）。</li>
+<li><strong>K/N 链接器报 undefined symbol</strong>。高发于 Kotlin/Xcode/依赖升级后。原因：Gradle 与 Xcode 双侧缓存残留旧符号。修复顺序（从轻到重）：<code>./gradlew clean</code> → 删 <code>~/Library/Developer/Xcode/DerivedData</code> → 路线 A 执行 <code>pod deintegrate &amp;&amp; pod install</code> → 最后手段删 <code>~/.konan</code> 缓存（会重新下载工具链，慢）。</li>
+<li><strong>Swift Export 试验性误入生产</strong>。症状：开启后导出接口/符号形态变化，既有集成与文档全对不上。修复：生产保持默认 ObjC 导出；Swift Export 只在试验分支评估，盯 Kotlin changelog 等转正公告（2.2.20 引入至今仍实验）。</li>
+<li><strong>崩溃堆栈只见地址不见符号</strong>。原因：Kotlin 代码符号在 framework 的 dSYM 里，不在 App 的 dSYM。修复：保留 Gradle 产物 <code>shared/build/bin/iosArm64/{debug,release}Framework/shared.framework.dSYM</code>，随归档上传崩溃平台，符号化才能还原 Kotlin 帧。</li>
+<li><strong>跨语言引用泄漏（页面退出不释放）</strong>。症状：Presenter/Repository 被 Swift 持有、Swift 闭包又捕获 Kotlin 对象，deinit 不来。修复：Swift <code>deinit</code> 里调 <code>presenter.onCleared()</code>；传入 Kotlin 的闭包用 <code>[weak self]</code>；未取消的 Flow 订阅/协程必须 cancel；用 Xcode Memory Graph 抽查。注：新内存模型本身能回收跨堆引用环（这是它的卖点）——真漏的多是全局单例持有、订阅未取消这类经典原因，先查自己代码再怪 GC。</li>
+<li><strong>构建产物体积恐慌</strong>。症状：debug framework 几十 MB，架构评审被吓到。原因：debug 不做死代码消除且带调试信息。修复：用 <code>linkReleaseFramework</code> 产物评估（首接增量 ~1-2MB 级，见 2 节）；静态 framework + K/N 死代码消除。</li>
+<li><strong>Xcode 每次构建全量跑 Gradle</strong>。症状：iOS 同学 Cmd+R 等 8 分钟。原因：集成层每次触发三目标全编 + 缓存未开。修复：见 3.4 四步（砍目标/缓存/消费既有产物/拆模块）。</li>
+<li><strong>Kotlin 升级的破坏性变更</strong>。症状：语言/DSL 弃用报错、SKIE/KSP/Compose 编译器插件失配。修复：小步升级（不跨大版本跳）；先读 What's new 的 breaking changes 段；<strong>Kotlin+SKIE+KSP+Compose 插件矩阵一次同步升</strong>；CI 先行验证再推全员。</li>
+<li><strong>主线程同步等待 Kotlin 结果导致卡死/卡顿</strong>。症状：Swift 在主线程阻塞等 completion，或把重活误跑 Main dispatcher。修复：重活默认 <code>Dispatchers.Default</code>/IO，UI 相关才 Main；Swift 侧永远用回调/async 拿结果，不要同步阻塞等待——Kotlin 挂起恢复可能就排在主队列上，等它=死锁。</li>
+</ol>
+<h2 id="补充深度讲解散文三段-">补充·深度讲解（散文三段） 💭</h2>
+<p><strong>一、逻辑共享是保守而正确的起点</strong></p>
+<p>跨平台选型里有一类高频错误是“目标过大”：一上来就想共享 UI，把框架的激进
+主张当成团队的默认路线。KMP 官方默认“共享逻辑、UI 各端原生”不是保守主义的
+无趣，而是对风险分布的诚实计算。双端 App 的差异分布极不均匀：网络协议、
+序列化、存储、领域规则、校验逻辑——双端几乎逐行重复，且从不产生观感争议；
+而 UI 恰恰是平台观感、手势习惯、无障碍规范差异最大的层，也是用户投诉最直接
+的层。把共享边界切在逻辑层，等于把“重复劳动”的收益全收下、把“观感风险”
+原样留在各自最专业的手里。</p>
+<p>更重要的是这条路线的工程属性：模块级下沉、每步可回滚、旧实现保留一个发版
+周期、feature flag 切换——它不要求团队赌命。网络层试点成功建立信任，再下沉
+存储与领域，最后才是可选的 Presenter；CMP 是“团队 Kotlin 强、不追求平台
+原生观感”时的可选项，而不是 KMP 的终点。务实主义在跨平台上的表达就是：
+先共享那些“错了也好回头”的层，把不可逆的决策推迟到证据足够多的时候——
+这与 5.6 节下沉方法论的排序是同一句话的两种说法。</p>
+<p><strong>二、边界的位置决定工程的性格</strong></p>
+<p>RN 花了十年把运行时边界从 HTTP 磨薄到函数调用，KMP 则把边界整个挪到了
+编译期。两种选择交换的东西很清晰：KMP 换到零通信成本与原生等价的性能，
+交出的是运行时灵活性——不能热更、逻辑与原生产物强绑定，一个 bug 修复必须
+走完整的 App 发版；RN 保留了热更与 JS 生态，代价是永远要背一个引擎和一条
+语言边界。没有“无边界”的方案，只有“边界放在哪”的选择，而这个选择会渗透
+进工程的每个日常：发版节奏、崩溃归因（dSYM 还是 source map）、团队分工
+（iOS 同学要不要读 Kotlin）、构建链复杂度（LLVM 全链还是 Metro 打包）。</p>
+<p>所以选型时与其问“哪个框架更好”，不如问“这个团队更能承受哪种成本”。
+强运营、需要紧急线上修复的业务，热更是硬需求，KMP 的编译期边界就是 deal
+breaker；双端原生团队、发版节奏稳定、重复逻辑维护痛苦，KMP 恰好把成本
+结构调到最有利的位置。这也是 6 节对比表里“热更/团队栈/渐进性”是决定性行
+的原因——它们都是边界位置的下游后果。</p>
+<p><strong>三、单语言依赖：KMP 的真赌注不在技术在组织</strong></p>
+<p>KMP 的技术叙事已经收敛，2026 年的争论不再是“稳不稳定”，而是“团队接不接
+得住”。它的最大押注是把双端核心逻辑收敛到 Kotlin 一门语言上：对 Android
+团队是零迁移成本，对 iOS 团队则意味着“我的 App 的心脏用别人的语言写的”。
+这笔组织成本不会出现在任何 benchmark 里，但决定项目生死——iOS 同学每天
+面对 ObjC 桥导出的怪形态符号、要记得调 onCleared、要上传 framework 的
+dSYM，归属感与调试能力都需要被认真安放，而不是一句“反正调用很简单”带过。</p>
+<p>对冲这笔风险的手段恰好在工程侧：边界收窄（facade 化，让 Swift 侧看到的是
+小而清晰的 API 面）、互操作增强（SKIE 消掉语法层的丑）、测试兜底
+（commonTest 一份单测全平台跑，双端行为一致性有证据）。反过来也成立：
+如果一个团队没有人愿意 owning K/N 构建链、没有 iOS 同学被妥当安放，
+KMP 的技术优势会全部耗散在协作成本里——这判断比任何版本号都长寿。</p>
+<h2 id="补充高频考点问答15-问-">补充·高频考点问答（15 问） ❓</h2>
+<blockquote>
+<p>使用方式：先遮住答案自己口述，再对照修正；每问两分钟内，先结论后展开。
+与 RN 章问答对照着背——两章共享“边界”这条主线，互为参照系。</p>
+</blockquote>
+<p><strong>Q1【基础】KMP 和 RN/Flutter 的本质差异，一句话说清。</strong></p>
+<p>答：差异在边界的位置。RN 和 Flutter 是运行时边界方案——JS 或 Dart 引擎与
+原生之间永远存在一个通信层，跨界调用有形式成本，框架的全部性能技巧都在管理
+这条边界。KMP 是编译期边界方案——共享的 Kotlin 源码被编译成各平台原生产物：
+Android 侧是 JVM 字节码，iOS 侧经 LLVM 直接编成 arm64 机器码，调用共享代码
+就是普通函数调用，没有运行时跨界成本。代价也对称：产物是编译期固化的二进制，
+不能运行时下发逻辑，结构性没有热更；同时团队押注 Kotlin 单语言生态。这个
+差异是后面所有问题的总开关。</p>
+<p><strong>Q2【进阶】“编译期边界”带来哪三面后果？</strong></p>
+<p>答：性能面：共享逻辑原生等价——无序列化、无引擎开销、无线程强制切换，是
+三种方案里上限最高的形态；长列表、加密、协议解析这类计算密集逻辑表现与
+原生无异。热更面：逻辑与原生产物同生命周期，改一行 Kotlin 必须走完整 App
+发版；对强运营、需要紧急线上修复的业务是硬伤，只能靠灰度和功能开关来补。
+风险面：风险集中到三处——Kotlin 版本与插件矩阵的升级破坏性变更、K/N 构建
+链的时长与 Xcode 适配窗口、iOS 团队接受核心逻辑变成 Kotlin 的组织成本。
+一句话总结：KMP 用灵活性换性能与一致性，团队要先确认自己付得起“没有热更”
+和“双语言协作”这两笔价。</p>
+<p><strong>Q3【系统层】K/N 的编译链和产物解剖一下。</strong></p>
+<p>答：链路分三段。前端：Kotlin 源码进 K2 编译器，生成 FIR 再到 IR 中间表示
+——K2 自 2.0 起 stable，是编译速度与跨平台一致性的基建。后端：IR 经 lowering
+转成 LLVM IR，再由 LLVM 编出各架构机器码——真机 arm64、模拟器 x64 与
+simulatorArm64 各编一遍。产物：framework 或 XCFramework，里面除了业务
+机器码，还捆着 Kotlin/Native 运行时——GC、runtime 库，以及导出的 ObjC
+头文件；首次接入包体增量约 1-2MB 级（release、静态链接口径）。两个必答点：
+纯 AOT、无 VM 无 JIT，对应 iOS 的执行模型；cinterop 能直接消化 C/ObjC 头
+生成 Kotlin 绑定，这是它桥接 iOS 的技术底座。慢也慢在这条链——LLVM 全链
+乘以三目标。</p>
+<p><strong>Q4【进阶】K/N 新内存模型解决了什么？</strong></p>
+<p>答：解决“一个 Kotlin、两种内存规则”的分裂。旧模型每线程独立堆，对象跨线程
+共享必须 freeze 冻结成只读，可变性靠不可变拷贝传递——心智负担大，且与 JVM
+语义不一致，同一个类在 Android 和 iOS 上规则不同。2022 年起的新模型改为
+全局共享堆加追踪式 GC：对象在任意线程间自由共享、可变状态随意传递，语义与
+JVM 统一，freeze 和 @SharedImmutable 退出日常舞台。iOS 上的现实是两套内存
+系统协作：Kotlin 对象归 K/N 的 GC 管，Kotlin 引用的 Swift/ObjC 对象归 ARC
+管，两边引用计数桥接互联、GC root 正确维护跨界引用，跨堆引用环也能回收。
+这也是“KMP 内存问题比 RN 少”的一半答案，另一半是没有桥接层缓存结构。</p>
+<p><strong>Q5【进阶】Swift 调 Kotlin 的真实路径是什么？有哪些坑？</strong></p>
+<p>答：生产路径是 ObjC 桥，不是 Swift 直映：K/N 编译 shared.framework 时生成
+ObjC 兼容头，Swift 经 ObjC 桥接 import；Swift Export 直出 Swift 接口仍处
+Alpha 实验阶段，生产别开。坑集中在映射规则：suspend 变 completion handler
+回调，Swift 的 async/await 用不上；Flow 变 Flow 协议要手写 collector，且
+emit 的 completionHandler 必须调，不调挂起点泄漏、Flow 永远卡住；sealed
+class 变子类簇且嵌套类名平铺、switch 必须留 default；默认参数丢失要全量传；
+泛型擦除成 Any?。对策三件：跨边界 API facade 化收窄暴露面、装 SKIE 补齐
+async/await 与 AsyncSequence、必要时把 Flow 收成“快照加回调”的窄接口。</p>
+<p><strong>Q6【基础】suspend 的导出形态与 SKIE 的作用？</strong></p>
+<p>答：默认导出形态：Kotlin suspend 函数在 Swift 侧是带 completion handler 的
+回调方法——loadGreeting(name:) 后面跟一个 result/error 闭包，Swift 原生的
+async/await 与它绝缘；Flow 也不是 AsyncSequence，消费要手写 collector 类。
+SKIE 是 Touchlab 开源的 Gradle 插件，在 K/N 导出的 ObjC 头之外再生成一层
+Swift 包装，不动你的 Kotlin 代码：suspend 变原生 async/await，可以直接
+try await；Flow 变 AsyncSequence，for await 一步订阅；默认参数也恢复。
+两条使用纪律：SKIE 版本与 Kotlin 版本强配套，升 Kotlin 必同步升 SKIE；
+装不装要早决定——它改变 Swift 侧全部调用形态，中途切换等于 iOS 层调用点
+重写一遍。</p>
+<p><strong>Q7【进阶】CMP 在 iOS 是自绘意味着什么？</strong></p>
+<p>答：意味着 CMP 在 iOS 与 Flutter 走同一条渲染通道：Compose 节点树经 Skia
+（Skiko 绑定）生成绘制指令、Metal 后端上屏——不是映射 UIKit 控件；Android
+侧才是走原生 DisplayList 的 Compose。直接后果是按自绘方案逐项评估体验：
+文本选择、光标、编辑体验与原生有差距，1.12.x 仍在修文本选择崩溃；中文
+输入法的联想与 marked text 是历史弱项；无障碍 1.8 起接原生 VoiceOver 基本
+可用，但自定义组件要手写 Semantics；系统联动如动态字体要自行桥接。还有
+体积与常驻内存——嵌入整套 Skia 栈，数 MB 级增量。选型结论：重文本编辑、
+重平台观感的页面留原生，浏览型、B 端工具型页面适合 CMP；混编粒度是页面级，
+没有组件级 SwiftUI 互操作。</p>
+<p><strong>Q8【系统层】“下沉顺序”方法论讲一下。</strong></p>
+<p>答：方法论一句话：按平台耦合度从低到高、回滚成本从小到大排。最先进 common
+的是纯工具与领域模型——零平台依赖，双端单测立刻同绿；然后序列化与网络层
+——Ktor 替换各端网络栈，重复收益立竿见影；再存储层，DB 与 Repository
+下沉；然后领域逻辑；最后是轻量 Presenter——StateFlow 驱动、各端 UI 纯订阅。
+每一步配出口标准：双端单测同绿、行为一致性用例通过、构建时长基线不恶化。
+两条配套纪律：旧平台实现保留一个发版周期，feature flag 切换保证可回滚；
+每阶段拿数据说话再进下一阶段。这个顺序的智慧在于永远从“错了也好回头”的层
+开始，把不可逆决策推到证据充分之后。</p>
+<p><strong>Q9【进阶】expect/actual 的最小化原则为什么？</strong></p>
+<p>答：先讲机制再讲代价。expect/actual 是编译期合同：commonMain 声明 expect，
+编译器强制每个平台提供 actual。听起来很美，但每加一个 expect 就要动一次
+所有平台模块，编译耦合；actual 的构造签名必须与 expect 严格一致，带 Context
+的 Android 实现写起来非常别扭；测试也要各平台各测一遍 actual。所以经验法则
+是 expect 控制在个位数，只留给“平台底座”：日志、DB 驱动、线程调度这类无
+业务语义的设施。业务性平台差异——埋点、路由、权限弹窗——全部接口注入：
+common 定义接口，各端实现后 DI 装配，common 侧注 fake 就能测。两者是分工
+不是二选一：底座归 expect，业务归接口（对照图 03-4）。</p>
+<p><strong>Q10【系统层】K/N 构建慢怎么治理？</strong></p>
+<p>答：固定四步，顺序不能乱。第一步量化：build scan 或 --profile 拿
+compileKotlinIosArm64、linkDebugFramework 各任务真实耗时，建立基线，否则
+治理无法证明。第二步砍目标：本地开发多数只要模拟器——Apple Silicon 上只编
+simulatorArm64 一个目标，编译量直接砍到三分之一；全目标留给 CI 与发版。
+第三步缓存与消费：Gradle 的 build/configuration cache 三件套开起来，CI
+缓存 ~/.gradle/caches 和 ~/.konan；Xcode 侧保证 shared 未改时直接消费上次
+产物，不触发三目标 re-link——“改一行 Kotlin 等八分钟”多半是这一处配置错。
+第四步才拆模块：core-model、core-network 分开，K/N 以模块为增量单位，改
+Presenter 不该重编 DB 生成代码。大部分团队到第二步就救回来了。</p>
+<p><strong>Q11【演进】KMP 最大的工程风险是什么？</strong></p>
+<p>答：我会答“构建链复杂度乘以组织接受度”，而不是“生态不够”。生态在 2026 年
+已经不是问题：网络 Ktor、DB Room KMP 与 SQLDelight、DI Koin、图片 coil3、
+序列化 kotlinx 全线稳定，官方加 JetBrains 系覆盖八成基建。真正的风险集中
+三处：一是 iOS 互操作没到终点——Swift Export 仍处 Alpha，ObjC 桥的映射
+规则要团队长期消化，SKIE 这类社区补强要版本配套；二是构建链——K/N 慢且与
+Xcode 版本有适配窗口，升级季容易撞墙，需要有人 owning 这条链；三是组织
+——iOS 团队的核心逻辑变成 Kotlin，归属感、调试能力、dSYM 符号化这些日常
+都要建设。判断一个团队能不能上 KMP，看的是有没有人愿意管这条构建链、iOS
+侧是否被妥当安放，而不是 Kotlin 语法多难。</p>
+<p><strong>Q12【基础】iOS 集成三路线怎么选？</strong></p>
+<p>答：2026-09 时点的口径：新工程默认 SPM——createSwiftPackage 生成本地 Swift
+包，Xcode 原生解析，无 Ruby/CocoaPods 环境依赖，Kotlin 2.4 起还能反向消费
+Swift 包依赖，是 JetBrains 主推方向。存量重度 Pod 大仓用 CocoaPods 插件
+起步：历史最久、存量教程最多，还能顺带管理 iOS 三方 Pod 依赖；按模块节奏
+逐步迁 SPM，不必急。Xcode 版本锁死或 CI 深度定制的工程用 XCFramework 直嵌：
+产物版本完全可控，但入库搬运、升级靠人肉，多人协作易漂移。无论哪条路线的
+共同底线：升级 Xcode 前先确认当前 Kotlin 版本已支持该 SDK——K/N 对新 SDK
+有适配窗口，这是高频翻车点（坑 4）。</p>
+<p><strong>Q13【进阶】sealed class、Flow、泛型导出的坑分别是什么？</strong></p>
+<p>答：sealed class：导出后是 ObjC 子类簇，嵌套类名被平铺成 LoginResultSuccess
+而不是 LoginResult.Success；而且 ObjC 侧“密封”不封闭，Swift 的 switch 必须
+留 default，否则新增子类时编译不过。Flow：默认导出成 Flow 协议，要手写
+collector 类去订阅，最大的坑是 emit 的 completionHandler 必须调用——不调
+挂起点泄漏，Flow 卡住不动。泛型：直接擦除，类型参数变 Any?，返回值要手动
+as? 转型；inline 与 reified 泛型干脆不可导出。三个坑的共同解法是同一个：
+收窄边界——泛型 API 换成具体类型的 facade，Flow 收成快照或回调，sealed
+层外面包一层显式方法或枚举（对照图 03-5 的映射转换点）。</p>
+<p><strong>Q14【进阶】为什么 KMP 的内存问题比 RN 少得多？</strong></p>
+<p>答：两半答案。第一半是运行时形态：RN 的架构里有一个 JS 引擎加一条桥——桥
+两侧对象互持、桥接层还有缓存与消息队列结构，引擎自身常驻内存就不小；KMP
+的共享代码是原生二进制，对象活在一个受管堆里，没有“两侧各一份加缓存”的
+结构。第二半是内存系统设计：新内存模型下，K/N 的追踪式 GC 与 Swift/ObjC
+的 ARC 通过引用计数桥接互联，GC root 里正确维护 Kotlin 持有的 ObjC 引用，
+跨堆引用环也能回收——两套系统协作而非互相瞎猜。但要补一句清醒的：KMP 工程
+里真泄漏的多是经典原因——全局单例持有、订阅未取消、Swift 闭包捕获 Kotlin
+对象、Presenter 忘调 onCleared——先查自己代码再怪 GC（坑 8）。</p>
+<p><strong>Q15【基础】“一份测试全平台跑”的价值怎么讲？Room 和 SQLDelight 怎么选？</strong></p>
+<p>答：测试价值：commonTest 里写一份单测，能在 JVM 与 iOS 原生目标（模拟器
+架构）上全跑——共享的不只是代码，是“双端行为一致”的证据；双端不用各写
+一遍等价测试，回归成本减半。接口注入模式在这里直接兑现：common 侧注 fake
+就能测，不需要平台各测——这是 KMP 最无争议的质量红利。DB 选型口径：团队
+有 Room 经验、想对齐 androidx 栈、要查询直返 Flow，选 Room KMP——注解加
+KSP 生成，2.8 起覆盖 watchOS/tvOS；SQL 优先文化、DBA 要审 SQL、需要更多
+目标平台（含 JS/WASM），选 SQLDelight——.sq 文件为主体，迁移文件化直观。
+两者都 stable，按团队基因选，不按“哪个更新”选。</p>
+<h2 id="补充常见误解澄清14-条-">补充·常见误解澄清（14 条） 🚫</h2>
+<blockquote>
+<p>与坑手册互补：那边讲“症状→根因→修复”的排障，这边讲观念纠偏——
+多数坑来自先入为主的错误心智模型。按“听到频率”排序。</p>
+</blockquote>
+<ol>
+<li><strong>“KMP 是在 iOS 上跑了个 Kotlin 虚拟机”</strong>——不是。K/N 是 AOT 编译：
+   LLVM 直接产出 arm64 机器码，无 VM、无 JIT；framework 里捆的是 runtime
+   库与 GC，不是虚拟机。这也解释了为什么它性能原生等价、且不支持热更。</li>
+<li><strong>“KMP = Compose Multiplatform，是用来共享 UI 的”</strong>——KMP 的本体是
+   Kotlin 编译器的多目标能力，默认主张共享逻辑、UI 各端原生；CMP 只是激进
+   可选项。把两者划等号，选型会被不必要地做激进。</li>
+<li><strong>“跨线程共享对象记得 freeze”</strong>——旧内存模型 2022 年已废除，新模型全局
+   共享堆，对象随便跨线程共享（极特殊场景除外）。照 2020 年前后的老文抄
+   freeze/ensureNeverFrozen，只会平添心智负担（坑 1）。</li>
+<li><strong>“Swift 调的是 Swift 映射”</strong>——生产路径是 ObjC 桥：K/N 生成 ObjC 头，
+   Swift 经桥接消费；Swift Export 直出 Swift 仍处 Alpha，别在生产开启
+   （坑 6）。Swift 侧那些“怪形态”都来自 ObjC 桥的映射规则。</li>
+<li><strong>“CMP 在 iOS 上用的是原生控件”</strong>——反了。CMP 在 iOS 是 Skia 自绘
+   （与 Flutter 同通道），Android 才是原生 DisplayList。文本编辑、IME、
+   无障碍要按自绘方案逐项评估，不能拿 Android 侧体验外推 iOS。</li>
+<li><strong>“KMP 也能做热更”</strong>——编译期边界决定了产物与 App 同生命周期，逻辑改动
+   必须发版。RN 的 bundle 下发能力在 KMP 上结构性不存在，选型时不能含糊、
+   更不能指望“以后会支持”。</li>
+<li><strong>“平台差异就写 expect/actual”</strong>——expect 每加一个、全平台都要提供
+   actual，编译耦合、构造受限、测试分裂；业务差异应接口注入。经验法则：
+   expect 个位数，只管底座（5.6-② 与图 03-4）。</li>
+<li><strong>“shared 模块里什么都能写”</strong>——common 代码不能 import 平台 SDK、不该
+   依赖每帧回调类 API、跨边界类型要收敛到基础类型与 @Serializable 数据类。
+   先过 5.6-① 的下沉 checklist，再动手搬代码。</li>
+<li><strong>“K/N 构建慢是方案硬伤，没救”</strong>——多数团队的“改一行等八分钟”是三目标
+   全量 re-link 加缓存没开加 Xcode 每次触发 Gradle 的叠加；砍目标、上缓存、
+   消费既有产物三步能救回大半，拆模块是最后手段（3.4 四步法）。</li>
+<li><strong>“debug framework 几十 MB，KMP 太重了”</strong>——debug 不做死代码消除还带
+    调试信息；用 linkReleaseFramework 产物评估，首次接入增量约 1-2MB 级
+    （坑 9）。拿 debug 产物做架构评审结论是冤案。</li>
+<li><strong>“装了 SKIE 互操作就完美了”</strong>——SKIE 补 async/await、AsyncSequence、
+    默认参数，但版本与 Kotlin 强配套（升 Kotlin 必同步升），且它包的只是
+    表层签名——泛型擦除、密封不封闭这些底层规则仍在（坑 11）。</li>
+<li><strong>“iOS 团队不需要懂 Kotlin”</strong>——即使 facade 化，iOS 同学每天面对的
+    仍是 Kotlin 导出符号的形态与生命周期：onCleared 要 Swift 侧调、dSYM
+    要单独上传、闭包捕获要 weak。互操作手册是 iOS 同学必读件，不是 Kotlin
+    同学的自留地。</li>
+<li><strong>“KMP 的共享层可以慢慢补测试”</strong>——恰恰相反，测试是共享层的立身之本：
+   双端愿不愿意共享，取决于“共享后行为一致”有没有证据。commonTest 一份
+   全平台跑是最大质量红利，试点阶段就该建立，而不是“稳定后再补”。</li>
+<li><strong>“构建慢先拆模块”</strong>——顺序错了。拆模块是四步法的最后一步；不先量化、
+   不砍目标、不开缓存就拆，等于把复杂度翻倍还证明不了收益。治理口诀是
+   “先量化、再砍目标、再缓存、最后拆”。</li>
+</ol>
+<h2 id="7-lab-与下探-">7. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 21.1（D44）：建 shared 模块：领域模型 + kotlinx.serialization + Ktor 网络层 + SQLDelight 存储，Android/iOS 双端 App 接入（iOS 用 SPM 或 framework 直嵌），验证同一份业务逻辑。</li>
+<li>⌨ Lab 21.2（D45）：iOS 侧互操作实验：Kotlin suspend 函数在 Swift 里的导出形态（completion handler）；sealed class 导出后的 switch 写法；记录 5 个"映射坑"。</li>
+<li>⌨ Lab 21.3（D45）：CMP 体验：用 CMP 写一个双端共享页（含列表+动画），iOS 侧截图与 SwiftUI 版对比观感；在 Instruments 里看 Skia 渲染栈帧（自绘证据）。</li>
+<li>🔬 下探 1：编译 shared 模块，解剖产物 framework：<code>tree FrameworkName.framework</code>，找到 Kotlin runtime 库文件与 ObjC header；用 <code>nm</code> 看 Kotlin 符号。</li>
+<li>🔬 下探 2：读 JetBrains 新内存模型官方博客/文档，总结"对象冻结为什么被废除"（与 JVM 语义统一 + 冻结检查成本）。</li>
+<li>🔬 下探 3：K/N 构建时间实验：全量 vs 增量 link；开 Gradle build cache 前后数据。</li>
+</ul>
+<h2 id="8-checkpointd45-答辩要点-">8. Checkpoint（D45 答辩要点） ✅</h2>
+<ol>
+<li>【进阶】KMP 与 RN/Flutter 的本质差异（编译期 vs 运行时边界）及各自后果（热更/性能/风险）。</li>
+<li>【系统层】K/N 的编译链（IR→LLVM→机器码）；新内存模型解决了什么（冻结废除的动因）？</li>
+<li>【进阶】Swift 调 Kotlin 的真实路径（ObjC 桥）；suspend 导出形态与社区补强（SKIE）。</li>
+<li>【进阶】CMP 在 iOS 的渲染通道是什么？由此继承哪些自绘方案的课题？</li>
+<li>【实操】"下沉顺序"方法论：给一个双端 App 的模块清单排出下沉优先级并说理由。</li>
+<li>【开放】KMP 的最大工程风险是什么？（提示：构建链复杂度/单语言依赖/iOS 团队接受度）</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">← 上一页：阶段四 · 02 React Native：架构</a><a class="pn next" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">下一页：阶段四 · 04 Tauri：架构与原理 ≈8h →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>

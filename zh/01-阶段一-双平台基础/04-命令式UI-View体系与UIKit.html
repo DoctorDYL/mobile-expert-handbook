@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10） 🌉 · Mobile Expert Handbook</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+
+/* 多语言：语言切换按钮 */
+.lang-sw{display:block;margin:0 4px 10px;padding:6px 10px;text-align:center;background:var(--accent2);
+  color:var(--accent);border-radius:8px;font-size:13px;font-weight:600}
+.lang-sw:hover{background:var(--accent);color:#fff;text-decoration:none}
+
+/* 未翻译占位页 */
+.placeholder{max-width:640px;margin:8vh auto;text-align:center;padding:34px 28px;background:var(--panel);
+  border:1px dashed var(--line);border-radius:14px}
+.placeholder h1{border:0}
+.placeholder .p-tag{color:#b58900;font-weight:600;letter-spacing:.5px}
+.placeholder .p-outline{text-align:left;margin:22px 0;background:var(--bg);border-radius:10px;padding:14px 18px}
+.placeholder .p-outline ol{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:.92em}
+.placeholder .p-back{display:inline-block;margin-top:8px;padding:9px 20px;background:var(--accent);
+  color:#fff;border-radius:9px;font-weight:600}
+.placeholder .p-back:hover{opacity:.9;text-decoration:none}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 iterations</span></div>
+<a class="lang-sw" href="../../en/01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">🌐 English</a>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5） ⚙</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读能力</a></li>
+<li><a class=" cur" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24） 🔥</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D27）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D35）</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） </a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理 ≈</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） ⚙️</a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime ≈</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套） 📝</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段一-04-命令式-uiview-体系与-uikit-24hd8-d10-">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D10） 🌉</h1>
+<blockquote>
+<p><strong>先修</strong>：01、02 章（语言与调试基础）
+学习目标：掌握双平台"命令式/保留式（retained-mode）"UI 体系——这是两大平台的<strong>第一代正统 UI 框架</strong>，也是今天大量线上代码的主体。深入理解它们，才能真正理解声明式 UI（下一章）到底改进了什么。
+深度线：会布局 → 懂三大流程（measure/layout/draw）→ 懂事件分发 → 懂为什么卡顿（渲染细节留阶段二，此处建立结构）。</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章约 24 小时（D8–D10），是阶段一的"重"章：知识点密度高，但主线只有一条——
+<strong>先建立"框架替你持有视图树、你发命令增量修改它"的心智模型，
+再沿三大流程、事件分发、列表复用三条纵深通道打穿</strong>。建议按以下路线读：</p>
+<ol>
+<li><strong>第 1 节</strong>先背熟双平台同构表（View↔UIView、requestLayout↔setNeedsLayout、
+invalidate↔setNeedsDisplay……）。这张表是全章的"目录"：后面每个小节都是表里某一行的展开。</li>
+<li><strong>第 2 节</strong>坐标系是"识字课"：margin/padding、frame/bounds/center 分不清，
+后面的布局与排障都读不懂。transform 令 frame 失效这条进阶结论，现在先记结论、Lab 里验证。</li>
+<li><strong>第 3 节三大流程是全章核心</strong>：MeasureSpec 从哪来、requestLayout 与 invalidate
+冒泡范围的差异、CATransaction 隐式批提交——这三件事直接决定你能否看懂阶段二的
+渲染与卡顿分析。3.2 流式标签布局是 Lab 4.1 的基准实现，务必亲手抄一遍再改动。</li>
+<li><strong>第 4 节事件分发</strong>配好了可运行的 log 实验台（4.3/4.4）：
+看十遍文字不如跑一遍日志，重点盯"返回 true 之后整个序列归谁"与 CANCEL 的语义。</li>
+<li><strong>第 5 节列表</strong>是工程能力分水岭：复用错乱、DiffUtil、共享池，都是入职第一周就会撞上的真问题。</li>
+<li><strong>第 6、7 节</strong>是广度补齐：约束对照表与动画/文本体系，读老代码与技术选型时回来查表即可。</li>
+</ol>
+<p>读法建议：第一遍通读建骨架（约半天），第二遍对着 Lab 逐节精读（剩余时间）；
+文末"事故手册"先扫一遍标题，遇到 bug 再回来对号入座。
+章末三个"补充"节（深度视角、高频考点问答、误解澄清）适合精读阶段每日复盘自测。
+答辩要点见第 9 节 Checkpoint。</p>
+<h2 id="1-心智模型两套体系惊人地同构-">1. 心智模型：两套体系惊人地同构 🧠</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视图基类</td>
+<td><code>View</code></td>
+<td><code>UIView</code>（继承 UIResponder）</td>
+</tr>
+<tr>
+<td>容器/布局</td>
+<td><code>ViewGroup</code>（LinearLayout/FrameLayout/ConstraintLayout…）</td>
+<td><code>UIView</code> 本身可嵌套 + 布局由 Auto Layout 约束求解</td>
+</tr>
+<tr>
+<td>视图树</td>
+<td>View tree（DecorView 为根）</td>
+<td>View hierarchy（window → root view）</td>
+</tr>
+<tr>
+<td>绘制入口</td>
+<td><code>onDraw(Canvas)</code></td>
+<td><code>draw(_ rect:)</code> / <code>layer</code>（CALayer）</td>
+</tr>
+<tr>
+<td>位置尺寸</td>
+<td><code>left/top/right/bottom</code> + <code>translationX/Y</code></td>
+<td><code>frame</code>（父坐标）/ <code>bounds</code>（自身坐标）/ <code>center</code></td>
+</tr>
+<tr>
+<td>重绘请求</td>
+<td><code>invalidate()</code> → 重 draw</td>
+<td><code>setNeedsDisplay()</code>（layer 重绘）/ <code>setNeedsLayout()</code></td>
+</tr>
+<tr>
+<td>重排请求</td>
+<td><code>requestLayout()</code></td>
+<td><code>setNeedsLayout()</code></td>
+</tr>
+<tr>
+<td>控件</td>
+<td>TextView/ImageView/RecyclerView…</td>
+<td>UILabel/UIImageView/UITableView…</td>
+</tr>
+<tr>
+<td>列表</td>
+<td>RecyclerView + LayoutManager + Adapter</td>
+<td>UITableView/UICollectionView + DataSource/Delegate</td>
+</tr>
+<tr>
+<td>事件载体</td>
+<td>MotionEvent</td>
+<td>UIEvent/UITouch</td>
+</tr>
+<tr>
+<td>命令式本质</td>
+<td><strong>框架持有视图树，你增量修改它</strong></td>
+<td>同左</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>核心共性（必须内化）</strong>：两者都是<strong>保留模式（retained mode）+ 命令式</strong>——框架替你保存整棵视图树；你的代码是"命令"：<code>view.setText("x")</code>、<code>label.text = "x"</code> 都是"去把已有的那个对象改成这样"。状态与 UI 同步靠你手工维护——<strong>这就是命令式 UI 一切复杂度的根源，也是下一章声明式要解决的核心问题</strong>。</p>
+<h2 id="2-位置与尺寸先过坐标系这一关-">2. 位置与尺寸：先过坐标系这一关 🎨</h2>
+<h3 id="21-android四值-marginpadding">2.1 Android：四值 + margin/padding</h3>
+<ul>
+<li><code>left/top/right/bottom</code>（父容器坐标）推导 <code>width = right - left</code>；<code>x/y</code> = left/top + translation。</li>
+<li><strong>margin 是布局参数（LayoutParams，属于父容器如何摆放它）</strong>，<strong>padding 是自身内容内边距</strong>。LayoutParams 由父容器类型决定（LinearLayout.LayoutParams vs FrameLayout.LayoutParams）——这就是"为什么 child.layoutParams 类型必须匹配父容器"的原因。</li>
+<li>尺寸三件套：<code>wrap_content</code> / <code>match_parent</code> / 固定 dp。</li>
+</ul>
+<h3 id="22-iosframeboundscentertransform-时-frame-失效">2.2 iOS：frame/bounds/center（+transform 时 frame 失效）</h3>
+<ul>
+<li><code>frame</code>：在父坐标系的位置尺寸；<code>bounds</code>：自身坐标系（bounds.origin 通常 (0,0)，改动 = 平移内容）；<code>center</code>：父坐标中心点。</li>
+<li>【进阶】<code>frame</code> 在有 <code>transform</code> 时不可靠（文档明言）——布局用 bounds+center，动画用 transform。这是老代码里大量"设置 frame 后再加 transform 就飘了"bug 的根源。</li>
+<li>【进阶】Auto Layout：约束 = 线性方程组，布局引擎（Cassowary 算法）求解；<code>intrinsicContentSize</code>（UILabel 等自带理想尺寸）+ Content Hugging/Compression Resistance 两个优先级。<strong>性能认知</strong>：约束求解成本随约束数量非线性上升——深层嵌套+大量约束是老 App 掉帧的经典来源（阶段三实战会再遇见）。</li>
+</ul>
+<h3 id="23-单位与适配">2.3 单位与适配</h3>
+<ul>
+<li>Android：px/dp（密度无关像素，<code>dp = px / density</code>）/sp（字号缩放）——碎片化分辨率历史包袱的产物。</li>
+<li>iOS：pt（point），系统按 scale（2x/3x）映射像素；Auto Layout + safe area（刘海屏时代的产物，历史演进：frame 硬编码 → size classes → safe area）。</li>
+</ul>
+<h2 id="3-三大流程measure-layout-draw本章核心深度进阶-">3. 三大流程：measure / layout / draw（本章核心深度）【进阶】 🎨</h2>
+<p>Android 的视图渲染三大流程，iOS 对应关系如下（<strong>这一节是双平台 UI 性能理解的骨架</strong>）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>流程</th>
+<th>Android</th>
+<th>iOS (UIView/CA)</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>测量</td>
+<td><code>onMeasure(widthMeasureSpec, heightMeasureSpec)</code> 递归自底向上商定尺寸</td>
+<td>Auto Layout 求解（layoutSubviews 前的约束求解 pass）</td>
+<td>父给约束（MeasureSpec = mode+size），子提需求，可能两轮（权重）</td>
+</tr>
+<tr>
+<td>摆放</td>
+<td><code>onLayout(changed, l, t, r, b)</code> 父递归摆放子视图</td>
+<td><code>layoutSubviews()</code>（子类重写以摆 subviews）</td>
+<td>确定最终 left/top/right/bottom / frame</td>
+</tr>
+<tr>
+<td>绘制</td>
+<td><code>onDraw(Canvas)</code>（脏区重绘）；<code>dispatchDraw</code> 摆 children</td>
+<td><code>draw(rect)</code>：背景→内容(drawRect)→子视图；实际位图化在 CALayer</td>
+<td>只在 dirty 区域重绘</td>
+</tr>
+</tbody>
+</table></div>
+<p>必须吃透的 4 个机制：</p>
+<ol>
+<li><strong>MeasureSpec 传播</strong>：EXACTLY（父定死）/ AT_MOST（wrap_content：子可提但不超）/ UNSPECIFIED（ScrollView 之类不限）。自定义 View 组合必须正确处理 <code>resolveSize()</code>，否则 wrap_content 失效——<strong>历史代码库自定义 View bug 高发区</strong>。</li>
+<li><strong>requestLayout vs invalidate 语义</strong>：requestLayout = 尺寸可能变了，触发 measure+layout（<strong>向上冒泡到根</strong>，代价大）；invalidate = 仅显示内容变了，仅重 draw。老代码里循环里调 requestLayout 是性能灾难常见形态。</li>
+<li><strong>iOS 的 CATransaction 隐式机制</strong>：一次 RunLoop 里所有 layer 属性修改被隐式事务收集，RunLoop 休眠前 <strong>commit</strong>（准备后台渲染）——理解它就理解了"为什么属性修改不会立即渲染"以及隐式动画的来源（阶段二渲染章下探）。</li>
+<li><strong>绘制缓存演进【演进】</strong>：Android <code>drawing cache</code>（软件层位图缓存，4.x 时代优化手段）→ 5.0 硬件加速默认开启（DisplayList 取代 drawing cache）→ <code>setLayerType(HARDWARE)</code> 仅作动画期提升。老代码里 <code>view.buildDrawingCache()</code> 是化石，新代码不要模仿。</li>
+</ol>
+<pre><code class="language-text">图 4-1 三大流程递归树：测量冒泡向上、摆放下发向下、绘制后序输出
+
+ 视图树形态：  DecorView（根）
+                ├─ ViewGroupA
+                │    ├─ ViewA1
+                │    └─ ViewA2
+                └─ ViewGroupB
+                     └─ ViewB1
+
+ ① measure：约束下行 → 尺寸上行（结果自底向上&quot;冒泡&quot;）
+    DecorView ──MeasureSpec──► ViewGroupA ──MeasureSpec──► ViewA1 / ViewA2
+        ▲                                                    │
+        │              measuredWidth / measuredHeight         │
+        └──────────────── 汇总上报 ◄─────────────────────────┘
+    （带 weight 的 LinearLayout 等会测两轮：先探各子需求，再按权重裁定重测）
+
+ ② layout：最终四值一路下发（无回传）
+    DecorView ──layout(l,t,r,b)──► ViewGroupA ──child.layout()──► ViewA1 / ViewA2
+    （onLayout 是&quot;父摆子&quot;：子被动接受 left/top/right/bottom，不能反向协商）
+
+ ③ draw：后序遍历输出（背景 → 自身内容 → children → 前景装饰）
+    DecorView.draw ─► ViewGroupA.draw ─► ViewA1.draw → ViewA2.draw
+                                    └─► ViewGroupB.draw ─► ViewB1.draw
+
+ 失效范围对比（性能直觉的根）：
+   invalidate()    → 只标脏本 View 的绘制内容，下一帧只重 draw（便宜）
+   requestLayout() → 从调用点向上冒 PFLAG_FORCE_LAYOUT 直到根，
+                     下一帧沿途整条链重新 measure + layout（昂贵）
+</code></pre>
+<p>读图要点：三个流程的方向不对称是全部记忆的锚点——
+<strong>测量双向（约束下行、结果上行）、摆放单向（只下不上）、绘制后序（子先画、父收尾）</strong>。
+面试画这张图时，把末尾的失效范围两条对比线一并画出，就是"懂性能"的直接证据；
+这也解释了 3.3 进度条代码里"只 invalidate 不 requestLayout"那条注释为什么是铁律。</p>
+<h3 id="31-自定义-view-完整套路lab-核心">3.1 自定义 View 完整套路（Lab 核心）</h3>
+<pre><code>Android: 继承 View/ViewGroup
+ 1. 构造器三连（defStyleAttr 主题默认值）
+ 2. attrs 自定义属性（obtainStyledAttributes + recycle）
+ 3. onMeasure：处理 wrap_content（resolveSize）
+ 4. onSizeChanged（尺寸确定回调）
+ 5. onLayout（ViewGroup 才有）：摆 children
+ 6. onDraw：Canvas/Paint 绘制；触发重绘调 invalidate()
+ 7. onTouchEvent / gestureDetector 处理交互
+ 8. save/restoreInstanceState 状态保存（第 06 章呼应）
+</code></pre>
+<pre><code>iOS: 继承 UIView
+ 1. designated init / init?(coder:)（XIB 双入口，历史代码必备知识）
+ 2. override draw(_ rect:)（CoreGraphics）——或用 CALayer 子类 draw(in:)
+ 3. layoutSubviews()（摆 subviews；需 super 调用；注意多次触发特性）
+ 4. invalidateIntrinsicContentSize() 通知 intrinsic 变化
+ 5. hitTest(_:)/point(inside:) 参与事件分发
+</code></pre>
+<p><strong>深层对照</strong>：Android 的 Canvas 是_viewport 命令缓冲_（硬件加速下录制 DisplayList 操作），iOS 的 drawRect 里 CoreGraphics 是 CPU 绘制进 layer 的 backing store（<strong>会触发离屏成本，Apple 明确建议能不用 drawRect 就不用</strong>——用 layer 属性/子 layer 替代）。两平台共同趋势：<strong>少覆写绘制、多组合既有控件/layer</strong>。</p>
+<h3 id="32-流式标签布局自定义-viewviewgroup-完整参考实现lab-41-基准">3.2 流式标签布局：自定义 View/ViewGroup 完整参考实现（Lab 4.1 基准）</h3>
+<p>双平台实现<strong>同一套算法</strong>（行游标 + 溢出换行），对照阅读能看清"测量与摆放分离"在两平台各自的落点【基础】。</p>
+<p>Android 版（自定义 ViewGroup，完整可抄）：</p>
+<pre><code class="language-kotlin">import android.content.Context
+import android.util.AttributeSet
+import android.view.ViewGroup
+import kotlin.math.max
+
+/**
+ * 流式标签布局：onMeasure 负责换行累计高度，onLayout 用同一套游标算法摆放。
+ * 支持子元素 margin 与容器 padding；wrap_content 靠 resolveSize 落地。
+ */
+class FlowLayout @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
+) : ViewGroup(context, attrs, defStyleAttr) {
+
+    var horizontalSpacing = 0 // px（demo 从简，生产环境做 dp 换算或走自定义属性）
+    var verticalSpacing = 0
+
+    // 高发崩溃点：不重写它，代码 new 出来的子 View 默认 LayoutParams
+    // 不是 MarginLayoutParams，下面的强转会直接 ClassCastException
+    override fun generateDefaultLayoutParams(): LayoutParams =
+        MarginLayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+
+    override fun checkLayoutParams(p: LayoutParams): Boolean = p is MarginLayoutParams
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val widthSize = MeasureSpec.getSize(widthMeasureSpec)
+        val contentRight = widthSize - paddingRight
+        var lineWidth = paddingLeft   // 当前行游标（已占宽度）
+        var lineHeight = 0            // 当前行最高子元素
+        var totalHeight = paddingTop + paddingBottom
+
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child.visibility == GONE) continue
+            // 用父的约束测子：宽度受限自动传给子，wrap_content 子也能正确协商
+            measureChild(child, widthMeasureSpec, heightMeasureSpec)
+            val lp = child.layoutParams as MarginLayoutParams
+            val needW = lp.leftMargin + child.measuredWidth + lp.rightMargin
+            val needH = lp.topMargin + child.measuredHeight + lp.bottomMargin
+
+            // 行内已有内容且再放溢出 → 结算上一行，游标回到行首
+            if (lineWidth &gt; paddingLeft &amp;&amp; lineWidth + needW &gt; contentRight) {
+                totalHeight += lineHeight + verticalSpacing
+                lineWidth = paddingLeft
+                lineHeight = 0
+            }
+            lineWidth += needW + horizontalSpacing
+            lineHeight = max(lineHeight, needH)
+        }
+        totalHeight += lineHeight // 补上最后一行（无子元素时 = 上下 padding）
+
+        // wrap_content 的落地：交给 resolveSize 与父容器最终裁定（AT_MOST 时取小）
+        setMeasuredDimension(
+            resolveSize(widthSize, widthMeasureSpec),
+            resolveSize(totalHeight, heightMeasureSpec)
+        )
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val contentRight = width - paddingRight
+        var x = paddingLeft
+        var y = paddingTop
+        var lineHeight = 0
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child.visibility == GONE) continue
+            val lp = child.layoutParams as MarginLayoutParams
+            val cw = child.measuredWidth
+            val ch = child.measuredHeight
+            // 换行判定必须与 onMeasure 一致，否则测量高度与实际摆放漂移
+            if (x &gt; paddingLeft &amp;&amp; x + lp.leftMargin + cw + lp.rightMargin &gt; contentRight) {
+                x = paddingLeft
+                y += lineHeight + verticalSpacing
+                lineHeight = 0
+            }
+            val left = x + lp.leftMargin
+            val top = y + lp.topMargin
+            child.layout(left, top, left + cw, top + ch)
+            x += lp.leftMargin + cw + lp.rightMargin + horizontalSpacing
+            lineHeight = max(lineHeight, lp.topMargin + ch + lp.bottomMargin)
+        }
+    }
+}
+</code></pre>
+<p>要点：</p>
+<ul>
+<li><strong>measure 与 layout 必须共享同一套换行判定</strong>，否则"算出来的高度"与"摆出来的位置"对不上——这类 bug 表现为"偶发底部空白/最后一行被裁"，极难目测定位【进阶】。</li>
+<li>【进阶】本实现透传父 MeasureSpec，在横向 ScrollView 里父会给 UNSPECIFIED（widthSize 无意义），需要按"无上限不换行"分支另行处理——先知道边界，Lab 里可以实验。</li>
+</ul>
+<p>iOS 版（自定义 UIView，intrinsicContentSize + layoutSubviews，完整可抄）：</p>
+<pre><code class="language-swift">import UIKit
+
+/// 与 Android FlowLayout 同一套游标算法。
+/// Auto Layout 世界的接入点是 intrinsicContentSize：宽度定了 → 高度可推导。
+final class FlowLayoutView: UIView {
+    var horizontalSpacing: CGFloat = 8 { didSet { setNeedsLayout(); invalidateIntrinsicContentSize() } }
+    var verticalSpacing: CGFloat = 8   { didSet { setNeedsLayout(); invalidateIntrinsicContentSize() } }
+
+    private var arranged: [UIView] { subviews.filter { !$0.isHidden } }
+
+    /// 核心：给定可用宽度 → 每个子视图的 frame 与总高度（measure/layout 共用一份算法）
+    private func calculate(width: CGFloat) -&gt; (frames: [CGRect], height: CGFloat) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0
+        for v in arranged {
+            let fit = v.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+            if x &gt; 0, x + fit.width &gt; width {          // 溢出换行
+                x = 0
+                y += lineHeight + verticalSpacing
+                lineHeight = 0
+            }
+            frames.append(CGRect(x: x, y: y, width: fit.width, height: fit.height))
+            x += fit.width + horizontalSpacing
+            lineHeight = max(lineHeight, fit.height)
+        }
+        return (frames, y + lineHeight)
+    }
+
+    // 外部 Auto Layout 问&quot;你的理想尺寸&quot;：宽度按当前 bounds，高度按算法结果
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: bounds.width, height: calculate(width: bounds.width).height)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let result = calculate(width: bounds.width) // 需要内边距时先对 bounds 做 inset
+        zip(arranged, result.frames).forEach { $0.frame = $1 }
+    }
+}
+</code></pre>
+<p>要点：</p>
+<ul>
+<li>【进阶】<code>layoutSubviews</code> 会被多次触发（bounds 变化、约束更新、safe area 变化），算法必须<strong>幂等、无副作用</strong>；动态增删标签后调 <code>setNeedsLayout() + invalidateIntrinsicContentSize()</code>（对应 Android 的 requestLayout），否则高度不更新。</li>
+<li>【基础】intrinsic 高度依赖 bounds.width，所以工程惯例是"外先定宽（约束/栈视图），再问 intrinsic 高"。</li>
+<li>【系统层】"两轮测量"在 iOS 是约束求解器替你完成的：sizeThatFits 协商 + Auto Layout 求解 pass，你不需要手写递归 measure——这是两平台自定义布局最大的劳动量差异。</li>
+</ul>
+<h3 id="33-带动画的自定义进度条view-动画双平台对照">3.3 带动画的自定义进度条（View 动画双平台对照）</h3>
+<p>Android 版（ValueAnimator 驱动 invalidate，完整可抄）：</p>
+<pre><code class="language-kotlin">import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.util.AttributeSet
+import android.view.View
+import android.view.animation.DecelerateInterpolator
+import kotlin.math.roundToInt
+
+class AnimatedProgressBar @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : View(context, attrs) {
+
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE5E9EF.toInt() }
+    private val fgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF22C55E.toInt() }
+    private val rect = RectF()
+    private var animator: ValueAnimator? = null
+
+    var max = 100f
+    private var fraction = 0f   // 归一化显示进度（动画的实时值）
+
+    var progress: Int
+        get() = (fraction * max).roundToInt()
+        set(value) = animateTo(value.coerceIn(0, max.toInt()) / max)
+
+    private fun animateTo(target: Float) {
+        animator?.cancel()
+        animator = ValueAnimator.ofFloat(fraction, target).apply {
+            duration = 400
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { anim -&gt;
+                fraction = anim.animatedValue as Float
+                invalidate() // 性能铁律：只变&quot;画的内容&quot;，只请求重绘，不碰 requestLayout
+            }
+            start()
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val r = height / 2f
+        rect.set(0f, 0f, width.toFloat(), height.toFloat())
+        canvas.drawRoundRect(rect, r, r, bgPaint)
+        rect.right = width * fraction
+        canvas.drawRoundRect(rect, r, r, fgPaint)
+    }
+
+    override fun onDetachedFromWindow() {
+        animator?.cancel() // View 移出窗口后停表，避免动画持有已回收的 View
+        super.onDetachedFromWindow()
+    }
+}
+</code></pre>
+<p>iOS 版（CAShapeLayer + strokeEnd：动画交给 Render Server 插值，App 进程零参与，完整可抄）：</p>
+<pre><code class="language-swift">import UIKit
+
+/// 进度条三件套：轨道层 + 进度层 + strokeEnd 动画。
+/// 动 strokeEnd（layer 绘制属性）而不是 bounds.width（会触发 layout）——回扣 7.1 性能铁律。
+final class AnimatedProgressView: UIView {
+    private let track = CAShapeLayer()
+    private let bar = CAShapeLayer()
+
+    var progressTintColor: UIColor = .systemGreen {
+        didSet { bar.strokeColor = progressTintColor.cgColor }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        for l in [track, bar] {
+            l.fillColor = UIColor.clear.cgColor
+            l.lineWidth = 8
+            l.lineCap = .round
+            layer.addSublayer(l)
+        }
+        track.strokeColor = UIColor.systemGray5.cgColor
+        bar.strokeColor = progressTintColor.cgColor
+        bar.strokeEnd = 0
+    }
+    required init?(coder: NSCoder) { fatalError(&quot;init(coder:) has not been implemented&quot;) }
+
+    /// 展示进度（0...1）。animated=false 时关掉隐式动画，赋值即生效
+    func setProgress(_ value: CGFloat, animated: Bool) {
+        let clamped = min(max(value, 0), 1)
+        CATransaction.begin()
+        if animated {
+            CATransaction.setAnimationDuration(0.4)
+        } else {
+            CATransaction.setDisableActions(true)
+        }
+        bar.strokeEnd = clamped
+        CATransaction.commit()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let path = UIBezierPath() // 一条水平线，strokeEnd = 已绘制比例
+        path.move(to: CGPoint(x: 4, y: bounds.midY))
+        path.addLine(to: CGPoint(x: bounds.width - 4, y: bounds.midY))
+        track.path = path.cgPath
+        bar.path = path.cgPath
+        track.frame = bounds
+        bar.frame = bounds
+    }
+}
+</code></pre>
+<p>【进阶】对照结论：Android 在 View 体系里做动画 = 进程内 ValueAnimator 每帧回调 + invalidate（DisplayList 重录）；iOS 用 layer 属性动画可把插值完全交给 Render Server。两平台殊途同归的铁律：<strong>动"绘制属性"，不动"布局结构"</strong>。</p>
+<h2 id="4-事件分发touch-的旅程d10-上午进阶-">4. 事件分发：touch 的旅程（D10 上午）【进阶】 🎨</h2>
+<h3 id="41-android三段式dispatch-onintercept-ontouchevent">4.1 Android：三段式（dispatch → onIntercept → onTouchEvent）</h3>
+<pre><code>父 ViewGroup.dispatchTouchEvent(event)
+  ├─ onInterceptTouchEvent?(event)      // 问自己要不要截胡（ViewGroup 独有）
+  │    返回 true → 后续事件都给自己，子收到 CANCEL
+  ├─ 否则遍历子：child.dispatchTouchEvent(event)
+  │    子若是 ViewGroup → 递归同流程
+  │    子若是 View → onTouchEvent（内部依次给 onTouch 监听→onClick 等）
+  └─ 全部不消费 → 返回给父的 onTouchEvent（逆序回传）
+</code></pre>
+<ul>
+<li>三个方法返回值语义：<strong>dispatchTouchEvent：是否消费；onInterceptTouchEvent：是否拦截（仅 ViewGroup）；onTouchEvent：是否消费</strong>。</li>
+<li>经典实现：<strong>滑动冲突解决</strong>（外层拦截法：父在 MOVE 中 intercept；内层拦截法：子 requestDisallowInterceptTouchEvent(true)——<strong>这个方法本质是给父的标志位，改的就是父的 mDisallowIntercept</strong>）。</li>
+<li>MotionEvent 序列：DOWN → MOVE* → UP/CANCEL，消费了 DOWN 不消费 UP 的错位处理是历史 bug 常客。</li>
+</ul>
+<pre><code class="language-text">图 4-2 Android 事件分发 U 形：去程逐层问拦截，回程逐层找消费者
+
+   ACTION_DOWN 到达
+        │
+        ▼ 去程（dispatch 一路向下）
+   Activity.dispatchTouchEvent
+        │
+   父 ViewGroup.dispatchTouchEvent
+        onInterceptTouchEvent()? ── false ──► 继续下发
+        │                                （true：子树收一次 CANCEL，
+        ▼                                 之后序列全归父，不再下传）
+   子 ViewGroup.dispatchTouchEvent
+        onInterceptTouchEvent()? ── false ──► 继续下发
+        ▼
+   叶子 View.dispatchTouchEvent
+        onTouch 监听 → onTouchEvent()? ── false：不消费，掉头向上
+        │
+        ▼ 回程（U 形底部：逆序上浮找消费者）
+   子 ViewGroup.onTouchEvent() ── false ──► 继续上浮
+   父 ViewGroup.onTouchEvent()  ── true  ★ 消费！上浮止于此
+        │
+        ▼
+   后续 MOVE×N、UP 全部直达&quot;父&quot;，子树再也收不到
+
+ ★ DOWN 在哪一层的 onTouchEvent 返回 true，整个序列就归哪层——&quot;一回生，二回熟&quot;。
+</code></pre>
+<p>读图要点：U 的左臂回答"往哪送"（dispatch+intercept，结构问题），
+右臂回答"谁接"（onTouchEvent，意愿问题）。返回 true 的"终结"语义只发生在右臂；
+左臂 onIntercept 返回 true 改的是后续走向，不是当次消费。
+把 4.3 实验台的 4 组日志逐行对照这张图走一遍，事件分发才算真正吃透。</p>
+<h3 id="42-ioshit-testing-一遍定-手势识别器">4.2 iOS：hit-testing 一遍定 + 手势识别器</h3>
+<pre><code>UIApplication.sendEvent → window.hitTest(point) 
+  递归逆序（后添加的 subview 优先）找 point(inside) 为 true 的最深视图
+ → 该视图成为 firstResponder（响应者链起点）
+ → touchesBegan 等沿响应者链（子→父→VC→window→Application）默认向上传递
+</code></pre>
+<ul>
+<li><strong>与 Android 最大差异</strong>：iOS 命中测试是<strong>一次深度优先找最深的接收者</strong>（hitTest 可重写改变命中，比如扩大点击热区），不存在"每层都询问拦截"的协议；分发后的传递靠<strong>响应者链</strong>。</li>
+<li><strong>UIGestureRecognizer</strong>：独立于 touches 的识别层，识别成功会给视图发 cancelsTouchesInView（默认 true）→ 手势与 touches 的竞争关系（<code>delaysTouchesBegan</code> 等属性控制）——<strong>滑动冲突在 iOS 的解法往往是"手势优先级/require(toFail:)依赖"，而不是分发协议</strong>。</li>
+<li>对照表：</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命中</td>
+<td>分发过程逐层决定</td>
+<td>hitTest 一次递归定位</td>
+</tr>
+<tr>
+<td>拦截</td>
+<td>onInterceptTouchEvent 协议</td>
+<td>无对应；重写 hitTest/手势优先级</td>
+</tr>
+<tr>
+<td>子请求父放行</td>
+<td>requestDisallowInterceptTouchEvent</td>
+<td>无需（没有拦截协议）</td>
+</tr>
+<tr>
+<td>组合手势</td>
+<td>手势检测类（GestureDetector）</td>
+<td>UIGestureRecognizer 体系（内建依赖/失败链）</td>
+</tr>
+<tr>
+<td>响应者概念</td>
+<td>无（事件随分发树）</td>
+<td>firstResponder + responder chain（文本输入焦点体系）</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">图 4-3 iOS hit-testing：一次深度优先，逆子视图序找最深命中者
+
+ UIApplication.sendEvent
+        │
+        ▼
+ window.hitTest(point)      前置闸门（任一不满足，整棵子树直接出局）：
+        │                   hidden / alpha 过低 / userInteractionEnabled = NO
+        ▼
+ ① 自查 point(inside:)：点不在 bounds 内 → 返回 nil
+        │
+        ▼
+ ② 逆序遍历 subviews（后添加的在上层，先问它）：
+    把父坐标系 point 换算进子坐标系（减 subview.frame.origin）
+        ├── subview C（最上层）：point(inside) = false → 跳过
+        ├── subview B：point(inside) = true → 递归 B.hitTest(point')
+        │        └── B 的子树无人命中 → 返回 B 自己（B 即最深命中者）
+        └── subview A（被 B 盖住）：B 命中即短路，根本轮不到 A
+        │
+        ▼
+ 命中视图 = 整个 UIEvent 的接收者 + 响应者链起点
+ touchesBegan/Moved/Ended 默认沿响应者链上行（每层可重写拒收）：
+ view → superview → … → viewController → window → UIApplication → 丢弃
+</code></pre>
+<p>读图要点：与图 4-2 对照看分野——Android 的去程本身就是"逐层谈判"
+（每一层都有拦截发言权）；iOS 把"给谁"压缩成一次深度优先搜索，
+搜完只剩响应者链的"可拒收转发"。所以 iOS 的滑动冲突解法长在手势系统（4.5），
+而不在分发协议——这是两平台排障思路分叉的图示根源。</p>
+<h3 id="43-事件分发实验台三层打-log-小框架可直接抄进-lab">4.3 事件分发实验台：三层打 log 小框架（可直接抄进 Lab）</h3>
+<pre><code class="language-kotlin">import android.content.Context
+import android.util.AttributeSet
+import android.util.Log
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+
+private fun MotionEvent.label(): String = when (actionMasked) {
+    MotionEvent.ACTION_DOWN -&gt; &quot;DOWN&quot;
+    MotionEvent.ACTION_MOVE -&gt; &quot;MOVE&quot;
+    MotionEvent.ACTION_UP -&gt; &quot;UP&quot;
+    MotionEvent.ACTION_CANCEL -&gt; &quot;CANCEL&quot;
+    else -&gt; &quot;0x${actionMasked.toString(16)}&quot;
+}
+
+/** 可开关拦截的打印 ViewGroup：嵌在外层 */
+open class LogViewGroup @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : ViewGroup(context, attrs) {
+    var interceptOnMove = false // 实验开关：MOVE 时是否截胡
+
+    override fun onMeasure(w: Int, h: Int) { // 最小实现，仅为可运行
+        for (i in 0 until childCount) getChildAt(i).measure(w, h)
+        setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getSize(h))
+    }
+    override fun onLayout(c: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        for (i in 0 until childCount) getChildAt(i).layout(l, t, r, b)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        Log.d(&quot;Dispatch&quot;, &quot;父 dispatch ${ev.label()}&quot;)
+        return super.dispatchTouchEvent(ev)
+    }
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        val take = interceptOnMove &amp;&amp; ev.actionMasked == MotionEvent.ACTION_MOVE
+        Log.d(&quot;Dispatch&quot;, &quot;父 onIntercept ${ev.label()} -&gt; $take&quot;)
+        return take
+    }
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        Log.d(&quot;Dispatch&quot;, &quot;父 onTouch ${ev.label()} -&gt; true&quot;)
+        return true
+    }
+}
+
+/** 打印叶子 View：放进 LogViewGroup 当子元素 */
+class LogView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : View(context, attrs) {
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        Log.d(&quot;Dispatch&quot;, &quot;子 onTouch ${e.label()} -&gt; true&quot;) // 消费：序列后续都进子
+        return true
+    }
+}
+</code></pre>
+<p>预期日志（照着核对，理解就到位了）：</p>
+<ol>
+<li>静止点击子元素：<code>父dispatch DOWN → 父onIntercept DOWN→false → 子onTouch DOWN → 子onTouch UP</code>。</li>
+<li><code>interceptOnMove=true</code> 后滑动：第一个 MOVE 到达 → <code>父onIntercept MOVE→true</code> → <strong>子收到一次 CANCEL</strong> → 之后 MOVE/UP 全走 <code>父onTouch</code>（这就是 CANCEL 的语义：通知子"序列被收走了，收尾吧"）。</li>
+<li>把 onIntercept 改成 DOWN 即返回 true：子从头到尾收不到任何事件。</li>
+<li>子 onTouch 返回 false：DOWN 逆序回传到父 onTouch；后续整个序列只给父（"一回生二回熟"）。</li>
+</ol>
+<h3 id="44-内部拦截法完整示例requestdisallowintercepttouchevent">4.4 内部拦截法完整示例（requestDisallowInterceptTouchEvent）</h3>
+<pre><code class="language-kotlin">import android.content.Context
+import android.util.AttributeSet
+import android.view.MotionEvent
+import androidx.recyclerview.widget.RecyclerView
+
+/**
+ * 纵向列表中嵌套的横向卡片列表：DOWN 即锁死父（外层）的拦截权，
+ * 滑到自身边缘滚不动时再把拦截权还给父。
+ */
+class InnerHorizontalRecyclerView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : RecyclerView(context, attrs) {
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -&gt;
+                parent?.requestDisallowInterceptTouchEvent(true) // 必须在 DOWN：晚了父已拦截
+            MotionEvent.ACTION_MOVE -&gt; {
+                val atLeftEdge = !canScrollHorizontally(-1)
+                val atRightEdge = !canScrollHorizontally(1)
+                // 已在边缘仍向外拖 → 内层滚不动了，交还外层（按需细化方向判断）
+                if (atLeftEdge || atRightEdge) parent?.requestDisallowInterceptTouchEvent(false)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -&gt;
+                parent?.requestDisallowInterceptTouchEvent(false) // 收尾复位
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+}
+</code></pre>
+<p>配套认知（缺一条就调不出来）【进阶】：</p>
+<ul>
+<li>该标志改的是<strong>父</strong>的 <code>mDisallowIntercept</code>，且父在每次 DOWN 时会<strong>清零重置</strong>——所以必须每个 DOWN 都重新请求，一次设置不管永远。</li>
+<li>父的 <code>onInterceptTouchEvent</code> 在 <strong>DOWN 必须返回 false</strong>，否则子根本收不到 DOWN、没有请求机会（外层拦截法的配合条件）。</li>
+<li>更现代的解法是嵌套滚动（NestedScrollingParent/Child 协议），阶段四再展开；内部拦截法在老代码与特殊场景仍是必修。</li>
+</ul>
+<pre><code class="language-text">图 4-4 嵌套滚动协议（NestedScrolling）：合作分账，而非谁抢归谁
+
+ 手指在内层可滚动子上滚动
+        │
+        ▼
+ ① onStartNestedScroll(axes)：子问父&quot;这根轴你要入局吗？&quot;（父返回 true 才建立合作）
+        ▼
+ ② onNestedPreScroll(dx, dy)：每帧位移先给父&quot;预消费&quot;
+        │    父按需扣留（吸顶/下拉刷新先吃掉 dy），剩余量交还子继续滚
+        ▼
+ ③ onNestedScroll(剩余量)：子滚完后把&quot;没吃掉的量&quot;再报给父
+        │    （典型：子滚到底，父接管继续滚）
+        ▼
+ ④ onStopNestedScroll()：序列结束，父做收尾（松手惯性、吸顶动画）
+
+ 与事件分发拦截的对照：拦截是&quot;整段序列归我&quot;的零和游戏；
+ 嵌套滚动是&quot;每一帧按规则分账&quot;，所以能做出 CoordinatorLayout
+ 吸顶那种父一段、子一段的连续效果。
+ Compose 对应物：Modifier.nestedScroll + NestedScrollConnection。
+</code></pre>
+<p>读图要点：面试讲嵌套滚动，先说清"分账"与"抢走"的差异，
+再按 ①→④ 报回调名，这个顺序感本身就是加分项。
+记忆钩子：<strong>Pre 是父先吃，Scroll 是子吃剩再给父</strong>——一帧位移最多被问两次；
+App Bar 吸顶、下拉刷新、内列表到底续滚三大场景全靠这两个口子的组合。</p>
+<h3 id="45-ios-手势组合requiretofail-与热区扩大可实验代码">4.5 iOS 手势组合：require(toFail:) 与热区扩大（可实验代码）</h3>
+<pre><code class="language-swift">import UIKit
+
+/// 组合一：单击必须等双击判定失败——避免&quot;先触发单击、随后又触发双击&quot;的经典闪烁
+func installTapPair(on view: UIView) {
+    let single = UITapGestureRecognizer(target: self, action: #selector(onSingleTap))
+    let double = UITapGestureRecognizer(target: self, action: #selector(onDoubleTap))
+    double.numberOfTapsRequired = 2
+    single.require(toFail: double) // 依赖链：single 挂起，等 double 判定失败才触发
+    view.addGestureRecognizer(single)
+    view.addGestureRecognizer(double)
+}
+
+/// 组合二：纵向 tableView 与横滑手势共存（gesture delegate 实现）
+func gestureRecognizer(_ g: UIGestureRecognizer,
+                       shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -&gt; Bool {
+    true // 允许同时识别：两轴手势互不抢占
+}
+</code></pre>
+<pre><code class="language-swift">/// 扩大热区 A：重写 point(inside:)（命中判定外扩，hitTest 遍历时自动生效）
+class BigHitButton: UIButton {
+    override func point(inside point: CGPoint, with event: UIEvent?) -&gt; Bool {
+        bounds.insetBy(dx: -12, dy: -12).contains(point) // 命中区四边外扩 12pt
+    }
+}
+
+/// 扩大热区 B：重写 hitTest 把容器空白处的点击转投给内部按钮
+class HitRedirectView: UIView {
+    let button = UIButton(type: .system)
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -&gt; UIView? {
+        let hit = super.hitTest(point, with: event)
+        return hit === self ? button : hit // 点到容器自身 → 当作点了按钮
+    }
+}
+</code></pre>
+<p>【进阶】与 Android 的哲学差异落地：Android 调滑动冲突靠<strong>分发协议谈判</strong>（谁在 MOVE 拿走整个序列）；iOS 没有"谈判"，靠<strong>手势依赖图</strong>（require(toFail:)、simultaneous delegate、delaysTouches*）+ 命中改写（hitTest/point(inside:)）组合出同样语义。</p>
+<h2 id="5-列表与滚动两平台工程能力分水岭-">5. 列表与滚动：两平台工程能力分水岭 📜</h2>
+<h3 id="51-recyclerviewandroid">5.1 RecyclerView（Android）</h3>
+<p>三角色解耦：<strong>Adapter</strong>（数据→ViewHolder 绑定）、<strong>LayoutManager</strong>（测量摆放策略：Linear/Grid/Staggered/Pager2）、<strong>ViewHolder</strong>（复用单元）+ <strong>ItemDecoration</strong>（装饰绘制）+ <strong>ItemAnimator</strong>（增删动画）。
+- 复用机制【进阶】：四级缓存（Scrap → mCachedViews → ViewCacheExtension → RecycledViewPool 跨 RecyclerView 共享）。<code>notifyDataSetChanged</code> 全量失效 vs <code>notifyItemChanged</code> 局部失效 + DiffUtil 增量计算（ListAdapter 内置）——<strong>列表流畅性的第一课是数据 diff 而不是别的</strong>。
+- 【演进】ListView（内置回收、无解耦、头脚支持）→ RecyclerView（2014，解耦+强制 VH 模式）→ Compose LazyColumn（组合化复用）。演进动力：职责解耦与性能可控性。</p>
+<pre><code class="language-text">图 4-5 RecyclerView 四级缓存与复用命中路径
+
+ 布局需要 ViewHolder（按 viewType 找）
+        │
+        ▼
+ ① Scrap（mAttachedScrap / mChangedScrap）        命中 → 免绑定直接用
+ │   当前布局 pass 临时拆下的&quot;便签&quot;（notifyItemXxx 换景期间的同一批 VH）
+        │ miss
+        ▼
+ ② mCachedViews（默认容量 2，按位置存）           命中 → 免绑定直接用
+ │   屏幕边缘刚滚出去的&quot;回滚缓冲&quot;（位置对得上才命中）
+        │ miss
+        ▼
+ ③ ViewCacheExtension                            自定义层（绝大多数项目不用）
+        │ miss
+        ▼
+ ④ RecycledViewPool（按 viewType 分桶，默认各 5） 命中 → 复用&quot;壳&quot;，须重新 bind
+ │   可跨 RecyclerView 共享（嵌套列表共享池的基础，见 5.4 ④）
+        │ miss
+        ▼
+ onCreateViewHolder：inflate 新建 + 首次绑定
+
+ 越靠上的缓存越&quot;热&quot;：①②连绑定都省；掉到 ④ 只剩类型匹配的空壳。
+ 所以 notifyDataSetChanged（全量失效，①②全部作废）比局部 notify 贵得多。
+</code></pre>
+<p>读图要点：日常记两级分界就够用——
+<strong>位置级缓存（①②，免 bind）与类型级缓存（④，须 bind）</strong>。
+DiffUtil 的价值在这张图上的落点：算出最小变更集，让绝大多数条目留在 ①② 里原地不动，
+只对真正变化的行重新绑定；而共享池（5.4 ④）扩的是第 ④ 层的桶容量，
+救得了复用救不了测量——嵌套定高仍是前提。</p>
+<h3 id="52-uitableview-uicollectionviewios">5.2 UITableView / UICollectionView（iOS）</h3>
+<ul>
+<li><strong>DataSource</strong>（行数/ cellForRow <strong>同步返回 cell</strong>）+ <strong>Delegate</strong>（行为/高度）双协议。复用：<code>dequeueReusableCell</code>（老 API 需 register nib/class）。</li>
+<li>【进阶】<strong>高度是同步协商的</strong>：<code>heightForRow</code> 同步回调决定布局 → <strong>自布局 cell（Auto Layout 撑高）+ 预估高（estimatedRowHeight）+ 缓存</strong>是标准做法；<code>UITableView</code> 在 iOS 11 后默认 self-sizing。历史代码里手写 frame 计算 cell 高度的函数库（如 FDTemplateLayoutCell）是性能优化的化石层。</li>
+<li>【演进】cellForRow 同步返回 → 数据必须同步可得 → 异步数据（图片）只能"先给占位再刷新"——这是命令式列表的固有形态，Compose/LazyVStack 依旧如此。</li>
+<li>UICollectionView（Composational Layout, iOS 13+）：声明式描述布局 section/group/item——<strong>Apple 在 UIKit 内部先行试验了声明式</strong>，这是理解 SwiftUI 出现路径的绝佳标本【演进】。</li>
+</ul>
+<pre><code class="language-text">图 4-6 UITableView 高度协商：同步问答如何塑造数据层
+
+ reloadData / 布局 pass
+        │
+        ▼
+ ① numberOfRows（同步）◄── 数据源必须在内存里，答得出数字
+        │
+        ▼
+ ② heightForRow（同步）── 三条出路：
+        │   a. rowHeight 常量（一代写法：手写/固定值）
+        │   b. automaticDimension + 约束顶底贯通（二代：self-sizing，解约束得高度）
+        │   c. 预估 + 缓存（estimatedRowHeight 只参与滚动条/偏移估算，
+        │      真实高度在该行显示时量出并缓存）
+        ▼
+ ③ cellForRow（同步）── dequeue 复用 + configure；
+        │   异步数据（图片/详情）只能&quot;先占位、后刷新&quot;
+        ▼
+ 显示（某行滚入视野才走 ②③ —— 惰性，与 RecyclerView 一致）
+
+ 对数据层的连锁约束（= Q9 的图示版）：
+   数据同步可得（驻留内存/快取）；异步到走&quot;占位 → 回调刷新&quot;；
+   高度可推导（约束/缓存），避免每次同步回调都重解一遍。
+</code></pre>
+<p>读图要点：把这张图与图 4-5 并排记——Android 用"测量"回答高度，iOS 用"同步回调"回答高度：
+问题相同（布局这一帧就要答案），协议不同。Compose LazyColumn 与 SwiftUI List 继承的是同一约束，
+所以"列表数据同步可得"是三代列表共同的铁律，不是 UIKit 的独有缺陷。</p>
+<h3 id="53-对照速记">5.3 对照速记</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>RecyclerView</th>
+<th>UITableView</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单元</td>
+<td>ViewHolder（强制）</td>
+<td>UITableViewCell（可选注册复用）</td>
+</tr>
+<tr>
+<td>布局策略</td>
+<td>LayoutManager 可插拔</td>
+<td>内置（table）/ Compositional Layout</td>
+</tr>
+<tr>
+<td>增量更新</td>
+<td>DiffUtil/ListAdapter</td>
+<td>performBatchUpdates / diffable datasource（iOS 11+，含哈希抖动陷阱 idents）</td>
+</tr>
+<tr>
+<td>高度协商</td>
+<td>measure 出来</td>
+<td>delegate 同步问</td>
+</tr>
+<tr>
+<td>预加载</td>
+<td>prefetch</td>
+<td>prefetching datasource</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="54-recyclerview-完整工程样例listadapter-多类型-点击-共享池">5.4 RecyclerView 完整工程样例：ListAdapter + 多类型 + 点击 + 共享池</h3>
+<p>① ListAdapter + DiffUtil（完整可抄）：</p>
+<pre><code class="language-kotlin">import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+
+data class Message(
+    val id: Long,          // 业务身份（数据库主键 / 消息 messageId）
+    val senderName: String,
+    val content: String,
+    val unread: Boolean
+)
+
+class MessageAdapter(
+    private val onClick: (Message) -&gt; Unit   // 点击写法③：构造器注入（推荐）
+) : ListAdapter&lt;Message, MessageAdapter.VH&gt;(Diff) {
+
+    object Diff : DiffUtil.ItemCallback&lt;Message&gt;() {
+        // &quot;是不是同一条&quot;：身份键。返回 false → 按 删除+插入 处理（走位置移动动画）
+        override fun areItemsTheSame(oldItem: Message, newItem: Message) = oldItem.id == newItem.id
+        // &quot;内容变没变&quot;：仅 areItemsTheSame=true 时被问。返回 false → 原地重绑定
+        override fun areContentsTheSame(oldItem: Message, newItem: Message) = oldItem == newItem
+    }
+    // 两者混用的典型事故：把 content 变化写进 areItemsTheSame → 每次刷新都当&quot;删旧插新&quot;，
+    // 列表整段闪 item 动画；反之把 id 判断放 areContentsTheSame → 增删被当内容变化，位置错乱。
+
+    class VH(val binding: ItemMessageBinding) : RecyclerView.ViewHolder(binding.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
+        VH(ItemMessageBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val item = getItem(position) // 数据只从 ListAdapter 取，绝不自持外部 list
+        with(holder.binding) {
+            sender.text = item.senderName
+            content.text = item.content
+            root.isActivated = item.unread
+            root.setOnClickListener {
+                // 点击时刻取最新位置：bindingAdapterPosition 是数据层位置
+                // （layoutPosition 可能含预布局偏移；NO_POSITION=-1 表示已回收）
+                onClick(getItem(holder.bindingAdapterPosition))
+            }
+        }
+    }
+}
+// 使用：adapter.submitList(newList) —— diff 后台算、主线程 apply，取代手写 notifyXxx
+</code></pre>
+<p>② 多类型 Adapter（sealed 建模，完整骨架）：</p>
+<pre><code class="language-kotlin">import coil.load
+
+sealed interface ChatElement {
+    val id: Long
+    data class TimeHeader(override val id: Long, val label: String) : ChatElement
+    data class TextMsg(override val id: Long, val text: String) : ChatElement
+    data class ImageMsg(override val id: Long, val url: String) : ChatElement
+}
+
+class ChatAdapter(private val onClick: (ChatElement) -&gt; Unit) :
+    ListAdapter&lt;ChatElement, RecyclerView.ViewHolder&gt;(Diff) {
+
+    companion object {
+        private const val TYPE_TIME = 0
+        private const val TYPE_TEXT = 1
+        private const val TYPE_IMAGE = 2
+
+        private val Diff = object : DiffUtil.ItemCallback&lt;ChatElement&gt;() {
+            override fun areItemsTheSame(a: ChatElement, b: ChatElement): Boolean {
+                if (a::class != b::class) return false // 类型不同 → 必是不同条目
+                return a.id == b.id
+            }
+            override fun areContentsTheSame(a: ChatElement, b: ChatElement) = a == b
+        }
+    }
+
+    class TimeVH(val b: ItemTimeBinding) : RecyclerView.ViewHolder(b.root) {
+        fun bind(x: ChatElement.TimeHeader) { b.tvLabel.text = x.label }
+    }
+    class TextVH(val b: ItemTextBinding) : RecyclerView.ViewHolder(b.root) {
+        fun bind(x: ChatElement.TextMsg, onClick: (ChatElement) -&gt; Unit) {
+            b.tvText.text = x.text
+            b.root.setOnClickListener { onClick(x) } // x 是 bind 时刻快照：绑定即时数据，安全
+        }
+    }
+    class ImageVH(val b: ItemImageBinding) : RecyclerView.ViewHolder(b.root) {
+        fun bind(x: ChatElement.ImageMsg, onClick: (ChatElement) -&gt; Unit) {
+            b.ivPhoto.load(x.url) { placeholder(R.drawable.placeholder) } // Coil 异步加载
+            b.root.setOnClickListener { onClick(x) }
+        }
+    }
+
+    override fun getItemViewType(position: Int) = when (getItem(position)) {
+        is ChatElement.TimeHeader -&gt; TYPE_TIME
+        is ChatElement.TextMsg -&gt; TYPE_TEXT
+        is ChatElement.ImageMsg -&gt; TYPE_IMAGE
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inf = LayoutInflater.from(parent.context)
+        return when (viewType) {
+            TYPE_TIME -&gt; TimeVH(ItemTimeBinding.inflate(inf, parent, false))
+            TYPE_TEXT -&gt; TextVH(ItemTextBinding.inflate(inf, parent, false))
+            else -&gt; ImageVH(ItemImageBinding.inflate(inf, parent, false))
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        when (val item = getItem(position)) {
+            is ChatElement.TimeHeader -&gt; (holder as TimeVH).bind(item)
+            is ChatElement.TextMsg -&gt; (holder as TextVH).bind(item, onClick)
+            is ChatElement.ImageMsg -&gt; (holder as ImageVH).bind(item, onClick)
+        }
+    }
+}
+</code></pre>
+<p>③ 点击事件三种写法对比：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>形态</th>
+<th>优点</th>
+<th>坑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 接口回调</td>
+<td>Adapter 内定义 <code>interface OnClick</code>，页面实现</td>
+<td>老代码惯例、Java 友好</td>
+<td>匿名实现持 Activity 引用，Adapter 比页面活得久时泄漏</td>
+</tr>
+<tr>
+<td>B 构造器 lambda（推荐）</td>
+<td><code>MessageAdapter { msg -&gt; ... }</code></td>
+<td>简洁、替换方便、与 VH 解耦</td>
+<td>多回调时参数列表膨胀</td>
+</tr>
+<tr>
+<td>C VH 字段绑定</td>
+<td>VH 持 <code>var item</code>，init 里 <code>itemView.setOnClickListener { listener(item) }</code></td>
+<td>点击响应快</td>
+<td>复用时忘记更新 <code>item</code> 字段 → <strong>点到旧数据</strong>（经典复用事故）</td>
+</tr>
+</tbody>
+</table></div>
+<p>任何写法通用【进阶】：回调里取数据用 <code>bindingAdapterPosition</code>；Fragment 侧响应点击时读自己字段没问题，但要"跟着列表数据走"的逻辑用 <code>registerAdapterDataObserver</code> 或 Flow 收集。</p>
+<p>④ 嵌套 RecyclerView 共享池（横向卡片列表嵌在纵向列表内）：</p>
+<pre><code class="language-kotlin">class OuterAdapter : ListAdapter&lt;Category, OuterAdapter.VH&gt;(Diff) {
+    // N 个分类行共享同一个池：同类型 ViewHolder 全页只建一份
+    private val sharedPool = RecyclerView.RecycledViewPool().apply {
+        setMaxRecycledViews(TYPE_CARD, 12) // 按类型扩容（默认每类 5 个）
+    }
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val category = getItem(position)
+        holder.innerList.adapter = InnerCardAdapter(category.cards)
+        holder.innerList.setRecycledViewPool(sharedPool)     // 关键一行：挂共享池
+        holder.innerList.setItemViewCacheSize(0)             // 内层不自留缓存，复用落到池
+        (holder.innerList.layoutManager as LinearLayoutManager).apply {
+            initialPrefetchItemCount = 4                      // 嵌套预取：行快进屏时预建可见数卡片
+            isRecycleChildrenOnDetach = true                  // 行整体离屏时把卡片扔回池
+        }
+    }
+}
+</code></pre>
+<p>【进阶】共享池只救"复用"，救不了"测量"：外层行高必须固定（卡片定高），否则嵌套测量放大照样掉帧（见文末事故手册第 4 条）。</p>
+<h3 id="55-uitableview-三代写法对照读老代码-写新代码都靠它">5.5 UITableView 三代写法对照（读老代码 + 写新代码都靠它）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>代</th>
+<th>年代</th>
+<th>高度</th>
+<th>增量更新</th>
+<th>标志 API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一代</td>
+<td>iOS 6-10</td>
+<td>手写/常量</td>
+<td>reloadData / beginUpdates</td>
+<td>register + dequeueReusableCellWithIdentifier</td>
+</tr>
+<tr>
+<td>二代</td>
+<td>iOS 8-11 起</td>
+<td>self-sizing（Auto Layout 撑高）</td>
+<td>performBatchUpdates</td>
+<td>rowHeight = automaticDimension</td>
+</tr>
+<tr>
+<td>三代</td>
+<td>iOS 11+（13 后普及）</td>
+<td>同二代</td>
+<td>diffable 快照</td>
+<td>UITableViewDiffableDataSource</td>
+</tr>
+</tbody>
+</table></div>
+<p>一代（注册复用 + 手动高度）：</p>
+<pre><code class="language-swift">// viewDidLoad：
+tableView.register(UINib(nibName: &quot;ChatCell&quot;, bundle: nil), forCellReuseIdentifier: &quot;ChatCell&quot;)
+tableView.rowHeight = 64 // 或 delegate 的 heightForRowAt 同步返回
+
+func tableView(_ tv: UITableView, numberOfRowsInSection section: Int) -&gt; Int { items.count }
+
+func tableView(_ tv: UITableView, cellForRowAt indexPath: IndexPath) -&gt; UITableViewCell {
+    // dequeue 出来的 cell 是&quot;上一位用户用过的&quot;：必须完整重置每个控件，否则复用错乱
+    let cell = tv.dequeueReusableCell(withIdentifier: &quot;ChatCell&quot;, for: indexPath) as! ChatCell
+    cell.configure(with: items[indexPath.row])
+    return cell
+}
+</code></pre>
+<p>二代（自适配高度）：</p>
+<pre><code class="language-swift">// 两行开启 self-sizing：
+tableView.rowHeight = UITableView.automaticDimension
+tableView.estimatedRowHeight = 80 // 预估高只参与滚动条/偏移估算，真实高度由约束解出
+// cell 约束必须&quot;从 contentView 顶到底贯通&quot;（任一断链 → 高度塌成 0 + 控制台约束冲突）
+</code></pre>
+<p>三代（diffable dataSource，完整可抄）：</p>
+<pre><code class="language-swift">import UIKit
+
+enum Section { case main }
+
+struct Row: Hashable { // Hashable 覆盖的字段 = diff 的&quot;身份&quot;：只放 id 级字段
+    let id: String
+    let title: String
+    // 反例：把时间戳/Double 权重放进 Hashable → 每次 apply 哈希全变 → 全表重载动画抖动
+}
+
+final class ChatListController: UIViewController {
+    private let tableView = UITableView(frame: .zero, style: .plain)
+    private lazy var dataSource = UITableViewDiffableDataSource&lt;Section, Row&gt;(
+        tableView: tableView
+    ) { tv, indexPath, row in
+        let cell = tv.dequeueReusableCell(withIdentifier: &quot;ChatCell&quot;, for: indexPath) as! ChatCell
+        cell.configure(with: row)
+        return cell
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.register(UINib(nibName: &quot;ChatCell&quot;, bundle: nil), forCellReuseIdentifier: &quot;ChatCell&quot;)
+        view.addSubview(tableView)
+        apply([])
+    }
+
+    func apply(_ rows: [Row], animated: Bool = true) {
+        var snapshot = NSDiffableDataSourceSnapshot&lt;Section, Row&gt;()
+        snapshot.appendSections([.main])
+        snapshot.appendItems(rows, toSection: .main)
+        dataSource.apply(snapshot, animatingDifferences: animated) // 幂等：内容没变就不动
+    }
+}
+</code></pre>
+<p>【演进】三代方向与 RecyclerView 完全一致：从"你手工 notify"到"交框架 diff"。SwiftUI 的 <code>List</code> 在 iOS 上的后端正是 diffable 数据源的声明式包装（下一章呼应）。</p>
+<h2 id="6-混编与工程现实-">6. 混编与工程现实 🤝</h2>
+<ul>
+<li>Android：XML 布局膨胀（LayoutInflater）→ ViewBinding（类型安全替代 findViewById）【演进： findViewById → Kotlin synthetics（2020 废弃）→ ViewBinding → Compose】。</li>
+<li>iOS：XIB/Storyboard（Interface Builder，可视化编辑，XML 存储）+ 代码布局并存；<code>init?(coder:)</code> 是 XIB 路径入口。<strong>大型团队趋势是去 Storyboard 化</strong>（合并冲突与 review 不可读），但<strong>读 Storyboard 是必备能力</strong>（老项目 UI 可能全在里面）。</li>
+<li>布局选择决策（新人必背）：Android 优先 ConstraintLayout（扁平、约束求解一次到位）；嵌套 LinearLayout with weight = 多次 measure，反例教材。iOS 优先 stack view 组合 / Auto Layout，复杂动画才手 frame。</li>
+</ul>
+<h3 id="61-constraintlayout-常用场景速查xml-snapkitmasonry">6.1 ConstraintLayout 常用场景速查（XML ↔ SnapKit/Masonry）</h3>
+<p>先记一个不对称事实【基础】：ConstraintLayout 的<strong>链（chain）</strong>在 iOS 没有等价约束 API——对应物是 <code>UIStackView</code> 的 <code>distribution</code>。其余场景基本可对照翻译。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>Android（XML 属性）</th>
+<th>iOS（SnapKit / Masonry）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均分链</td>
+<td><code>layout_constraintHorizontal_chainStyle="spread"</code></td>
+<td><code>UIStackView(distribution: .fillEqually)</code></td>
+</tr>
+<tr>
+<td>比例</td>
+<td><code>layout_constraintDimensionRatio="16:9"</code></td>
+<td><code>width == height</code> 约束 + multiplier</td>
+</tr>
+<tr>
+<td>百分比参考线</td>
+<td>Guideline <code>layout_constraintGuide_percent="0.62"</code></td>
+<td><code>UILayoutGuide</code> + 宽度乘比例</td>
+</tr>
+<tr>
+<td>边缘屏障</td>
+<td>Barrier <code>constraint_referent_ids</code></td>
+<td>无直接对应（见下）</td>
+</tr>
+<tr>
+<td>批量可见性</td>
+<td>Group <code>constraint_referent_ids</code></td>
+<td>数组循环 <code>isHidden</code> / stackView 自动收起</td>
+</tr>
+</tbody>
+</table></div>
+<p>① 链（三个按钮均分）：</p>
+<pre><code class="language-xml">&lt;Button android:id=&quot;@+id/btnA&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;wrap_content&quot;
+    app:layout_constraintHorizontal_chainStyle=&quot;spread&quot;
+    app:layout_constraintStart_toStartOf=&quot;parent&quot;
+    app:layout_constraintEnd_toStartOf=&quot;@id/btnB&quot;/&gt;
+&lt;!-- btnB/btnC 依次首尾相接；packed=整体居中打包，spread_inside=两端贴边，
+     spread + layout_constraintHorizontal_weight=按权重分 --&gt;
+</code></pre>
+<pre><code class="language-swift">// SnapKit：UIStackView 是正解（手写三份等宽约束 + spacer 是教学反例）
+let row = UIStackView(arrangedSubviews: [btnA, btnB, btnC])
+row.axis = .horizontal
+row.distribution = .fillEqually   // ≈ spread + 均分权重
+row.spacing = 8
+addSubview(row)
+row.snp.makeConstraints { $0.edges.equalToSuperview().inset(16) }
+// Masonry 等价：
+// [row mas_makeConstraints:^(MASConstraintMaker *make) {
+//     make.edges.equalTo(self.view).inset(UIEdgeInsetsMake(16, 16, 16, 16));
+// }];
+</code></pre>
+<p>② 比例（16:9 封面图）：</p>
+<pre><code class="language-xml">&lt;ImageView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;0dp&quot;
+    app:layout_constraintDimensionRatio=&quot;16:9&quot;
+    app:layout_constraintStart_toStartOf=&quot;parent&quot;
+    app:layout_constraintEnd_toEndOf=&quot;parent&quot;/&gt;
+&lt;!-- 左右约束定宽，height=0dp 由比例解出；&quot;H,16:9&quot; 表示以横向为基准 --&gt;
+</code></pre>
+<pre><code class="language-swift">coverImageView.snp.makeConstraints { make in
+    make.leading.trailing.equalToSuperview().inset(16)
+    make.height.equalTo(coverImageView.snp.width).multipliedBy(9.0 / 16.0)
+}
+// Masonry：make.height.equalTo(coverImageView.mas_width).multipliedBy(9.0/16.0);
+</code></pre>
+<p>③ Guideline（垂直 62% 分栏线）：</p>
+<pre><code class="language-xml">&lt;androidx.constraintlayout.widget.Guideline
+    android:id=&quot;@+id/glV&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+    android:orientation=&quot;vertical&quot;
+    app:layout_constraintGuide_percent=&quot;0.62&quot;/&gt;
+&lt;!-- 控件用 app:layout_constraintEnd_toStartOf=&quot;@id/glV&quot; 挂到线上 --&gt;
+</code></pre>
+<pre><code class="language-swift">let guide = UILayoutGuide()          // iOS 对应物：布局 guide（不渲染、只出锚点）
+addLayoutGuide(guide)
+guide.snp.makeConstraints { make in
+    make.leading.top.bottom.equalToSuperview()
+    make.width.equalTo(snp.width).multipliedBy(0.62)
+}
+label.snp.makeConstraints { $0.trailing.equalTo(guide.snp.leading).offset(-8) }
+</code></pre>
+<p>④ Barrier（以多个控件中"最靠边"的那个为界）：</p>
+<pre><code class="language-xml">&lt;androidx.constraintlayout.widget.Barrier
+    android:id=&quot;@+id/barrierEnd&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+    app:barrierDirection=&quot;end&quot;
+    app:constraint_referent_ids=&quot;tvName,tvSubtitle&quot;/&gt;
+&lt;!-- 输入框 start 挂 barrierEnd：两行文本谁更宽都自动让位，无需逐个约束 --&gt;
+</code></pre>
+<pre><code class="language-swift">// iOS 无 Barrier：Auto Layout 表达 max() 要靠不等式+优先级 hack，工程惯例是
+// 换 UIStackView 两行、或让两行文本共享同一前导/尾随约束达成对齐。
+</code></pre>
+<p>⑤ Group（批量控制可见性/动画）：</p>
+<pre><code class="language-xml">&lt;androidx.constraintlayout.widget.Group
+    android:id=&quot;@+id/emptyGroup&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;
+    android:visibility=&quot;gone&quot;
+    app:constraint_referent_ids=&quot;ivEmpty,tvEmptyHint,tvRetry&quot;/&gt;
+&lt;!-- 切 Group 的 visibility 即批量显隐三个控件；约束仍写在各控件自身上 --&gt;
+</code></pre>
+<pre><code class="language-swift">// iOS 对应：isHidden 不进约束系统，批量切即可；放进 UIStackView 还能自动收起占位
+[ivEmpty, tvEmptyHint, tvRetry].forEach { $0.isHidden = !showEmpty }
+</code></pre>
+<p>说明：<code>constraint_referent_ids</code> 是 Group/Barrier/Layer/Flow 这类<strong>辅助节点</strong>引用目标控件的专用属性（辅助节点本身不渲染、不参与常规布局），普通控件不会用到——面试常考的 "constraint referent" 即指此。</p>
+<h2 id="7-广度补齐动画与文本体系两块易被新人忽视的必修面-">7. 广度补齐：动画与文本体系（两块易被新人忽视的必修面） 🎨</h2>
+<h3 id="71-动画体系对照演进">7.1 动画体系对照【演进】</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帧动画</td>
+<td>AnimationDrawable（历史）</td>
+<td>UIImageView.animationImages（历史）</td>
+</tr>
+<tr>
+<td>补间/属性</td>
+<td><strong>属性动画 ValueAnimator/ObjectAnimator</strong>（ Animator 更新任意属性；补间 TweenAnimation 是化石）</td>
+<td><strong>UIView.animate</strong>（block 语法糖 → CAAnimation）</td>
+</tr>
+<tr>
+<td>物理动画</td>
+<td>SpringAnimation（dynamicanimation）</td>
+<td>UIDynamicItem / CASpringAnimation / SwiftUI spring</td>
+</tr>
+<tr>
+<td>转场</td>
+<td>Activity/Fragment transition（共享元素）</td>
+<td>UIViewController transition + 交互式转场（UIPercentDrivenInteractiveTransition）</td>
+</tr>
+<tr>
+<td>驱动节拍</td>
+<td>Choreographer ANIMATION 队列（阶段二 01 章）</td>
+<td>CADisplayLink</td>
+</tr>
+<tr>
+<td>性能铁律</td>
+<td>动 transform/alpha（RenderNode 属性通道），不动 width/布局参数</td>
+<td>动 layer 属性（position/transform/opacity，Render Server 端插值），不改 contents</td>
+</tr>
+</tbody>
+</table></div>
+<p>【进阶】<strong>为什么属性动画取代了补间动画</strong>：补间只作用于少数 View 状态；属性动画"每帧回调你任意对象的任意 setter"——把动画从 View 特权变成通用时间驱动器（这就是它挂在 Choreographer 上的原因）。iOS 的 UIView.animate 本质是 CA 隐式动画的 block 包装：<strong>动画参数提交给 Render Server，App 进程可以完全不参与逐帧</strong>（回扣阶段二渲染章的 CATransaction 机制）。</p>
+<pre><code class="language-text">图 4-7 CATransaction 隐式批提交时序：属性修改为何&quot;不会立即渲染&quot;
+
+ 时间 ──────────────────────────────────────────────────────────────►
+ RunLoop 本轮迭代内：
+   [代码] layer.position  = ...   ┐
+   [代码] layer.opacity   = ...   ├─ 隐式事务：改动只登记进 CA::Transaction
+   [代码] sublayer.transform=...  ┘   （此刻屏幕毫无变化）
+        │
+        ▼ RunLoop 即将休眠（beforeWaiting）
+   CA::Transaction.commit()
+        │  ① layer 树快照 + 动画参数打包为 commit 包
+        ▼  ② 经 IPC 提交
+   Render Server（独立进程）
+        │  ③ 逐帧插值、合成、上屏——此后 App 进程可以完全不参与
+        ▼
+   下一帧像素
+
+ 显式事务：CATransaction.begin() … commit() 手工包住一批修改（关隐式动画也靠它）；
+ UIView.animate 本质 = 隐式动画的 block 语法糖——动画参数同样随 commit 走。
+</code></pre>
+<p>读图要点：这张图一次回答两道经典面试题——
+"为什么同一轮里连改十个 layer 属性只渲染一次"（同一轮 RunLoop 的修改进同一笔事务，一次 commit）；
+"为什么 UIView.animate 期间主线程偶发卡顿、动画依然平滑"（插值在 Render Server，不在 App 进程）。
+它也是阶段二渲染章的第一块砖：把"提交"与"渲染"两个阶段分开，
+离屏渲染、掉帧分析的舞台才搭得起来。</p>
+<h3 id="72-文本渲染与输入">7.2 文本渲染与输入</h3>
+<ul>
+<li><strong>输入链路</strong>：Android 软键盘是<strong>独立窗口</strong>（InputMethodManager 触发，windowSoftInputMode 的 adjustResize/adjustPan 是键盘遮挡处理的两大模式）；iOS 键盘与 first responder 体系绑定（becomeFirstResponder 弹出、inputAccessoryView、keyboardWillChangeFrame 通知计算避让）。<strong>双平台共同痛点：键盘异步弹出与布局同步</strong>。</li>
+<li><strong>文本渲染栈</strong>（从上到下）：TextView/Spannable ↔ NSAttributedString/UILabel；复杂排版下探 StaticLayout ↔ Core Text；再往下是 HarfBuzz 级 shaping（系统层，知道即可）。<strong>长文本性能</strong>：单个 TextView 渲染超长内容 = 单个超大纹理；iOS 用 TextKit 分页/异步渲染（AsyncDisplayKit 思路的历史来源）。</li>
+<li><strong>富文本</strong>：SpannableString（span 区间样式）↔ NSAttributedString（attribute 字典区间）——同样是"区间→样式"模型。</li>
+</ul>
+<h2 id="补充对话框与浮层体系对照基础-">补充·对话框与浮层体系对照【基础】 🪟</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>Android</th>
+<th>iOS</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模态警告框</td>
+<td><code>MaterialAlertDialogBuilder</code>（老代码 <code>AlertDialog.Builder</code>）</td>
+<td><code>UIAlertController(.alert)</code> + addAction</td>
+<td>双平台共识：一个标题、一个主操作</td>
+</tr>
+<tr>
+<td>底部弹层</td>
+<td><code>BottomSheetDialog</code>（View 体系）/ <code>ModalBottomSheet</code>（Compose M3，下一章）</td>
+<td>自定义 VC 的 <code>sheetPresentationController</code>（iOS 15+ detents 分档）</td>
+<td>iOS 16+ 支持自定义高度 detent</td>
+</tr>
+<tr>
+<td>锚点/气泡浮层</td>
+<td><code>PopupWindow</code>（设了 <code>setBackgroundDrawable</code> 才能点外关闭，经典坑）</td>
+<td><code>UIPopoverPresentationController</code>（iPad 正统；iPhone 上退化为 pageSheet）</td>
+<td>Android 另有 Compose 的非模态 <code>Popup</code></td>
+</tr>
+<tr>
+<td>轻提示</td>
+<td><code>Toast</code>（全局、不挡交互）/ <code>Snackbar</code>（可带按钮、需 CoordinatorLayout 锚）</td>
+<td><strong>系统无 Toast</strong>：HUD 惯例 MBProgressHUD/ProgressHUD；自绘 window 覆盖层（SwiftEntryKit 类）</td>
+<td>iOS 生态"自己造"是常态</td>
+</tr>
+<tr>
+<td>全屏模态</td>
+<td>Dialog 全屏主题 / 独立 Activity</td>
+<td><code>present(_:fullscreen)</code> / SwiftUI <code>.fullScreenCover</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>BottomSheetDialog 完整用法（完整可抄）：</p>
+<pre><code class="language-kotlin">import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+
+fun showShareSheet(fragment: Fragment) {
+    val dialog = BottomSheetDialog(fragment.requireContext())
+    val view = fragment.layoutInflater.inflate(R.layout.sheet_share, null)
+    view.findViewById&lt;TextView&gt;(R.id.tvCancel).setOnClickListener { dialog.dismiss() }
+    dialog.setContentView(view)
+    dialog.behavior.state = BottomSheetBehavior.STATE_HALF_EXPANDED // 先展示半档
+    dialog.behavior.skipCollapsed = true                            // 下滑时不停在折叠档
+    dialog.show()
+}
+</code></pre>
+<p>iOS 对应（detents 分档，完整可抄）：</p>
+<pre><code class="language-swift">import UIKit
+
+func presentShareSheet(from vc: UIViewController) {
+    let sheet = ShareViewController()
+    if let s = sheet.sheetPresentationController { // present 前配置（present 后也可改）
+        s.detents = [.medium(), .large()]           // 两档高度（iOS 15+）
+        s.largestUndimmedDetentIdentifier = .medium // 停在半档时底层页面仍可交互
+        s.prefersScrollingExpandsWhenScrolledToEdge = true
+        s.preferredCornerRadius = 16
+        // iOS 16+ 自定义高度档：
+        // s.detents = [.custom { context in context.maximumDetentValue * 0.7 }]
+    }
+    vc.present(sheet, animated: true)
+}
+</code></pre>
+<p>工程提醒【进阶】：Android 的弹层是"Dialog 即新 Window"（窗口层级排障：软键盘 adjustResize 对 Dialog 失效等，阶段四展开）；iOS 的所有弹层都是"presented ViewController"（生命周期与转场协议统一）。<strong>Android 弹层重窗口、iOS 弹层重控制器</strong>——这是两平台浮层排障思路的分叉点。</p>
+<h2 id="补充常见-ui-报错与事故手册进阶排障先查这里-">补充·常见 UI 报错与事故手册【进阶】（排障先查这里） 🔧</h2>
+<p><strong>1. 自定义 View 的 wrap_content 不生效（高度塌 0 或表现同 match_parent）</strong>
+- 原因：<code>onMeasure</code> 直接 <code>setMeasuredDimension(...)</code> 未用 <code>resolveSize()/getDefaultSize()</code> 参与 AT_MOST/EXACTLY 裁定；或忘记累加 padding。
+- 修复：高度走 <code>resolveSize(measuredHeight, heightMeasureSpec)</code>（见 3.2 完整代码）。</p>
+<p><strong>2. iOS 控制台 <code>Unable to simultaneously satisfy constraints.</code></strong>
+- 原文开头：<code>Unable to simultaneously satisfy constraints... Will attempt to recover by breaking constraints</code>——约束方程组无解，引擎随机 break 一条（视觉随机错位）。
+- 原因：两条 required（priority 1000）约束矛盾；常见于"代码约束 + XIB 约束叠加""两个三方库各装各的"。
+- 修复：把可疑约束 <code>priority = 999</code> 二分定位（required→optional 后控制台会指认被 break 的那条），删冲突链后恢复。别无视——不同系统版本 break 的可能是不同条。</p>
+<p><strong>3. 列表 cell 复用错乱（图片闪烁、未读标串行）</strong>
+- 原因：异步图片回调到达时 cell 已被复用给另一位数据；或 bind 未重置上次状态。
+- 修复：回调处校验身份——图片库交给 Glide/Coil（请求与 imageView 绑定、自动取消旧请求），手写加载用 tag 校验或可取消任务；<code>onBindViewHolder</code>/<code>configure</code> 首行先复位所有控件再赋值。</p>
+<p><strong>4. RecyclerView 嵌套在 ScrollView/NestedScrollView：一次性创建全部 item、滑动掉帧</strong>
+- 原因：外层可滚容器给内层近乎无限高 → 内层一次测完全部条目，复用失效，测量 pass 爆炸。
+- 修复：内层定高；更优是拍平成单 RecyclerView 多 viewType（聊天时间线做法）；嵌套必须保留时用共享池 + 预取（5.4 ④）。</p>
+<p><strong>5. 设 frame 后再加 transform，位置"飘了"（iOS）</strong>
+- 原因：官方文档明确 transform 非 identity 时 frame 不可靠（frame 由 bounds+center+transform 推导）。
+- 修复：布局只动 <code>bounds/center</code>；动画只动 <code>transform</code>；要动画化布局用 <code>UIView.animate</code> 包约束变更。</p>
+<p><strong>6. 圆角+阴影卡片滑动掉帧（离屏渲染）</strong>
+- 现象：Debug → Color Offscreen-Rendered 黄色成片。
+- 原因：iOS 上 <code>cornerRadius</code> + <code>masksToBounds</code>（裁剪内容）与阴影叠加 → 同帧无法合成，触发离屏；Android 对应 <code>clipToOutline</code> + elevation 阴影的层竞争。
+- 修复：iOS 阴影配 <code>shadowPath</code>；圆角尽量只设 layer.cornerRadius（无裁剪需求不开 masksToBounds）或预烘焙位图。Android 用 ShapeableImageView/OutlineProvider 一次给足 outline，别每帧 setBackground。</p>
+<p><strong>7. iOS"自动布局循环"：CPU 打满、约束日志刷屏</strong>
+- 现象：Time Profiler 全是 <code>layoutSublayers</code> / <code>layoutSubviews</code> 调用栈自旋。
+- 原因：<code>layoutSubviews</code>/<code>viewDidLayoutSubviews</code> 里改约束或 bounds → 又触发 setNeedsLayout → 死循环（与 Android 在 onLayout 里 requestLayout 同构）。
+- 修复：布局回调里只读不写；必须改时用标志位保证只触发一次；偏好"改 constraint.constant"而非增删约束。</p>
+<p><strong>8. 滚动 jank：<code>setBackgroundResource</code>/<code>setBackground</code> 频繁调用</strong>
+- 现象：Systrace 常规帧变红，堆栈落在 Drawable inflate 与 requestLayout。
+- 原因：setBackground 重建 Drawable，且 padding 变化会触发 requestLayout；换肤/选中态每帧设背景是重灾区。
+- 修复：状态变化交给 <code>StateListDrawable</code>；纯色变化用 <code>backgroundTintList</code>/<code>setColorFilter</code>；共享 Drawable 记得 <code>.mutate()</code>。</p>
+<p><strong>9. <code>RecyclerView: No adapter attached; skipping layout</code></strong>
+- 原因：首帧 layout 时 adapter 还没设（异步取数回来才 set），或 LayoutManager 缺失。
+- 修复：onViewCreated 同步设 adapter（先给空数据），异步回来 <code>submitList</code>；检查 XML/代码里 LayoutManager。</p>
+<p><strong>10. iOS 警告 <code>...was told to layout its visible cells and other contents without being in the view hierarchy</code></strong>
+- 原因：tableView 尚未加入窗口（异步构建/未 push 完成）就触发 reloadData + 布局。
+- 修复：数据灌入挪到 <code>viewWillAppear</code> 之后或 <code>DispatchQueue.main.async</code>。无视觉危害但会打断一次行高估算。</p>
+<p>【系统层】排障通则：Android 第一现场是 <strong>Layout Inspector + Systrace/Perfetto</strong>（哪个视图、哪一帧、什么颜色）；iOS 是 <strong>View Debugger（3D 视图树）+ Instruments</strong>（Color Blended/Offscreen、Time Profiler）。先拿到"哪一层、哪一帧"再动手，禁止盲改。</p>
+<h2 id="补充深度视角把-ui-框架看成一台状态到像素的编译器-">补充·深度视角：把 UI 框架看成一台"状态到像素的编译器" 💭</h2>
+<p><strong>一、框架的本质：状态到像素的编译器。</strong>
+换个视角重看这一章：UIKit 与 View 体系都是一台巨大的"编译器 + 运行时"——
+你写的每行界面代码，最终都要翻译成屏幕上一组确定的像素。
+命令式框架把翻译过程拆散交到你手上：状态变了，你要自己找出所有受影响的视图对象，
+发出正确的命令（setText/setFrame/setNeedsLayout），把新状态"编译"下去。
+用编译器视角能解释本章所有机制为什么长这样：三大流程是编译的三个 pass
+（尺寸推断 → 位置指派 → 像素生成）；requestLayout/invalidate 是你手工填写的"失效表"；
+事件分发则是反向通道，把用户的物理输入（像素 → 坐标 → 视图 → 回调）翻译回状态修改。
+一旦把框架看作编译器，onMeasure、hitTest 就不再是零散的 API，而是编译器的中间表示
+——这是从"会用"到"会排障"的分水岭。</p>
+<p><strong>二、保留式与立即式：一段被遗忘的渲染史。</strong>
+Win32 GDI 是立即模式（immediate mode）的极致：处理 WM_PAINT 时对着窗口 DC 现画，
+画完即弃，框架不替你记任何东西——想重绘？自己保存全部状态再来一遍。
+Mac Toolbox 与 Qt 把方向掰了过来：框架保留控件树（retained mode），
+脏了只重画脏区，程序员从"每帧全量画家"变成"树的维护者"。
+Android View 与 UIKit 是这条路线的成熟形态：窗口、脏区、DisplayList/CALayer、
+合成器层层接力。有趣的是历史在应用层又绕了回来：游戏引擎与 Dear ImGui
+重新拥抱立即模式（每帧重述全部 UI），而 React 把"每帧重述"与"框架 diff"合体
+——立即模式的编程模型，保留模式的执行效率。
+读懂这段往返，下一章声明式 UI 就不是"时尚"，而是几十年渲染模式摇摆之后的一个合题。</p>
+<p><strong>三、命令式不等于落后。</strong>
+"命令式是旧技术"的论调需要辩证看：命令式是对机器模型（对象树 + 增量修改）的直接建模，
+开销可控、行为可预测，Instruments/Layout Inspector 工具链极其成熟；
+今天双平台上存量最深、性能要求最苛刻的页面，大量仍是 View/UIKit 写的。
+它的真正代价不在性能，而在<strong>同步责任</strong>——状态与 UI 的每条同步边由人维护，
+复杂度随交互数超线性增长（本章事故手册里近半条目本质上都是"漏了一条同步边"）。
+声明式解决的正是这一点，而非"更快"。把这句话说圆，比背十个 API
+更能体现理解深度（下一章高频问答里"声明式=慢怎么答"与此呼应）。</p>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<blockquote>
+<p>用法：先遮住答案自己说一遍，再对照；答不出的回对应小节补课。口语体，可直接当面试答案。</p>
+</blockquote>
+<h3 id="q1进阶requestlayout-invalidate-postinvalidate-三者差异各自冒泡到哪里">Q1【进阶】requestLayout / invalidate / postInvalidate 三者差异？各自冒泡到哪里？</h3>
+<p>答：三件事完全不同，先分场景再背语义。requestLayout 是"我的尺寸可能变了"：
+从调用点一路向上冒 PFLAG_FORCE_LAYOUT 到根，下一帧从根开始对沿途整条链
+重新 measure+layout——代价大，所以循环里调它是性能灾难的经典形态。
+invalidate 是"我显示的内容变了但尺寸没变"：只标脏当前 View 的绘制层，
+下一帧只重走 draw，不碰布局，且只能在主线程调。postInvalidate 就是
+"非主线程版 invalidate"——内部切回主线程再标脏，典型场景是子线程解码完图片后刷新。
+iOS 对应记忆：requestLayout ≈ setNeedsLayout，invalidate ≈ setNeedsDisplay。
+一句话收尾：尺寸用 requestLayout、画面用 invalidate、子线程用 postInvalidate。</p>
+<p>追问：为什么 invalidate 不需要冒泡？——父的尺寸不依赖子的绘制内容，
+只依赖子的 measured 尺寸；依赖关系决定了失效范围。</p>
+<h3 id="q2进阶measurespec-的三种模式从哪来">Q2【进阶】MeasureSpec 的三种模式从哪来？</h3>
+<p>答：MeasureSpec 不是 XML 里写出来的，是父容器在测量阶段临时构造、
+随 measure 调用链下发的"约束信封"（mode+size 打包成一个 int）。
+EXACTLY 来自 match_parent 或固定 dp——父已定死；AT_MOST 对应 wrap_content
+——你可以提需求但不能超过上限；UNSPECIFIED 多来自 ScrollView 这类不限尺寸的容器
+——子要多大给多大，所以横向 ScrollView 里 widthSize 没有意义，
+自定义 View 必须单独处理这个分支。根 View 的 MeasureSpec 由窗口尺寸与
+WindowManager 参数决定。背一句话：XML 里的尺寸关键字只是"愿望"，
+到你手上的 MeasureSpec 才是父容器消化后的"裁定"。</p>
+<p>追问：所以"wrap_content 不生效"该先查什么？——查子 View 拿到的是不是 AT_MOST，
+以及自己的 onMeasure 有没有按 AT_MOST 规则上报（见 Q3）。</p>
+<h3 id="q3进阶自定义-view-的-wrap_content-失效根因是什么">Q3【进阶】自定义 View 的 wrap_content 失效，根因是什么？</h3>
+<p>答：根因是 onMeasure 没有参与 AT_MOST 协商。
+直接 setMeasuredDimension(写死值) 这类代码无视了父给的 MeasureSpec
+——父说"不超 200"（AT_MOST），你硬报一个数，表现就是高度塌 0 或行为同 match_parent。
+标准修法是让框架裁定：resolveSize(你算出的理想值, measureSpec)，
+AT_MOST 时自动取小、EXACTLY 时服从父（见 3.2 完整代码）。
+另外两个"亲戚" bug 也要点名：忘记累加自身 padding，
+以及 ViewGroup 忘记累加 children 高度或 margin——症状同样是"wrap_content 看起来不生效"。</p>
+<h3 id="q4进阶事件分发三个方法的返回值语义是什么消费和处理是一回事吗">Q4【进阶】事件分发三个方法的返回值语义是什么？"消费"和"处理"是一回事吗？</h3>
+<p>答：必须分开背。dispatchTouchEvent 的 true/false 表示"本容器是否消费此事件"，
+返回 true 意味着事件在这里终结、不再上浮；ViewGroup 的默认实现是
+"问拦截 → 问子 → 问自己 onTouchEvent"的综合结果。
+onInterceptTouchEvent 返回 true 表示"我要截胡"，它不表达消费与否，
+只影响后续走向——子树会收到一次 CANCEL，之后的序列直达父。
+onTouchEvent 返回 true 才是"我消费"，且框架记录的是 DOWN 那一次的表态
+——之后整个序列直接投递给你，不再询问别人。
+"消费"是路由决策，"处理"是业务逻辑：返回 true 之后你的代码做不做事情，
+都不影响分发结果。</p>
+<p>追问：那 onClick 是在哪一步触发的？——View 的 onTouchEvent 内部
+在 UP 事件里依次分发给 onTouch 监听、onClickListener 等，属于"消费之后"的业务层。</p>
+<h3 id="q5进阶action_cancel-什么时候产生">Q5【进阶】ACTION_CANCEL 什么时候产生？</h3>
+<p>答：CANCEL 不是用户手势，是系统在"序列所有权被夺走"时合成给子的收尾通知。
+两大来源：一是父容器中途 onInterceptTouchEvent 返回 true，子被补一个 CANCEL
+——通知它收尾（收起按压态、隐藏菜单、停掉跟手势绑定的动画）；
+二是控件被移除、窗口失焦、来电打断这类"物理上无法继续接收"的回收场景。
+所以自定义 View 收到 CANCEL 必须做与 UP 对称的清理——只处理 UP 不处理 CANCEL，
+是按压态卡死的经典 bug（4.3 实验台第 2 组日志就是它）。
+iOS 的对应物是手势识别成功时的 touchesCancelled（cancelsTouchesInView 默认开），语义几乎一致。</p>
+<h3 id="q6进阶内部拦截法的原理是什么">Q6【进阶】内部拦截法的原理是什么？</h3>
+<p>答：一句话：requestDisallowInterceptTouchEvent(true) 改的是<strong>父对象</strong>上的标志位
+mDisallowIntercept——父的 dispatchTouchEvent 每次问拦截之前先查这个位，
+置位就跳过 onInterceptTouchEvent。三个配套条件缺一不可：
+一，必须在 DOWN 里就请求，因为到 MOVE 时父可能已经拦截完了；
+二，父在 DOWN 的 onIntercept 必须返回 false，否则子连 DOWN 都收不到，
+根本没有请求机会；三，该标志在每个新 DOWN 到来时会被父清零，
+所以每个手势序列都要重新请求，一次设置不管永远。
+典型用法是纵列表里的横滑卡片（4.4 完整代码）：DOWN 锁死父的拦截权，
+滑到自己边缘滚不动了再还回去。更现代的替代是嵌套滚动协议（图 4-4）。</p>
+<p>追问：外层拦截法与内层拦截法怎么选？——
+父最清楚何时接管（如 ScrollView 判定滑动手势）用外层法；
+子最清楚何时独占（如横向卡片列表）用内层法；两个都拿不准上嵌套滚动。</p>
+<h3 id="q7进阶hittest-与-pointinside-的自定义场景有哪些">Q7【进阶】hitTest 与 point(inside:) 的自定义场景有哪些？</h3>
+<p>答：这两个方法决定"事件给谁"与"这点算不算我的"，重写它们不改业务、只改命中拓扑。
+三个经典场景：小按钮扩大热区——重写 point(inside) 把 bounds 四边外扩十几 pt；
+卡片容器空白处点击转投内部按钮——重写 hitTest 把命中 self 的结果改写成按钮；
+半透明浮层的事件穿透——point(inside) 对指定区域返回 false，让点击"漏"到下层。
+两个注意事项：hitTest 里要先调 super 拿默认结果再做改写；
+hidden、alpha 过低、关闭交互的视图整棵子树直接出局，
+这道闸门在 super.hitTest 里，你的重写代码绕不过它（见图 4-3 前置闸门）。</p>
+<h3 id="q8进阶列表-cell-复用错乱的根因diffutil-在其中扮演什么角色">Q8【进阶】列表 cell 复用错乱的根因？DiffUtil 在其中扮演什么角色？</h3>
+<p>答：错乱根因是"复用的壳 + 异步的魂"：cell 被回收复用给新数据后，
+上一位数据的异步回调（典型是图片）才回来，写进了新数据的壳里；
+或者 bind 时只设置变化字段、没复位上一位留下的状态（选中态、角标、文字颜色）。
+修法两条：bind/onBindViewHolder 首行无条件复位所有控件再赋值；
+异步回调到达时校验身份——图片库自动做（请求与 imageView 绑定、自动取消），
+手写就用 tag 校验或可取消任务。DiffUtil 解决的是另一层问题
+——数据集变化后"该改哪些行"：按身份键（areItemsTheSame）与内容
+（areContentsTheSame）算出最小增量，让框架只动真正变化的行，
+取代 notifyDataSetChanged 的全量失效。一句话：复用错乱是"行内状态卫生"问题，
+DiffUtil 是"行间增量更新"问题，两个别混。</p>
+<p>追问：DiffUtil 的两个回调写反了会怎样？——
+id 判断写进 areContentsTheSame → 增删被当内容变化，位置错乱；
+content 写进 areItemsTheSame → 每次刷新都当"删旧插新"，整段闪动画（5.4 ① 注释）。</p>
+<h3 id="q9进阶uitableview-的高度协商为什么必须同步对数据层设计有什么连锁约束">Q9【进阶】UITableView 的高度协商为什么必须同步？对数据层设计有什么连锁约束？</h3>
+<p>答：cellForRow 与 heightForRow 是同步回调：布局这一帧就要答案，框架不能等。
+由此数据层有三条连锁约束：第一，列表数据源必须同步可得（驻留内存或本地快取），
+不能现场异步查库再回填；第二，异步到达的数据只能"先占位、后刷新"
+——图片如此，行高也如此，所以才发展出预估高 + 高度缓存这套标配（图 4-6）；
+第三，高度最好可推导（self-sizing 或缓存计算结果），避免每次同步回调都重解一遍约束。
+Compose 的 LazyColumn、SwiftUI 的 List 依旧没逃出这个模型：
+布局阶段要答案，数据层就得同步给——这是所有保留式列表的固有形态，不是 UIKit 的独有缺陷。</p>
+<h3 id="q10进阶auto-layout-求解器cassowary的原理与性能边界">Q10【进阶】Auto Layout 求解器（Cassowary）的原理与性能边界？</h3>
+<p>答：Auto Layout 底层是 Cassowary 约束求解器：把每条约束编译成线性等式/不等式，
+用单纯形法的增量变体求出满足全部约束的解。它强在能表达优先级与不等关系
+——所以两条 required 约束冲突时，引擎才能"按规则 break 一条"
+并在控制台指认是哪条（事故手册第 2 条）。
+性能边界记两点：求解成本非线性，约束数量与跨层依赖上来后
+（深层嵌套 + 大量约束）单次求解明显变贵，这是老 App 掉帧的经典来源；
+求解只在约束变化时发生，静态布局不会反复跑。
+优化方向因此明确：少约束、浅层级、多固定值——UIStackView 组合、
+必要时 frame 布局，以及后来 SwiftUI 改用协商式布局，都是在这条边界上做出的工程选择。</p>
+<p>追问：为什么改 constraint.constant 比增删约束便宜？——
+常量变化走增量求解（已有基解微调），增删约束可能触发整套重算与布局失效。</p>
+<h3 id="q11进阶嵌套滚动的协调机制简述nestedscrolling">Q11【进阶】嵌套滚动的协调机制简述（NestedScrolling）？</h3>
+<p>答：Android 的 NestedScrolling 是一套父子合作协议，解决"内层滚到底后外层接管"
+"父要先吃一段位移"这类需求，全程四步（图 4-4）：子先 onStartNestedScroll 问父入不入场；
+每帧位移先经 onNestedPreScroll 给父预消费——父扣掉吸顶、下拉刷新要的量，剩余交还子；
+子滚完再把没吃掉的量通过 onNestedScroll 报给父，实现"子到底父接管"；
+最后 onStopNestedScroll 收尾做惯性与动画。
+与事件拦截的关键差异：拦截是"整个序列归谁"的零和游戏，
+嵌套滚动是每一帧位移的"分账"，所以能做出 CoordinatorLayout 吸顶那种
+父一段、子一段的连续效果。Compose 对应 nestedScroll + NestedScrollConnection，
+思想完全一致。</p>
+<h3 id="q12基础frame-bounds-center-的关系为什么设了-transform-后-frame-不可靠">Q12【基础】frame / bounds / center 的关系？为什么设了 transform 后 frame 不可靠？</h3>
+<p>答：frame 是"我在父坐标系里的外接矩形"，bounds 是"我自己的坐标系"
+（origin 通常为零，改动等于平移内容），center 是父坐标系下的中心点。
+三者的数学关系：frame 由 bounds + center + transform 推导而来
+——所以 transform 非 identity 时，官方文档明确 frame 不可靠，
+会出现"设置 frame 后加个缩放，位置就飘了"的灵异现象。
+工程守则：布局永远用 bounds+center（或 Auto Layout），动画只动 transform；
+要动画化布局变更就包进 UIView.animate 让约束系统参与。
+Android 的对应概念是 left/top/right/bottom 加 translationX/Y：
+layout 四值是"本位"，translation 是"出位"，绘制时叠加
+——两平台都把"结构位置"与"视觉偏移"分开建模。</p>
+<p>追问：bounds.origin 改了会发生什么？——子视图整体反向平移（内容滚动原理），
+UIScrollView 的 contentOffset 本质就是 bounds.origin。</p>
+<h3 id="q13基础属性动画与补间动画的本质区别为什么-uiviewanimate-期间-app-进程可以不参与">Q13【基础】属性动画与补间动画的本质区别？为什么 UIView.animate 期间 App 进程可以不参与？</h3>
+<p>答：补间动画只驱动 View 的少数表现属性，动完"位置是假的"
+——点击区域不跟着走，所以被淘汰。属性动画本质是"时间驱动的任意 setter 调用器"：
+ValueAnimator 每帧回调你，你拿插值去改任何对象的任何属性
+——动画从 View 特权变成通用时间驱动机制，这也是它挂在 Choreographer 上的原因。
+iOS 的 UIView.animate 是 CA 隐式动画的 block 包装：动画参数随 CATransaction
+提交给 Render Server，由独立进程逐帧插值合成——App 进程提交完就可以完全不参与，
+所以主线程偶发卡顿，动画依然平滑（图 4-7）。
+两平台共同铁律：动绘制属性（transform/alpha/position），不动布局结构。</p>
+<h3 id="q14进阶android-与-ios-的滑动冲突解决思路为什么不同">Q14【进阶】Android 与 iOS 的滑动冲突解决思路为什么不同？</h3>
+<p>答：Android 有"分发协议"这张谈判桌：外层拦截法（父在 MOVE 里 onIntercept 返回 true）
+与内层拦截法（子用 requestDisallowInterceptTouchEvent 锁死父）
+都是在这张桌上博弈，决定"整个手势序列归谁"。
+iOS 没有这张桌：hit-testing 一遍定死接收者（图 4-3），之后靠手势系统表达竞争
+——require(toFail:) 搭依赖链、shouldRecognizeSimultaneouslyWith 允许并行、
+cancelsTouchesInView 控制抢占时机。所以同一个需求在两平台的解法长得完全不同，
+但语义都能凑齐：谁在什么时机拿走手势、另一方收到"取消"通知。
+答题时把"协议谈判 vs 手势依赖图"这对短语说出来，
+再把两边的取消机制对上（ACTION_CANCEL ↔ touchesCancelled），基本就到位了。</p>
+<h3 id="q15演进为什么说-viewuikit-是保留模式框架它和立即模式的差别是什么">Q15【演进】为什么说 View/UIKit 是"保留模式"框架？它和立即模式的差别是什么？</h3>
+<p>答：保留模式指框架替你持有整棵视图树的完整状态：
+你在 onCreate/viewDidLoad 搭好树，之后每帧由框架负责画这棵树，你只发增量命令去修改它。
+对立面是立即模式：框架什么都不记，你每帧自己把整个界面画一遍
+（游戏引擎、Dear ImGui 就是这个路线）。保留模式的红利是自动脏区重绘、
+合成器优化、事件路由有树可依；代价是树和"状态到 UI 的同步边"都得由人维护。
+理解这一点，就看清了声明式革命改的是什么：
+树仍由框架保留，但同步边从人手里收归框架——这正是下一章的开场。</p>
+<p>追问：Compose/SwiftUI 是保留式还是立即式？——
+编程模型像立即式（每次"重述"UI），执行模型是保留式
+（框架保留组合/属性图，只应用 diff）——"立即模式的写法，保留模式的性能"。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>常见误解</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"invalidate() 会重新布局"</td>
+<td>只标脏绘制内容，下一帧只重 draw；触发布局的从来都是 requestLayout/setNeedsLayout。两者混用会同时制造"不刷新"与"莫名卡顿"两类 bug。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"requestLayout 一调用马上就 measure"</td>
+<td>它只是设标志 + 排队，真正遍历发生在下一帧的 layout pass；所以同一帧连改两次也只花一次遍历。</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"onTouchEvent 返回 true 表示'我已经处理完了'"</td>
+<td>返回值只表达"消费"这个路由决策，与业务做没做无关；返回 true 但什么都不干，事件照样归你。</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"ACTION_CANCEL 是用户的某种手势"</td>
+<td>是系统合成的收尾通知（父拦截/视图回收），手指从未"发出"过 CANCEL；收到它必须做与 UP 对称的清理。</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"requestDisallowInterceptTouchEvent 设一次管到永远"</td>
+<td>父在每个新 DOWN 会清零该标志，每个手势序列都要重新请求，且必须在 DOWN 里请求。</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"iOS 每层视图都能像 Android 那样中途拦截事件"</td>
+<td>命中在 hit-testing 一遍定死；后续是响应者链上行、每层可拒收，没有逐层拦截协议——解冲突靠手势系统。</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"RecyclerView 缓存命中就不用绑定数据"</td>
+<td>只有 Scrap 与 mCachedViews 按位置命中才免 bind；RecycledViewPool 命中的只是"壳"，必须重新 onBindViewHolder（图 4-5）。</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"notifyDataSetChanged 只是普通刷新，代价不大"</td>
+<td>全量失效：位置级缓存全部作废、所有可见项重新绑定、增删动画全丢——DiffUtil 正是为取代它而生。</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"cell 复用错乱是框架 bug"</td>
+<td>是 bind 卫生问题：复位不全或异步回调写错壳；与框架无关，双平台同理。</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"estimatedRowHeight 决定真实行高"</td>
+<td>它只参与滚动条与 contentOffset 的估算，真实高度由约束解出或代理返回；设得太离谱表现为滚动条跳动。</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"drawRect 是 iOS 绘制的正统入口，多多益善"</td>
+<td>drawRect 是 CPU 画进 backing store，代价高；Apple 明确建议能用 layer 属性/子层组合就不要 drawRect。</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"设了 transform 后读 frame 也靠谱"</td>
+<td>官方文档明言 transform 非 identity 时 frame 不可靠；布局用 bounds/center，动画用 transform，别混。</td>
+</tr>
+</tbody>
+</table></div>
+<p>用法：这 12 条按"误解原句 → 一句话纠偏"的节奏背；
+每条都能在正文找到对应展开（图号/小节号已标注），答辩前把表格当 checklist 过一遍。</p>
+<h2 id="8-lab-与下探-">8. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 4.1（D8）：双平台各实现"流式标签布局"自定义容器（Android 重写 onMeasure/onLayout；iOS 重写 layoutSubviews 或 intrinsicContentSize），要求支持 wrap_content / 自适应两轮测量。</li>
+<li>⌨ Lab 4.2（D9）：同一"聊天会话列表页"双平台实现（RecyclerView ↔ UITableView），含：多类型 cell、图片异步加载占位、点击事件、下拉刷新。</li>
+<li>⌨ Lab 4.3（D10）：实现"纵向列表内嵌横向滑动卡片"的双平台滑动冲突处理（Android 内层拦截法；iOS 手势 require(toFail:)）。</li>
+<li>🔬 下探 1：打印视图树（Android <code>dumpsys activity top</code>；iOS <code>recursiveDescription</code>（私有方法，用 View Debugger 替代）），对照 DecorView ↔ UIWindow 结构。</li>
+<li>🔬 下探 2：Android 上实验：<code>requestLayout</code> 打 log 看冒泡范围；<code>invalidate</code> 看 onDraw 调用；给自定义 View 加 <code>wrap_content</code> 不处理 measure 的错误现象。</li>
+<li>🔬 下探 3：iOS 上实验：给 UILabel 设 transform 后读 frame 的诡异值；开启 Color Blended Layers 看哪些视图混合了像素（阶段二渲染章伏笔：离屏渲染与 blended layer 不是一回事！）。</li>
+</ul>
+<h2 id="9-checkpointd10-答辩要点-">9. Checkpoint（D10 答辩要点） ✅</h2>
+<ol>
+<li>【基础】Android margin/padding 与 iOS 的对应概念；frame/bounds 区别。</li>
+<li>【进阶】requestLayout 与 invalidate 的差别？各自向上冒泡到哪里？iOS 对应 API 是什么？</li>
+<li>【进阶】手写 Android 事件分发伪代码（含 onIntercept 返回 true 后续行为、CANCEL 的意义）。</li>
+<li>【进阶】Android 与 iOS 的"滑动冲突"解决思路为什么不同（分发协议 vs 手势系统）？</li>
+<li>【进阶】UITableView 高度为什么必须同步？这对数据层设计有什么约束？</li>
+<li>【演进】drawing cache → DisplayList 的演进说明 UI 框架的什么底层变化？（软件渲染→硬件加速，阶段二展开）</li>
+<li>【基础】属性动画与补间动画的本质区别？为什么说 UIView.animate 期间 App 进程可以不参与逐帧？</li>
+<li>【基础】双平台键盘遮挡处理的机制各是什么？</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">← 上一页：阶段一 · 03 历史语言：Java 与 Obj</a><a class="pn next" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">下一页：阶段一 · 05 声明式 UI：Compose  →</a></nav>
+</main>
+</div>
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+// 记住语言偏好（供根入口页下次直达）
+(function () {
+  try {
+    var m = location.pathname.match(/\/(zh|en)\//);
+    if (m) localStorage.setItem('hb-lang', m[1]);
+  } catch (e) {}
+})();
+</script>
+</body></html>
