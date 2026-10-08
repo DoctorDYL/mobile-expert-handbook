@@ -303,7 +303,27 @@ for lang, cfg in LANGS.items():
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(render_page(lang, lang + "/" + out_rel, EN_TITLES_FULL[rel], placeholder_body(lang + "/" + out_rel, rel)))
 
-# --- 根语言入口（检测 + 手动选择 + 记忆） ---
+# --- 根入口：默认中文首页（链接重写至 zh/）；语言选择页保留在 lang.html ---
+zh_index_html = open(os.path.join(zh_dir, "index.html"), encoding="utf-8").read()
+
+def rewrite_root_href(m):
+    h = m.group(1)
+    if h.startswith(("http", "#", "mailto")):
+        return m.group(0)
+    if h == "index.html":
+        return 'href="index.html"'
+    if h.startswith("../en/"):
+        return 'href="' + h[3:] + '"'
+    return 'href="zh/' + h.lstrip('./') + '"'
+
+root_html = re.sub(r'href="([^"]+)"', rewrite_root_href, zh_index_html)
+root_html = root_html.replace("fetch('assets/search.json')", "fetch('zh/assets/search.json')")
+root_html = root_html.replace(
+    '<div class="side-foot"><a href="zh/handbook-full.html">',
+    '<div class="side-foot"><a href="lang.html">🌐 语言 · Language</a> · <a href="zh/handbook-full.html">')
+open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(root_html)
+
+# --- 语言选择页（保留备用，供未来多语言启用时切回默认入口） ---
 landing = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>移动端专家手册 · Mobile Expert Handbook</title>
@@ -347,7 +367,7 @@ h1{margin:0 0 6px;font-size:1.6em}.sub{color:var(--muted);margin:.2em 0 1.6em}
 })();
 </script>
 </body></html>"""
-open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(landing)
+open(os.path.join(OUT, "lang.html"), "w", encoding="utf-8").write(landing)
 
 print(f"完成：{OUT}")
 for lang, cfg in LANGS.items():
