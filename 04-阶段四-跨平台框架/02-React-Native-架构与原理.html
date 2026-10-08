@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） ⚙️ · 移动端专家手册</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 轮迭代</span></div>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5）</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D2</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D3</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class=" cur" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） </a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套）</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段四-02-react-native架构与原理-16hd42-d43-">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43） ⚙️</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段四 01 章 + 阶段二 03 章（线程模型）
+学习目标：掌握 RN 从旧架构（Bridge）到新架构（JSI/TurboModules/Fabric/Hermes）的完整演进逻辑与原理细节；理解渲染管线、线程模型、性能调优。学完你能解释"RN 慢在哪、新架构修好了什么、还有什么修不了"。</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章只有一条主线：<strong>RN 的一切优劣，都源自“JS 运行时 × 原生控件”这条组合；
+它的架构史，就是把两者之间那条边界一次次变便宜的历史</strong>。建议全程带着会计视角
+阅读——每次跨界要付几笔钱？序列化、排队、线程切换各占几笔？新架构砍掉了哪几笔、
+还剩哪几笔没砍？把这两问随身带着，全章的知识点会自动排成队。</p>
+<p>阅读路径建议：</p>
+<ul>
+<li><strong>2 节（旧架构）</strong>：先建立“成本直觉”。对照图 02-1 逐处数钱——三大瓶颈不是
+  三个孤立知识点，而是同一条调用链上的三笔叠加成本。</li>
+<li><strong>3 节（新架构）</strong>：JSI 是地基，Hermes、TurboModules、Fabric 是地基上的
+  三栋楼；先吃透 3.2 的“HTTP→DLL”级跳变，再看其余三件各自偿还哪笔旧债。</li>
+<li><strong>4 节（调优）</strong>：把原理兑现成手法——Profiler 定位、列表与动画的路线选择。</li>
+<li><strong>5 节与各“补充”节</strong>：工程落地（热更合规、混编、起步 cookbook、事故手册），
+  可先跳过、用时回来查。</li>
+<li><strong>收尾</strong>：先用“高频考点问答”自测答辩熟练度，再过一遍“常见误解澄清”纠偏，
+  最后进 Lab 20.x 与 Checkpoint。</li>
+</ul>
+<p>分级标注沿用全书惯例：【基础】必须一次学会；【进阶】面试区分度所在；
+【系统层】源码级理解；【演进】架构判断力。版本现状类结论均为 2026-09 时点
+核实值，动手前以官方发布页复核。</p>
+<h2 id="1-定位与心智模型-">1. 定位与心智模型 🧭</h2>
+<p>RN = "用 React 声明式范式写 UI，映射到<strong>平台真实控件</strong>，逻辑跑在 JS 引擎"。对照 Flutter（自绘）与 KMP（共享逻辑）记住它的两个根特征：<strong>原生控件映射 + JS 运行时</strong>。它的一切优劣都源于这两个选择。</p>
+<h2 id="2-旧架构bridge-模型0x075-的默认形态076-起新架构默认演进-">2. 旧架构：Bridge 模型（0.x–0.75 的默认形态，0.76 起新架构默认）【演进】 🌉</h2>
+<h3 id="21-三线程模型">2.1 三线程模型</h3>
+<pre><code>JS Thread（JSC 里跑 React）──┐
+                             │  Bridge（异步消息队列，JSON 序列化）
+Shadow Thread（Yoga 布局计算）─┤  JS→Native: 消息（创建/更新节点指令）
+                             │  Native→JS: 事件/回调
+UI Thread（真实控件操作）──────┘
+</code></pre>
+<h3 id="22-一次-setstate-的完整旅程旧架构">2.2 一次 setState 的完整旅程（旧架构）</h3>
+<pre><code>setState → React reconcile（JS 线程）→ 产出&quot;视图变更指令&quot;数组
+→ JSON.stringify 序列化 → Bridge 队列（异步，攒批）
+→ Shadow 线程反序列化 → Yoga 递归计算布局（flexbox）
+→ 布局结果再经 Bridge → UI 线程 → 创建/更新原生 View
+（事件回传同理反向走一遍：手势→Bridge→JS）
+</code></pre>
+<h3 id="23-旧架构的三大结构性瓶颈必考">2.3 旧架构的三大结构性瓶颈（必考）</h3>
+<ol>
+<li><strong>序列化开销</strong>：一切跨界数据 JSON 化（双向）；大列表滚动时每帧成百条指令。</li>
+<li><strong>异步不可控</strong>：Bridge 是批处理队列，<strong>JS 无法同步调用 Native</strong>（读屏幕尺寸/同步存储这类需求做不到）；紧急更新（手势跟随）与普通更新同队列，无法插队。</li>
+<li><strong>单线程 JS 的天花板</strong>：业务逻辑、React reconcile、手势响应抢同一个 JS 线程；长任务掉帧是常态。
+<strong>结论：旧 RN 的"卡"多数不是 React 慢，而是"过桥"贵</strong>——这个诊断能力是 RN 性能专家的分水岭。</li>
+</ol>
+<p><strong>图 02-1 · 旧架构 Bridge：一次 setState 的六处成本</strong></p>
+<pre><code class="language-text"> ┌─ JS 线程 ──────────────────────────────────────────────────────┐
+ │ setState → React reconcile → 产出“视图变更指令”数组                │
+ └───────────────────────┬────────────────────────────────────────┘
+                         │ ① 序列化：指令树 JSON.stringify 成字符串
+                         │    （CPU 全程参与 + 内存翻倍）
+                         ▼
+ ┌─ Bridge（异步消息队列）────────────────────────────────────────┐
+ │ ② 攒批 + 排队：与事件回传、其他模块的消息共用一条队列，             │
+ │    无法插队、时序不可控（手势与普通更新同权重）                      │
+ └───────────────────────┬────────────────────────────────────────┘
+                         │ ③ 线程切换 + 反序列化：字符串重建为对象
+                         ▼
+ ┌─ Shadow 线程 ──────────────────────────────────────────────────┐
+ │ ④ Shadow Tree 更新 + Yoga 递归 flexbox 布局                      │
+ └───────────────────────┬────────────────────────────────────────┘
+                         │ ⑤ 布局结果再次序列化 → 再排一次队列
+                         ▼
+ ┌─ Bridge（成本同 ②）───────────────────────────────────────────┐
+ │ ⑥ 线程切换 + 反序列化 → 创建/更新原生 View                        │
+ └────────────────────────────────────────────────────────────────┘
+   事件回传 = 手势 → 反向再走一遍全链（对称的六处成本）
+   一帧预算 16ms：滚动时每帧成百条指令 × 六处成本 → 掉帧是常态而非事故
+</code></pre>
+<p>图注：这张图是全章的“资产负债表”。2.3 节的三大瓶颈在图上各就各位——
+①③⑤⑥ 合起来是序列化开销，② 是异步不可控，而 JS 线程与 Shadow 线程
+各自单线程则是第三重天花板。后文新架构的每一件（JSI／TurboModules／
+Fabric／Hermes）都能回到图上指出“我砍的是哪一格”。</p>
+<h2 id="3-新架构全解068-起可选076-起默认-">3. 新架构全解（0.68 起可选，0.76 起默认） 🧱</h2>
+<h3 id="31-总览四大件替换关系">3.1 总览：四大件替换关系</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>旧</th>
+<th>新</th>
+<th>解决什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSC + Bridge</td>
+<td><strong>Hermes + JSI</strong></td>
+<td>引擎与宿主解耦；同步直调；启动（字节码预编译）</td>
+</tr>
+<tr>
+<td>Native Modules（异步桥接注册）</td>
+<td><strong>TurboModules</strong></td>
+<td>按需懒加载；强类型（codegen）；同步方法</td>
+</tr>
+<tr>
+<td>Shadow Tree + Yoga（Java/OC 各一份）</td>
+<td><strong>Fabric（C++ Shadow Tree）</strong></td>
+<td>单一 C++ 视图中间层；同步布局；跨平台一致性</td>
+</tr>
+<tr>
+<td>事件回传（异步桥）</td>
+<td><strong>事件直调 JSI</strong></td>
+<td>优先级事件（手势）绕过批处理</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-jsijavascript-interface一切的基石进阶">3.2 JSI（JavaScript Interface）——一切的基石【进阶】</h3>
+<ul>
+<li>本质：<strong>C++ 抽象接口层</strong>（像 JDBC 之于数据库）——任何引擎（Hermes/JSC/v8）实现该接口即可嵌入；宿主与引擎共享<strong>同一块 C++ 堆</strong>。</li>
+<li>核心能力：<code>HostObject</code>——<strong>C++ 对象直接暴露给 JS</strong>（JS 调 <code>obj.method()</code> 实际同步执行 C++）；HostFunction 反向同理。<strong>从此 JS↔Native 通信 = 一次 C++ 函数调用（可能零拷贝），没有序列化、没有队列、没有线程强制切换</strong>。</li>
+<li>对比理解：旧 Bridge 像 HTTP API；JSI 像进程内直连 DLL。<strong>RN 新架构的全部改进都建立在"从 HTTP 降到 DLL"这一级跳变上</strong>。</li>
+</ul>
+<p><strong>图 02-2 · 通信成本对比：旧 Bridge（HTTP 模式）vs JSI（DLL 模式）</strong></p>
+<pre><code class="language-text">      旧 Bridge：进程间“HTTP”模式           JSI：进程内“DLL”模式
+ ┌─────────┐ ① stringify  ┌─────┐ ③ 异步投递 ┌─────────┐
+ │ JS 世界  │ ───────────▶ │ 队列 │ ─────────▶ │ Native  │
+ └─────────┘ ② 攒批排队    └─────┘ ④ parse    └─────────┘
+  调用方拿不到返回值，只能等异步回调      两界共享同一块 C++ 堆：
+                                       JS 写 obj.method() → 直接进入
+                                       C++ HostObject::get / HostFunction
+
+ 维度         旧 Bridge                 JSI
+ 通信语义     消息（异步回调）            函数调用（可同步）
+ 数据形态     JSON 字符串（双向拷贝）      共享堆上的对象（可能零拷贝）
+ 时序控制     队列排队、不可插队          调用即执行、优先级可分级
+ 典型延迟     毫秒级                    纳秒级（约三个数量级的跳变）
+ 解锁的设计   ——                       同步 API／同步布局／SharedValue／
+                                       同步存储／Worklet 高频通信
+</code></pre>
+<p>图注：类比展开——旧 Bridge 像两个服务之间走 HTTP：序列化、排队、回调，
+一切“实时性”设计都被迫绕着它做；JSI 之后像进程内直接加载 DLL 调导出函数：
+调用即返回。要特别注意 JSI 不是“更快的 Bridge”——它根本不是传输机制，
+而是引擎抽象接口层：它不负责“把消息送过去”，它让“消息”这个概念本身消失。</p>
+<h3 id="33-hermes-引擎进阶">3.3 Hermes 引擎【进阶】</h3>
+<ul>
+<li>为移动端而生的 JS 引擎：<strong>AOT 字节码</strong>（构建期把 JS 编译成 Hermes Bytecode，省解析/AST 构建 → 启动直接执行字节码）；<strong>刻意不配 JIT</strong>——纯解释执行 + 字节码层面优化（含独立的 RegExp 引擎），用峰值吞吐换取启动速度、内存占用与跨设备执行一致性；这是移动端"启动&gt;峰值"场景下的主动取舍（对照 V8 的 JIT 路线）。</li>
+<li>字节码带来的另一个收益：<strong>跨平台一致的执行语义</strong>（不吃 JSC 版本碎片）。</li>
+<li>工程细节：<code>Bytecode</code> 分包（lazy 加载 section）、<code>Hermes Profiler</code>、与 chrome devtools 协议兼容的调试链。</li>
+</ul>
+<p><strong>图 02-3 · Hermes 与 JSC 的编译/执行流水线对比</strong></p>
+<pre><code class="language-text">              JSC（JIT 路线）                      Hermes（AOT 路线）
+ 构建期      无编译：下发的是 JS 源码文本           JS 源码 → Hermes 编译器
+                                                → Hermes 字节码文件
+                                                （函数表/字符串表可分包懒加载）
+
+ 设备启动    源码文本                             字节码文件
+              ├─ parse → AST（数百 ms）            ├─ 省掉 parse/AST/字节码生成全程
+              ├─ 生成字节码                         ├─ mmap 直接执行
+              └─ Baseline → DFG → FTL JIT 逐层加热  └─ 解释器逐条执行（无 JIT）
+
+ 运行期峰值  热路径逼近原生机器码                   恒定解释执行 + 字节码层优化
+                                                （含独立 RegExp 引擎）
+ 收益取向    峰值吞吐                             启动时间 / 内存占用 / 跨设备一致性
+ 代价        冷启动负重、JIT 内存开销、             峰值吞吐让位（移动端多数页面
+            设备间表现分裂                         活不到 JIT 加热完成的那一刻）
+</code></pre>
+<p>图注：两条路线不是先进与落后，而是收益函数不同——服务器与桌面长驻进程选 JIT
+（启动一次跑一年，加热成本摊得薄）；移动端 App 生命周期短、打开即用，
+启动与一致性比峰值值钱。另外“字节码与 Hermes 版本强绑定”这个副产品，
+后来成为热更 runtimeVersion 指纹机制存在的根因（见 5.1 与问答 Q13）。</p>
+<h3 id="34-fabric-渲染管线进阶">3.4 Fabric 渲染管线【进阶】</h3>
+<pre><code>JS: &lt;View/&gt; reconcile → 产出 C++ ShadowNode（React Element 的 C++ 化，props 用 struct）
+   ↓ commit 阶段（C++，同步于 JS commit）
+Shadow Tree 克隆-更新（不可变树 + clone-on-write）→ Yoga 布局（C++ 单份！）
+   ↓ mount 阶段（UI 线程）
+diff 新旧 shadow tree → 生成最小原生视图操作 → 应用到真实控件
+（事件：手势在 UI 线程产生 → 经 JSI 直投 JS（同步/分优先级），无桥排队）
+</code></pre>
+<ul>
+<li><strong>同步布局</strong>：JS 可在事件处理里同步读到布局结果（旧架构做不到）。</li>
+<li><strong>并发特性</strong>（Concurrent Features 配套）：可中断渲染、优先级插队（React 18 的 lane 模型落到渲染管线）。</li>
+<li>遗留现实：Fabric 的"同步 mount"与原生手势系统的融合仍在打磨（版本升级时的破坏性变更多发生在这里——工程上锁版本是常态）。</li>
+</ul>
+<p><strong>图 02-4 · Fabric 渲染管线：三线程泳道</strong></p>
+<pre><code class="language-text"> [JS 线程]           [C++ Shadow 层（commit 期同步在 JS 线程）]     [UI 线程]
+ React reconcile
+   │ 可中断、优先级插队（并发特性）
+   ▼ commit（同步于 JS commit）
+ ┌───────────────▶ ShadowNode 创建/克隆-更新
+ │                  （不可变树 + clone-on-write）
+ │                    │
+ │                    ▼
+ │                 Yoga 布局（C++ 单份）
+ │                 结果写回 ShadowNode.layoutMetrics
+ │                    │
+ ◀─ 同步直读布局结果 ──┤（JSI 直调；旧架构要过桥异步往返）
+ │                    ▼ commit 完成后
+ │                 diff 新旧 Shadow Tree
+ │                 → 生成最小视图操作集
+ │                    │
+ │                    ├── mount（异步过队列）──▶ 创建/更新原生控件
+ │                    │                         应用非布局 Props
+ ◀─ 事件：手势经 JSI 直投（可同步/分优先级，无桥排队）──┤ 事件采集
+</code></pre>
+<p>图注：三条泳道里真正“新”的是中间那道 C++ 层：ShadowNode／Yoga／
+ComponentDescriptor 骨架全部在 C++，平台代码被压缩到“最后一公里”。
+由此带来三件旧架构给不了的事——JS 可同步读布局（同步布局）、双端共享同一份
+布局实现（一致性）、事件可分优先级直投（手势不排队）。仍在打磨的是 mount
+与原生手势系统的融合，版本升级的破坏性变更多发生在这一段。</p>
+<h3 id="35-新架构没修好的事专家级的清醒">3.5 新架构没修好的事（专家级的清醒）</h3>
+<ol>
+<li><strong>JS 单线程依然是天花板</strong>（长任务用 Worklet——Reanimated 的 C++ 侧执行/原生模块化绕开）。</li>
+<li><strong>列表性能</strong>：FlatList 仍是痛点区（FlashList 用原生回收思路缓解——它本质是"承认 RN 列表需要原生级回收器"）。</li>
+<li><strong>包体</strong>：Hermes+Fabric 运行时 ~2-3MB 增量。</li>
+<li><strong>原生桥接人力</strong>：三方 SDK 仍要写 TurboModule（Kotlin/Swift/C++ 三层），维护成本没有消失，只是形式变了。</li>
+</ol>
+<h3 id="36-系统层jsi-hostobject-实操把-c-对象直投-js">3.6 【系统层】JSI HostObject 实操：把 C++ 对象直投 JS</h3>
+<p>3.2 节讲了 HostObject 的概念（"从 HTTP 降到 DLL"），这里给一份可抄的最小实现：一个掉帧计数器，JS 读它<strong>不过桥、无序列化</strong>——读一次 = 一次 C++ 成员访问。</p>
+<p><strong>头文件 <code>cpp/PowerMetrics.h</code></strong>（jsi.h 就在 node_modules 的 react-native/ReactCommon/jsi/jsi/ 下，即下探 1 要找的文件）：</p>
+<pre><code class="language-cpp">#pragma once
+
+#include &lt;jsi/jsi.h&gt;
+#include &lt;atomic&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class PowerMetrics : public facebook::jsi::HostObject {
+ public:
+  // 由原生侧写入（如 Choreographer 掉帧回调、性能采集线程）
+  void recordDrop() { drops_++; }
+
+  // JS 侧读属性/调方法时进入这里（发生在 JS 线程的 Runtime 上）
+  facebook::jsi::Value get(facebook::jsi::Runtime &amp;rt,
+                           const facebook::jsi::PropNameID &amp;name) override;
+
+  std::vector&lt;facebook::jsi::PropNameID&gt;
+  getPropertyNames(facebook::jsi::Runtime &amp;rt) override;
+
+ private:
+  std::atomic&lt;int&gt; drops_{0};
+};
+</code></pre>
+<p><strong>实现 <code>cpp/PowerMetrics.cpp</code></strong>：</p>
+<pre><code class="language-cpp">#include &quot;PowerMetrics.h&quot;
+
+using namespace facebook;   // RN 源码惯例：jsi 命名空间直接打开
+
+jsi::Value PowerMetrics::get(jsi::Runtime &amp;rt, const jsi::PropNameID &amp;name) {
+  std::string prop = name.utf8(rt);
+
+  if (prop == &quot;drops&quot;) {
+    // 原子读：无锁、无拷贝、无 JSON 往返——对照旧 Bridge 同步做不到
+    return jsi::Value(drops_.load());
+  }
+
+  if (prop == &quot;reset&quot;) {
+    // 返回一个 HostFunction：JS 调 reset() 时直接执行这段 C++
+    return jsi::Function::createFromHostFunction(
+        rt, name, 0,
+        [this](jsi::Runtime &amp;rt, const jsi::Value &amp;thisVal,
+               const jsi::Value *args, size_t count) -&gt; jsi::Value {
+          drops_.store(0);
+          return jsi::Value::undefined();
+        });
+  }
+
+  return jsi::Value::undefined();   // 未知属性按 JS 语义返回 undefined
+}
+
+std::vector&lt;jsi::PropNameID&gt; PowerMetrics::getPropertyNames(jsi::Runtime &amp;rt) {
+  return jsi::PropNameID::names(rt, std::vector&lt;std::string&gt;{&quot;drops&quot;, &quot;reset&quot;});
+}
+</code></pre>
+<p><strong>注册到 Runtime</strong>：HostObject 必须挂到某次 <code>jsi::Runtime</code> 初始化时机上，最常用的挂载点是自建 C++ TurboModule 的 <code>install()</code>（JS 首次 import 该模块时触发）：</p>
+<pre><code class="language-cpp">// 在你的 C++ TurboModule 实现里
+void PowerMetricsModule::install(std::shared_ptr&lt;react::CallInvoker&gt; jsInvoker) {
+  jsi::Runtime &amp;rt = *runtime_;   // 持有的 Hermes runtime 引用
+  auto metrics = std::make_shared&lt;PowerMetrics&gt;();
+  rt.global().setProperty(rt, &quot;__powerMetrics&quot;,
+      jsi::Object::createFromHostObject(rt, std::move(metrics)));
+}
+</code></pre>
+<p>JS 侧使用（没有 import——它直接长在 global 上，先补类型声明）：</p>
+<pre><code class="language-ts">// src/types/global.d.ts
+declare global {
+  var __powerMetrics: { drops: number; reset(): void };
+}
+
+// 组件里：同步读，返回即所得
+const drops = globalThis.__powerMetrics.drops;
+globalThis.__powerMetrics.reset();
+</code></pre>
+<p><strong>专家级联想</strong>：Reanimated 的 <code>SharedValue</code>（动画 60fps 时 JS 线程可完全睡觉）、 expo-updates 的热更元数据、react-native-mmkv 的同步存储，全是同一地基（HostObject/HostFunction + JSI 直调）。看懂这 60 行代码，就看懂了新架构三方库的下半身。</p>
+<h3 id="37-系统层hermes-字节码实证亲眼看-aot-产物">3.7 【系统层】Hermes 字节码实证：亲眼看 AOT 产物</h3>
+<p>光看文档记不住"字节码预编译"，动手打一个包用 <code>file</code> 命令看格式，一次就记住：</p>
+<pre><code class="language-bash"># 1) 打 release 产物（Expo / bare 都可）
+npx expo export --platform ios                 # 产物在 dist/
+# bare 工程等价：
+# npx react-native bundle --platform ios --dev false \
+#   --entry-file index.js --bundle-output main.jsbundle
+
+# 2) 看格式
+file dist/main.jsbundle
+# 输出形如：iOS Hermes bytecode, version 96
+#          ↑ 不是文本！是构建期编译好的 Hermes 字节码
+# （fun fact：Android 包用 file 看也是这句 &quot;iOS Hermes bytecode&quot;——
+#   这是 Hermes 文件头的魔数命名，与平台无关）
+
+# 3) 对照 dev 包：--dev true 的产物是带换行的可读 JS 文本
+</code></pre>
+<p>三个结论落到工程判断上：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>观察</th>
+<th>推论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>release bundle 非 ASCII 文本</td>
+<td>启动省掉了 parse→AST→字节码 全程（JSC 要在设备上做，数百 ms）</td>
+</tr>
+<tr>
+<td>字节码带版本号（如 96）</td>
+<td><strong>字节码与 Hermes 版本强绑定</strong>——热更下发的 bundle 必须匹配原生运行时，这是 5.1 节 fingerprint/runtimeVersion 机制存在的根因</td>
+</tr>
+<tr>
+<td>字节码内含函数表</td>
+<td>配合 Metro <code>inlineRequires</code>（模块工厂不立即执行）实现"按需执行"，对应启动调优三板斧</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="38-系统层fabric-内幕shadownode-与-yoga-的关系文字图">3.8 【系统层】Fabric 内幕：ShadowNode 与 Yoga 的关系（文字图）</h3>
+<pre><code>React Fiber 树（JS：reconcile 产物）
+   │  commit 阶段：每个宿主组件创建/克隆一个 ShadowNode（C++，不可变）
+   ▼
+ShadowNode ──owns──▶ YogaNode（C++ 单份，旧架构是 Java/OC 各一份）
+   │                     │
+   │ Props（C++ struct） │ flexbox 语义的 props（flex/width/margin…）
+   │ = 该组件全部属性     │ 被翻译成 YGNode 的 style
+   │ （颜色/文本/回调/    ▼
+   │  EventEmitter）  Yoga 布局计算 → 结果(x/y/w/h) 写回
+   │                  ShadowNode.layoutMetrics
+   ▼
+ComponentDescriptor（每类组件一个：ViewComponentDescriptor…）
+   │  mount 阶段（UI 线程）：diff 新旧 ShadowTree → 最小操作集
+   ▼
+真实控件（Android View / iOS UIView）+ 应用非布局 Props + 挂接事件采集
+</code></pre>
+<p>答辩级要点：</p>
+<ol>
+<li><strong>ShadowNode = React 元素的 C++ 投影</strong>：不可变；更新 = 克隆变化路径上的祖先（clone-on-write），与 React 不可变更新同构——Fabric 不是"把 React 搬进 C++"，是"给 React 的输出造了个 C++ 原生容器"。</li>
+<li><strong>Yoga 只是布局引擎，不是视图树</strong>：它只算几何，算完写回 ShadowNode；ShadowNode 的 Props struct 里与布局无关的部分（颜色、文本、回调）由 ComponentDescriptor 在 mount 期应用到真实控件。"布局归 Yoga、属性归 Props、落盘归 Descriptor"——三者职责切分是理解 Fabric 的钥匙。</li>
+<li><strong>双端一致性的实现面</strong>：ShadowNode/Yoga/ComponentDescriptor 骨架全在 C++，平台代码被压缩到"最后一公里"（控件创建与事件采集）——对照旧架构 Android/iOS 各自实现一遍 Shadow 逻辑，bug 和行为差异双倍。</li>
+<li><strong>同步布局为什么可能</strong>：布局结果就存在 C++ ShadowNode 上，JS 经 JSI 同步直读；旧架构要走 Bridge 异步往返（回扣 2.3 瓶颈二）。</li>
+</ol>
+<h2 id="4-线程模型与性能调优d43-下午-">4. 线程模型与性能调优（D43 下午） 🧵</h2>
+<h3 id="41-线程全景新架构">4.1 线程全景（新架构）</h3>
+<pre><code>JS Thread（Hermes：业务+reconcile）
+UI Thread（原生控件 mount、手势）
+C++ Shadow/Layout（Yoga，commit 期同步在 JS 线程，mount 在 UI）
+Native Modules（各自线程池）
+（可选 Worklet 线程：Reanimated 的 C++ 并行执行）
+</code></pre>
+<h3 id="42-调优清单按-roi">4.2 调优清单（按 ROI）</h3>
+<ol>
+<li><strong>过桥数据最小化</strong>：列表 item 数据只传 id+摘要（详情原生侧取）；避免整对象 prop 下沉。</li>
+<li><strong>re-render 治理</strong>：React.memo/useMemo/useCallback（与 Compose 重组治理同思想——<strong>声明式框架的通用课题</strong>）；React DevTools Profiler 找重渲染源。</li>
+<li><strong>动画不进 JS</strong>：用 Animated 的 <code>useNativeDriver</code>（transform/opacity 走原生——回扣渲染章"属性通道"）；Reanimated 把动画/手势 worklet 化（C++ 执行，0 帧过 JS）。</li>
+<li><strong>启动</strong>：Hermes 字节码已默认；bundle 拆分（Ram bundle/内联 requires 按页懒加载）；首屏模块依赖裁剪。</li>
+<li><strong>列表</strong>：FlashList、固定 item 高度（省 Yoga 测量）、<code>getItemLayout</code>。</li>
+<li><strong>长任务</strong>：挪原生模块/Worklet；<code>InteractionManager</code>（旧）→ 并发特性调度（新）。</li>
+</ol>
+<h3 id="43-基础react-devtools-profiler-实操步骤与火焰图解读">4.3 【基础】React DevTools Profiler 实操：步骤与火焰图解读</h3>
+<p>工具现状（2026-09）：Flipper 已退役；<strong>React Native DevTools 是默认调试器</strong>——直接走 Hermes 的 CDP 通道，含 Console、Sources 断点、Memory 堆快照、集成的 React DevTools（Components/Profiler）。0.83 起系统还内建了 Performance Panel（真机性能追踪）。注意它<strong>没有内置 Network 面板</strong>：抓请求用日志中间件或原生侧抓包（Charles/Perfetto）兜底。</p>
+<p>操作步骤：</p>
+<ol>
+<li><code>npx expo start</code>（或 bare：<code>npx react-native start</code>）。</li>
+<li>终端按 <code>j</code> 打开 DevTools（真机摇一摇 → "Open Debugger" 等价）。</li>
+<li>切到 Components 面板 → 顶部 Profiler → 点录制按钮 → 手机上复现卡顿路径 → 停止。</li>
+<li>每一列 = 一次 commit；点开单列看该次渲染的组件火焰图；勾选 "Highlight updates" 在真机上看重渲染色块。</li>
+</ol>
+<p>火焰图解读表（背下来就是排查 SOP）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>形态</th>
+<th>诊断</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>某组件条很长</td>
+<td>它的 render 本身贵</td>
+<td>拆小组件 / 砍子树 / memo 稳定入参</td>
+</tr>
+<tr>
+<td>条都矮但一列极宽</td>
+<td>re-render 扩散（父渲染带崩全子树）</td>
+<td>找扩散源：inline 对象/函数 prop、Context value 未 memo</td>
+</tr>
+<tr>
+<td>大量灰条</td>
+<td>memo 命中被跳过——治理生效</td>
+<td>无</td>
+</tr>
+<tr>
+<td>某列 commit 与 userEvent 间隔大</td>
+<td>JS 线程被长任务阻塞</td>
+<td>挪 worklet/原生/分片（对应 4.2 第 6 条）</td>
+</tr>
+<tr>
+<td>Effects/DidUpdate 条长</td>
+<td>副作用贵</td>
+<td>检查依赖数组、异步化、防抖</td>
+</tr>
+<tr>
+<td>点组件条看 "Props changed" 高亮</td>
+<td>精确到哪个 prop 引用变了</td>
+<td>该 memo 的 memo，该提升的提升</td>
+</tr>
+</tbody>
+</table></div>
+<p>2026 现状提醒：Expo SDK 54+ 新工程<strong>默认启用 React Compiler</strong>（编译期自动 memo 化），手动 useMemo/useCallback 治理量大幅缩水；但升级老工程时应先跑一次 Profiler 基线再开 Compiler，对比收益与回归——"先测量再治理"的纪律不因工具进步而失效。</p>
+<h3 id="44-基础列表实战flatlist-参数调优-vs-flashlist-v2">4.4 【基础】列表实战：FlatList 参数调优 vs FlashList v2</h3>
+<p>FlatList 参数调优表（虚拟化仍由 VirtualizedList 驱动）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th>建议与坑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>windowSize</code></td>
+<td>上下预渲染的"视口屏数"（默认 21 ≈ 前后各 10 屏余量）</td>
+<td>复杂 item 降到 5-7（前后 2-3 屏）</td>
+</tr>
+<tr>
+<td><code>initialNumToRender</code></td>
+<td>首批渲染条数</td>
+<td>刚盖满首屏（10-15）；过大拖 TTI</td>
+</tr>
+<tr>
+<td><code>maxToRenderPerBatch</code></td>
+<td>增量渲染每批条数</td>
+<td>滚动掉帧就调小（如 8）</td>
+</tr>
+<tr>
+<td><code>updateCellsBatchingPeriod</code></td>
+<td>批次间隔（ms）</td>
+<td>与上者联动；可接受空档则调大</td>
+</tr>
+<tr>
+<td><code>removeClippedSubviews</code></td>
+<td>屏外 item 从原生视图树摘除</td>
+<td>Android 收益明显；item 内有焦点/动画则关</td>
+</tr>
+<tr>
+<td><code>getItemLayout</code></td>
+<td>提供布局公式，跳过测量</td>
+<td>仅固定高度可用；给了就别再动态改高</td>
+</tr>
+<tr>
+<td><code>keyExtractor</code></td>
+<td>稳定 key</td>
+<td>业务 id；index 作 key + 头插数据 = 错乱</td>
+</tr>
+<tr>
+<td><code>contentContainerStyle</code></td>
+<td>列表容器样式</td>
+<td><code>flexGrow:1</code> + <code>paddingBottom</code> 防末尾遮挡</td>
+</tr>
+</tbody>
+</table></div>
+<p>FlashList v2 用法（v2 为新架构重写，原生级 cell 回收复用）：</p>
+<pre><code class="language-bash">npx expo install @shopify/flash-list
+</code></pre>
+<pre><code class="language-tsx">import { FlashList } from '@shopify/flash-list';
+import { useWindowDimensions } from 'react-native';
+
+function CarList({ cars }: { cars: Car[] }) {
+  return (
+    &lt;FlashList
+      data={cars}
+      renderItem={({ item }) =&gt; &lt;CarCard car={item} /&gt;}
+      keyExtractor={(item) =&gt; item.id}
+      estimatedItemSize={72}   // 尽量准：偏差大 → 首滚跳动/白块
+      onEndReached={loadMore}
+      onEndReachedThreshold={0.5}
+    /&gt;
+  );
+}
+</code></pre>
+<p>FlatList → FlashList 迁移对照（props 大体同名，差异集中在三处）：</p>
+<pre><code class="language-tsx">// FlatList 原写法
+&lt;FlatList
+  data={cars}
+  renderItem={renderCar}
+  keyExtractor={(c) =&gt; c.id}
+  ListHeaderComponent={Header}
+  onEndReached={loadMore}
+  getItemLayout={(_, i) =&gt; ({ length: 72, offset: i * 72, index: i })}
+/&gt;
+
+// FlashList 写法：
+// 1) getItemLayout → estimatedItemSize（回收制不需要跳过测量）
+// 2) renderItem 回调参数结构一致，但泛型/事件类型以 FlashList 文档为准
+// 3) 嵌套滚动行为略有差异，回归测试滚动边界场景
+&lt;FlashList
+  data={cars}
+  renderItem={renderCar}
+  keyExtractor={(c) =&gt; c.id}
+  ListHeaderComponent={Header}
+  onEndReached={loadMore}
+  estimatedItemSize={72}
+/&gt;
+</code></pre>
+<p>经验值（Lab 20.2 的预期结论形态）：千条以内且 item 简单——FlatList 调参即可；千条以上或 item 重（多图+动效）——FlashList 明显更稳；十万级聊天流——FlashList + 倒序 + 分页窗口，或原生混编（RecyclerView/UITableView 包成原生页，回扣 5.2）。</p>
+<h3 id="45-进阶动画三路线代码对比js-driver-usenativedriver-worklet">4.5 【进阶】动画三路线代码对比（JS driver / useNativeDriver / worklet）</h3>
+<p>路线 A：JS driver（反面教材，只用于建立认知）：</p>
+<pre><code class="language-tsx">// 每帧都回 JS：JS 一忙动画就冻结。禁止用于生产手势/滚动联动。
+const progress = useRef(new Animated.Value(0)).current;
+Animated.timing(progress, {
+  toValue: 1,
+  duration: 300,
+  useNativeDriver: false,   // ← 反面教材
+}).start();
+</code></pre>
+<p>路线 B：Animated + <code>useNativeDriver</code>（系统 API，零额外依赖）：</p>
+<pre><code class="language-tsx">const opacity = useRef(new Animated.Value(0)).current;
+useEffect(() =&gt; {
+  Animated.timing(opacity, {
+    toValue: 1,
+    duration: 300,
+    useNativeDriver: true,          // ✓ transform/opacity 族可上原生驱动
+  }).start();
+}, [opacity]);
+// &lt;Animated.View style={{ opacity }} /&gt;
+</code></pre>
+<p><code>useNativeDriver: true</code> 能力边界清单（必背，越界即运行时报错）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>属性族</th>
+<th>原生驱动</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>transform（translate/scale/rotate/skew）</td>
+<td>✓</td>
+<td>完整支持</td>
+</tr>
+<tr>
+<td>opacity</td>
+<td>✓</td>
+<td>完整支持</td>
+</tr>
+<tr>
+<td>width / height / margin / position</td>
+<td>✗</td>
+<td>布局属性 → 需 Yoga 重排，原生驱动无法回传触发</td>
+</tr>
+<tr>
+<td>backgroundColor / borderColor / 圆角 / 阴影</td>
+<td>✗</td>
+<td>颜色与绘制属性不在此路径</td>
+</tr>
+<tr>
+<td>每帧读值 / JS 回调联动</td>
+<td>✗</td>
+<td><code>addListener</code> 是异步近似</td>
+</tr>
+<tr>
+<td>布局类动画的正确解</td>
+<td>—</td>
+<td>改用 transform 模拟（scale 代 width）或 Reanimated</td>
+</tr>
+</tbody>
+</table></div>
+<p>路线 C：Reanimated 4 worklet（动画/手势在 C++/UI 线程执行，含 <code>runOnJS</code>）：</p>
+<pre><code class="language-tsx">import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  useSharedValue, useAnimatedStyle, withSpring, runOnJS,
+} from 'react-native-reanimated';
+
+type Props = { onFling: (velocityY: number) =&gt; void };
+
+function DraggableCard({ onFling }: Props) {
+  const tx = useSharedValue(0);
+  const ty = useSharedValue(0);
+
+  const pan = Gesture.Pan()
+    .minDistance(1)
+    .onUpdate((e) =&gt; {           // worklet：UI 线程直跑；JS 线程睡觉也 60fps
+      tx.value = e.translationX;
+      ty.value = e.translationY;
+    })
+    .onEnd((e) =&gt; {
+      if (Math.abs(e.velocityY) &gt; 800) {
+        // worklet 里不能直接调 JS 函数/闭包捕获的普通函数：
+        runOnJS(onFling)(e.velocityY);   // 显式打回 JS 线程执行
+      }
+      tx.value = withSpring(0);
+      ty.value = withSpring(0);
+    });
+
+  const cardStyle = useAnimatedStyle(() =&gt; ({
+    transform: [{ translateX: tx.value }, { translateY: ty.value }],
+  }));
+
+  return (
+    &lt;GestureDetector gesture={pan}&gt;
+      &lt;Animated.View style={[styles.card, cardStyle]} /&gt;
+    &lt;/GestureDetector&gt;
+  );
+}
+</code></pre>
+<p>worklet 心智（回扣下探 3）：Babel 插件把 <code>onUpdate/onEnd</code> 等回调函数体编译成可注册到 C++ 侧的 worklet；运行时它在 UI 线程执行，读写 <code>SharedValue</code> = C++ 内存直访（3.6 节 HostObject 同款地基）。JS 与 worklet 世界只有两个方向的窄门：<code>runOnJS</code>（worklet→JS）与事件自然流向。版本现状：Reanimated 4（2025 年中起）<strong>仅支持新架构</strong>且依赖 <code>react-native-worklets</code> 包——装配问题见事故手册第 5 条。</p>
+<p><strong>图 02-5 · Worklet 执行路径：把 JS 函数搬进 C++ 侧运行</strong></p>
+<pre><code class="language-text"> 源码（JS/TS）              构建期                        运行期
+ Gesture.Pan()          Babel 插件扫描 worklet 标记，   函数体已注册到 C++ 侧
+   .onUpdate((e) =&gt; {   函数体被编译为可注册形态  ──▶        │
+     tx.value = ...     （序列化 + 'worklet' 指令）           │
+   })                                                     │
+                    ┌───────────────────────────────────────┘
+                    ▼
+   JS 线程                        UI 线程（C++ 侧）
+ ┌────────────────┐            ┌────────────────────────────────────┐
+ │ 业务代码/React  │            │ 手势/动画事件到来                    │
+ │ reconcile、请求  │  互不阻塞   │   ▼                                │
+ │ （可以忙、可睡觉）│            │ 直接执行 worklet 函数体（C++）        │
+ └───────▲────────┘            │   ▼                                │
+         │                     │ 读写 SharedValue                    │
+         │ runOnJS(fn)(...)    │ = C++ 内存直访（HostObject 同地基）   │
+         └─────────────────────┘ （唯一的反向窄门：显式打回 JS 线程）  │
+                                 └────────────────────────────────────┘
+ 动画/手势全程不进 JS 线程：JS 线程被长任务占满时仍可 60fps
+</code></pre>
+<p>图注：这张图是 3.5 节“JS 单线程天花板没修好”的补丁——思路不是扩线程，
+而是搬代码。两个关键认知：一是 worklet 的执行权在 UI/C++ 侧，JS 与它之间
+只有 runOnJS 一个窄门、方向必须显式；二是 SharedValue 之所以能被两边低开销
+读写，靠的正是 3.6 节 HostObject 那块地基——Reanimated、mmkv、expo-updates
+这些库，是同一套原理在不同场景的复用。</p>
+<h2 id="5-工程体系-">5. 工程体系 🛠️</h2>
+<ul>
+<li>版本与升级：RN 版本节奏快、破坏性变更多（新架构迁移期尤甚）——<strong>锁版本+升级行动项管理</strong>是团队纪律；0.76+ 新架构默认、legacy bridge 移除时间线。</li>
+<li>双端一致性：类型层（codegen TS 定义生成原生接口）；平台差异代码（Platform.select / 文件后缀 .ios/.android）。</li>
+<li>热更新：bundle 下发自建 infra（CodePush 官方收敛后社区方案 EAS Update/Expo Updates/自建 diff 下发）——<strong>iOS 边界回扣阶段三 05 章</strong>。</li>
+<li>调试：Flipper 退役 → 新工具链（Chrome DevTools / React Native DevTools，Hermes 调试协议）。</li>
+</ul>
+<h3 id="51-进阶热更新-infra拆分diff灰度与合规">5.1 【进阶】热更新 Infra：拆分、diff、灰度与合规</h3>
+<p>背景一句话：CodePush 随 App Center 于 2025-03-31 退役；现存主流是 <strong>EAS Update（托管）</strong> 或 <strong>expo-updates 自托管</strong>。CodePush 的 reload 机制依赖旧桥，在 0.82+（bridgeless 唯一模式）上只能靠社区兼容层硬撑——新工程不应再选 CodePush 路线，老工程把它当"待清偿债务"排期。</p>
+<p>（1）产物与原生匹配（一切热更事故的第一根因）</p>
+<ul>
+<li>一次更新 = JS bundle（Hermes 字节码，见 3.7）+ assets + manifest（哈希清单）。</li>
+<li>字节码与 Hermes 版本强绑定 → 必须有"原生指纹"闸门。expo-updates 的 <code>runtimeVersion</code> 两种策略：</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>语义</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appVersion</code></td>
+<td>按 app 版本号隔离</td>
+<td>原生极少变动的小项目</td>
+</tr>
+<tr>
+<td><code>fingerprint</code></td>
+<td>对原生依赖/配置求指纹，原生任何变动自动换 runtime</td>
+<td>默认推荐；自建方案必须复刻此语义（manifest 带原生哈希，不匹配拒绝下发）</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-json">// app.json（节选）
+{
+  &quot;expo&quot;: {
+    &quot;updates&quot;: { &quot;url&quot;: &quot;https://u.expo.dev/&lt;你的项目ID&gt;&quot; },
+    &quot;runtimeVersion&quot;: { &quot;policy&quot;: &quot;fingerprint&quot; }
+  }
+}
+</code></pre>
+<pre><code class="language-bash"># EAS Update 发布与通道（起步档约 $19/月，2026-09 现价以官网为准）
+eas update --branch production --message &quot;fix: cart total rounding&quot;
+eas channel:create beta
+eas channel:edit production --branch production
+</code></pre>
+<p>（2）bundle 拆分与懒加载（启动 TTI 三板斧，Metro/Hermes 时代）</p>
+<pre><code class="language-js">// metro.config.js —— ① inline requires：模块工厂不立即执行
+module.exports = {
+  transformer: { getTransformOptions: async () =&gt; ({ transform: { inlineRequires: true } }) },
+};
+</code></pre>
+<pre><code class="language-ts">// ② lazy require（getLazy 惯例）：进入页面才 require 真身
+//    注意：Metro 是全量打包，lazy 优化的是&quot;执行时机&quot;不是&quot;包体&quot;
+const getLazy = &lt;M&gt;(loader: () =&gt; M) =&gt; {
+  let cached: M | null = null;
+  return () =&gt; (cached ??= loader());
+};
+const loadChartScreen = getLazy(() =&gt; require('./ChartScreen'));
+
+// ③ 多 bundle 按业务域拆分下发（自建 infra 常用）：
+//    主包=框架+首屏，业务包按域出独立 Hermes bundle，进入域时拉取并 require
+</code></pre>
+<p>（3）diff 下发与灰度矩阵（自建方案要点）</p>
+<ul>
+<li>下发协议：manifest（版本号/文件哈希/原生指纹基线）+ 文件级差分包（对旧版本 bundle 做 bsdiff/HDDiffPatch）；客户端流程 = 校验签名与 sha256 → 合并 → 双 buffer 原子切换 → 启动失败自动回滚上一个 manifest。</li>
+<li>灰度矩阵设计（维度正交，全部命中才下发）：</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>取值示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>channel</td>
+<td>prod / beta / dev</td>
+<td>客户端启动上报</td>
+</tr>
+<tr>
+<td>platform</td>
+<td>ios / android</td>
+<td>产物天然分开</td>
+</tr>
+<tr>
+<td>原生指纹</td>
+<td>hash</td>
+<td>不匹配<strong>硬拒绝</strong>（防 3.7 字节码错配）</td>
+</tr>
+<tr>
+<td>app 版本区间</td>
+<td>&gt;=2.3.0 &lt;2.5.0</td>
+<td>版本收敛窗口</td>
+</tr>
+<tr>
+<td>用户分桶</td>
+<td>uid % 100 &lt; 5</td>
+<td>5% → 20% → 100% 阶梯放量</td>
+</tr>
+<tr>
+<td>熔断指标</td>
+<td>crash 率/成功率/回滚率</td>
+<td>超阈值自动停发全量</td>
+</tr>
+</tbody>
+</table></div>
+<p>（4）iOS 合规边界（回扣阶段三 05 章）</p>
+<p>App Store 审核指南 2.5.2：不得下载并执行"引入或改变应用功能"的可执行代码；对解释执行代码的历史口径是"允许经 js 引擎下发脚本热修，但不得改变应用主用途、不得新增原生能力"。工程红线四条：热更只修 bug/微调 UI；热更包不得携带新原生模块；禁止"审核版与线上版行为不同"（动态开关功能）；企业分发不豁免——别把"不过审"当成走企业签热更的理由。Android 无同等限制，但国内应用商店对动态化另有备案口径，逐店确认。</p>
+<h3 id="52-进阶混编模式add-to-app与路由互跳">5.2 【进阶】混编模式（add-to-app）与路由互跳</h3>
+<p>Android 关键行（现状：走 React Native Gradle Plugin，不再有 react.gradle 手工任务）：</p>
+<pre><code class="language-groovy">// 宿主 settings.gradle
+pluginManagement { includeBuild(&quot;../rnpanel/node_modules/@react-native/gradle-plugin&quot;) }
+plugins { id &quot;com.facebook.react.settings&quot; }
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex -&gt;
+  ex.autolinkLibrariesFromCommand()          // 三方原生库自动链接
+}
+
+// 宿主 app/build.gradle
+apply plugin: &quot;com.facebook.react&quot;
+dependencies {
+  // 版本由 RNGP 统一管理，不手写版本号
+  implementation(&quot;com.facebook.react:react-android&quot;)
+  implementation(&quot;com.facebook.react:hermes-android&quot;)
+}
+react { autolinkLibrariesWithApp() }
+</code></pre>
+<pre><code class="language-groovy">// gradle.properties
+newArchEnabled=true
+hermesEnabled=true
+</code></pre>
+<p>debug 连 Metro（debug manifest 开 <code>usesCleartextTraffic</code> 即可）；release 时 RNGP 在 <code>assembleRelease</code> 自动把 bundle 塞进 assets，宿主无需手工拷贝。入口 Activity 继承 <code>ReactActivity</code> 返回 <code>getMainComponentName()</code>。</p>
+<p>iOS 关键形态（现状：初始化与 AppDelegate 解耦，用 <code>RCTReactNativeFactory</code>）：</p>
+<pre><code class="language-swift">// 从任意原生 VC 挂载一个 RN 视图
+import React
+
+final class RNPanelViewController: UIViewController {
+  private var factory: RCTReactNativeFactory?
+  private var factoryDelegate: ReactNativeDelegate?
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    factoryDelegate = ReactNativeDelegate()
+    factoryDelegate?.dependencyProvider = RCTAppDependencyProvider()
+    factory = RCTReactNativeFactory(delegate: factoryDelegate)
+    view = factory?.rootViewFactory.view(withModuleName: &quot;RnPanel&quot;)
+  }
+}
+
+final class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
+  override func bundleURL() -&gt; URL? {
+#if DEBUG
+    return RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: &quot;index&quot;)
+#else
+    return Bundle.main.url(forResource: &quot;main&quot;, withExtension: &quot;jsbundle&quot;)
+#endif
+  }
+}
+</code></pre>
+<p>CocoaPods 侧直接采用社区模板的 Podfile（<code>bundle install &amp;&amp; bundle exec pod install</code>，RN CLI autolinking 负责三方库）；release 工程保留 "Bundle React Native code and images" 脚本且置于 <code>[CP] Embed Pods Frameworks</code> 之前。</p>
+<p>路由互跳（原生页 ↔ RN 页）核心：把"跳转"抽象成命令经同一通道传输，双端共用一份类型合同：</p>
+<pre><code class="language-ts">// RN 侧：导航命令总线
+import { NativeModules } from 'react-native';
+type NavCommand =
+  | { type: 'open'; route: 'native://trade/detail'; params: { id: string } }
+  | { type: 'back'; to?: string };
+
+export const dispatchNav = (cmd: NavCommand) =&gt;
+  NativeModules.NavBridge.dispatch(JSON.stringify(cmd));
+</code></pre>
+<pre><code class="language-kotlin">// Android：NavBridge（TurboModule）把命令转交宿主路由
+class NavBridgeModule(reactContext: ReactApplicationContext) :
+  NativeNavBridgeSpec(reactContext) {
+
+  override fun getName() = &quot;NavBridge&quot;
+
+  override fun dispatch(json: String, promise: Promise) {
+    val cmd = Gson().fromJson(json, NavCommand::class.java)
+    mainHandler.post { hostRouter.navigate(cmd) }   // 跳原生 UI 必须回主线程
+    promise.resolve(true)
+  }
+}
+</code></pre>
+<p>三条军规：①命令 JSON 化且类型定义进 spec（codegen 双端共享），杜绝双端各写一份字符串魔法值；②RN 容器栈由<strong>原生统一管理</strong>——RN 内部导航器只管容器内页面，禁止 RN 里再起全局栈与原生栈打架（返回键/手势才有唯一事实）；③页面返回值用 Promise/事件回传，不共享全局可变状态。</p>
+<h2 id="补充工程起步-cookbook2026-09-现状基础-">补充·工程起步 Cookbook（2026-09 现状）【基础】 🛠️</h2>
+<h3 id="版本与工具链现状速览全部经检索核实">版本与工具链现状速览（全部经检索核实）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>事项</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新架构</td>
+<td>0.76（2024-10）起默认；0.78 起不可回退；0.82 起移除 legacy bridge——bridgeless 成唯一模式</td>
+</tr>
+<tr>
+<td>稳定线演进</td>
+<td>0.83（2025-12，首个"零破坏性变更"版本，新增 Performance Panel）→ 0.84（2026-05，Hermes V1 成默认引擎）→ 2026-09 模板仓库已到 0.87-stable 一线</td>
+</tr>
+<tr>
+<td>调试器</td>
+<td>React Native DevTools（Hermes CDP）为默认；Flipper 已退役</td>
+</tr>
+<tr>
+<td>引擎</td>
+<td>Hermes 唯一主线（V1 起内存与性能再进一步）；JSC 仅历史遗留</td>
+</tr>
+<tr>
+<td>Expo</td>
+<td>SDK 54+（2025 年中）新工程默认启用 React Compiler；SDK 56 对应 RN 0.85.3</td>
+</tr>
+<tr>
+<td>热更</td>
+<td>CodePush/App Center 2025-03-31 退役；EAS Update 与 expo-updates 自托管为主</td>
+</tr>
+<tr>
+<td>动画/列表</td>
+<td>Reanimated 4（仅新架构，依赖 react-native-worklets）；FlashList v2（新架构重写）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="创建工程expo-与-rn-cli-两条路线对比">创建工程：Expo 与 RN CLI 两条路线对比</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Expo（create-expo-app，默认推荐）</th>
+<th>RN CLI（社区 CLI）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命令</td>
+<td><code>npx create-expo-app@latest MyApp</code></td>
+<td><code>npx @react-native-community/cli@latest init MyApp</code></td>
+</tr>
+<tr>
+<td>原生工程</td>
+<td>默认不生成（CNG：<code>prebuild</code> 按需产出，android/ios 可不进 git）</td>
+<td>直接生成完整 android/ios</td>
+</tr>
+<tr>
+<td>升级</td>
+<td><code>npx expo install expo@latest &amp;&amp; npx expo install --fix</code>（依赖自动对齐）</td>
+<td>升级助手 + 手工 diff（人力大头）</td>
+</tr>
+<tr>
+<td>原生定制</td>
+<td>config plugins（app.json 声明式改原生，可重复生成）</td>
+<td>直接改工程文件（所见即所得）</td>
+</tr>
+<tr>
+<td>构建</td>
+<td>EAS Build 云端 / 本地 prebuild 后自建</td>
+<td>Android Studio / Xcode</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>绝大多数业务 App（写 TurboModule 照样 prebuild 后写）</td>
+<td>深度魔改构建、复用既有原生工程壳</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-bash"># 路线 A：Expo（TypeScript 模板）
+npx create-expo-app@latest MyApp --template blank-typescript
+cd MyApp
+npx expo start          # 按 a/i 开模拟器；按 j 开 DevTools；按 r 重载
+
+# 需要原生代码/TurboModule 时再落地：
+npx expo prebuild --platform android   # 生成 android/
+npx expo run:android                   # prebuild + assembleDebug + 装机
+
+# 路线 B：RN CLI（锁定已知稳定版）
+npx @react-native-community/cli@latest init MyApp --version 0.85.0
+cd MyApp &amp;&amp; npm run android &amp;&amp; npm run ios
+</code></pre>
+<h3 id="目录结构注解feature-first-惯例">目录结构注解（feature-first 惯例）</h3>
+<pre><code>MyApp/
+├─ app.json / app.config.ts   # Expo 配置；需要按环境变量分支时用 app.config.ts
+├─ eas.json                   # EAS Build/Update 的 profile（development/preview/production）
+├─ index.ts                   # 入口：registerRootComponent(App)
+├─ src/
+│  ├─ api/                    # 请求封装 + DTO 类型（响应只在这一层解包）
+│  ├─ components/             # 跨业务通用组件（Button/Avatar…）
+│  ├─ features/               # ★ 按业务域组织（不是按文件类型堆 screens/）
+│  │  └─ trade/
+│  │     ├─ screens/          # 域内页面
+│  │     ├─ store.ts          # zustand slice（域内状态）
+│  │     ├─ api.ts            # 域接口
+│  │     └─ types.ts
+│  ├─ navigation/             # 路由表与参数类型（route params 集中声明）
+│  ├─ specs/                  # ★ TurboModule TS 规范（必须 Native*.ts 命名）
+│  ├─ hooks/  ├─ theme/  └─ utils/
+├─ android/  ios/             # prebuild 产物（CNG 流可 gitignore；手改后 prebuild 需 --no-clean）
+├─ cpp/                       # 自研 C++（JSI HostObject / Cxx TurboModule）
+└─ assets/
+</code></pre>
+<p>组织铁律：<strong>features 之间禁止横向 import</strong>（共享物下沉到 components/api，用 lint 边界约束）；<strong>DTO 类型不渗出 api 层</strong>（组件 props 只接领域模型）；<strong>specs 独立成域</strong>——它是三端生成物的"合同本"，被谁引用一目了然。</p>
+<h3 id="运行与调试命令表">运行与调试命令表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>命令/操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动 Metro</td>
+<td><code>npx expo start</code> / <code>npx react-native start</code></td>
+</tr>
+<tr>
+<td>清缓存启动（升版本/改原生后必做）</td>
+<td><code>npx expo start --clear</code> / <code>npx react-native start --reset-cache</code></td>
+</tr>
+<tr>
+<td>打开 DevTools 调试器</td>
+<td>Metro 终端按 <code>j</code>；真机摇一摇 → Open Debugger</td>
+</tr>
+<tr>
+<td>独立 React DevTools</td>
+<td><code>npx react-devtools</code></td>
+</tr>
+<tr>
+<td>真机运行</td>
+<td><code>npx expo run:android --device</code> / <code>npx expo run:ios --device</code></td>
+</tr>
+<tr>
+<td>iOS 重装 pods</td>
+<td><code>cd ios &amp;&amp; bundle exec pod install</code>（偶发加 <code>--repo-update</code>）</td>
+</tr>
+<tr>
+<td>确认新架构/bridgeless 生效</td>
+<td>DevTools Console 看 <code>global.RN$bridgeless === true</code>（字段随 0.8x 演进有变动）</td>
+</tr>
+<tr>
+<td>本地打 release 复现线上问题</td>
+<td><code>cd android &amp;&amp; ./gradlew assembleRelease</code>；iOS 切 Release scheme</td>
+</tr>
+<tr>
+<td>导出 release 产物</td>
+<td><code>npx expo export --platform android</code>（含 Hermes 字节码与 manifest）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="补充新架构组件完整样例ts状态平台分支基础-">补充·新架构组件完整样例（TS/状态/平台分支）【基础】 🧱</h2>
+<h3 id="组件-zustand-状态惯例">组件 + zustand 状态惯例</h3>
+<pre><code class="language-bash">npx expo install zustand
+</code></pre>
+<pre><code class="language-ts">// src/features/trade/store.ts
+import { create } from 'zustand';
+import { tradeApi } from './api';
+
+type TradeState = {
+  orders: Order[];
+  loading: boolean;
+  fetchOrders: () =&gt; Promise&lt;void&gt;;
+};
+
+export const useTradeStore = create&lt;TradeState&gt;((set) =&gt; ({
+  orders: [],
+  loading: false,
+  fetchOrders: async () =&gt; {
+    set({ loading: true });
+    const orders = await tradeApi.list();
+    set({ orders, loading: false });   // 浅合并；只触发订阅了变化字段的组件
+  },
+}));
+
+// 消费惯例：选择器订阅，绝不整 store 解构（否则退化为 Context 的全量扩散）
+const orders = useTradeStore((s) =&gt; s.orders);
+</code></pre>
+<p>选型口径：Context 的 value 变化会击穿所有消费者（无订阅粒度），中高频数据进 Context = 列表卡顿的常见根因；zustand 是"store + selector 细粒度订阅"。Context 仍适合低频全局值（theme/i18n/登录态）。React Compiler 开启后 memo 化自动化，但<strong>订阅粒度问题 Compiler 不解决</strong>——状态架构纪律依然必要。</p>
+<pre><code class="language-tsx">// src/features/trade/screens/OrderScreen.tsx
+import { memo } from 'react';
+import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { useTradeStore } from '../store';
+
+const OrderRow = memo(function OrderRow({ order }: { order: Order }) {
+  return (
+    &lt;View style={styles.row}&gt;
+      &lt;Text style={styles.title}&gt;{order.title}&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+});
+
+export function OrderScreen() {
+  const orders = useTradeStore((s) =&gt; s.orders);
+  const fetchOrders = useTradeStore((s) =&gt; s.fetchOrders);
+  return (
+    &lt;FlatList
+      data={orders}
+      keyExtractor={(o) =&gt; o.id}
+      renderItem={({ item }) =&gt; &lt;OrderRow order={item} /&gt;}
+      refreshControl={
+        &lt;RefreshControl refreshing={false} onRefresh={fetchOrders} /&gt;
+      }
+    /&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { padding: 12 },
+  title: { fontSize: 15 },
+});
+</code></pre>
+<h3 id="props-children-的-ts-类型规范">Props / Children 的 TS 类型规范</h3>
+<pre><code class="language-tsx">import type { ReactNode, PropsWithChildren } from 'react';
+import type {
+  StyleProp, ViewStyle, DimensionValue, GestureResponderEvent,
+} from 'react-native';
+
+// 1) 容器型组件：PropsWithChildren 惯例；样式 prop 一律 StyleProp&lt;T&gt;
+type CardProps = PropsWithChildren&lt;{
+  style?: StyleProp&lt;ViewStyle&gt;;     // ★ 不是 ViewStyle——要能接数组/false
+  padding?: DimensionValue;         // 接受 12 | '4%' | 'auto'
+}&gt;;
+export function Card({ children, style, padding = 12 }: CardProps) {
+  return &lt;View style={[styles.card, { padding }, style]}&gt;{children}&lt;/View&gt;;
+}
+
+// 2) 组合型：显式 ReactNode 槽位（多插槽布局）
+type LayoutProps = { header?: ReactNode; body: ReactNode };
+
+// 3) 事件回调：用原生事件类型，不自造
+type PressProps = { onPress?: (e: GestureResponderEvent) =&gt; void };
+
+// 4) 泛型列表组件：key 提取显式化（key 应挂 keyOf 结果）
+type ListProps&lt;T&gt; = {
+  data: T[];
+  keyOf: (item: T) =&gt; string;
+  renderRow: (item: T) =&gt; ReactNode;
+};
+export function List&lt;T&gt;({ data, keyOf, renderRow }: ListProps&lt;T&gt;) {
+  return (
+    &lt;&gt;
+      {data.map((it) =&gt; (
+        &lt;View key={keyOf(it)}&gt;{renderRow(it)}&lt;/View&gt;
+      ))}
+    &lt;/&gt;
+  );
+}
+</code></pre>
+<h3 id="平台分支两种姿势">平台分支两种姿势</h3>
+<pre><code class="language-tsx">import { Platform, PlatformColor, StyleSheet } from 'react-native';
+
+// 姿势一：Platform.select —— 值级小差异，一处可读
+const styles = StyleSheet.create({
+  header: {
+    paddingTop: Platform.select({ ios: 6, android: 10, default: 8 }),
+    fontFamily: Platform.select({ ios: 'PingFang SC', default: 'sans-serif' }),
+    backgroundColor: Platform.select({
+      ios: PlatformColor('systemBackgroundColor'),   // 跟手系统深色模式
+      default: '#ffffff',
+    }),
+  },
+});
+
+// 姿势二：文件后缀 —— 结构级差异（整组件两套实现）
+// import Button from './Button' 自动命中当前平台后缀，无手写 Platform 分支
+</code></pre>
+<pre><code>src/components/Button/
+├─ Button.tsx          # 共享：尺寸/禁用态/类型定义与导出
+├─ Button.ios.tsx      # iOS：按压缩放动效
+└─ Button.android.tsx  # Android：Pressable + android_ripple 水波纹
+</code></pre>
+<p>惯例：差异是"一个值"用 select；差异是"一套实现"用后缀文件——最忌讳一个大组件里散布二十个 <code>Platform.OS === 'ios'</code>。</p>
+<h2 id="补充turbomodule-三端完整代码codegen-规范进阶-">补充·TurboModule 三端完整代码（codegen 规范）【进阶】 🧱</h2>
+<p>目标：<code>DeviceInfo</code> 模块——同步方法 <code>getDeviceId()</code>（bridgeless 下 JS 同步拿返回值，Lab 20.1 的验证点）+ 异步方法 <code>simulateDownload(ms)</code>。</p>
+<p>（1）TS 规范文件——codegen 的唯一事实源：</p>
+<pre><code class="language-ts">// src/specs/NativeDeviceInfo.ts
+// ★ 文件必须 Native 开头、放在 codegenConfig.jsSrcsDir 指定目录——codegen 只认这个约定
+import type { TurboModule } from 'react-native';
+import { TurboModuleRegistry } from 'react-native';
+
+export interface Spec extends TurboModule {
+  getDeviceId(): string;                            // 同步方法：直接 return 到 JS
+  simulateDownload(durationMs: number): Promise&lt;string&gt;;  // 异步：Promise 回调
+}
+
+export default TurboModuleRegistry.getEnforcing&lt;Spec&gt;('DeviceInfo');
+</code></pre>
+<pre><code class="language-json">// package.json 追加 codegenConfig（本地 app 内 spec）
+{
+  &quot;codegenConfig&quot;: {
+    &quot;name&quot;: &quot;AppSpecs&quot;,
+    &quot;type&quot;: &quot;all&quot;,
+    &quot;jsSrcsDir&quot;: &quot;src/specs&quot;,
+    &quot;android&quot;: { &quot;javaPackageName&quot;: &quot;com.myapp.specs&quot; }
+  }
+}
+</code></pre>
+<p>类型面约束（不是任意 TS）：支持 string/number/boolean/null、数组、具名 interface、Promise、回调、可选参数；宽 union、spread、任意工具类型不支持——越界写法在生成期直接报错，这正是"用生成器锁类型合同"的设计意图。</p>
+<p>（2）Android（Kotlin）：</p>
+<pre><code class="language-kotlin">// android/app/src/main/java/com/myapp/coremodules/DeviceInfoModule.kt
+package com.myapp.coremodules
+
+import android.os.Build
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.myapp.specs.NativeDeviceInfoSpec     // ← codegen 生成，包名见 codegenConfig
+
+class DeviceInfoModule(reactContext: ReactApplicationContext) :
+  NativeDeviceInfoSpec(reactContext) {          // 继承生成的 Spec 抽象类
+
+  override fun getName() = NAME                 // 与 JS 侧注册名严格一致（大小写敏感）
+
+  override fun getDeviceId(): String = Build.MODEL   // 同步：直接 return
+
+  override fun simulateDownload(durationMs: Int, promise: Promise) {
+    Thread {                                    // 演示用；生产换协程/线程池
+      Thread.sleep(durationMs.toLong())
+      promise.resolve(&quot;done in $durationMs ms&quot;)
+    }.start()
+  }
+
+  companion object { const val NAME = &quot;DeviceInfo&quot; }
+}
+</code></pre>
+<pre><code class="language-kotlin">// DeviceInfoPackage.kt —— 注册进 TurboModule 体系（懒加载入口）
+package com.myapp.coremodules
+
+import com.facebook.react.BaseReactPackage
+import com.facebook.react.bridge.NativeModule
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.module.model.ReactModuleInfo
+import com.facebook.react.module.model.ReactModuleInfoProvider
+
+class DeviceInfoPackage : BaseReactPackage() {
+  override fun getModule(name: String, reactContext: ReactApplicationContext):
+      NativeModule? =
+    if (name == DeviceInfoModule.NAME) DeviceInfoModule(reactContext) else null
+
+  override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
+    mapOf(
+      DeviceInfoModule.NAME to ReactModuleInfo(
+        DeviceInfoModule.NAME,
+        DeviceInfoModule.NAME,
+        false,   // canOverrideExistingModule
+        false,   // canDispatchEvents
+        true,    // ★ isTurboModule：按需懒加载的开关
+        false    // hasConstants
+      )
+    )
+  }
+}
+</code></pre>
+<pre><code class="language-kotlin">// MainApplication.kt：把 Package 加进列表
+override fun getPackages(): List&lt;ReactPackage&gt; =
+  PackageList(this).packages.apply { add(DeviceInfoPackage()) }
+</code></pre>
+<p>（3）iOS（Swift + 薄桥接 .mm）：</p>
+<pre><code class="language-swift">// ios/DeviceInfo.swift
+import Foundation
+import UIKit
+
+@objc(DeviceInfo)                              // 暴露给 ObjC 运行时的注册名
+class DeviceInfo: NSObject, DeviceInfoSpec {   // ← 遵循 codegen 生成的协议
+  override init() { super.init() }
+
+  func getDeviceId() -&gt; String {               // 同步：直接 return
+    UIDevice.current.model
+  }
+
+  func simulateDownload(_ durationMs: Int,
+                        resolve: @escaping RCTPromiseResolveBlock,
+                        reject: @escaping RCTPromiseRejectBlock) {
+    DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(durationMs)) {
+      resolve(&quot;done in \(durationMs) ms&quot;)
+    }
+  }
+}
+</code></pre>
+<p>Swift 用不了 <code>RCT_EXPORT_MODULE</code>（ObjC 宏），所以需要一个极薄的 ObjC++ 文件替它把 Swift 类挂进注册表：</p>
+<pre><code class="language-objc">// ios/DeviceInfo.mm
+#import &lt;Foundation/Foundation.h&gt;
+#import &lt;React/RCTBridgeModule.h&gt;
+
+@interface RCT_EXTERN_MODULE(DeviceInfo, RCTBridgeModule)
+@end
+</code></pre>
+<p>若 Xcode 报"找不到 DeviceInfoSpec"：确认 codegenConfig 已加、重跑 <code>cd ios &amp;&amp; bundle exec pod install</code>（iOS 生成物在 ios/build/generated/ios，经 app 的 Bridging Header 对 Swift 可见）。若做成独立库，podspec 里由模板自带的 <code>install_modules_dependency(supports_macos: false)</code> 行接管 codegen，Android 库侧由 RNGP 在构建期自动跑，均无需手写任务。</p>
+<p>（4）JS 侧调用与同步性验证：</p>
+<pre><code class="language-tsx">// src/features/device/useDevice.ts
+import { useState } from 'react';
+import DeviceInfo from '@/specs/NativeDeviceInfo';
+
+export function useDevice() {
+  const [result, setResult] = useState('…');
+  const start = () =&gt; {
+    const t0 = Date.now();
+    const id = DeviceInfo.getDeviceId();        // 同步：下一行立刻可用（旧架构不可能）
+    const syncCost = Date.now() - t0;
+    DeviceInfo.simulateDownload(300).then((msg) =&gt;
+      setResult(`${id}（同步耗时 ${syncCost}ms）/ ${msg}`)
+    );
+  };
+  return { result, start };
+}
+</code></pre>
+<p>（5）三端联调顺序（新手 90% 卡在顺序错）：
+加 codegenConfig → Android 直接构建（codegen 随 gradle 跑）/ <strong>iOS 必须重跑 pod install</strong> → Metro <code>--clear</code> 重启 → 核对 JS 模块名 = <code>getName()</code> = <code>@objc(...)</code> 三处一致。改了 spec 文件后双端都要重新构建——它是合同，改合同必须重签。</p>
+<h2 id="补充常见报错与事故手册14-例症状根因修复基础-">补充·常见报错与事故手册（14 例，症状→根因→修复）【基础】 🔧</h2>
+<ol>
+<li><strong>Metro 缓存错乱</strong>：改了代码/资源不生效、白屏闪旧内容。根因：transformer 缓存与 watchman 快照过期。修复：<code>npx expo start --clear</code>（bare：<code>--reset-cache</code>）；顽固时 <code>watchman watch-del-all</code> + 删 <code>node_modules/.cache</code> 与 <code>android/build</code>。</li>
+<li><strong>pods 版本不齐</strong>：iOS 构建报 React-Core/RCT-Fabric 头文件缺失或符号冲突。根因：Podfile.lock 里 React 版本 ≠ package.json 的 RN 版本（npm 升级后忘了 pod install）。修复：<code>cd ios &amp;&amp; bundle exec pod install --repo-update</code>；污染严重时 <code>pod deintegrate &amp;&amp; pod install</code>。<strong>纪律：RN 版本变更的 PR 必须包含 Podfile.lock 变更。</strong></li>
+<li><strong>Hermes 与 JSC 行为差异</strong>：换 Hermes 后时间/数字计算在部分真机出错。典型：<code>new Date('2026-09-28 10:00:00')</code> 在 JSC 宽松解析、Hermes 严格要求 ISO 格式（返回 Invalid Date）；浮点显示位数差异。修复：禁止手写日期字符串解析，统一 dayjs/date-fns；金额计算用分（整数）传输、展示层格式化；上线前在 Hermes 真机跑一遍核心链路（模拟器/JSC 测试都覆盖不到）。</li>
+<li><strong>新架构三方库不兼容</strong>：升级 0.7x/0.8x 后某库视图不渲染/报 eventEmitter 缺失。根因：库还在旧渲染器 API。修复：查该库新架构支持版本（如 gesture-handler、reanimated、screens 均需配套升级到支持新架构的大版本）；短期靠 interop 层兜底，长期升级或换库。升级前先用 <code>npx expo install --check</code> 做依赖体检。</li>
+<li><strong>Reanimated 装配失败</strong>：报 "worklet 没有被转换"或 <code>[Reanimated] ... doesn't exist</code>。根因：babel 插件缺失/顺序错/版本代际错——Reanimated 4 依赖 <code>react-native-worklets</code>，插件名是 <code>react-native-worklets/plugin</code>（3.x 时代是 <code>react-native-reanimated/plugin</code>）。修复：<code>babel.config.js</code> 的 plugins 数组<strong>必须把它放最后</strong>；v3→v4 升级时同步安装 react-native-worklets 并改插件名；改完清 Metro 缓存。
+   <code>js
+   // babel.config.js（Reanimated 4）
+   module.exports = {
+     presets: ['babel-preset-expo'],
+     plugins: [/* 其他插件在前 */ 'react-native-worklets/plugin'],  // ★ 必须最后
+   };</code></li>
+<li><strong>列表白屏/条目错乱</strong>：滚动闪烁、数据张冠李戴。根因：key 用 index 且有头插/删除；或 item 高度不稳（图片异步撑高）导致 estimatedItemSize 严重失真。修复：稳定业务 id 作 key；图片固定宽高容器（占位骨架）；estimate 校准后固化；仍未解决换 FlashList（回收制对高度变化更宽容）。</li>
+<li><strong>内存泄漏（监听未移除）</strong>：页面反复进出内存持续上涨。根因：<code>Keyboard.addListener</code>/<code>AppState.addEventListener</code>/DeviceEventEmitter 订阅后未清理；worklet/SharedValue 持大对象。修复：所有订阅在 useEffect 的 cleanup 里移除；SharedValue 只放原始值与 id，不放大对象/组件引用。</li>
+<li><strong>桥接大对象卡顿</strong>：一次 setState 推全量数据（数千条完整对象）后掉帧。根因：过桥/JSI 拷贝成本与 re-render 扩散叠加（新架构消灭了序列化，没消灭数据量）。修复：列表只传 id+摘要，详情按需取；分页；重对象留在原生/远端，JS 只持有视图模型（回扣 4.2 第 1 条）。</li>
+<li><strong>字体/资源找不到</strong>：自定义字体不生效、release 图标缺失。根因：字体未注册（iOS 需在 Info.plist 的 UIAppFonts 声明，Expo 用 app.json 的 fonts 字段）；字体名是 PostScript 名≠文件名；prebuild 后手删了 assets。修复：用系统字体册/工具查真实 PostScript 名；改资源配置后 <code>npx expo prebuild --clean</code> 重新生成再构建。</li>
+<li><strong>iOS 企业分发 OTA 失败</strong>：企业签包热更拉取被拒或静默失败。根因：下发地址非 HTTPS 被 ATS 拦截；或热更内容触碰 2.5.2 边界（新增原生能力/改变行为）导致法务与商店风险；企业证书过期导致包体校验失败。修复：全链路 HTTPS + 签名校验；热更范围严格限定 bug/UI 微调（见 5.1 合规段）；证书与描述文件纳入监控告警。</li>
+<li><strong>Android ProGuard 裁剪</strong>：release 可运行但调原生方法即崩 NoSuchMethodError/NoClassDefFoundError。根因：开混淆后 JNI 反射调用的类/方法被裁。修复：proguard-rules.pro 补 keep 规则（<code>-keep class com.facebook.react.** { *; }</code> 及三方 SDK 要求的规则）；用 mapping 文件符号化确认；优先在 release-minified 变体上回归原生桥接路径。</li>
+<li><strong>debug 正常 release 白屏</strong>：<code>Invariant Violation: "Main" has not been registered</code>。根因：①入口 registerRootComponent 的名字与原生侧 componentName 不一致；②dev-only 分支里才 import 的模块（<code>if (__DEV__)</code> 内 import）在 release 缺失。修复：核对 index.ts 与原生模块名；模块 import 一律无条件、行为用运行时开关控制；本地 release 复现：<code>cd android &amp;&amp; ./gradlew assembleRelease</code> 或 Xcode Release scheme。</li>
+<li><strong>VirtualizedLists should never be nested</strong>：FlatList 套进 ScrollView 直接报警告且虚拟化失效（全量渲染）。修复：改布局结构让列表占满滚动容器（Header/Footer 用 FlatList 自己的 ListHeader/ footer 槽位）；确需嵌套滚动加 <code>nestedScrollEnabled</code>（只解手势不解性能）。</li>
+<li><strong>Android 16KB 内存页合规</strong>：Google Play 自 2025-11 起要求适配新设备的 16KB 页大小，老 RN 版本的 so 不合规会被拒。修复：升级到 0.76+（原生库已重排对齐）；自研 so 检查链接器参数（<code>-Wl,-z,max-page-size=16384</code>）；用 <code>bunapk</code> 或官方脚本检查 APK 的对齐情况。</li>
+</ol>
+<h2 id="补充深度讲解散文两段附复习索引-">补充·深度讲解（散文两段·附复习索引） 💭</h2>
+<p><strong>一、通信成本决定框架形态——从 HTTP 到 DLL 到无边界</strong></p>
+<p>回看 RN 十年，有一条比任何 API 都长寿的主线：通信成本决定框架形态。
+旧架构把 JS 与原生当成两个“服务”，用 HTTP 式的 Bridge 通信——序列化、排队、
+异步回调。一旦跨界是毫秒级的，框架就必须长成“消息驱动”的形态：读不了屏幕
+尺寸、手势要整段过桥、列表优化全在“减少过桥次数”上做文章。那个年代所有的
+RN 性能技巧——动画用原生驱动、交互放原生侧、列表只传 id——本质都是同一件事：
+绕开那条贵的边界。</p>
+<p>JSI 把这条边界从 HTTP 降到了 DLL：通信变成一次 C++ 函数调用，纳秒级、同步、
+可能零拷贝。边界变便宜之后，框架形态立刻改样：同步 API 回来了（同步布局、
+同步存储），JS 代码甚至可以整体“搬进”原生线程执行（Worklet），动画与手势
+第一次做到完全不依赖 JS 线程。同一门语言、同一套 React，通信成本降三个
+数量级，能做的事情完全不同——形态是被成本塑造的，不是被语言塑造的。</p>
+<p>再往外看一层，KMP 代表这条曲线的终点：编译期就把边界消掉，共享代码本身
+就是原生二进制，跨界即普通函数调用，成本为零；热更能力是这条路线主动交出的
+赎金。把三个方案排在一起，结论很冷静：评估任何跨平台框架，第一个问题不是
+“用什么语言写”，而是“边界在哪、跨界一次多少钱”。通信成本决定了这个框架
+擅长什么、永远做不好什么——这句话也是本阶段选型讨论的总纲。</p>
+<p><strong>二、RN 十年重构史的行业启示</strong></p>
+<p>RN 的历史是一部“边还债边换引擎”的历史。2015 年开源时的 Bridge 架构，
+是被“快速复用 Web 生态”这个目标逼出来的权宜；它的三大瓶颈早在 2016 年就
+人尽皆知，但 Meta 直到 2018 年才公布重构计划，2022 年前后新架构才可用，
+2024 年 0.76 才默认开启，2025-2026 年 legacy bridge 彻底移除——一场持续
+六七年、全程保持向后兼容的长跑。这场重构给工程人的启示有三层。</p>
+<p>第一，大型系统的改造不是推倒重写，而是“在新地基上复刻旧接口”：JSI 先行、
+TurboModules 与 Fabric 分头跟上、interop 层兜住旧库，让数万个线上 App
+在迁移期内始终可升级。第二，“默认值的力量”大于“文档的力量”：新架构真正
+普及是在它成为默认的那一刻，而不是博客发布那一刻——评审自家技术演进时，
+要想清楚“默认开”的时机，而不是让方案永远停在可选。第三，对个人：版本
+现状类知识的保质期只有一两年（Flipper 退役、CodePush 退役、bridgeless
+唯一……），抓不变量才抗折旧——通信成本、线程模型、序列化开销，这些底层
+变量十年未变，RN 的每次大版本都能用它们解释清楚。学 RN 不是背 API，
+是学一个框架如何在高速行驶中换轮子。</p>
+<p><strong>附：五张图串起本章（复习索引）</strong></p>
+<p>学完之后自查，能否只凭五张图把全章讲一遍：图 02-1 数出旧架构六处成本，
+对应三大瓶颈；图 02-2 讲清 JSI 把“消息”变成“调用”，这是全部改进的地基；
+图 02-3 解释 Hermes 用 AOT 换启动与一致性，以及热更指纹的由来；图 02-4 沿
+三线程泳道走一遍 Fabric 的 commit 与 mount，指出同步布局读的是哪一格；图 02-5
+说明 Worklet 如何把最吃帧率的代码搬出 JS 线程。五张图都讲顺了，Checkpoint
+的六问就都有出处——答辩时画图讲，比背条目有说服力得多。</p>
+<h2 id="补充高频考点问答15-问-">补充·高频考点问答（15 问） ❓</h2>
+<blockquote>
+<p>使用方式：先遮住答案自己口述，再对照修正。答案按面试口语写成段——
+答辩时讲的就应该是这个节奏。分级标注与正文一致。
+建议每天抽三问限时口述：每问控制在两分钟内，先结论后展开——
+被追问时能下潜的深度，取决于第一句给出的结构是否清晰。</p>
+</blockquote>
+<p><strong>Q1【基础】口述旧架构里一次 setState 的完整旅程。</strong></p>
+<p>答：从 JS 线程讲起。setState 触发 React reconcile，diff 完产出一组视图变更
+指令；指令先被 JSON.stringify 序列化成字符串，塞进 Bridge 的异步消息队列。
+Shadow 线程从队列取消息、反序列化，交给 Yoga 递归算 flexbox 布局；算完的
+布局结果又要再过一次 Bridge 到 UI 线程，反序列化后创建或更新原生 View。
+事件回传是反方向再走一遍同样的链。收尾一句话：一次界面更新要付“序列化两次、
+排队两次、线程切换多次”的成本（对照图 02-1 的六处成本），这就是旧 RN 卡顿
+的主源头。</p>
+<p><strong>Q2【基础】旧架构的三大瓶颈分别是什么？因果链讲清楚。</strong></p>
+<p>答：三大瓶颈其实是同一条调用链上的三笔叠加成本。第一笔序列化：所有跨界数据
+都要 JSON 化，双向收钱——大列表滚动时每帧成百条指令，光 stringify 就能吃掉
+帧预算。第二笔异步不可控：Bridge 是攒批队列，JS 无法同步调 Native，读个屏幕
+尺寸都得回调；更要命的是手势这类紧急更新和普通更新挤同一队列，没有优先级、
+不能插队。第三笔单线程：业务逻辑、React reconcile、手势响应全在同一个 JS
+线程排队，任何长任务都会让渲染与交互一起冻结。因果串起来讲：序列化让每次
+跨界贵，异步让贵的操作还不可控，单线程让所有贵的事情在同一线程雪崩——所以
+旧 RN 的卡多数不是 React 慢，是过桥贵。</p>
+<p><strong>Q3【进阶】JSI 的“从 HTTP 到 DLL”类比展开讲讲。</strong></p>
+<p>答：旧 Bridge 像 HTTP：调用要把数据序列化成字符串、发进队列、等异步响应，
+一次调用毫秒级，拿不到同步返回值，一切实时性设计都被迫绕着它做。JSI 是
+C++ 抽象接口层，宿主和引擎共享同一块 C++ 堆，JS 调 Native 就是一次进程内
+函数调用——像直接加载 DLL 调它的导出函数，纳秒级、同步、可能零拷贝。机制
+落在 HostObject 上：C++ 对象直接暴露给 JS，JS 写 obj.method() 实际同步执行
+C++ 里的 HostFunction。这一级跳变的意义是：原来“因为过桥贵而做不了”的设计
+全部解锁——同步布局、mmkv 同步存储、Reanimated 的 SharedValue、Worklet 的
+高频通信，全是这一块地基上盖起来的楼。</p>
+<p><strong>Q4【进阶】TurboModules 解决了什么问题？</strong></p>
+<p>答：它解决三件事。一是启动：旧 Native Modules 在启动时全量注册、全量初始化，
+模块一多启动就被拖累；TurboModules 等到 JS 首次 import 才实例化，天然懒加载。
+二是类型合同：codegen 从 TS 规范文件生成原生接口骨架，JS/Kotlin/Swift 三端
+共享同一份类型定义，合同一改生成期就报错，而不是上线后运行时对不上。三是
+能力：基于 JSI 可以暴露同步方法，JS 当场拿到返回值，旧桥上不可能。最后要
+主动说清它没解决什么：写原生代码的人力没有消失，只是从“手写注册与参数解析”
+变成“继承生成的 Spec 写实现”，形式变了、成本还在。</p>
+<p><strong>Q5【进阶】Fabric 同步布局的价值是什么？</strong></p>
+<p>答：先讲机制：Fabric 把 Shadow Tree 收敛为 C++ 单份，布局结果就存在
+ShadowNode 的 layoutMetrics 上，JS 经 JSI 同步直读。价值分三层。第一层
+解锁一类交互：依赖测量结果的逻辑——拖拽边界判断、popover 定位、量完再布局
+——不用再“异步回调加二次渲染”。第二层配合并发特性：渲染可中断、更新可分
+优先级，手势触发的更新能插到普通渲染前面，紧急交互不再排队。第三层是工程面：
+布局实现从 Android/iOS 各一份 Java/OC 变成 C++ 单份，双端行为差异从根上
+少了一半。对照旧架构的结论要说狠一点：这些在 Bridge 模式下不是慢，是异步
+模型结构性不允许。</p>
+<p><strong>Q6【进阶】Hermes 没有 JIT，为什么反而适合移动端？</strong></p>
+<p>答：核心是移动端的收益排序是“启动大于峰值”。JIT 的收益要靠运行时加热，
+冷启动阶段全是负资产——边跑边编译机器码、还要多占内存；而 App 大多数页面的
+生命周期是“打开、轻交互、关掉”，热路径根本活不到高 tier 优化生效的那一刻。
+Hermes 反着来：构建期就把 JS AOT 编译成字节码，设备上省掉 parse 和 AST
+构建的数百毫秒，mmap 直接执行；运行期纯解释执行加字节码层优化、独立的
+RegExp 引擎。代价是峰值吞吐不如 JIT 热路径，换来启动快、内存省、跨设备
+执行一致——低端机不会因 JIT 预热差异而表现分裂。副产品两个：执行语义跨平台
+一致；字节码与引擎版本强绑定，热更必须配 runtimeVersion 闸门。</p>
+<p><strong>Q7【系统层】“RN 慢”的三种根因怎么区分？各用什么手段？</strong></p>
+<p>答：我会先分诊再开药。第一种过桥贵：跨界数据量大或过于频繁，症状是一推数据
+就掉帧；新架构下序列化没了但拷贝和数据量还在，手段是过桥数据最小化——列表
+只传 id 加摘要、重对象留在原生或远端、分页。第二种 JS 线程忙：症状是动画
+冻结、点击无响应、Profiler 里事件与 commit 间隔大；手段是把长任务挪 Worklet
+或原生模块、分片让出主线程。第三种渲染本身慢：re-render 扩散或列表 diff 重，
+症状是火焰图某列极宽、大量组件重渲染；手段是 memo 治理找扩散源、FlashList、
+固定 item 高度省测量。关键讲诊断顺序：先用 Profiler 确认是哪一类再动手，
+三类用错药只会更糟——这个分诊能力本身就是 RN 专家的分水岭。</p>
+<p><strong>Q8【基础】动画三路线怎么选？</strong></p>
+<p>答：按交互复杂度阶梯选。最简单一档——入场、淡入淡出这类纯 transform/opacity
+动画，用系统 Animated 加 useNativeDriver true，零额外依赖，动画走原生驱动
+不进 JS。第二档——手势跟随、动画中要读值做逻辑、要求 JS 线程忙时动画不卡，
+上 Reanimated worklet：函数体在 C++/UI 线程执行，读写 SharedValue 是内存
+直访，JS 睡觉都 60fps。JS driver 只作为反面教材存在，用来理解“每帧回 JS”
+的成本，生产禁用。再补两个边界：useNativeDriver 只支持 transform 和
+opacity，width、backgroundColor 这类布局/绘制属性越界直接报错，要改用
+transform 模拟或 Reanimated；worklet 里调 JS 函数必须显式 runOnJS。</p>
+<p><strong>Q9【进阶】FlashList 为什么快？</strong></p>
+<p>答：本质一句话：承认 RN 列表需要原生级回收器。FlatList 的虚拟化在 JS 侧
+完成——滚动时不断创建新 item 组件、卸载旧的，item 一重一多，mount/unmount
+的成本就压垮帧率，而且这个成本随滚动持续发生。FlashList v2 为新架构重写，
+把 cell 的回收复用下沉到原生层：滚出屏幕的 item 视图进回收池，滚进来的直接
+复用视图重绑数据——RecyclerView 的思路，绕开了 JS 侧反复挂载卸载的成本，
+所以对 item 高度动态变化也更宽容。使用要点是 estimatedItemSize 尽量准，
+偏差大会首滚跳动或白块。定位要说准：它不是 FlatList 的参数调优替代品，
+是成本模型的更换——调参有天花板，回收制是量级解法。</p>
+<p><strong>Q10【系统层】新架构迁移有哪些现实的坑？</strong></p>
+<p>答：我按层说。最大变量是三方库：还在旧渲染器 API 上的库必须配套升级到支持
+新架构的大版本，gesture-handler、reanimated、screens 这些高频件要一起动，
+interop 层只是兜底不是免死金牌，升级前先跑依赖体检。构建链：iOS 侧 RN 版本
+与 Podfile.lock 不齐是高频事故，纪律是版本变更的 PR 必须带 pods 变更；改完
+清 Metro 缓存。装配细节：Reanimated 4 依赖 react-native-worklets，babel
+插件名要换、且必须放 plugins 数组最后。行为面：同步 mount 与原生手势的时序
+变化会暴露旧代码的隐式假设，要重点回归手势与动画页。策略上：锁版本、小步
+升级、不跨大版本跳、升级前先跑 Profiler 基线再开新特性。</p>
+<p><strong>Q11【系统层】热更 infra 怎么设计？iOS 合规的边界在哪？</strong></p>
+<p>答：设计四件事。一是指纹闸门：Hermes 字节码与引擎版本强绑定，manifest 必须
+带 runtimeVersion——用 fingerprint 策略对原生依赖求哈希，原生任何变动自动
+换 runtime，下发时不匹配硬拒绝，这是热更事故的第一根因。二是 diff 下发：
+文件级差分包加签名与哈希校验，合并后双 buffer 原子切换，启动失败自动回滚
+上个 manifest。三是灰度矩阵：channel、平台、指纹、版本区间、用户分桶五维
+正交，5% 到 20% 到全量阶梯放量，crash 率超阈值自动熔断。四是合规：App Store
+2.5.2 禁止下发引入或改变功能的可执行代码，红线四条——只修 bug 与微调 UI、
+不带新原生模块、审核版与线上版行为一致、企业分发不豁免。现状：CodePush 已
+随 App Center 退役，主流是 EAS Update 或 expo-updates 自托管。</p>
+<p><strong>Q12【进阶】JS 单线程天花板还在，Worklet 是怎么绕开的？</strong></p>
+<p>答：原理是“把 JS 函数搬出 JS 线程执行”。构建期 Babel 插件把 worklet 标记的
+函数体编译成可注册到 C++ 侧的形态；运行期手势和动画事件在 UI 线程直接驱动
+这段函数，读写 SharedValue 就是 C++ 内存直访——与 JSI HostObject 同一块
+地基。效果是动画与手势全程不进 JS 线程：JS 在跑长任务、甚至整个 JS 线程
+睡觉，动画照样满帧。两个世界只有窄门：worklet 里要调普通 JS 函数必须显式
+runOnJS 打回 JS 线程，能捕获的闭包也受限。所以讲新架构时要补这句：JS 单
+线程没有从引擎上修掉，但最吃帧率的路径——手势和动画——已整体搬到线程模型
+之外，这是体验上“等效修好”的原因。</p>
+<p><strong>Q13【基础】Hermes 字节码和热更的 runtimeVersion 是什么关系？</strong></p>
+<p>答：Hermes 的 release bundle 不是 JS 文本，是构建期编译好的字节码，file
+命令一看便知；而字节码格式带版本号、与 Hermes 引擎版本强绑定。这意味着热更
+下发的 bundle 必须与用户手机里的原生 Hermes 运行时严格匹配，错配就是白屏或
+崩溃；而且原生随 App 发版在变、bundle 随热更在变，两者天然会漂移。所以热更
+系统必须有“原生指纹”闸门：expo-updates 的 fingerprint 策略对原生依赖与配置
+求哈希，任何原生变动自动生成新 runtimeVersion；下发时 manifest 与客户端
+校验，不匹配硬拒绝。自建热更 infra 必须复刻这个语义，否则迟早撞上“热更后
+白屏”的经典事故。</p>
+<p><strong>Q14【基础】FlatList 调参你最先动哪几个参数？</strong></p>
+<p>答：先看症状再动参数。首屏慢：initialNumToRender 降到刚盖满首屏，别贪多。
+滚动掉帧：maxToRenderPerBatch 调小、windowSize 从默认 21 降到 5-7，减少
+离屏渲染量；Android 上 removeClippedSubviews 有收益，但 item 内有焦点或
+动画要关。能保证固定高度就给 getItemLayout 跳过测量，这是免费的大头。
+keyExtractor 必须是稳定业务 id，index 作 key 再头插数据必错乱。最后主动补
+一句边界：参数调优有天花板——千条以内、item 简单，FlatList 调参够用；
+千条以上或 item 重，直接 FlashList，那是成本模型层面的解法，不是参数层面的。</p>
+<p><strong>Q15【演进】RN 十年演进的驱动力是什么？它和 Flutter/KMP 的定位差异？</strong></p>
+<p>答：驱动力一条主线：把通信成本往下压。Bridge 时代一切优化都是“少过桥”；
+JSI 把过桥变成函数调用；Worklet 进一步把代码搬到边界另一侧执行——每次大
+版本的动作都能用通信成本解释。三方定位也用边界位置区分：RN 是“原生控件加
+JS 运行时”，保留 Web 生态与热更能力，适合前端栈团队和业务快速迭代；Flutter
+自绘换取观感绝对一致与渲染可控，代价是背引擎、加包体、放弃原生控件生态；
+KMP 编译期消边界，性能原生等价但不支持热更，适合双端原生团队共享逻辑。
+选型第一问不是语言偏好，而是：热更要不要、观感一致性要求多高、团队什么栈
+——三个答案定了，框架基本就定了。</p>
+<h2 id="补充常见误解澄清14-条-">补充·常见误解澄清（14 条） 🚫</h2>
+<blockquote>
+<p>以下条目按“评审与答疑中实际听到的频率”排序。每条给的是“错在哪、
+对的说法是什么”；答辩或团队评审时主动澄清一句，比被动纠错更显专家范。
+与事故手册（14 例）互补：那边讲“症状→根因→修复”，这边讲“观念纠偏”。</p>
+</blockquote>
+<ol>
+<li><strong>“RN 卡就是 React 慢”</strong>——错。旧架构的卡多数是“过桥贵”（序列化加异步
+   队列），reconcile 本身常只占小头。把账记到 React 头上会开错药：先按三类
+   根因分诊（过桥贵/JS 线程忙/渲染慢），再对症治理。</li>
+<li><strong>“升级到新架构 App 就自动变快”</strong>——不会自动。新架构的红利要三方库配套、
+   要迁移适配；旧渲染器 API 的库不升级反而更慢，re-render 和数据量不治理，
+   该卡还是卡。</li>
+<li><strong>“JSI 就是一个新的、更快的 Bridge”</strong>——不是。Bridge 是传输机制（序列化
+   加队列），JSI 是引擎抽象接口层：它不“传消息”，它让宿主与引擎共享 C++ 堆、
+   函数直调。语义差别是本质的：一个异步一个可同步。</li>
+<li><strong>“Hermes 没 JIT 所以运行时更慢，是倒退”</strong>——混淆了峰值与整体。移动端
+   启动大于峰值，Hermes 用 AOT 字节码换启动、内存、跨设备一致性；绝大多数
+   页面活不到 JIT 加热完成的那一刻，那部分峰值优势是纸面的。</li>
+<li><strong>“useNativeDriver: true 写上就万事大吉”</strong>——它只支持 transform 与
+   opacity 族；width、margin、backgroundColor 越界直接运行时报错。布局类
+   动画要么用 transform 模拟，要么直接上 Reanimated。</li>
+<li><strong>“Reanimated 只是一个动画库”</strong>——低估了它一半价值。它的本质是 Worklet
+   通道：把 JS 函数编译到 C++/UI 线程执行，是 JS 单线程天花板的逃生口
+   （SharedValue 同步读写、手势不过 JS）。动画只是这个通道最显眼的应用。</li>
+<li><strong>“新架构消灭了数据量成本”</strong>——序列化没了，拷贝还在。一次 setState 推
+   数千条完整对象照样掉帧——新架构消灭的是“每次跨界的形式成本”，不是
+   “数据本身的重量”。列表仍要 id 加摘要。</li>
+<li><strong>“热更什么都能发”</strong>——iOS 2.5.2 红线：只能修 bug、微调 UI；不得新增
+   原生能力、不得改变主用途、审核版与线上版不得行为不同；企业分发不豁免。
+   Android 国内商店另有备案口径，逐店确认。</li>
+<li><strong>“CodePush 还能用就先用着”</strong>——App Center 已于 2025-03 退役；CodePush
+   的 reload 机制依赖旧桥，在 bridgeless 唯一模式下只能靠社区兼容层硬撑。
+   应把它当“待清偿债务”排期，新工程选 EAS Update 或 expo-updates 自托管。</li>
+<li><strong>“FlashList 就是 FlatList 换个名”</strong>——成本模型不同。FlatList 是 JS 侧
+    虚拟化（反复 mount/unmount）；FlashList v2 是原生层 cell 回收复用
+    （RecyclerView 思路）。item 重、量大时是量级差异，不是百分比差异。</li>
+<li><strong>“列表卡就把 windowSize 调大，多预渲染”</strong>——方向反了。windowSize 越
+    大离屏渲染越多、内存越高；掉帧应该调小（5-7）并配合 maxToRenderPerBatch
+    调小。默认 21 是给轻量 item 的，不是给复杂 item 的。</li>
+<li><strong>“锁版本是团队不进取”</strong>——RN 破坏性变更多发于新架构迁移期，三方库与
+    原生链（pods/gradle）联动排障成本高。锁版本加升级行动项管理是纪律不是
+    懒惰；要升级就小步、带 Profiler 基线、CI 先行验证。</li>
+<li><strong>“worklet 里可以直接调 JS 函数/闭包”</strong>——worklet 运行在 UI/C++ 线程，
+    调普通 JS 函数必须显式 runOnJS 打回，捕获的闭包也受限制。新手把 JS 回调
+    直接传进 worklet 是高频翻车点，报错形态还常被误诊为“库的 bug”。</li>
+<li><strong>“新架构下 FlatList 就够用了”</strong>——新架构没有重写 FlatList 的 JS 侧
+    虚拟化，滚动时反复 mount/unmount 的成本模型没变。item 重、数据量大时
+    的答案仍然是 FlashList（原生回收）或原生混编，不是架构升级本身。</li>
+</ol>
+<h2 id="6-lab-与下探-">6. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 20.1（D42）：RN（新架构默认版）跑通：写一个 TurboModule（Kotlin/Swift 双端）暴露同步方法（读设备信息）与异步方法（模拟下载），JS 侧验证同步返回（旧架构不可能的操作）。</li>
+<li>⌨ Lab 20.2（D43）：复刻 P2 卡顿场景：5000 条数据长列表（FlatList vs FlashList vs 原生 RecyclerView/UITableView）三向对比帧率与内存，写结论（什么规模什么方案）。</li>
+<li>⌨ Lab 20.3（D43）：动画对比：JS driver vs useNativeDriver vs Reanimated worklet 三种方式做同一个拖拽动画，量化 JS 线程繁忙时的表现差异。</li>
+<li>🔬 下探 1：在 node_modules 里找 react-native 源码：JSI 的 <code>HostObject</code> 定义（jsi/jsi.h）与 Fabric 的 ShadowNode 类，读 30 分钟写结构笔记。</li>
+<li>🔬 下探 2：打一个旧架构认知实验：在同工程开启/关闭新架构对比启动 trace（Android Perfetto 找 Hermes 初始化与 mount 阶段）。</li>
+<li>🔬 下探 3：读 Reanimated 的 worklet 原理文档（Babel 转换 JS 为 C++ 可执行），理解"JS 代码跑到 C++ 线程"的实现路径。</li>
+</ul>
+<h2 id="7-checkpointd43-答辩要点-">7. Checkpoint（D43 答辩要点） ✅</h2>
+<ol>
+<li>【进阶】旧架构一次 setState 的完整旅程与三大瓶颈。</li>
+<li>【系统层】JSI 与 Bridge 的本质区别（HTTP vs DLL 类比展开）；HostObject 机制。</li>
+<li>【进阶】Hermes 为什么快？AOT 字节码的收益与"无 JIT"的取舍？</li>
+<li>【进阶】Fabric 的 C++ Shadow Tree 解决了什么（双端一致性/同步布局/事件优先级）？</li>
+<li>【进阶】"RN 慢"的三种根因区分（过桥贵/JS 线程忙/渲染 diff 慢）与对应手段。</li>
+<li>【演进】RN 十年架构演进的驱动力总结（从"网页思路"到"引擎级嵌入"）。</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">← 上一页：阶段四 · 01 跨平台技术演进全景与分类学 ≈</a><a class="pn next" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">下一页：阶段四 · 03 KMP（Kotlin Mult →</a></nav>
+</main>
+</div>
+
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+</script>
+</body></html>

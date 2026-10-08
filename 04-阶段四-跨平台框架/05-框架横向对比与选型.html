@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠 · 移动端专家手册</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 轮迭代</span></div>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5）</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D2</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D3</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class=" cur" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） </a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套）</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段四-05-框架横向对比与选型方法论-8hd47-">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段四 02-04 章（三框架原理已修）
+学习目标：建立六维对比框架与选型决策树，能针对具体业务场景输出有说服力的技术选型报告（P3 项目的核心方法章）。</p>
+</blockquote>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章是阶段四的收官章，也是 P3 项目的"方法章"：前面几章给了你零件（三框架原理 + 演进史），
+这一章给你装配线——六维对比、决策树、打分模型、成本测算、风险登记，最后组装成一份能扛住
+评审的技术选型报告。学这章最忌讳把它当"知识"背：决策树的每个分支、打分表的每个权重，都是
+<strong>业务约束的翻译</strong>——换个公司换个团队，结论完全不同。所以本章反复强调一条纪律：
+"先亮权重与理由，再亮分数"。</p>
+<p>读法建议分三步：</p>
+<ul>
+<li><strong>第一步</strong>：§1 六维总表过一遍建立坐标系。重点不是记住数字，而是记住"每一维背后的原理根源"
+  ——比如 RN 长列表之账源于映射范式、Flutter 包体之账源于自绘引擎、KMP 的"无通信"源于编译期
+  一体。分数会过期，根源不会。</li>
+<li><strong>第二步</strong>：§2 决策树动手走一遍——拿你自己公司的真实业务当输入，从 P0 前置检查走到某个
+  E 编号出口，再对照图 2-2 检查有没有漏分支。决策树的<strong>排序</strong>（P0 生死 → Q1 政策与动态化 →
+  Q2 性能 → Q3 团队 → Q4 存量 → Q5 时间）是本章的灵魂，也是答辩必考。</li>
+<li><strong>第三步</strong>：§4 打分模型与成本模板直接用于 Lab 23.1 的选型报告 v1；补充·A 三个案例
+  （Shopify/Netflix/Airbnb）是答辩弹药库——每一个都对应决策树的一条规则，先读案例再回头
+  看树，规则会突然变得立体。</li>
+</ul>
+<p>一句话自测：<strong>"选型的本质是组织设计。"</strong> 如果你能用 Airbnb 和 Shopify 两个案例论证这句话
+（补充·深度讲解有范文），本章过关。</p>
+<hr>
+<h2 id="1-六维对比总表rn-kmp-tauri-flutter-原生-hybrid-">1. 六维对比总表（RN / KMP / Tauri / Flutter / 原生 / Hybrid） 🌉</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>原生双端</th>
+<th>RN（新架构）</th>
+<th>KMP(+各端原生UI)</th>
+<th>KMP+CMP</th>
+<th>Tauri 2</th>
+<th>Flutter</th>
+<th>Hybrid/H5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UI 通道</td>
+<td>平台正统</td>
+<td>原生控件映射</td>
+<td>平台正统</td>
+<td>Skia 自绘</td>
+<td>系统 WebView</td>
+<td>Skia/Impeller 自绘</td>
+<td>WebView</td>
+</tr>
+<tr>
+<td>语言</td>
+<td>Kotlin/Swift</td>
+<td>TS+Kotlin/Swift 桥</td>
+<td>Kotlin+Swift(UI)</td>
+<td>Kotlin</td>
+<td>TS+Rust</td>
+<td>Dart</td>
+<td>JS</td>
+</tr>
+<tr>
+<td>通信</td>
+<td>-</td>
+<td>JSI 直调（语言边界）</td>
+<td><strong>无（编译期一体）</strong></td>
+<td>无</td>
+<td>WebView 桥+IPC command</td>
+<td>dart:ffi/平台通道</td>
+<td>JSBridge</td>
+</tr>
+<tr>
+<td>UI 一致性</td>
+<td>双端各自观感</td>
+<td>高（映射差异小仍存在）</td>
+<td>各端原生观感</td>
+<td>高（自绘）</td>
+<td>高（WebView 内）</td>
+<td>很高</td>
+<td>高</td>
+</tr>
+<tr>
+<td>性能上限</td>
+<td>原生</td>
+<td>列表/手势有账</td>
+<td>原生等价</td>
+<td>自绘等价</td>
+<td>WebView 天花板</td>
+<td>接近原生</td>
+<td>最低</td>
+</tr>
+<tr>
+<td>包体增量</td>
+<td>0</td>
+<td>~3-5MB</td>
+<td>iOS ~1-2MB</td>
+<td>~3MB+</td>
+<td>~1-2MB</td>
+<td>~4-6MB</td>
+<td>容器 ~1MB</td>
+</tr>
+<tr>
+<td>启动</td>
+<td>基线</td>
+<td>引擎+bundle 加载</td>
+<td>基线（框架加载小额）</td>
+<td>Skia 初始化</td>
+<td>WebView 初始化</td>
+<td>引擎初始化</td>
+<td>WebView+页面加载</td>
+</tr>
+<tr>
+<td>动态化</td>
+<td>无（Android 热修另论）</td>
+<td><strong>bundle 热更</strong></td>
+<td>无</td>
+<td>无</td>
+<td><strong>前端资源热更</strong></td>
+<td>非官方（国内魔改）</td>
+<td><strong>完全动态</strong></td>
+</tr>
+<tr>
+<td>团队栈要求</td>
+<td>双端工程师</td>
+<td>前端为主+原生兜底</td>
+<td>Kotlin 为主+iOS UI</td>
+<td>Kotlin</td>
+<td>前端+Rust</td>
+<td>Dart 专职</td>
+<td>前端</td>
+</tr>
+<tr>
+<td>渐进迁移</td>
+<td>-</td>
+<td>页面级</td>
+<td><strong>模块级（最平滑）</strong></td>
+<td>全新工程或页面级</td>
+<td>页面级/全新</td>
+<td>页面级（add-to-app）</td>
+<td>页面级</td>
+</tr>
+<tr>
+<td>生态成熟</td>
+<td>最高</td>
+<td>高（Meta+社区）</td>
+<td>中高（JetBrains+Google，快速上升）</td>
+<td>中</td>
+<td>中（2.x 移动新）</td>
+<td>高（Google）</td>
+<td>最高（Web）</td>
+</tr>
+<tr>
+<td>主要风险</td>
+<td>双端人力成本</td>
+<td>版本升级破坏性/长列表</td>
+<td>构建链复杂/单语言</td>
+<td>自绘课题（输入法/无障碍）</td>
+<td>移动端年轻/WebView 碎片</td>
+<td>热更灰色/包体/Dart 招聘</td>
+<td>体验天花板</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>图 2-1 六维文字化雷达：RN / Flutter / KMP 三方案对照（分值口径与 §1 总表、§4.1 打分表一致）</strong></p>
+<pre><code class="language-text">D1 开发效率/人力（前端团队口径）
+   RN       ████████████████████ 5   前端直接产出移动端
+   Flutter  ████████████████░░░░ 4   一套代码但需养 Dart 专职
+   KMP      ████████████░░░░░░░░ 3   省的是逻辑重复，不省 UI 人力
+
+D2 动态化（不发版更新 UI/逻辑）
+   RN       ████████████████████ 5   bundle 热更（iOS 守政策边界）
+   Flutter  ████████░░░░░░░░░░░░ 2   官方不推产物热更，国内魔改自担风险
+   KMP      ████░░░░░░░░░░░░░░░░ 1   编译到原生，无热更
+
+D3 UI 一致性与多端覆盖
+   RN       ████████████████░░░░ 4   映射差异小但存在
+   Flutter  ████████████████████ 5   自绘，双端像素级一致
+   KMP      ████████░░░░░░░░░░░░ 2   各端正统观感——一致性低是&quot;特性&quot;不是缺陷
+
+D4 性能体验上限
+   RN       ████████████░░░░░░░░ 3   列表/手势有账要还（映射范式）
+   Flutter  ████████████████░░░░ 4   自绘接近原生
+   KMP      ████████████████████ 5   原生等价（UI 本来就是原生）
+
+D5 生态与招聘（前端口径）
+   RN       ████████████████░░░░ 4   Meta+社区，前端市场供给大
+   Flutter  ████████████████░░░░ 4   Google，但 Dart 基本靠内部培养
+   KMP      ████████████░░░░░░░░ 3   上升期；对 Android 团队顺延、iOS 侧新增
+
+D6 迁移与演进风险（分高 = 稳）
+   RN       ████████████░░░░░░░░ 3   版本升级破坏性大
+   Flutter  ████████████░░░░░░░░ 3   热更灰色/包体
+   KMP      ████████████████░░░░ 4   模块级渐进、可回退
+
+雷达形状读法（形状即命运）：
+   RN      = 偏科生：D1/D2 双爆表，D4 是短板——动态与效率之王，性能要盯
+   Flutter = 六边形战士：无明显短板，但 D2 那道裂缝在重运营业务会撕裂
+   KMP     = 镜像生：D4/D6 强、D1/D2/D3 弱——它优化的是&quot;另半张饼&quot;（逻辑层）
+   三种形状对应三种业务画像：雷达没有好坏，只有与业务的匹配度
+   （这就是 §4.1 里画像 A 选 RN、画像 B 选原生+KMP 的几何解释）
+</code></pre>
+<h2 id="2-决策树把表变成流程-">2. 决策树（把表变成流程） 🌳</h2>
+<pre><code>Q1 业务对&quot;不发版更新 UI/逻辑&quot;是否刚需？
+  是 → RN / Hybrid（考虑 iOS 政策边界）   否 → 下探 Q2
+Q2 性能与体验要求是否&quot;原生级&quot;（长列表/复杂手势/相机重度）？
+  是 → 原生 或 KMP（逻辑共享）            否 → 下探 Q3
+Q3 团队技能栈主体？
+  前端 → RN / Tauri（有 Rust 能力时）
+  Kotlin/原生 → KMP（+渐进下沉）
+  愿意养专职新栈 → Flutter
+Q4 是存量 App 渐进改造还是全新 App？
+  存量 → KMP（模块下沉）/RN（页面替换）——风险最小路径
+  全新 → 自由度最大，按 Q1-Q3
+Q5 三年视角：动态化需求会不会出现？团队会不会扩张双端？
+  （预留出口：架构上&quot;UI 与逻辑分离&quot;是所有路线的公共保险）
+</code></pre>
+<p><strong>决策树的元规则</strong>：①没有"最好"，只有"约束条件下的最不坏"；②选型失败的头号原因不是技术，是<strong>组织</strong>（团队栈、招聘、owner 缺位）；③<strong>永远保留逃生舱</strong>：页面级/模块级可替换（路由层抽象），避免全仓 All-in。</p>
+<h3 id="21-决策树完整文字版可打印张贴基础">2.1 决策树完整文字版（可打印张贴）【基础】</h3>
+<pre><code>【入口】先过三个前置检查，再进 Q1：
+ P0 这是&quot;核心链路&quot;吗（支付/登录/首页骨架）？→ 是：默认原生，跨端仅作局部容器（出口 E0）
+ P0 团队 3 个月内要交付 MVP？→ 是：选团队最熟的栈，选型会推迟到 V2（出口 E1）
+ P0 存量 App 且无双端可用人手？→ 是：只考虑页面级容器（H5/RN），不做原生重构（出口 E2）
+
+Q1 业务对&quot;不发版更新 UI/逻辑&quot;是否刚需（运营节奏 &gt; 发版节奏）？
+ ├─ 是 → Q1a 页面形态？
+ │    ├─ 强运营/日抛型页面为主 → Hybrid/H5（+离线包）（出口 E3）
+ │    ├─ 中台业务页（表单/列表/详情）→ RN（iOS 侧遵守热更政策边界）（出口 E4）
+ │    └─ 例外：Android 侧合规热修 + iOS 发版兜底的双轨制 → 原生+热修框架（出口 E5）
+ └─ 否 → Q2
+
+Q2 性能与体验要求是否&quot;原生级&quot;（长列表 60fps/复杂手势/相机重度/无障碍合规）？
+ ├─ 是 → Q2a 有无双端原生人手？
+ │    ├─ 有 → 原生双端；逻辑重复痛 → KMP 模块级下沉（出口 E6）
+ │    └─ 无 → Flutter（性能最接近原生的&quot;一栈&quot;方案），POC 必须用最重场景实测（出口 E7）
+ └─ 否 → Q3
+
+Q3 团队技能栈主体？
+ ├─ 前端 → Q3a 需要 Rust 核心/桌面同构吗？
+ │    ├─ 是 → Tauri 2（出口 E8）
+ │    └─ 否 → RN（出口 E9）
+ ├─ Kotlin/原生 → KMP（渐进下沉；全共享需求时评估 CMP）（出口 E10）
+ ├─ 愿意养专职新栈（能招聘到 Dart） → Flutter（出口 E11）
+ └─ 杂牌军/外包为主 → H5 容器（技能最容易凑齐）（出口 E12）
+
+Q4 存量改造还是全新 App？
+ ├─ 存量 → Q4a 改造粒度？
+ │    ├─ 只想消重复逻辑 → KMP 模块下沉（最平滑，UI 不动）（出口 E13）
+ │    ├─ 想替换弱运营页面 → RN 页面级替换 / H5（出口 E14）
+ │    └─ 想吃下半个 App → Flutter add-to-app（注意多引擎/内存）（出口 E15）
+ └─ 全新 → 回 Q1-Q3 自由选择，但强制&quot;UI 与逻辑分层&quot;（为未来留逃生舱）
+
+Q5 三年视角（最后校验，任何出口都要过一遍）：
+ a. 动态化需求会不会出现？→ 会：当前出口无热更能力 → 回 Q1 重选或叠加 H5 容器
+ b. 团队会不会扩张出双端？→ 会：KMP 出口更优（原生 UI 保留）
+ c. 框架在上升期还是维护期？→ 维护期：检查&quot;断供风险&quot;（社区信号：发版频率/核心维护者/issue 积压）
+ d. 逃生舱在场吗？→ 路由层抽象 + 页面粒度可替换 = 所有出口的公共保险
+
+【退出条件（滚动门）】出现以下任一信号，6 个月内重开选型会：
+ ① 关键页面性能连续两季度不达标且无修复路径；② 框架半年无稳定版发布；
+ ③ 核心维护团队/公司战略变化（参考 Weex 教训）；④ 团队流失导致无人能改。
+</code></pre>
+<p><strong>张贴版使用说明</strong>：打印后从【入口】向下走，<strong>每个出口标注"E 编号"写入选型报告</strong>，便于评审时回溯"你是在哪一步岔出去的"。树的顺序不可调换：P0（业务生死）→ Q1（政策与动态化红线）→ Q2（性能硬约束）→ Q3（组织现实）→ Q4（存量约束）→ Q5（时间校验）——先排除"不能选的"，再在"能选的"里挑"最不坏的"。</p>
+<p><strong>图 2-2 决策树完整图形化（P0 前置 → Q1-Q5 → 全部出口）</strong></p>
+<pre><code class="language-text">                          ┌──────────────────────┐
+                          │   入口 · 三项前置检查   │
+                          └──────────┬───────────┘
+   P0 是核心链路(支付/登录/首页骨架)? ─是→ 【E0】原生,跨端仅局部容器
+   P0 3 个月内必须交付 MVP?         ─是→ 【E1】选团队最熟的栈,V2 再议
+   P0 存量 App 且无双端人手?        ─是→ 【E2】只做页面级容器(H5/RN)
+                          │ 三项均为否
+                          ▼
+        ┌─────────────────────────────────────────┐
+        │ Q1 动态化刚需?(运营节奏 &gt; 发版节奏)         │
+        └───────┬─────────────────────────┬───────┘
+            是(→问页面形态)                否
+      ├ 强运营/日抛型页 ──────────→ 【E3】Hybrid/H5 + 离线包
+      ├ 中台业务页(表单/列表) ───→ 【E4】RN(iOS 守热更政策边界)
+      └ Android 热修+iOS 发版双轨 → 【E5】原生 + 热修框架
+                          │
+                          ▼
+        ┌─────────────────────────────────────────┐
+        │ Q2 原生级性能/体验?(长列表 60fps/复杂手势/   │
+        │    相机重度/无障碍合规)                    │
+        └───────┬─────────────────────────┬───────┘
+            是(→问双端人手)               否
+      ├ 有双端原生人手 ─────────→ 【E6】原生(+KMP 逻辑下沉)
+      └ 无人手 ───────────────→ 【E7】Flutter(POC 用最重场景实测)
+                          │
+                          ▼
+        ┌─────────────────────────────────────────┐
+        │ Q3 团队技能栈主体?                          │
+        └──┬──────────┬──────────┬──────────┬─────┘
+      前端    Kotlin/原生   可养专职新栈    杂牌/外包
+      │问:需 Rust 核心          │             │
+      │  或桌面同构?            │             │
+      ├是→【E8】Tauri 2         │             │
+      └否→【E9】RN       【E10】KMP      【E11】Flutter  【E12】H5 容器
+                     (渐进下沉,评估CMP)  (能招到 Dart)   (技能最易凑齐)
+                          │
+                          ▼
+        ┌─────────────────────────────────────────┐
+        │ Q4 存量改造 or 全新 App?                    │
+        └──┬──────────────────────────────┬───────┘
+         存量(→问改造粒度)                 全新
+      ├ 只消重复逻辑 ────────→ 【E13】KMP 模块下沉(UI 不动,最平滑)
+      ├ 替换弱运营页面 ──────→ 【E14】RN / H5 页面级替换
+      └ 吃下半个 App ───────→ 【E15】Flutter add-to-app(防多引擎/内存)
+                              └→ 回 Q1-Q3 自由选,强制&quot;UI 与逻辑分层&quot;
+                          │
+                          ▼
+        ┌─────────────────────────────────────────┐
+        │ Q5 三年校验(每个出口最后都要过一遍)          │
+        └─────────────────────────────────────────┘
+        a 动态化会出现?  ─ 会且出口无热更 → 回 Q1 重选 / 叠加 H5 容器
+        b 团队会扩双端?  ─ 会 → KMP 系出口加权(原生 UI 保留)
+        c 框架在维护期?  ─ 查断供信号:发版频率/核心维护者/issue 积压
+        d 逃生舱在场?    ─ 路由层抽象 + 页面粒度可替换 = 公共保险
+
+  【滚动门】任一信号出现,6 个月内重开选型会:
+        ① 关键页性能连续两季度不达标且无修复路径  ② 框架半年无稳定版
+        ③ 核心维护团队/公司战略变化(Weex 教训)    ④ 团队流失无人能改
+</code></pre>
+<p>图形版与 2.1 文字版内容一一对应：纵向是<strong>排除的顺序</strong>（先砍掉不能选的），横向是<strong>同层内的
+分叉</strong>（按页面形态/人手/技能栈再分）。评审时指着某条边说"我们在这一步基于什么证据岔出去的"，
+就是 E 编号存在的意义。</p>
+<h2 id="3-混合架构真实世界的主流形态-">3. 混合架构（真实世界的主流形态） 🌉</h2>
+<p>大厂终态多是"混合"而非"单一框架"：</p>
+<pre><code>壳工程（原生：启动/首页骨架/推送/核心交易页）
+ ├─ 页面容器 A：H5（运营活动页，日抛型）
+ ├─ 页面容器 B：RN（中台业务页，需热更与效率）
+ ├─ 模块层 C：KMP（网络/账号/风控 SDK 逻辑下沉）
+ └─ 原生页：性能关键页（首页 Feed/相机）
+路由层统一分发（URL/协议路由）——&quot;容器无关&quot;是混合架构的核心设计
+</code></pre>
+<p><strong>对新人的一句话</strong>：你的工作大概率是"在混合架构里改某个容器"，而不是"从零选型"——所以理解每个容器的边界与协议（路由/通信/监控接入）比站队框架更重要。</p>
+<p><strong>图 2-3 灰度逃生舱设计：路由层抽象让容器可替换</strong></p>
+<pre><code class="language-text">        所有跳转只产出统一 URL（调用方永远不知道页面住在哪个容器里）
+        Native 跳转 / RN 内跳转 / Flutter 内跳转 / push 落地 / 扫码唤起
+                             │
+                             ▼
+             ┌───────────────────────────────┐
+             │         路由层（唯一入口）       │   ← &quot;容器无关&quot;的关键抽象
+             │   URL 解析 → 注册表匹配          │
+             │   （云端注册表 + 本地兜底,        │
+             │     按用户分桶 → 灰度下发）       │
+             │   拦截器：登录 / AB / 风控        │
+             └───────────────┬───────────────┘
+                             │ 按注册表分发（每条路由带降级链）
+        ┌──────────────┬──────────────┼──────────────┐
+        ▼              ▼              ▼              ▼
+  ┌──────────┐  ┌──────────┐  ┌────────────┐  ┌──────────┐
+  │ 容器 A    │  │ 容器 B    │  │ 容器 C      │  │ 容器 N    │
+  │ Native   │  │ RN       │  │ Flutter    │  │ WebView  │
+  │ 首页/交易 │  │ bundle   │  │ add-to-app │  │ 离线包/   │
+  │          │  │ 3.2.1    │  │ 共享引擎    │  │ 线上 H5   │
+  │ (无降级,  │  │ fallback: │  │ fallback:  │  │ fallback: │
+  │  写死核心) │  │  H5 URL  │  │  RN URL    │  │  线上 URL │
+  └──────────┘  └──────────┘  └────────────┘  └──────────┘
+
+  逃生舱的四个语义（对应 01 章补充·A 的落地协议）：
+  ① 单页可换——注册表改一行,某页从 RN 换 Flutter / 换 H5,所有调用方零改动
+  ② 永不白屏——引擎未就绪 / bundle 校验失败 / 注册表拉不到,沿 fallback 链逐级降级
+  ③ 灰度投放——注册表按分桶下发,新容器先喂 5% 流量,指标异常即回滚(灰度即逃生)
+  ④ 新容器接入 = 只实现容器协议(打开/生命周期/埋点/降级),路由层一行不改
+     ——这是&quot;未来第三种容器可插入&quot;(Lab 23.1 下探 2)的结构保证
+</code></pre>
+<p>读图要点：逃生舱不是"多写一层抽象"的过度设计，而是把 05 章元规则第三条（<strong>永远保留逃生舱</strong>）
+落成代码。Airbnb 2018 年逐屏移除 RN、Shopify 2026 年回归原生，能"逐页迁出"而不是"推倒重来"，
+前提都是页面粒度可替换——路由层就是那个让替换成本从"重写 App"降到"改一行注册表"的支点。</p>
+<h2 id="4-选型报告模板p3-使用-">4. 选型报告模板（P3 使用） 🌉</h2>
+<pre><code class="language-markdown"># &lt;场景&gt; 跨平台选型报告
+1. 背景与约束：业务形态/工期/团队现状/三年演进
+2. 需求权重表：六维打分（1-5）+权重（和=100%）
+3. 候选方案与数据：POC 实测（关键场景性能/开发效率）——本报告必须有实测数据
+4. 风险登记册：每方案 Top3 风险 + 缓解措施
+5. 结论与滚动门：首选+退出条件（什么信号触发重评）
+</code></pre>
+<h3 id="41-打分模型完整算例可复用模板进阶">4.1 打分模型完整算例（可复用模板）【进阶】</h3>
+<p><strong>第一步：六维定义与权重分配（权重必须先于打分敲定，防止"看着结论调权重"）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>定义</th>
+<th>画像 A 权重</th>
+<th>画像 B 权重</th>
+<th>权重理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1 开发效率/人力</td>
+<td>同需求下交付速度、并行度</td>
+<td>25%</td>
+<td>10%</td>
+<td>A 团队业务迭代快，效率即生命线；B 团队节奏慢而重</td>
+</tr>
+<tr>
+<td>D2 动态化</td>
+<td>不发版更新 UI/逻辑的能力</td>
+<td>20%</td>
+<td>5%</td>
+<td>A 运营活动频繁；B 金融/工具型，稳定压过灵活</td>
+</tr>
+<tr>
+<td>D3 UI 一致性与多端覆盖</td>
+<td>双端观感一致 + 端清单覆盖（含小程序）</td>
+<td>20%</td>
+<td>15%</td>
+<td>A 品牌一致性强诉求；B 各端正统观感反而加分</td>
+</tr>
+<tr>
+<td>D4 性能体验上限</td>
+<td>列表/手势/启动/内存天花板</td>
+<td>10%</td>
+<td>30%</td>
+<td>A 业务页面轻；B 相机/长列表重度</td>
+</tr>
+<tr>
+<td>D5 生态与招聘</td>
+<td>三方库、社区、市场上的人</td>
+<td>15%</td>
+<td>15%</td>
+<td>两者都关心，但 A 看前端市场、B 看原生市场</td>
+</tr>
+<tr>
+<td>D6 演进与迁移风险</td>
+<td>渐进迁移能力、断供/升级风险</td>
+<td>10%</td>
+<td>25%</td>
+<td>A 可接受推倒重来；B 存量巨大，风险厌恶</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个画像（同题不同约束，验证"权重决定结论"）：
+- <strong>画像 A</strong>：内容社区 App（Feed+发布+私信），团队 6 前端 + 2 Android + 1 iOS，运营节奏快。
+- <strong>画像 B</strong>：金融工具 App（扫码/行情长列表），团队 8 Android + 7 iOS + 1 前端，存量 5 年。</p>
+<p><strong>第二步：逐维打分（1-5 分，打分依据 = §1 六维总表 + POC 实测修正）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度（权重 A/B）</th>
+<th>原生双端</th>
+<th>KMP</th>
+<th>KMP+CMP</th>
+<th>RN</th>
+<th>Flutter</th>
+<th>Tauri 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1 开发效率（25%/10%）</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>D2 动态化（20%/5%）</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>5</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>D3 一致性/多端（20%/15%）</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>D4 性能（10%/30%）</td>
+<td>5</td>
+<td>5</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>D5 生态招聘（15%/15%）</td>
+<td>5</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>D6 迁移风险（10%/25%）</td>
+<td>5</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>（打分口径说明：D5"生态与招聘"随团队画像取不同值——A 画像按"前端市场供给"计，得 原生 5 / KMP 3 / KMP+CMP 3 / RN 4 / Flutter 4 / Tauri 2（上表即按此列示）；B 画像按"原生市场供给"计，得 原生 5 / KMP 4 / KMP+CMP 3 / RN 2 / Flutter 2 / Tauri 1（下方 B 列加权计算已采用此组值）。其余五维两画像共用同一组分数。）</p>
+<p><strong>第三步：加权总分（保留两位小数，逐项可复核）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>画像 A 计算</th>
+<th>A 总分</th>
+<th>画像 B 计算</th>
+<th>B 总分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原生双端</td>
+<td>2×.25+1×.20+2×.20+5×.10+5×.15+5×.10</td>
+<td><strong>2.85</strong></td>
+<td>2×.10+1×.05+2×.15+5×.30+5×.15+5×.25</td>
+<td><strong>4.05</strong></td>
+</tr>
+<tr>
+<td>KMP</td>
+<td>3×.25+1×.20+2×.20+5×.10+3×.15+4×.10</td>
+<td><strong>2.70</strong></td>
+<td>3×.10+1×.05+2×.15+5×.30+4×.15+4×.25</td>
+<td><strong>3.75</strong></td>
+</tr>
+<tr>
+<td>KMP+CMP</td>
+<td>3×.25+1×.20+4×.20+4×.10+3×.15+3×.10</td>
+<td><strong>2.90</strong></td>
+<td>3×.10+1×.05+4×.15+4×.30+3×.15+3×.25</td>
+<td><strong>3.35</strong></td>
+</tr>
+<tr>
+<td>RN</td>
+<td>5×.25+5×.20+4×.20+3×.10+4×.15+3×.10</td>
+<td><strong>4.25</strong></td>
+<td>5×.10+5×.05+4×.15+3×.30+2×.15+3×.25</td>
+<td><strong>3.30</strong></td>
+</tr>
+<tr>
+<td>Flutter</td>
+<td>4×.25+2×.20+5×.20+4×.10+4×.15+3×.10</td>
+<td><strong>3.70</strong></td>
+<td>4×.10+2×.05+5×.15+4×.30+2×.15+3×.25</td>
+<td><strong>3.50</strong></td>
+</tr>
+<tr>
+<td>Tauri 2</td>
+<td>4×.25+5×.20+3×.20+2×.10+2×.15+2×.10</td>
+<td><strong>3.30</strong></td>
+<td>4×.10+5×.05+3×.15+2×.30+1×.15+2×.25</td>
+<td><strong>2.35</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>结论与解读</strong>：
+- 画像 A 排名：<strong>RN(4.25) &gt; Flutter(3.70) &gt; Tauri(3.30) &gt; KMP+CMP(2.90) ≈ 原生(2.85) &gt; KMP(2.70)</strong> → 首选 RN 承载业务页 + H5 承载运营页；KMP 系垫底不是"技术差"，而是它不解决前端团队的问题（D1/D5 双低）——<strong>打分模型量化的是"匹配度"，不是"框架优劣"</strong>。
+- 画像 B 排名：<strong>原生(4.05) &gt; KMP(3.75) &gt; Flutter(3.50) &gt; KMP+CMP(3.35) &gt; RN(3.30) &gt; Tauri(2.35)</strong> → 首选原生 + KMP 逻辑下沉；RN 从第 1 跌到第 5，只因权重换位。
+- 同一张打分表跑出两套结论，正是本模型的答辩要点：<strong>先亮权重与理由，再亮分数；权重是业务翻译，分数只是算术</strong>。
+- 复核规则：总分 = Σ(分数×权重)，权重和必须为 100%；任何单维 5 分都要附"实测或公开依据"，否则评审有权打回。
+- <strong>敏感性检验（答辩防身）</strong>：把任一权重 ±5% 重算一遍，看排名是否翻转。画像 A 中把 D2 动态化从 20% 降到 10%（并把这 10% 挪给 D4 性能），RN 仍以约 4.0 分居首——说明 A 结论对"动态化权重"稳健；但若 D2 归零且 D4 提到 30%，Flutter 即反超——这恰好标出了<strong>结论的适用边界</strong>："只要动态化权重 ≥15%，RN 是画像 A 的稳定首选"。选型报告里主动写出这条边界，比等着被评审问出来高一个段位。</p>
+<p><strong>图 2-4 打分模型算例图：权重×得分矩阵与总分柱条（数据取自上表，可逐项复核）</strong></p>
+<pre><code class="language-text">┌─ 第一步·算例展开：RN × 画像 A（每一分都摊开，防&quot;黑箱打分&quot;质疑）─┐
+│                                                              │
+│   维度            得分   ×  权重   =  贡献    贡献条(每格0.25)  │
+│   D1 开发效率      5    ×  25%   =  1.25   ▓▓▓▓▓            │
+│   D2 动态化        5    ×  20%   =  1.00   ▓▓▓▓             │
+│   D3 一致性/多端   4    ×  20%   =  0.80   ▓▓▓              │
+│   D5 生态招聘      4    ×  15%   =  0.60   ▓▓               │
+│   D4 性能          3    ×  10%   =  0.30   ▓▓               │
+│   D6 迁移风险      3    ×  10%   =  0.30   ▓▓               │
+│                                    Σ 4.25                     │
+│   敏感性: D2 20%→10%(挪给 D4)  RN≈4.0 仍居首 → 结论稳健       │
+│           D2→0% 且 D4→30%     Flutter 反超  → 适用边界在此    │
+└──────────────────────────────────────────────────────────────┘
+
+┌─ 第二步·总分柱条：同一张分数表,两套权重,两个世界 ───────────────┐
+│                                                              │
+│   画像 A（内容社区·前端为主）        画像 B（金融工具·原生为主·存量5年）│
+│   权重: D1 25 / D2 20 / D3 20        权重: D4 30 / D6 25 / D3 15   │
+│         D5 15 / D4 10 / D6 10              D1 10 / D5 15 / D2 5    │
+│                                                              │
+│   RN       █████████████████░░░ 4.25 ★   原生    ████████████████░░ 4.05 ★│
+│   Flutter  ███████████████░░░░░ 3.70      KMP     ███████████████░░░ 3.75│
+│   Tauri 2  █████████████░░░░░░░ 3.30      Flutter ██████████████░░░░ 3.50│
+│   KMP+CMP  ████████████░░░░░░░░ 2.90      KMP+CMP █████████████░░░░░ 3.35│
+│   原生     ████████████░░░░░░░░ 2.85      RN      █████████████░░░░░ 3.30│
+│   KMP      ███████████░░░░░░░░░ 2.70      Tauri 2 █████████░░░░░░░░░ 2.35│
+│                                                              │
+│   ★ 读图: RN 在 A 登顶、在 B 跌到第 5——分数没变,变的是权重;      │
+│     权重是业务的翻译,分数只是算术。答辩时先亮左边权重列,          │
+│     再亮柱条;谁想推翻结论,请先指出权重错在哪或实测哪里偏了。      │
+└──────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>柱条读法补充：KMP 系在画像 A 垫底不是"技术差"，而是它不解决前端团队的问题（D1/D5 双低）；
+在画像 B 亚军也不是"技术变好了"，只是权重换了位——<strong>打分模型量化的是匹配度，不是框架优劣</strong>。</p>
+<h3 id="42-成本测算模板人力性能包体迁移系统层">4.2 成本测算模板（人力/性能/包体/迁移）【系统层】</h3>
+<p><strong>① 人力配置对照表（以"两平台 + 一个 Web 活动页产线"为例）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>人员配置</th>
+<th>人数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原生双端</td>
+<td>iOS×4 + Android×4 + 前端×2（活动页）</td>
+<td>10</td>
+<td>双端功能对齐消耗 ~40% 工时</td>
+</tr>
+<tr>
+<td>RN</td>
+<td>前端×5 + 原生兜底×2（引擎/桥/性能）</td>
+<td>7</td>
+<td>"兜底"不可省：引擎升级与原生模块必须有人</td>
+</tr>
+<tr>
+<td>Flutter</td>
+<td>Dart×4 + 原生×2（插件/深水区）+ 前端×1</td>
+<td>7</td>
+<td>Dart 需招聘或内部转岗培养（3-6 月爬坡）</td>
+</tr>
+<tr>
+<td>KMP</td>
+<td>Android(Kotlin)×4 + iOS×4 + 前端×1</td>
+<td>9</td>
+<td>省的是"逻辑重复写"，不省 UI 人力</td>
+</tr>
+<tr>
+<td>原生+KMP 下沉（混合）</td>
+<td>同 KMP 配置逐步演进</td>
+<td>9→8</td>
+<td>每下沉一个模块，双端各释放部分人力</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>真实成本公式</strong>：<code>总成本 = 跨端人力 + 兜底人力 + 桥接维护 + 升级跟进</code>。第三、四项常被选型报告漏算——Airbnb 2018 年复盘里"三种技能栈都要养"正是这两项的显性化（见补充·A 案例三）。</p>
+<p><strong>② 性能预算表（POC 验收线，未达标即触发决策树 Q2 重走）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>预算</th>
+<th>测法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>冷启动增量（跨端页为入口页时）</td>
+<td>P90 ≤ 300ms（对比原生同页）</td>
+<td>线下埋点 + 灰度实测</td>
+</tr>
+<tr>
+<td>列表滚动</td>
+<td>60fps，掉帧率 &lt; 1%（万级 cell、图文混排）</td>
+<td>真机 Perfetto/Instruments</td>
+</tr>
+<tr>
+<td>页面内存增量</td>
+<td>≤ 40MB（引擎常驻 + 渲染峰值）</td>
+<td>反复进出页 10 次取峰值</td>
+</tr>
+<tr>
+<td>页面切换耗时</td>
+<td>P90 ≤ 200ms（容器已预热）</td>
+<td>路由埋点</td>
+</tr>
+<tr>
+<td>包体预算</td>
+<td>见下表，超预算需按需下发方案</td>
+<td>构建产物分析</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>③ 包体预算表（基线增量，实际以构建实测为准）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>基线增量</th>
+<th>压缩手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RN</td>
+<td>~3-5MB（引擎+bundle）</td>
+<td>Hermes 字节码、bundle 分包按需下发</td>
+</tr>
+<tr>
+<td>Flutter</td>
+<td>~4-6MB（引擎）</td>
+<td>分 ABI so、Flutter module 延迟初始化</td>
+</tr>
+<tr>
+<td>KMP</td>
+<td>iOS ~1-2MB（Kotlin/Native 运行时）</td>
+<td>基本无需优化</td>
+</tr>
+<tr>
+<td>Tauri</td>
+<td>~1-2MB（WebView 复用系统）</td>
+<td>前端资源压缩/远程化</td>
+</tr>
+<tr>
+<td>Hybrid 容器</td>
+<td>~1MB（壳）</td>
+<td>离线包按需</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>④ 迁移成本估算表（系数法）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>迁移类型</th>
+<th>估算公式</th>
+<th>经验系数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>页面级替换（→RN/H5）</td>
+<td>人日 = 页面复杂度系数 × 基线 5 人日 × 联调系数 1.3</td>
+<td>简单表单页 0.6 / 列表页 1.0 / 重交互页 1.8</td>
+</tr>
+<tr>
+<td>模块级下沉（→KMP）</td>
+<td>人日 = 模块代码行数 ÷ 300 × 1.5 + 双端接驳 3 人日 + 回归测试</td>
+<td>网络层模块典型 15-25 人日</td>
+</tr>
+<tr>
+<td>全量重写</td>
+<td>人日 = 等价原生工作量 × 1.2（跨端框架学习曲线）</td>
+<td>参考 Shopify：主 App 迁移以年计（见案例一）</td>
+</tr>
+<tr>
+<td>回迁原生</td>
+<td>人日 = 全量重写 × 0.8（需求已明确）</td>
+<td>AI 编码辅助下有下探空间（Shopify 2026 案例）</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用规则：估算表只用于<strong>量级判断</strong>（数量级对不对、预算申请多少），进排期必须用 POC 实测校准系数。</p>
+<p><strong>图 2-5 成本对比柱状图：双端原生 vs 跨平台方案（同需求口径，量级示意）</strong></p>
+<pre><code class="language-text">口径：同需求&quot;两平台 + 一个 Web 活动页产线&quot;，以原生双端总成本 = 100 为基线
+（数据来自 4.2 人力配置表，柱长为量级示意，进排期以 POC 实测为准）
+
+① 显性人力总量（招聘/薪酬直接可见的部分）：
+   原生双端(10 人)   ████████████████████████████████████████ 100
+   KMP(9 人)         ██████████████████████████████████████    90（随模块下沉逐年→80）
+   RN(7 人)          ██████████████████████████                70
+   Flutter(7 人)      ██████████████████████                    70
+   Hybrid(前端4+兜底1)██████████████████                        50
+   ▲ 注意：RN/Flutter 的 70 里含&quot;兜底人力&quot;（引擎/原生模块/性能）——不可省
+
+② 隐性成本（最常被选型报告漏算，必须单列）：
+   桥接/插件维护     原生 ▏         KMP ▏(编译期一体)  RN ▓▓▓▓▓▓  Flutter ▓▓▓▓▓
+   升级跟进税        原生 ▓          RN ▓▓▓▓▓▓(破坏性大)  Flutter ▓▓▓▓  KMP ▓▓▓(构建链)
+   招聘/培养难度     Dart ▓▓▓▓▓▓(基本靠内部培养3-6月)  Rust ▓▓▓▓▓▓  Kotlin(iOS侧)▓▓▓
+
+③ 真实成本公式（本图的总纲）：
+   总成本 = 跨端人力 + 兜底人力 + 桥接维护 + 升级跟进
+   └─只有第①项常被算─┘└──────── 后三项常被漏算 ────────┘
+   Airbnb 2018 复盘的&quot;三种技能栈都要养&quot; = 后三项显性化；
+   只看柱状图第①段就拍板&quot;跨平台省钱&quot;，是选型翻车的头号姿势。
+</code></pre>
+<p>读图要点：跨平台的成本优势集中在第①段、劣势集中在第②段——所以"省不省钱"的答案永远是
+"你的业务能不能把隐性成本摊薄"：页面越多、迭代越快、周期越长，第①段的节省越能覆盖第②段的税；
+只有几个页面还想上跨平台，几乎必然亏。</p>
+<h2 id="5-前瞻变量2026-选型要额外考虑的-">5. 前瞻变量（2026 选型要额外考虑的） 🧭</h2>
+<ol>
+<li><strong>AI 编码对"双端人力成本"的削减</strong>——原生双端的人力劣势在缩小（跨平台的原始动机被削弱）。</li>
+<li><strong>平台政策风向</strong>：iOS 对热更的容忍度、隐私标签对 WebView 追踪的影响。</li>
+<li><strong>鸿蒙作为第五端</strong>：国产供应链业务的"多端"清单里加入 HarmonyOS 后，谁有鸿蒙出口（RN 社区适配/KMP/Flutter 均有动作）成为加分项。</li>
+<li><strong>WebAssembly 生态</strong>：Tauri 系与 Web 的边界进一步模糊（WASM 在移动端侧的落地节奏）。</li>
+</ol>
+<h2 id="补充a-案例研究三则依据公开分享演进-">补充·A 案例研究三则（依据公开分享）【演进】 📋</h2>
+<blockquote>
+<p>三则均基于公司官方工程博客/技术大会的公开材料整理（Shopify 工程博客、Netflix TechBlog、Airbnb 工程博客系列）；细节以原文为准，此处取其对选型方法论的可迁移结论。</p>
+</blockquote>
+<p><strong>案例一 · Shopify 与 RN：一次完整的"选入—深耕—退出"闭环</strong>
+- <strong>背景</strong>：电商双端 App 双倍人力、功能对齐慢；团队有大量 Web/React 工程师。
+- <strong>选择</strong>：2020 年官宣全面采用 RN（"React Native 是 Shopify 移动端的未来"），此后数年完成主力 App 的整体迁移（2024 年 11 月公开分享迁移完成的经验教训），2025 年仍持续加码。
+- <strong>结果</strong>：迁移本身达成目标（一套代码、Web 团队直接产出移动端），并沉淀了大量 RN 基建（组件库、工具链）。
+- <strong>复盘</strong>：2026 年 9 月 Shopify 工程博客发文"回归原生"——AI 编码代理让原生双端的构建成本大幅下降（其 Shop App 据称借助 AI 代理以约 12 周完成原生重建），RN 的"省人力"前提被动摇，且团队判断 AI 对原生代码库的辅助效率更高。<strong>方法论启示</strong>：①"省人力"是跨平台的<strong>历史条件函数</strong>，条件（AI 改写成本曲线）变了，结论就变——对应本章 §5 前瞻变量第 1 条；②选型要有滚动门（Shopify 若无退出能力，2020 年的决定会成为永久负债）；③这是"组织与技术双驱动"的退出案例，而非"框架失败"案例。</p>
+<p><strong>案例二 · Netflix 与 KMP：逻辑共享的教科书式落地</strong>
+- <strong>背景</strong>：影视制作管理 App Prodicle（剧组片场使用的内部工具，Android/iOS 双端），网络、数据持久化、业务规则高度重复。
+- <strong>选择</strong>：2020 年公开分享采用 Kotlin Multiplatform——<strong>只共享非 UI 逻辑</strong>（网络层、持久化、领域模型），UI 各端保持原生。
+- <strong>结果</strong>：双端行为一致性提升、逻辑只修一处；后续 Kotlin 官方案例集将其列为 KMP 代表案例，Google 亦公开背书并在内部生产使用 KMP。
+- <strong>复盘</strong>：Netflix 没有试图共享 UI——片场工具的交互深度（离线、扫码、后台同步）让 UI 正统性价值高于一致性。<strong>方法论启示</strong>：①"共享什么"比"用什么共享"更早确定（决策树 Q2 的分支本质是此问）；②KMP 的甜点区=双端原生团队+逻辑重复痛点，正面验证画像 B 的打分结果；③内部工具/垂直业务 App 是低风险试验田，成功后再外溢。</p>
+<p><strong>案例三 · Airbnb 放弃 RN（2018）：跨端退出的经典复盘</strong>
+- <strong>背景</strong>：2016-2018 期间 Airbnb 在成熟原生 App 中大规模混入 RN（数十个屏幕），团队既有强原生团队也有 Web 团队。
+- <strong>选择与结果</strong>：2018 年 6 月发布五篇"Sunsetting React Native"系列，决定逐步移除 RN、回归纯原生。
+- <strong>复盘（其自述原因）</strong>：①旧架构时代 Bridge 是硬瓶颈，成熟大 App 桥接代码量大、调试跨三栈困难；②生态快速演进，升级是持续税；③组织上需要"原生+JS"三种技能栈，招聘与协作成本高于预期；④混合形态（原生为主+RN 局部）使构建发布流程双轨并存，复杂度叠加。同时 Airbnb 明确承认：<strong>RN 本身工作良好、也带来了效率收益</strong>——退出主因是组织语境而非技术失败。
+- <strong>方法论启示</strong>：①"维护桥接的人力 ≥ 省下的人力"是死因律第 4 条的实证（本章 01 章 §2 兴衰总结律）；②强原生组织的混合引入要慎之又慎（决策树 Q3 的团队主体分支）；③注意时代背景：2018 年退出的痛点（旧 Bridge）在 2024 年新架构默认后已被大幅缓解——<strong>用今天的框架评判昨天的案例、或反之，都是答辩大忌</strong>。</p>
+<h2 id="补充b-选型答辩-faq15-问基础进阶-">补充·B 选型答辩 FAQ（15 问）【基础+进阶】 🧭</h2>
+<ol>
+<li><strong>"动态化怎么办？"</strong>——先问刚需层级：运营页动态 → H5 容器即可；业务页不发版更新 → RN（bundle 下发，iOS 遵守商店政策边界）；全 App 动态 → 中国现实里没有合规全域解，组合形态（H5+RN+原生骨架）。Flutter 官方不支持产物热更，国内魔改方案需自担合规与维护风险。</li>
+<li><strong>"团队只有前端怎么办？"</strong>——可选 RN/H5；但必须配 1-2 名原生兜底（引擎升级、原生模块、性能），完全无原生的 RN 团队在深水区会搁浅（Airbnb 案例的变体）。</li>
+<li><strong>"iOS 生态受限吗？"</strong>——受限点集中在：新系统特性跟进时差（框架适配晚于原生数周到数月）、深度系统能力（Widget/Watch/捷径/隐私新 API）需自写原生模块、热更政策红线。评估法：列出未来一年要用的系统能力清单，逐项查框架支持度。</li>
+<li><strong>"包体涨多少？"</strong>——量级：RN ~3-5MB、Flutter ~4-6MB、KMP iOS ~1-2MB、Tauri ~1-2MB（以构建实测为准）。对策：分 ABI、按需下发、延迟初始化。包体影响转化率的业务（下载敏感型）要把它当一票否决项审。</li>
+<li><strong>"三年后没人维护怎么办？"</strong>——①事前：查治理健康度（发版频率、核心维护者集中度、issue 积压、背后公司投入）；②事中：路由层抽象+页面粒度隔离，保证单页可换；③事后：断供时最坏情况 = 冻结版本继续跑 + 逐页迁出（Weex 用户的历史路径）。</li>
+<li><strong>"为什么不直接双端原生？"</strong>——当双端人力充足且稳定时，原生确实是风险最低解（打分模型画像 B 就是这个结论）。反问评审："你愿意为一致性/动态化/人力弹性付出多少性能与生态代价？"——没有免费午餐。</li>
+<li><strong>"混合架构会不会四不像？"</strong>——会的条件：无统一路由协议、无统一监控、容器各自为政。不会的条件：路由注册表+降级矩阵+统一埋点（01 章补充·A 是落地样板）。四不像是治理失败，不是架构失败。</li>
+<li><strong>"招不到 Dart/Kotlin 人怎么办？"</strong>——Dart 基本只能内部培养（3-6 月爬坡，要算入成本模板）；Kotlin 对 Android 团队是顺延技能、对 iOS 是新增（KMP 模式下 iOS 只需消费接口）。招聘市场供给应直接体现在打分表 D5。</li>
+<li><strong>"性能不达标怎么提前发现？"</strong>——POC 必须用"最重真实场景"（最长列表/最复杂手势/最低端机型），不能拿 Hello World 的流畅度外推。验收线用 4.2 的性能预算表，不达标即回决策树 Q2。</li>
+<li><strong>"已有 App 怎么起步？"</strong>——最平滑是 KMP 模块下沉（UI 不动）；其次弱运营页换 H5/RN；最重的是 add-to-app 全量（注意多引擎内存）。起步页选"低价值高频"页练手，别拿核心交易页试刀。</li>
+<li><strong>"小程序端要不要一并覆盖？"</strong>——中国业务的"多端清单"默认含小程序；RN/Flutter/KMP 都不是小程序出口，需要就是 uni-app/Taro 产线并行——选型时把"第四端"写进端清单，别等上线前发现。</li>
+<li><strong>"AI 编码会不会让跨平台失去意义？"</strong>——正在动摇其"省人力"前提（Shopify 2026 年回归原生的公开理由）。但跨平台的另两支价值仍在：一致性与动态化。2026 年的选型应把"AI 辅助系数"写进人力成本公式两端分别测算。</li>
+<li><strong>"鸿蒙怎么办？"</strong>——国产供应链业务把 HarmonyOS 当第五端；考察候选框架的鸿蒙出口成熟度（Flutter/RN 社区适配、KMP 目标支持进展），没有出口的方案要预留 H5 兜底。</li>
+<li><strong>"自研还是用开源？"</strong>——默认用开源（自研 = 自己背死因律四条）；只有当动态化诉求 × 性能诉求的组合在开源里无解、且公司有长望建制化容器团队时才考虑自研（参考字节 Lynx 的出身：内部超大规模业务+持续投入，才养得起引擎团队）。</li>
+<li><strong>"选型报告被质疑'数据是估的'怎么办？"</strong>——承认估的部分（用系数法标明误差范围），但报告必须有 POC 实测数据压舱（启动/内存/列表帧率/开发同一页面的真实人日）。答辩口径："权重是业务判断，分数是实测算术，结论是二者乘积——要推翻结论，请先指出权重错在哪或实测哪里偏了。"</li>
+</ol>
+<h2 id="补充深度讲解选型的本质是组织设计-">补充·深度讲解：选型的本质是组织设计 💭</h2>
+<p>把选型理解成"挑一个技术上最强的框架"，是新人最常见也最致命的误区。本章所有工具——决策树把
+Q3（团队技能栈）排在性能之后立刻就问、打分模型里 D5（生态与招聘）占一整维、成本公式里"兜底
+人力"与"升级跟进"两税必算——背后都是同一个判断：<strong>跨平台选型买到的不只是渲染引擎和语法，
+更是一种人员结构、协作界面和维护责任的新安排</strong>。技术可以重构，组织错配每天都在漏血。</p>
+<p>两个案例把这个论点钉死。Airbnb 2018 年放弃 RN 时明确承认：RN 本身工作良好、也带来了效率
+收益——压垮它的是组织语境：强原生组织要同时养"原生+JS"三种技能栈，招聘与协作成本高于预期，
+混合形态让构建发布双轨并存。翻译一下：框架及格了，组织设计不及格。反过来，Shopify 从 2020 年
+All-in RN 到 2026 年回归原生，两次转向都是"组织与成本结构的匹配"驱动——Web 工程师过剩时 RN
+是对的组织答案，AI 代理把原生构建成本打下来之后，天平又摆回原生。两家公司都没有"选错技术"，
+他们调整的都是"技术-组织"这个组合。</p>
+<p>所以写选型报告时，把一半篇幅留给组织问题并不夸张：谁维护引擎与桥（owner 缺位是头号死因）？
+招聘市场能不能持续供给这个栈的人？原生团队和前端团队的协作界面（路由协议/发布流程/监控归属）
+定了吗？新栈的培养爬坡成本（Dart 3-6 个月）进预算了吗？——这些问题答不上来，六维打分再漂亮
+也是空中楼阁。<strong>决策树 Q3 之所以紧跟在性能硬约束之后，就是因为"团队是什么"几乎和"业务要什么"
+同等程度地决定成败。</strong></p>
+<h2 id="补充高频考点问答14-问分级标注-">补充·高频考点问答（14 问，分级标注） ❓</h2>
+<blockquote>
+<p>建议先自问自答、再对照参考口径；口径按面试口语体组织，可直接口头复述。</p>
+</blockquote>
+<p><strong>Q1【进阶】决策树为什么按"政策 &gt; 性能 &gt; 团队"排序？能不能调换？</strong>
+不能调换，因为排序的逻辑是"先排除不可行的，再比较可行的"。Q1 放动态化，是因为它是政策与合规
+红线——iOS 热更边界不是技术能绕的，红线答错，后面全白算。Q2 放性能，因为性能是硬约束，不达标
+就是不能用，没有折中空间。Q3 才到团队，因为前两问圈定"能选的"之后，团队栈决定"哪个能落地"。
+如果反过来先看团队，你会选出团队最熟但政策或性能上根本不可行的方案——顺序错了，树就从
+"排除法"退化成"偏好排序"。</p>
+<p><strong>Q2【进阶】六维里哪一维最常被高估？哪一维最常被低估？</strong>
+最常被高估的是 D3"UI 一致性"——产品情怀上"双端长得一样"很动人，但对多数用户，各端正统观感
+反而是熟悉感加分；KMP 干脆把"各端原生观感"当卖点。除非品牌一致性是明确诉求（内容社区/工具
+矩阵），这一维权重不该给到 20%。最常被低估的是"工程成本"——兜底人力、桥接维护、升级跟进税
+这三项几乎从不进选型报告，Airbnb 复盘里"三种技能栈都要养"就是这三项显性化。一句话：高估的
+那一维花钱买面子，低估的那一维到期还债。</p>
+<p><strong>Q3【进阶】动态化需求怎么评估，才不会拍脑袋？</strong>
+三步。第一步分层：把页面清单拉出来，标出"运营节奏快于发版节奏"的页面比例——只有日抛型运营页，
+H5 容器就够了，用不着全 App 动态化。第二步量化：按"每季度等审核阻塞的需求数 × 每次阻塞损失"
+估算动态化的钱，再对比跨端方案的成本。第三步合规：iOS 热更政策边界逐条过——RN bundle 下发
+要守住边界，Flutter 官方不推产物热更、国内魔改自担风险。评估结论应该是"哪一层需要动态化"，
+而不是"要不要动态化"这个二元问题。</p>
+<p><strong>Q4【进阶】Flutter / RN / KMP 各自"最不适合的业务"是什么？</strong>
+Flutter 最不适合：下载敏感型业务（包体 4-6MB 一票否决）和强运营业务（无官方热更，魔改自担
+合规风险）。RN 最不适合：长列表重交互的性能生死线页面（映射范式深水区）和无人兜底的纯前端
+团队（引擎升级/原生模块没人管，Airbnb 教训）。KMP 最不适合：前端为主、想连 UI 一起省的团队
+——它只共享逻辑，UI 仍要双端原生人写；以及指望热更的业务（编译到原生，无动态化）。注意
+"最不适合"都来自业务约束与方案代价的错配，不是技术不行。</p>
+<p><strong>Q5【进阶】混合架构的路由抽象具体解决什么？怎么设计？</strong>
+它解决"容器可替换"：调用方只产出统一 URL，永远不需要知道页面住在哪个容器里。设计四件套：
+统一 URL 规范（scheme://container/page?params）；容器注册表（云端可下发，含 bundle 版本/
+降级链/拦截器）；分发器（引擎就绪检查 + 沿 fallback 链降级，永不白屏）；容器协议（新容器接入
+只需实现打开/生命周期/埋点/降级四件事，路由层零改动）。注册表云端化还附带灰度能力——按分桶
+下发不同容器版本。01 章补充·A 有可抄的完整样例。</p>
+<p><strong>Q6【演进】什么信号说明该从跨平台迁回原生？拿 Airbnb 复盘。</strong>
+四个信号，对应决策树的滚动门。一，关键页面性能连续不达标且无修复路径——技术天花板撞死。
+二，维护成本反转：维护桥接/兜底的人力持续超过省下的人力，Airbnb 自述的"三种技能栈都要养"
+就是这条。三，组织变化：强原生团队与前端团队的协作面撕裂、owner 缺位。四，外部条件变化：
+Shopify 2026 年回归原生就是 AI 编码把原生成本曲线打下来——"省人力"前提失效。注意 Airbnb
+同时承认 RN 本身工作良好：退出多是组织与成本语境变化，不是框架判死刑。</p>
+<p><strong>Q7【基础】一份合格的选型报告必备哪些要素？</strong>
+五件：一，背景与约束（业务形态/工期/团队现状/三年演进），约束写不清结论必然漂浮。二，需求
+权重表（六维打分加权重，权重先于打分敲定并写明理由）。三，候选方案与<strong>实测数据</strong>——POC 用
+最重真实场景跑启动/内存/列表帧率/开发人日，没有实测数据的报告是观点不是报告。四，风险登记册
+（每方案 Top3 风险加缓解措施）。五，结论与滚动门（首选方案加退出条件——什么信号触发重评）。
+模板见 §4，答辩口径：权重是业务判断，分数是实测算术。</p>
+<p><strong>Q8【进阶】"三年演进预判"怎么写才不空洞？</strong>
+空洞写法是"Flutter 生态会越来越好"——不可证伪。合格写法分三问：一，我们的动态化需求三年内
+会不会出现？（会：当前出口无热更就要预留 H5 容器叠加位）二，团队会怎么变？（会扩张双端：
+KMP 出口加权；会保持前端主体：RN 护城河加深）三，候选框架在上升期还是维护期？（查发版频率/
+核心维护者集中度/issue 积压/背后公司投入，Weex 是反面教材）每问给信号不给预言，给触发器不
+给保证——预判的价值是"到点知道该重新决策"，不是算命。</p>
+<p><strong>Q9【进阶】打分模型为什么权重必须先于打分敲定？</strong>
+防止"看着结论调权重"——先有倾向再倒推权重，模型就从决策工具退化成修辞工具。纪律是：权重
+表在打分前评审通过，理由写死（"D2 给 20% 因为运营节奏是发版节奏的三倍"）；打分依据只能是
+六维总表加 POC 实测，任何单维 5 分都要附依据。然后做敏感性检验：任一权重加减 5% 重算，看
+排名翻不翻——画像 A 里 D2 降到 10% RN 仍居首（稳健），D2 归零且 D4 提到 30% Flutter 反超
+（这就是结论的适用边界，主动写进报告）。</p>
+<p><strong>Q10【基础】POC 为什么必须用"最重真实场景"？</strong>
+因为性能问题的暴露是非线性的：Hello World 在任何框架里都流畅，天花板只在最重场景露馅——最长
+列表、最复杂手势、最低端机型。用轻场景外推，等于拿市区油耗预测高速满载。规范做法：POC 场景
+= 生产环境 P95 复杂度的页面；验收线用性能预算表（冷启动 P90≤300ms、60fps 掉帧率&lt;1%、内存
+增量≤40MB）；不达标直接回决策树 Q2 重走，而不是"先上再说后面优化"——架构级错配没有后期
+优化。</p>
+<p><strong>Q11【演进】AI 编码怎么进成本公式？</strong>
+把它做成"AI 辅助系数"，分别乘在公式两端重算：原生端的跨端人力项，和跨端方案的维护项。Shopify
+2026 年的判断是 AI 对原生代码库辅助效率更高（训练语料多、双端模板化程度高），所以原生端系数
+降得快——跨平台的"省人力"差值被压缩。但注意两件事：一致性与动态化两支价值不受 AI 影响；
+且系数是会漂移的变量，要写进滚动门每半年重估。结论不是"跨平台死了"，是"省人力叙事从默认
+成立变成要证明成立"。</p>
+<p><strong>Q12【进阶】"招不到 Dart 人"为什么是组织问题而不是技术问题？</strong>
+因为它的解法全在组织侧：内部转岗加 3-6 个月爬坡培养（成本要进预算）、Dart 专职编制与职级
+序列（留人）、原生兜底配额（插件/深水区必须有人）。技术上学 Dart 对合格工程师不难，难的是
+公司在人员结构上为一个小众栈建一条持续供给的管道——这正是"选型的本质是组织设计"的具体化：
+选 Flutter 就是选"养一支专职新栈部队"的组织承诺。打分表 D5 里该把这个现实计进去。</p>
+<p><strong>Q13【基础】为什么说"没有最好，只有最不坏"？滚动门是什么？</strong>
+因为选型是在六个维度里做取舍，任何方案都有代价清单——原生稳但人力翻倍、RN 快但要兜底、
+Flutter 一致但包体热更两难、KMP 轻但不管 UI。所以目标不是找"最优解"而是"约束条件下最不坏
+的匹配"。滚动门是配套机制：承认选型是时点决策，预设退出条件——性能连续两季度不达标、框架
+半年无稳定版、维护方战略变化、团队无人能改，任一出现就重开选型会。有滚动门的"不坏"决策，
+好过没有退出条件的"完美"决策——Shopify 两次转向都靠它。</p>
+<p><strong>Q14【进阶】同一张打分表跑出画像 A/B 两个相反结论，说明模型不可靠吗？</strong>
+恰恰相反，这说明模型在正常工作。分数表是"方案属性的测量"，权重表是"业务约束的翻译"——测量
+不变、约束变了，结论当然反转：RN 在 A 登顶是因为 D1/D5（前端效率与供给）权重高，在 B 跌到
+第五是因为 D4/D6（性能与风险）权重高。模型的可靠性恰恰依赖这种可解释性：每个排名都能拆回
+"哪一维乘哪个权重贡献的"，谁不服就指着具体某维某权重辩。不可靠的是权重不写理由、打分不给
+依据、不做敏感性检验的模型——那才叫拍脑袋套壳。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>常见误解</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"跨平台一定比双端原生省钱"</td>
+<td>只算了显性人力（第①段柱），漏了兜底人力/桥接维护/升级跟进三税。页面少、周期短、迭代慢的业务上跨平台几乎必亏；省钱结论需要"页面数量×迭代频率×周期"摊薄隐性成本后才成立</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"决策树是从上往下找最优方案"</td>
+<td>方向就错了：树是<strong>排除法</strong>——P0/Q1/Q2 依次排除"不能选的"（生死/政策/硬性能），Q3/Q4 才在"能选的"里按团队与存量挑"最不坏的"。把它当偏好排序会选出团队最熟但不可行的方案</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"UI 一致性是刚需，权重就该给高"</td>
+<td>六维中最常被高估的一维。多数业务里各端正统观感是熟悉感加分（Netflix/KMP 路线的卖点）；只有品牌一致性明确诉求（内容矩阵/工具家族）才配 20% 权重——先问业务，再给分</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"打分模型很科学，总分最高闭眼选"</td>
+<td>分数是算术，权重是业务翻译——权重先于打分敲定并做敏感性检验之前，模型随时可以被"看着结论调权重"操纵。总分差 0.2 以内应视为并列，回到定性维度（风险登记册）裁决</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"Airbnb 放弃 RN 证明 RN 不行"</td>
+<td>Airbnb 自述 RN 工作良好且带来收益，退出主因是组织语境（三技能栈/协作/双轨发布）。且那是 2018 年旧 Bridge 时代，2024 年新架构默认后其头号痛点已大幅缓解——拿旧案例判新版本是答辩大忌</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"混合架构是没想清楚的表现，终归要收敛到一统"</td>
+<td>混合是需求分层的必然投影：日抛运营页/中台页/体验生死线/逻辑层各有最优供给，没有单一框架四层全优。四不像是<strong>治理失败</strong>（无统一路由/监控/降级），不是架构形态本身的错</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"KMP 能省一半人力"</td>
+<td>只消"逻辑重复"那半张饼，UI 人力原样保留（人力配置表：KMP 9 人 vs 原生 10 人）。它的真实收益是行为一致性（逻辑只修一处）加风险可控的渐进下沉，人力节省是随模块下沉逐年释放的慢变量</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"逃生舱（路由抽象）是过度设计"</td>
+<td>它是把"页面可替换"从口号变成代码的唯一手段：Airbnb 逐屏移除 RN、Shopify 逐页回迁原生，都依赖页面粒度可替换。没有它，任何"滚动门/退出条件"都是空话——退出的成本决定退出的可能性</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"选型是项目启动时的一次性决策"</td>
+<td>选型是时点决策加滚动门机制：性能连续不达标/框架停更/维护方战略变化/团队流失，任一信号触发重开选型会。外部条件（如 AI 编码成本曲线）也在漂移——Shopify 六年两次转向就是"选型是持续过程"的实证</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"POC 跑个 Hello World 流畅就够了"</td>
+<td>性能暴露是非线性的，天花板只在最重场景露馅（万级列表/复杂手势/最低端机型）。POC 必须用生产 P95 复杂度场景加性能预算表验收（启动 P90≤300ms/掉帧&lt;1%/内存≤40MB），不达标回 Q2 重走</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"AI 编码时代，选型只要无脑选原生"</td>
+<td>AI 压缩的是人力成本差，但一致性（AI 各写各的更难对齐）与动态化（AI 快不过免审核）两支价值仍在。正确做法是把 AI 辅助系数写进人力公式两端分别测算——结论随业务画像而异，不随热点的情绪而异</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"包体可以后期优化到忽略不计"</td>
+<td>引擎基线是结构性的：Flutter ~4-6MB、RN ~3-5MB 的下限由架构决定，优化手段（分 ABI/按需下发）只能省边角。下载敏感型业务（买量/下沉市场）应把包体当一票否决项前置审查，而不是上线前的优化任务</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用建议：这 12 条误解大多数共享同一个根源——<strong>只看第①段柱（显性人力/单维分数），不看第②段
+柱（隐性成本/权重翻译）</strong>。答辩遇到质疑时，先判断对方踩的是哪条，再回到打分模型或决策树的
+对应节点上澄清；自己写选型报告时，把这 12 条当自检清单逐条过一遍，能挡掉八成评审火力。</p>
+<h2 id="6-lab-与下探-">6. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 23.1（D47）：完成选型报告 v1：场景"内容社区 App（Feed 流+发布页+私信，团队 6 前端+2 Android+1 iOS）"，六维打分+决策树走查+风险登记册（用本章模板）。</li>
+<li>🔬 下探 1：收集三个真实公司选型公开分享（技术博客/演进大会分享），验证/推翻本章决策树的两条规则，写批注。</li>
+<li>🔬 下探 2：为 P3 的双方案原型设计"路由层抽象"，保证未来第三种容器可插入（混合架构演练）。</li>
+</ul>
+<h2 id="7-checkpointd47-答辩要点-">7. Checkpoint（D47 答辩要点） ✅</h2>
+<ol>
+<li>【基础】六维对比表中任取两框架，口述三大差异点及原理根源。</li>
+<li>【进阶】决策树 Q1→Q5 的顺序为什么这样排（先政策刚需再性能再团队）？</li>
+<li>【进阶】"混合架构"为什么是大厂终态？路由层抽象解决什么？</li>
+<li>【开放】现场选型：导师给一个随机场景（现场出题），5 分钟内给出路线与理由。</li>
+<li>【演进】AI 编码时代，跨平台的"省人力"叙事受到什么挑战？</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">← 上一页：阶段四 · 04 Tauri：架构与原理 ≈8h</a><a class="pn next" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">下一页：阶段五 · 01 架构演进与大型工程治理 ≈16 →</a></nav>
+</main>
+</div>
+
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+</script>
+</body></html>

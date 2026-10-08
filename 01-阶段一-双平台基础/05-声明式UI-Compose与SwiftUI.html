@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11-D12） 🧠 · 移动端专家手册</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 轮迭代</span></div>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5）</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D</a></li>
+<li><a class=" cur" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D2</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D3</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） </a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套）</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段一-05-声明式-uicompose-与-swiftui-16hd11-d12-">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D11-D12） 🧠</h1>
+<blockquote>
+<p><strong>先修</strong>：04 章（命令式 UI——声明式的对照物）
+学习目标：理解声明式范式为什么取代命令式成为两平台官方方向；掌握 Compose 与 SwiftUI 的状态驱动模型与原理初探（编译器如何把你的代码变成 UI）；建立"重组/重绘性能直觉"。原理的渲染细节（帧管线层面）在阶段二 01 章下探，本章聚焦框架内部机制。</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章约 16 小时（D11–D12），是阶段一的"思想转身"章：代码量不大，
+但每一行都在改变你思考 UI 的方式。主线一句话——
+<strong>从"我命令框架改视图"转到"我描述状态对应的 UI，框架负责对账"</strong>。建议路线：</p>
+<ol>
+<li><strong>第 1 节</strong>用同一个计数器例子把命令式/声明式的分野钉死（同步责任归属），
+1.2 的思想史（React → Flutter → SwiftUI → Compose）帮你建立坐标系。</li>
+<li><strong>第 2 节 SwiftUI</strong>按"结构 → 状态 → diff 后端"顺序读：
+2.2 的依赖追踪与结构性身份是全节灵魂（图 5-2、图 5-3 是它们的图解），
+@Observable 样例（2.4）与 NavigationStack（2.5）是工程主菜。</li>
+<li><strong>第 3 节 Compose</strong>重点啃三处：3.1 编译器变换与稳定性（性能的根子，配图 5-4）、
+3.2 重组范围与三板斧、3.7 单遍测量（与上一章 3.2 流式布局对照读，收获最大）。</li>
+<li><strong>第 4、5 节</strong>是架构与混编的落地页：状态提升规则（图 5-6）、
+make/update 分工（图 5-7），入职即用。</li>
+<li>三个既有"补充"节（性能调试、报错手册、版本速览）是工具页：
+第一遍通读留印象，写码时回来查。</li>
+</ol>
+<p>与上一章的关系：上一章回答"框架怎么替你持有树"，本章回答"谁负责状态与树的同步"。
+读本章前先把上一章 Checkpoint 第 1、2 题过一遍；
+读完本章回头看 requestLayout/invalidate，你会看到"手工失效管理"
+在声明式世界里的自动化对应物（图 5-5 的分阶段失效）。
+章末三个新补充节（深度视角、高频考点问答、误解澄清）同样适合每日复盘自测。</p>
+<h2 id="1-范式革命从改视图到描述状态对应的-ui-">1. 范式革命：从"改视图"到"描述状态对应的 UI" ✨</h2>
+<h3 id="11-一个例子看懂分野">1.1 一个例子看懂分野</h3>
+<p>需求：按钮点击后计数 +1，偶数时显示文案。</p>
+<pre><code class="language-kotlin">// 命令式（Android/View）
+fun onCreate(...) {
+    setContentView(R.layout.main)
+    val tv = findViewById&lt;TextView&gt;(R.id.tv)
+    val btn = findViewById&lt;Button&gt;(R.id.btn)
+    btn.setOnClickListener { v -&gt;
+        count++
+        tv.text = if (count % 2 == 0) &quot;偶数&quot; else &quot;&quot;   // 手工同步 UI ← 状态
+        tv.visibility = if (count % 2 == 0) VISIBLE else GONE
+    }
+}
+</code></pre>
+<pre><code class="language-kotlin">// 声明式（Compose）
+@Composable fun Counter() {
+    var count by remember { mutableStateOf(0) }          // 状态
+    Column {
+        Button(onClick = { count++ }) { Text(&quot;点我&quot;) }    // UI = f(状态)
+        if (count % 2 == 0) Text(&quot;偶数&quot;)                  // 条件即声明，无手工同步
+    }
+}
+</code></pre>
+<p><strong>本质差异</strong>：命令式 = 你维护"状态→UI"的每一条同步边（漏一条 = bug）；声明式 = 框架持有 UI 与状态的绑定关系，状态变化自动重新执行 <code>f</code> 生成新 UI 描述，框架 diff 出最小变更。
+<strong>代价</strong>：你必须学会"框架什么时候重新执行 f"（重组/求值），否则性能与正确性双输——这正是本章的深水区。</p>
+<pre><code class="language-text">图 5-1 命令式 vs 声明式心智模型：同步边的数量从 N×M 收敛到 1
+
+ 【命令式】状态与 UI 的每条同步边都要人维护（N 个状态 × M 个视图）
+
+   状态S1 ──┐                 状态S2 ──┐          状态S3 ──┐
+            ├──► 手工同步代码 ─► 视图A    ├──► 视图B          └──► 视图C
+   （漏同步任何一条边 = 界面与状态脱节的 bug；
+     边数随交互复杂度超线性增长——这就是命令式复杂度的根源）
+
+ 【声明式】只有一条边：UI = f(State)，框架负责对账
+
+   ┌────────────┐     重新执行 f      ┌────────────────────┐
+   │ State 变化 │ ─────────────────► │ 新 UI 描述          │
+   └────────────┘                    └─────────┬──────────┘
+        ▲                                      ▼ diff 对账
+     用户事件 ──► 改状态               （AttributeGraph / Slot Table）
+                                      最小变更应用到真实视图树
+
+ 复杂度没有消失，只是转移：从&quot;维护 N×M 条同步边&quot;变成
+ &quot;理解 f 何时重新执行、执行多贵&quot;——重组/重求值的粒度控制，
+ 就是声明式时代的性能第一课（也是本章 3.2 与 2.2 的全部主题）。
+</code></pre>
+<p>读图要点：面试讲两种范式的差异，最省力的结构就是"数同步边"——
+命令式把同步责任摊给人（边数随交互爆炸），声明式把同步责任收归框架
+（人只维护一条 UI=f(State) 的描述）。但一定要主动补下半句：
+复杂度转移到了"重执行模型"的理解上，否则会显得只会背优点。</p>
+<h3 id="12-声明式-ui-思想来源演进">1.2 声明式 UI 思想来源【演进】</h3>
+<p>React（2013，Virtual DOM + diff）证明该模式在 UI 工程的统治力 → Flutter（2017，自绘 + Element 树）→ SwiftUI（2019，Apple 平台正统）→ Jetpack Compose（2021，Android 正统）。共性抽象：<strong>UI = f(state)，框架负责把新描述与旧描述做对账（reconciliation/diff），只把差异应用到真实视图层</strong>。两平台实现差异后面展开：SwiftUI diff 发生在 AttributeGraph（C++ 私有框架），Compose diff 发生在 Slot Table + 重组。</p>
+<h2 id="2-swiftui-核心机制-">2. SwiftUI 核心机制 ✨</h2>
+<h3 id="21-三类成员结构修饰状态">2.1 三类成员：结构、修饰、状态</h3>
+<ul>
+<li>结构：<code>VStack/HStack/List/Button...</code>（全是<strong>值类型</strong> view struct，描述而非视图本体）。</li>
+<li>修饰：<code>.padding().background(...)</code>（modifier 包装模式——<strong>每个 modifier 包一层新 view</strong>，modifier 链是洋葱结构，顺序敏感：<code>.padding().background()</code> 与 <code>.background().padding()</code> 结果不同）。</li>
+<li>状态：<code>@State</code>（本地私有）、<code>@Binding</code>（双向引用）、<code>@Observable</code>/<code>@StateObject</code>（模型）、<code>@Environment</code>（环境注入）。</li>
+</ul>
+<h3 id="22-状态体系与依赖追踪必考">2.2 状态体系与依赖追踪（必考）</h3>
+<pre><code class="language-swift">struct CartView: View {
+    @State private var items: [Item] = []
+    @Environment(CartModel.self) private var cart   // iOS 17 @Observable 注入
+    var body: some View {
+        List(items) { ItemRow(item: $0) }            // body 内读了 items → 依赖建立
+        // 依赖追踪：body 求值期间读了哪些状态属性，就被记录为该 body 的依赖
+    }
+}
+</code></pre>
+<ul>
+<li><strong>依赖追踪原理【进阶】</strong>：body 求值时访问的每个状态属性都会把"当前求值节点"注册为观察者；属性变更 → 只重求值受影响节点的 body → AttributeGraph 做 diff 应用到 UIKit 后端（List→UICollectionView 等）。<strong>粒度是"body"级</strong>，所以拆小 view 是 SwiftUI 性能第一要诀（body 越小，重算越便宜）。</li>
+<li><code>@State</code> 要求 view 是 struct（值语义）——<strong>为什么</strong>：struct 无身份，身份由"树位置+类型"决定，框架用 <strong>Identity（结构性身份）</strong> 对账：<code>if/else</code> 分支切换 = 身份销毁重建（状态丢失！），<code>ForEach</code> 的 id 是显式身份（id 变 = 重建）。<strong>身份是 SwiftUI 最核心也最被新手忽视的概念</strong>。</li>
+<li>【演进】状态包装器世代：<code>@ObservableObject/@Published</code>（2019，Combine 依赖）→ <code>@StateObject</code>（2020 修正所有权）→ <code>@Observable</code> 宏（2023，细粒度属性级追踪、去 Combine 化）。老代码用 ObservableObject，新代码用 @Observable——两代并存于当前真实项目。</li>
+</ul>
+<pre><code class="language-text">图 5-2 SwiftUI 身份对账：结构性身份 = 树位置 + 类型
+
+ 情形 A：if/else 分支切换 —— 身份变化 = 销毁重建（状态丢失）
+
+   body 第 N 次求值：                    body 第 N+1 次求值（登录态翻转）：
+   VStack                                 VStack
+     ├─ Text(&quot;游客&quot;)         ◄─ 位置1      ├─ ProfileView()      ◄─ 位置1
+     └─ …                                  └─ …
+
+   框架对账：位置1 处 Text ≠ ProfileView（类型都变了）
+            → 销毁 Text、新建 ProfileView → @State 全部归零
+
+ 情形 B：id 稳定 —— 身份不变 = 原地更新（状态保留）
+
+   body 第 N 次求值：                    body 第 N+1 次求值（数据更新）：
+   ForEach(items, id: \.id)               ForEach(items, id: \.id)
+     └─ Row(item: A, id:&quot;a&quot;)  ◄─ 同一身份   └─ Row(item: A', id:&quot;a&quot;) ◄─ id 相同
+
+   框架对账：id &quot;a&quot; == &quot;a&quot; → 同一身份 → 只更新传入参数，
+            @State、滚动位置、进行中的动画全部延续
+
+ 一句话：身份决定&quot;谁是谁&quot;，而不是&quot;长得像不像&quot;。视图是值类型、
+ 每次求值都是新值——能延续的只有身份，状态就挂在身份上。
+ id 不稳定（如下标当 id）= 全表&quot;换人&quot;：行内状态串位、动画闪没。
+</code></pre>
+<p>读图要点：把"状态挂在身份上"当成一句口诀。情形 A 是新手最痛的坑（输入框清空），
+情形 B 是正确姿势（业务 id 当身份）。Compose 的 if 同样会丢弃 remember，
+但多给了 key() 保身份的出口——两框架同题异解，面试对照着讲非常加分。</p>
+<h3 id="23-diff-的对象attributegraph">2.3 diff 的对象：AttributeGraph</h3>
+<ul>
+<li>SwiftUI 保留一棵<strong>属性图</strong>（C++ 实现，未公开）：节点 = 依赖单元，边 = 数据流。状态变更 → 图中标记脏节点 → 下个边界（transaction/帧）统一重算 → 与后端（UIKit/AppKit/新渲染器）对账。</li>
+<li>你能观测到的现象：修改状态不是立刻刷新（批处理）；<code>withAnimation {}</code> 实际是把变更包进动画事务（阶段二呼应 CATransaction）。</li>
+<li>【进阶】<code>some View</code>（opaque type）：隐藏具体洋葱类型（修饰链会产生极长的泛型类型名如 <code>ModifiedContent&lt;ModifiedContent&lt;...&gt;&gt;&gt;</code>），编译期已知具体类型保证性能、对外只暴露协议——这是 Swift 类型系统为声明式 UI 专门进化的证据（结构化并发前哨）。</li>
+</ul>
+<pre><code class="language-text">图 5-3 AttributeGraph 依赖追踪：读写即登记，变更只标脏
+
+   @State a ───────┐                     ┌──► CartView.body
+                    │  （body 求值期间     │      读了 a、b → 两条依赖边
+   @State b ────────┼──► 依赖边登记）      ├──► BadgeView.body
+                    │                     │      只读了 b → 只挂 b 一条边
+   @Observable ─────┘                     └──► ItemRow.body
+     .items          读了 items → 依赖边建立
+
+  写入时（a = 新值）：
+    ① 沿反向依赖边找到所有读过 a 的节点 → 标脏（例如 CartView.body）
+    ② 不立即刷新：变更挂进当前 transaction，帧边界统一重算
+    ③ 重算出的 body 与后端（UICollectionView 等）对账 → 最小变更
+
+ 粒度是 body 级 + 属性级：badge 只读 unreadCount，
+ messages 怎么变都不惊动它——&quot;拆小 view&quot;之所以是 SwiftUI
+ 性能第一要诀，机制根源就在这张图上（依赖边越细，爆炸半径越小）。
+</code></pre>
+<p>读图要点：这张图把 2.2 的文字机制画成了数据流：
+<strong>读时建边、写时标脏、帧边界统一重算</strong>。据此能推出两个工程结论——
+Self._printChanges 打印的就是"本次哪些依赖边变色"；
+@Observable 的属性级追踪之所以值钱，是把图里"粗粒度节点"拆成了更细的边，
+让无关 body 不再被连带重算。</p>
+<h3 id="24-observable-模型与环境注入完整样例ios-17完整可抄">2.4 @Observable 模型与环境注入完整样例（iOS 17+，完整可抄）</h3>
+<pre><code class="language-swift">import SwiftUI
+import Observation
+
+@Observable
+final class SessionModel {
+    var messages: [Message] = []   // 每个存储属性被宏改写为&quot;带读取注册的访问器&quot;
+    var unreadCount = 0
+    var draftNickname = &quot;&quot;
+    var hasUnread: Bool { unreadCount &gt; 0 } // 计算属性自动跟随依赖，无需 @Published
+
+    func receive(_ m: Message) {
+        messages.append(m)
+        unreadCount += 1
+    }
+    func markAllRead() { unreadCount = 0 }
+}
+
+// ① 所有权：根节点 @State 持有（@State 持引用类型 = 拥有它的生命周期，替代旧 @StateObject）
+@main
+struct HandbookApp: App {
+    @State private var session = SessionModel()
+    var body: some Scene {
+        WindowGroup {
+            RootView().environment(session) // ② 注入：一次，全子树可见
+        }
+    }
+}
+
+// ③ 消费：任意深度，@Environment 按类型读取
+struct BadgeView: View {
+    @Environment(SessionModel.self) private var session
+    var body: some View {
+        Text(session.unreadCount, format: .number)
+        // 只读了 unreadCount → 只有它变化时本 body 重算；messages 变化与此 body 无关
+    }
+}
+
+// ④ 需要双向绑定（如输入框）：@Bindable 借道生成 $ 投影
+struct NicknameEditor: View {
+    @Environment(SessionModel.self) private var session
+    var body: some View {
+        @Bindable var session = session
+        TextField(&quot;昵称&quot;, text: $session.draftNickname)
+    }
+}
+</code></pre>
+<p>坑与对照：</p>
+<ul>
+<li>忘注入即崩（运行时 trap）：<code>No observable object of type SessionModel found. A View.environment(_:) modifier may be missing...</code>——预览/测试环境最容易漏 <code>.environment(...)</code>。</li>
+<li>【演进】世代对照：<code>ObservableObject + @Published</code>（任一 @Published 变 → 所有订阅 body 重算，粗粒度、绑 Combine）→ <code>@Observable</code>（属性级依赖，body 求值时注册）。身份迁移：<code>@StateObject → @State</code>、<code>@EnvironmentObject → @Environment(Type.self)</code>、<code>@ObservedObject → 直接持属性</code>。</li>
+<li>【进阶】可测性：@Observable 类是普通 class，单测不需要 SwiftUI 运行时；旧 ObservableObject 要靠 Combine 订阅断言。</li>
+</ul>
+<h3 id="25-navigationstack-类型路由与-deep-linkios-16完整可抄">2.5 NavigationStack 类型路由与 deep link（iOS 16+，完整可抄）</h3>
+<pre><code class="language-swift">import SwiftUI
+
+// 路由枚举：Hashable 即可入栈（值语义、可比较 = 可 diff）
+enum Route: Hashable {
+    case profile(String)
+    case chat(title: String)
+}
+
+struct RootView: View {
+    @State private var path: [Route] = [] // 栈状态的唯一真相（single source of truth）
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            List(Message.samples) { msg in
+                NavigationLink(value: Route.chat(title: msg.sender)) { // value 式链接
+                    MessageRow(message: msg)
+                }
+            }
+            .navigationTitle(&quot;会话&quot;)
+            // 类型 → 目的地 的集中映射
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .profile(let id): ProfileView(userId: id)
+                case .chat(let title): ChatView(title: title)
+                }
+            }
+            .toolbar { Button(&quot;我的&quot;) { path.append(Route.profile(&quot;u_1&quot;)) } } // 编程式入栈
+        }
+        .onOpenURL { url in
+            // deep link：解析后直接改 path——栈即状态，改状态即改导航
+            // 形如 handbook://profile/u_9
+            if url.host == &quot;profile&quot;, let id = url.pathComponents.last {
+                path = [.profile(id)] // 重置栈直达（要保留历史则 append）
+            }
+        }
+    }
+}
+</code></pre>
+<p>要点：</p>
+<ul>
+<li>【基础】<code>NavigationLink(value:)</code> 必须与同栈内 <code>navigationDestination(for:)</code> 配对，否则点击静默无反应（无报错，新手最常踩）。</li>
+<li>【进阶】<code>path</code> 用具体类型数组拿全类型安全；要混装多种路由类型用 <code>NavigationPath</code>（类型擦除的栈）；多 tab 各持一份 path。</li>
+<li>【演进】<code>NavigationView</code> 已废弃：旧式把转场藏在 <code>NavigationLink(destination:)</code> 里；NavigationStack 把"栈"显式成状态 → deep link、状态恢复、返回逻辑全部变成普通状态代码。与 Android Navigation 把返回栈建成 NavController 状态是同一演进方向（Android 侧 2024 起的路由类型安全见文末速览）。</li>
+</ul>
+<h3 id="26-list-与-diffable-数据swiftui-侧的列表身份">2.6 List 与 diffable 数据（SwiftUI 侧的"列表身份"）</h3>
+<pre><code class="language-swift">struct Message: Identifiable {
+    let id: UUID          // 身份键：语义同 Compose LazyColumn 的 key、UIKit diffable 的 Hashable
+    let sender: String
+    var text: String
+}
+
+struct ChatListView: View {
+    @Environment(SessionModel.self) private var session
+    var body: some View {
+        List(session.messages) { msg in   // Message: Identifiable → 框架自动 diff
+            MessageRow(message: msg)
+        }
+        .animation(.default, value: session.messages) // 行级增删动画由 diff 驱动
+    }
+}
+</code></pre>
+<ul>
+<li>【系统层】iOS 后端：SwiftUI <code>List</code> 落到 UICollectionView + diffable datasource（上一章 5.5 三代写法的声明式包装）；身份规则完全继承——id 不稳定 → 全表重建动画、滚动位置丢失。</li>
+<li>常见坑：<code>ForEach</code> 用数组下标当 id（删掉首元素后全列表"身份平移"，行内状态错位）——id 必须跟数据走，不跟位置走。</li>
+</ul>
+<h3 id="27-任务修饰符task-与-taskidios-15">2.7 任务修饰符：.task 与 .task(id:)（iOS 15+）</h3>
+<pre><code class="language-swift">struct ChatView: View {
+    let title: String
+    @State private var messages: [Message] = []
+
+    var body: some View {
+        MessageList(messages: messages)
+            .task {                        // 出现即启动；视图消失自动 cancel（结构化并发）
+                messages = (try? await ChatAPI.history(title)) ?? []
+            }
+            .task(id: title) {             // id 变 = 先 cancel 旧任务再重启（换会话场景）
+                messages = (try? await ChatAPI.history(title)) ?? []
+            }
+    }
+}
+</code></pre>
+<ul>
+<li>【基础】<code>.task {}</code> ≈ onAppear + 结构化并发任务 + onDisappear 自动取消；<code>.task(id:)</code> 把"身份变化"映射为"取消重启"。</li>
+<li>【进阶】反面模式（老代码常见）：<code>onAppear { Task { ... } }</code>——裸 Task 与视图生命周期<strong>无关联</strong>，页面消失后网络照跑、回来后旧任务写新状态（串台）。迁移到 .task 是零风险收益。</li>
+<li>决策：一次性加载 → <code>.task</code>；随 id 换数据源 → <code>.task(id:)</code>；持续监听 → <code>.task</code> + <code>for await</code> 消费 AsyncSequence。</li>
+</ul>
+<h3 id="28-自定义-shape-与可动画-modifieranimatablemodifier-已废弃">2.8 自定义 Shape 与可动画 Modifier（AnimatableModifier 已废弃）</h3>
+<pre><code class="language-swift">import SwiftUI
+
+// ① Shape：把几何描述成 path 的纯函数
+struct Triangle: Shape {
+    func path(in rect: CGRect) -&gt; Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+// ② 可动画 Shape：参数桥到 animatableData，框架按帧插值后重调 path
+struct AnimatedCorner: Shape {
+    var radius: CGFloat
+    var animatableData: CGFloat {          // SwiftUI 插值的&quot;通道&quot;
+        get { radius }
+        set { radius = newValue }
+    }
+    func path(in rect: CGRect) -&gt; Path {
+        Path(UIBezierPath(roundedRect: rect, cornerRadius: radius).cgPath)
+    }
+}
+
+// ③ 可动画 Modifier：新写法 = ViewModifier + Animatable（旧 AnimatableModifier 已软废弃）
+struct Wiggle: ViewModifier, Animatable {
+    var angle: Double
+    var animatableData: Double {
+        get { angle }
+        set { angle = newValue }
+    }
+    func body(content: Content) -&gt; some View {
+        content.rotationEffect(.degrees(angle))
+    }
+}
+
+struct DemoView: View {
+    @State private var on = false
+    var body: some View {
+        VStack(spacing: 24) {
+            Triangle().fill(.teal).frame(width: 120, height: 100)
+            AnimatedCorner(radius: on ? 60 : 4).fill(.orange)
+                .frame(width: 120, height: 120)
+            Text(&quot;抖我&quot;).modifier(Wiggle(angle: on ? 3 : 0))
+        }
+        .animation(.easeInOut(duration: 0.6), value: on)
+        .onTapGesture { on.toggle() }
+    }
+}
+</code></pre>
+<ul>
+<li>【基础】SwiftUI 动画三要素：可变状态（@State）、<code>animatableData</code> 通道、<code>animation(_:value:)</code> 声明"哪个状态变化时做动画"。</li>
+<li>【演进】<code>AnimatableModifier</code> 协议被软废弃（编译器标记 deprecated，运行仍可用），等价替代是同时遵守 <code>ViewModifier + Animatable</code>——读老教程/老代码时按此翻译。</li>
+</ul>
+<h2 id="3-jetpack-compose-核心机制-">3. Jetpack Compose 核心机制 ✨</h2>
+<h3 id="31-composable-的真相编译器变换">3.1 @Composable 的真相：编译器变换</h3>
+<pre><code class="language-kotlin">@Composable fun Greeting(name: String) { Text(&quot;Hello $name&quot;) }
+// 编译器插件实际生成（示意）：
+// fun Greeting(name: String, $composer: Composer, changed: Int) {
+//     $composer.startGroup(...)
+//     if (changed and 0b01 != 0 || !$composer.skipping) {  // 变化检测
+//         Text(&quot;Hello $name&quot;, $composer, ...)
+//     }
+//     $composer.endGroup()
+// }
+</code></pre>
+<ul>
+<li>每个可组合函数被注入 <strong>Composer</strong>（访问 Slot Table 的游标）与 <strong>changed 位标记</strong>；调用点被包装为 <code>startGroup/endGroup</code>，把"组合结构"记录进 <strong>Slot Table</strong>（线性数组，框架的"记忆"）。</li>
+<li><strong>两大调用契约</strong>：可组合函数<strong>可被任意多次重新执行（重组）</strong>、<strong>可被并发执行（不同线程组合）</strong>——因此禁止：在其中启动协程作用域泄漏（用 rememberCoroutineScope）、读写全局可变状态、执行 IO 副作用（用 SideEffect/LaunchedEffect）。</li>
+<li><strong>稳定性（stability）体系</strong>：参数类型分 Stable（String/基本类型/data class 全 stable）、Unstable（List/普通 class 默认 unstable）、@Stable 注解/Immutable 集合（kotlinx.collections.immutable）修之。<strong>unstable 参数 → 该调用点默认无法 skip（skipping 失效）→ 过度重组</strong>。这是 Compose 性能优化的核心抓手（强稳定模式 strong skipping, 2024 起默认缓解）。</li>
+</ul>
+<pre><code class="language-text">图 5-4 Compose Slot Table：一棵树被&quot;压平&quot;进线性数组
+
+ 组合代码                         Slot Table（线性数组 + 组结构）
+ ───────────                     ────────────────────────────────
+ Column {                        [0] group: Column 起点（锚=组合位置）
+   Text(&quot;标题&quot;)                    [1]   group: Text(&quot;标题&quot;)
+   if (ok) Badge()                 [2]   group: if(ok)=true 分支
+   Button { Text(&quot;点&quot;) }           [3]     group: Badge()   ← 记参数值
+ }                                [4]   group: Button
+                                  [5]     group: Text(&quot;点&quot;)
+ 每个组 = 组合位置（锚）+ 参数值 + remember 槽位 + 累计 changed 位
+
+ 重组时 Composer 持&quot;游标&quot;在数组上顺序走：
+   • 参数没变（changed 位全绿）→ 跳过该组执行（skipping）
+   • 参数变了 → 重新执行函数，把新值写回槽位
+   • if 分支从 true 变 false → [2][3] 组失效丢弃；变回 true 时
+     若写在 key() 内则尽量复用既有槽位
+ 树的形态被压平，是因为组合执行本身就是深度优先的线性过程
+ ——数组顺序 = 树的前序遍历，&quot;树&quot;只是这份数组的解释方式。
+</code></pre>
+<p>读图要点：Slot Table 的角色约等于
+"SwiftUI AttributeGraph 节点 + React fiber"的合体：
+既是 diff 的对照物（旧描述），也是 remember/状态的"家"（槽位）。
+由此推出两条常考结论——重组最小单位是"函数/组"而不是某一行的原因在锚的粒度；
+跳过重组的判断依据（changed 位）为什么依赖参数稳定性，也在这张表的最后一列上。</p>
+<h3 id="32-重组recomposition何时多贵如何控制">3.2 重组（Recomposition）：何时、多贵、如何控制</h3>
+<ul>
+<li>触发：函数读取的 <code>MutableState.value</code>/<code>StateFlow.collectAsState()</code> 等快照状态变化。</li>
+<li>范围：<strong>重组以"函数"为单位</strong>，读到该状态的最近可组合函数体整体重新执行（<strong>重启范围 restartable + 可跳过 skippable</strong>）；默认"乐观重组"（可并发多次执行，要求幂等）。</li>
+<li>控制手段（性能三板斧）：
+  1. <code>remember</code>：把计算结果锚定到组合（记忆化），key 变化才重算；
+  2. <code>derivedStateOf</code>：依赖频繁变化但结果变化少时（如滚动阈值）用推导状态收敛重组次数；
+  3. <code>LaunchedEffect(key)</code>：以组合为生命周期的副作用（key 变 = 取消重启旧协程）。</li>
+<li>状态所有权：<code>rememberSaveable</code>（跨配置变更/进程死亡恢复——SIS 机制，06 章呼应）；<code>StateHolder</code> 类（状态逻辑上移出 composable）——与 SwiftUI 拆小 body 同构：<strong>粒度控制是两个框架共同的性能第一课</strong>。</li>
+</ul>
+<h3 id="33-从组合到像素概览细节在阶段二">3.3 从组合到像素（概览，细节在阶段二）</h3>
+<p>Compose 组合 → <strong>Layout 节点树</strong>（自研单遍测量：<strong>子先测量、父可多次测量子但子不能测父</strong>——与 View 体系两轮协商不同，Intrinsic 测量例外）→ <strong>AndroidCanvas 直接录制 DisplayList</strong>（不再创建 View 对象！Interoperability：AndroidView/compose in View 互嵌的桥）。</p>
+<p><strong>关键架构差异（与 SwiftUI 对比）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>SwiftUI</th>
+<th>Compose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>diff 单元</td>
+<td>AttributeGraph 节点（属性级依赖）</td>
+<td>Slot Table + 函数级重组</td>
+</tr>
+<tr>
+<td>变化检测</td>
+<td>属性读写注册观察</td>
+<td>参数 changed 位 + 稳定性</td>
+</tr>
+<tr>
+<td>测量</td>
+<td>依赖 UIKit 后端协商</td>
+<td>自研单遍测量（子先测）</td>
+</tr>
+<tr>
+<td>后端</td>
+<td>渲染到 UIKit/AppKit 控件（逐年引入自绘路径）</td>
+<td>不经 View，直接录 DisplayList</td>
+</tr>
+<tr>
+<td>状态粒度</td>
+<td>body 级重求值</td>
+<td>函数级重组</td>
+</tr>
+<tr>
+<td>身份</td>
+<td>树位置结构性身份 / ForEach id</td>
+<td>组合位置 + key()</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">图 5-5 Compose 渲染管线三阶段：每种失效都有专属通道
+
+  状态变化
+     │
+     ▼
+ ① Composition（重组）
+     │  执行 @Composable → 更新 Slot Table → 产出新组合
+     │  失效触发：读过的快照状态（MutableState 等）被写入
+     ▼
+ ② Layout（测量 + 摆放，单遍）
+     │  约束自顶向下传递；子先测、父可多次测同一子、子不能测父
+     │  失效触发：组合结果变化 / 约束变化 / 布局类 Modifier 变化
+     ▼
+ ③ Drawing（录制 DisplayList）
+     │  按 LayoutNode 树绘制到 AndroidCanvas → 直接录 DisplayList
+     │  失效触发：绘制类状态变化（颜色/alpha 等绘制 Modifier 读的状态）
+     ▼
+   像素（不经 View 对象，View 树不参与）
+
+ 分阶段失效：只改&quot;绘制状态&quot;仅点亮 ③；改了尺寸/约束则 ①②③ 连锁。
+ 把&quot;改颜色&quot;与&quot;改宽度&quot;分开建模，是 Compose 对 View 体系
+ &quot;requestLayout/invalidate 二分法&quot;的精细化继承
+ ——对应上一章图 4-1 末尾的失效范围对比来读。
+</code></pre>
+<p>读图要点：这是全章的"总管线"：1.1 的 f 在 ①，3.7 的 Layout{} 在 ②，
+性能调试节的重组计数量的就是 ① 的执行次数。
+回答"声明式为什么不一定慢"时，这张图是论据核心——
+<strong>失效可以只走 ③，比命令式时代"一不小心 requestLayout"更容易做对</strong>。</p>
+<h3 id="34-状态提升完整模式stateless-stateful-组件对">3.4 状态提升完整模式：Stateless + Stateful 组件对</h3>
+<pre><code class="language-kotlin">import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+// ① Stateless：状态全部来自参数，变化全部通过回调上抛——可预览、可复用、可测试
+@Composable
+fun CounterCard(
+    count: Int,
+    onIncrement: () -&gt; Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(8.dp)) {
+            Text(&quot;已点 $count 次&quot;, Modifier.weight(1f))
+            Button(onClick = onIncrement) { Text(&quot;+1&quot;) }
+        }
+    }
+}
+
+// ② Stateful：唯一持有状态的壳，把状态&quot;喂&quot;给 Stateless
+@Composable
+fun CounterScreen() {
+    var count by rememberSaveable { mutableStateOf(0) } // 跨旋转/进程重建存活
+    CounterCard(
+        count = count,
+        onIncrement = { count++ },          // 事件上抛 → 由这里决定怎么改状态
+        modifier = Modifier.fillMaxWidth().padding(16.dp)
+    )
+}
+</code></pre>
+<p>提升规则【基础】：</p>
+<ul>
+<li><code>(value, onChange)</code> 成对出现，等价于 SwiftUI 的 <code>@Binding</code>——"双向绑定"在两框架都被拆成两半。</li>
+<li>状态放"最低共同祖先"，不放全局。提升过度（全塞 ViewModel）→ 无关重组；提升不足（全留在叶子）→ 无法共享与校验。</li>
+<li>【进阶】判断口诀：两个兄弟要读同一状态 / 父要校验子的输入 → 提升；否则留本地。</li>
+</ul>
+<h3 id="35-lazycolumn-工程样例key-与-contenttype">3.5 LazyColumn 工程样例：key 与 contentType</h3>
+<pre><code class="language-kotlin">import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+
+@Composable
+fun ChatList(messages: List&lt;ChatElement&gt;, onClick: (ChatElement) -&gt; Unit) {
+    LazyColumn {
+        items(
+            items = messages,
+            key = { it.id },               // ① 身份键：复用、动画、item 内状态锚定都靠它
+            contentType = { if (it is ChatElement.ImageMsg) &quot;image&quot; else &quot;text&quot; } // ② 池分桶
+        ) { item -&gt;
+            when (item) {
+                is ChatElement.TimeHeader -&gt; TimeHeaderRow(item)
+                is ChatElement.TextMsg -&gt; TextRow(item, onClick)
+                is ChatElement.ImageMsg -&gt; ImageRow(item, onClick)
+            }
+        }
+    }
+}
+</code></pre>
+<ul>
+<li>① 不给 key：<code>items(messages)</code> 以下标为身份 → 中间插入一条，后续所有 item 身份平移——item 内 <code>remember {}</code> 状态串行错位、动画整段闪。语义与 SwiftUI <code>ForEach</code> 的 id、UIKit diffable 的 Hashable 完全一致：<strong>三套列表框架共用"身份"这一个概念</strong>【系统层】。</li>
+<li>② contentType：混排列表中不同布局互相挤占组合缓存槽；分桶后滚动回来命中更快（对应 RecyclerView 的 viewType 分池）。</li>
+<li>【进阶】参数 <code>List</code> 仍是不稳定类型：强跳过模式下按 equals 判跳，但 <code>List.equals</code> 是逐元素比较，超长列表反而更贵——数据层换 <code>PersistentList</code>（kotlinx.collections.immutable）一步到位。</li>
+</ul>
+<h3 id="36-副作用全家桶决策表-用错会怎样">3.6 副作用全家桶：决策表 + "用错会怎样"</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>需求（在 Composable 里…）</th>
+<th>用什么</th>
+<th>用错会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>缓存对象/计算结果</td>
+<td><code>remember { }</code></td>
+<td>不用：每次重组重建（忘 remember 的 Paint/Formatter → 每帧新对象，GC 压力）</td>
+</tr>
+<tr>
+<td>缓存依赖某外部值</td>
+<td><code>remember(key) { }</code></td>
+<td>忘带 key：值变了还用旧结果（陈旧捕获）</td>
+</tr>
+<tr>
+<td>从高频状态派生低频结论</td>
+<td><code>derivedStateOf { }</code></td>
+<td>直接读高频 state：滚一像素重组一次（滚动显隐类 bug）</td>
+</tr>
+<tr>
+<td>启动随组合生命周期的协程</td>
+<td><code>LaunchedEffect(key) {}</code></td>
+<td>裸开协程：离开组合不取消 → 泄漏 + 写已卸载 UI</td>
+</tr>
+<tr>
+<td>订阅需成对释放的资源</td>
+<td><code>DisposableEffect(key)</code></td>
+<td>忘 onDispose：监听器/Receiver 累积泄漏</td>
+</tr>
+<tr>
+<td>每次成功重组后同步外部世界</td>
+<td><code>SideEffect {}</code></td>
+<td>在组合体里直接改外部状态：重组风暴/未定义行为</td>
+</tr>
+<tr>
+<td>长任务回调里读最新状态</td>
+<td><code>rememberUpdatedState()</code></td>
+<td>捕获旧值：协程完成回调拿过期参数</td>
+</tr>
+</tbody>
+</table></div>
+<p>每条配最小代码：</p>
+<pre><code class="language-kotlin">// remember / remember(key)
+val formatter = remember { DateTimeFormatter.ofPattern(&quot;HH:mm&quot;) } // 重组不重建
+val title = remember(userId) { repo.displayName(userId) }        // userId 变才重算
+
+// derivedStateOf：滚动位置 → &quot;是否过了头部&quot;（低频结论收敛高频源）
+val showFab by remember {
+    derivedStateOf { listState.firstVisibleItemIndex &gt; 3 }
+}
+// 用错（在使用处直接读 firstVisibleItemIndex 判断）：每像素滚动都重组使用处
+
+// LaunchedEffect：以组合为生命周期的一次性异步
+LaunchedEffect(userId) {
+    val detail = api.fetch(userId)   // key 变化时旧协程自动 cancel，杜绝串台
+    state.detail = detail
+}
+
+// DisposableEffect：成对注册/反注册
+val context = LocalContext.current
+DisposableEffect(context) {
+    val receiver = BroadcastReceiver { _, intent -&gt; state.onBroadcast(intent) }
+    context.registerReceiver(receiver, IntentFilter(&quot;com.example.EVT&quot;))
+    onDispose { context.unregisterReceiver(receiver) } // 缺这一行 = 泄漏
+}
+
+// SideEffect：把组合状态镜像到非组合世界（埋点参数、日志上下文等）
+SideEffect { analytics.currentScreen = currentRoute } // 每次成功重组后必调一次
+</code></pre>
+<p>【进阶】总纲：<strong>组合函数只做"状态→UI"的纯描述</strong>；凡"对世界产生影响"或"从世界取数据"的代码都有专属副作用 API——记不住 API 就先记住这句话。</p>
+<h3 id="37-自定义-layout单遍测量的-firsthand-体验">3.7 自定义 Layout：单遍测量的 firsthand 体验</h3>
+<pre><code class="language-kotlin">import androidx.compose.runtime.Composable
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kotlin.math.maxOf
+import kotlin.math.minOf
+
+/** 与第 04 章 FlowLayout 同算法的 Compose 版：体会&quot;子先测、父摆放&quot;的单遍模型 */
+@Composable
+fun FlowRow(
+    modifier: Modifier = Modifier,
+    horizontalSpacing: Dp = 8.dp,
+    verticalSpacing: Dp = 8.dp,
+    content: @Composable () -&gt; Unit
+) {
+    Layout(content = content, modifier = modifier) { measurables, constraints -&gt;
+        val hSpace = horizontalSpacing.roundToPx()
+        val vSpace = verticalSpacing.roundToPx()
+        var x = 0
+        var y = 0
+        var lineH = 0
+        val placed = measurables.map { m -&gt;
+            // 放开最小约束（允许子按理想尺寸测），保留最大宽度约束
+            val p = m.measure(constraints.copy(minWidth = 0, minHeight = 0))
+            if (x &gt; 0 &amp;&amp; x + p.width &gt; constraints.maxWidth) {
+                x = 0
+                y += lineH + vSpace
+                lineH = 0
+            }
+            val at = x to y
+            x += p.width + hSpace
+            lineH = maxOf(lineH, p.height)
+            p to at
+        }
+        val contentW = if (x &gt; 0) x - hSpace else 0
+        val width = maxOf(constraints.minWidth, minOf(constraints.maxWidth, contentW))
+        layout(width, y + lineH) {
+            placed.forEach { (p, at) -&gt; p.placeRelative(at.first, at.second) }
+        }
+    }
+}
+</code></pre>
+<p>要点：</p>
+<ul>
+<li>【进阶】与 View 体系对照：这里<strong>没有 onMeasure/onLayout 两阶段</strong>——measure 是一次函数调用，直接返回带最终尺寸的 Placeable；整个测量在一遍递归内完成，没有 View 体系的两轮协商。Compose 允许父多次测同一子（有性能代价），但<strong>子永远不能反向测父</strong>；"先测子才能决定还要组合什么"的场景用 <code>SubcomposeLayout</code>（BoxWithConstraints 的底座）。</li>
+<li>选择【基础】：只给现有内容加测量/摆放微调用 <code>Modifier.layout {}</code>；真正的容器才写 <code>Layout {}</code>。</li>
+<li>与 04 章 3.2 对照读一遍，"声明式没有更魔法，只是把两阶段协议折叠成了纯函数"。</li>
+</ul>
+<h2 id="4-状态管理架构双平台对照架构章前哨-">4. 状态管理架构（双平台对照，架构章前哨） ⚖️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>关注点</th>
+<th>SwiftUI</th>
+<th>Compose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地状态</td>
+<td>@State</td>
+<td>remember + mutableStateOf</td>
+</tr>
+<tr>
+<td>双向绑定</td>
+<td>@Binding（父子传递）</td>
+<td>状态提升 hoisting（state+lambda 成对传）</td>
+</tr>
+<tr>
+<td>模型注入</td>
+<td>@Observable + @Environment</td>
+<td>ViewModel（Hilt 注入）+ CompositionLocal（慎用，隐式）</td>
+</tr>
+<tr>
+<td>派生状态</td>
+<td>computed property</td>
+<td>derivedStateOf</td>
+</tr>
+<tr>
+<td>副作用</td>
+<td>.task/.onAppear</td>
+<td>LaunchedEffect/SideEffect</td>
+</tr>
+<tr>
+<td>单向数据流</td>
+<td>Action → Model → body</td>
+<td>Event → ViewModel(StateFlow) → UI State → Compose</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>共同哲学：单向数据流（UDF）</strong>——状态单向下行、事件单向上行。这是从命令式"双向绑定痛点"（早期 Android DataBinding、ObjC 时代 KVO 链）演进而来的共识，阶段五架构章把 UDF 放在 MVVM→MVI 演进的终点回看。</p>
+<pre><code class="language-text">图 5-6 单向数据流与状态提升：真相单向下行，事件单向上行
+
+        ┌────────────────────────────────┐
+        │ Stateful 壳 / 拥有者（共同父级） │  唯一真相：@State / @State+@Observable
+        │ var count / @State private      │
+        └──────┬──────────────────▲──────┘
+     state 下行 │                  │ 事件上抛（onChange / 回调 / Action）
+        ┌──────▼───────┐    ┌─────┴────────┐
+        │ Stateless A  │    │ Stateless B  │  纯函数：参数进、回调出
+        │ (count, +1)  │    │ (count, +1)  │  可预览、可复用、可测试
+        └──────────────┘    └──────────────┘
+
+   • 兄弟要读同一状态 / 父要校验子输入 → 提升到共同父级
+   • 提升过度（全塞 ViewModel）→ 无关重组；提升不足（全留叶子）→ 无法共享
+   • SwiftUI 的 @Binding 与 Compose 的 (value, lambda) 都是&quot;半把钥匙&quot;：
+     子拿到的永远只是读写通道，不是所有权
+</code></pre>
+<p>读图要点：这张图是 3.4 提升规则与第 4 节对照表的合图，
+也是阶段五架构章的伏笔——MVVM/MVI 的演进终点仍是这张图，
+只是"拥有者"从 view 换成 ViewModel。
+面试答"状态放哪"，先画图再报口诀，结构分立刻到手。</p>
+<h2 id="5-与旧体系互操作工程落地必知-">5. 与旧体系互操作（工程落地必知） 🤝</h2>
+<ul>
+<li>Android：<code>AndroidView</code>（嵌自定义 View，如地图 SDK）与 <code>ComposeView</code>（Compose 嵌进 View 树）；混编期以"屏幕级替换"推进（Interoperability APIs）。</li>
+<li>iOS：<code>UIViewRepresentable/UIViewControllerRepresentable</code> 包 UIKit 进 SwiftUI；反方向 <code>UIHostingController</code>。<strong>representable 的 make/update 分离是性能关键</strong>（update 会在每次 diff 调用）。</li>
+<li>【演进】迁移策略共识：新页面声明式、旧页面渐进混编，不建议大规模重写（除非有明确性能/人力收益账）。</li>
+</ul>
+<h3 id="51-双向互嵌完整代码地图-sdk-场景makeupdate-分离">5.1 双向互嵌完整代码：地图 SDK 场景（make/update 分离）</h3>
+<p>Compose 里嵌 View 世界地图（完整可抄）：</p>
+<pre><code class="language-kotlin">import android.view.View
+import android.view.ViewGroup
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+
+@Composable
+fun MapScreen(center: LatLng, onMarkerClick: (String) -&gt; Unit) {
+    // remember 住 View 实例；AndroidView 的 factory 只执行一次
+    var mapView by remember { mutableStateOf&lt;MapView?&gt;(null) }
+    val currentClick by rememberUpdatedState(onMarkerClick) // 回调拿最新（每次重组 lambda 都是新实例）
+
+    AndroidView(
+        factory = { ctx -&gt;                       // ① 只跑一次：建 View、一次性配置
+            MapView(ctx).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                onCreate(null)
+                getMapAsync { g -&gt;
+                    g.setOnMarkerClickListener { marker -&gt;
+                        currentClick(marker.id)  // View → Compose：普通回调
+                        true
+                    }
+                }
+            }.also { mapView = it }
+        },
+        update = { view -&gt;                       // ② 每次 diff 后都会调用：Compose 状态推进 View
+            view.moveTo(center) // 伪代码：换成所用地图 SDK 的&quot;移动中心点&quot;API
+        },
+        onRelease = { it.onDestroy() }           // ③ 组合销毁：补齐 SDK 生命周期
+    )
+
+    // MapView 的 onResume/onPause 用生命周期观察补齐
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event -&gt;
+            when (event) {
+                Lifecycle.Event.ON_RESUME -&gt; mapView?.onResume()
+                Lifecycle.Event.ON_PAUSE -&gt; mapView?.onPause()
+                else -&gt; Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+}
+</code></pre>
+<p>SwiftUI 里嵌 UIKit 地图（完整可抄）：</p>
+<pre><code class="language-swift">import SwiftUI
+import MapKit
+
+struct MapView: UIViewRepresentable {
+    @Binding var center: CLLocationCoordinate2D
+    var onPinTap: (String) -&gt; Void
+
+    func makeUIView(context: Context) -&gt; MKMapView {  // ① 只跑一次：创建 + 一次性配置
+        let map = MKMapView()
+        map.delegate = context.coordinator            // 代理交给 Coordinator（框架持有，长期存活）
+        return map
+    }
+
+    func updateUIView(_ map: MKMapView, context: Context) { // ② 每次 diff 调用：便宜 + 幂等
+        context.coordinator.parent = self             // 刷新闭包引用，防陈旧捕获
+        let region = MKCoordinateRegion(
+            center: center,
+            span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+        )
+        // 关键：先比较再设置，否则每次 body 重算都打断一次定位动画
+        if map.region.center.latitude != center.latitude || map.region.center.longitude != center.longitude {
+            map.setRegion(region, animated: true)
+        }
+    }
+
+    func makeCoordinator() -&gt; Coordinator { Coordinator(self) } // ③ 桥接 delegate 世界
+
+    final class Coordinator: NSObject, MKMapViewDelegate {
+        var parent: MapView
+        init(_ parent: MapView) { self.parent = parent }
+        func mapView(_ mv: MKMapView, didSelect view: MKAnnotationView) {
+            if let pin = (view.annotation as? MapPin) {
+                parent.onPinTap(pin.id)               // UIKit → SwiftUI：直接回调
+            }
+        }
+    }
+}
+
+// 使用：MapView(center: $vm.center, onPinTap: { vm.select(pinId: $0) }).ignoresSafeArea()
+</code></pre>
+<p>make/update 分离要点（两平台同一铁律）【进阶】：</p>
+<ul>
+<li>factory/make 只做"创建 + 一次性配置"；update 每次 diff 都来，必须<strong>便宜且幂等</strong>——先比较再赋值，否则 View 世界被无谓刷新（打断动画、触发多余布局）。</li>
+<li>反向事件（View → 声明式）走回调闭包，<strong>不要在 update 里注册监听</strong>（会叠加注册）；需要 delegate 的用 Coordinator/外部对象承接。</li>
+<li>MapPin 等桥接模型需自定义为 class（实现 MKAnnotation）。</li>
+</ul>
+<pre><code class="language-text">图 5-7 Representable / AndroidView 的 make-update 分工时序
+
+ 首次出现                             之后每次状态变化（diff 后）
+ ─────────────                       ────────────────────────────
+ makeUIView / factory                updateUIView / update
+ （只跑一次）                        （每次 diff 都调！）
+   │ 创建 UIKit/View 实例              │ 必须便宜 + 幂等
+   │ 一次性配置：delegate、            │ 先比较再赋值（region 变了才 setRegion）
+   │ 加 subview、注册监听              │ 刷新 Coordinator.parent 防陈旧捕获
+   └─► 产出真实视图                   └─► 把声明式状态&quot;推进&quot;旧世界
+
+ 反向（View → 声明式）不走 update：
+   delegate/回调 ──► 闭包上抛 ──► 改 @State/快照状态 ──► 下一轮 diff
+   （把注册监听写进 update = 叠加注册，泄漏 + 重复回调的根源）
+
+ 高频 diff 场景优化三板斧：
+   1. update 里先 if 比较再写（避免打断动画/触发多余布局）
+   2. 回调经 Coordinator / rememberUpdatedState 拿最新闭包
+   3. 长效资源（监听器、通知）放 make/Coordinator/DisposableEffect，
+      绝不放 update 里随每次 diff 重建
+</code></pre>
+<p>读图要点：把 update 当"每帧可能都来的客人"——只做轻量同步，
+装修和安家具都在 make 里完成。这张图也解释了混编性能疑云的大半：
+所谓"SwiftUI 套 UIKit 变卡"，多数是 update 里干了重活
+（无比较赋值、重复注册），而不是桥本身贵。</p>
+<p>反方向（声明式嵌进 View 体系）速记：</p>
+<pre><code class="language-swift">// SwiftUI 进 UIKit：UIHostingController
+let hosting = UIHostingController(rootView: CounterScreen())
+addChild(hosting)
+view.addSubview(hosting.view)
+hosting.view.frame = view.bounds
+hosting.didMove(toParent: self)
+</code></pre>
+<pre><code class="language-kotlin">// Compose 进 View 树：ComposeView（记得配释放策略）
+val composeView = ComposeView(context).apply {
+    setViewCompositionStrategy(
+        ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+    )
+    setContent { CounterScreen() }
+}
+</code></pre>
+<h2 id="补充性能调试实操先量化再优化-">补充·性能调试实操（先量化再优化） ⚡</h2>
+<p>Compose 侧：</p>
+<ol>
+<li><strong>Layout Inspector 重组计数</strong>（第一现场）：Android Studio → Layout Inspector（Debug 构建 + 运行中设备）→ 勾选 "Show recomposition counts"（新版 AS 附带 skip counts）。读法：页面静止时计数仍在涨 = 无效重组；滚动中每个 item 应稳定在小数字。</li>
+<li><strong>屏上可视化</strong>（非官方调试修饰符，源码随抄随用）：</li>
+</ol>
+<pre><code class="language-kotlin">// recomposeHighlighter：Google 官方样例提供的 Modifier（androidx 未内置），
+// 重组时在控件周围画渐变色边框，重组越频繁边框越红
+Text(&quot;hello&quot;).recomposeHighlighter() // 重组时闪一下
+</code></pre>
+<ol start="3">
+<li><strong>编译器报告</strong>（找 unstable 元凶）。Kotlin 2.0+ 用 Compose Compiler Gradle 插件：</li>
+</ol>
+<pre><code class="language-kotlin">// 根 build.gradle.kts：plugins { id(&quot;org.jetbrains.kotlin.plugin.compose&quot;) version &quot;…&quot; }
+// 模块 build.gradle.kts：
+composeCompiler {
+    reportsDestination = layout.buildDirectory.dir(&quot;compose_compiler&quot;) // 生成 *-composables.txt
+    metricsDestination = layout.buildDirectory.dir(&quot;compose_compiler&quot;) // 生成稳定性指标
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file(&quot;stability_config.conf&quot;))
+}
+</code></pre>
+<pre><code class="language-text">// stability_config.conf：把改不动的三方类标记为稳定
+com.example.thirdparty.Money
+com.example.dto.*
+</code></pre>
+<p>报告解读样例（*-composables.txt 节选）：</p>
+<pre><code class="language-text">restartable skippable fun ChatRow(
+  stable modifier: Modifier = Companion
+  stable message: Message
+  unstable replies: kotlin.collections.List&lt;Reply&gt;   ← 元凶：List 默认 unstable
+)
+restartable fun InputBar(                             ← 没有 skippable = 无法跳过重组
+  unstable vm: ChatViewModel
+)
+</code></pre>
+<p>处置：<code>unstable</code> 参数/缺 <code>skippable</code> → 数据类加 <code>@Immutable</code>、集合换 PersistentList、或 stability_config.conf 白名单。
+4. <strong>强跳过模式（Strong Skipping）</strong>：Kotlin 2.0.20 起默认开启——unstable 参数也可按 equals 跳过、lambda 自动记忆化；注意 <code>List</code> 的 equals 是逐元素比较，长列表仍建议数据层治本。如需关闭用编译器参数 <code>enableStrongSkippingMode=false</code>（一般别关）。</p>
+<p>SwiftUI 侧：</p>
+<ol>
+<li><strong><code>Self._printChanges()</code></strong>：body 首行插入，控制台打印"本次因哪个属性重算"：</li>
+</ol>
+<pre><code class="language-swift">var body: some View {
+    let _ = Self._printChanges() // Debug 用：输出形如 &quot;BadgeView: @self, _session changed.&quot;
+    // …其余 body
+}
+</code></pre>
+<p>读法：无交互却频繁打印 = 无效依赖；配合"拆小 body"定位到具体属性。仅调试用，勿上线。
+2. <strong>Instruments SwiftUI 模板</strong>（Xcode 15+）：Profile 运行 → 选 SwiftUI 模板 → "View Body" 轨道看每次 body 求值耗时、"View Updates" 看属性更新；配合 Time Profiler 找长 body。旧系统组合拳：Time Profiler + <code>_printChanges</code>。
+3. 与 Compose 同构的判定标准：<strong>空闲时零更新</strong>、交互时只有受影响节点动。两平台的工具都在回答同一个问题——"状态变化的最小爆炸半径是多少"。</p>
+<h2 id="补充常见报错手册错误原文-原因-修复-">补充·常见报错手册（错误原文 + 原因 + 修复） 🔧</h2>
+<p>Compose：</p>
+<ol>
+<li>
+<p><code>Composable calls are not allowed outside the @Composable function</code>（新版编译器常显示为 <code>Function invocation analysis error</code>）
+   - 原因：在普通函数/回调/非组合 lambda 里调用了 @Composable——典型如 <code>Button(onClick = { ErrorTip() })</code>、<code>remember { Header() }</code>。
+   - 修复：把"要做的事"变成状态（<code>showTip = true</code>），在组合层 <code>if (showTip) ErrorTip()</code>；公共 UI 抽成 @Composable 由组合层调用。</p>
+</li>
+<li>
+<p>metrics 报告里成片 <code>unstable class … kotlin.collections.List</code>
+   - 表现：不报编译错，但 Layout Inspector 重组计数狂涨、滚动掉帧。
+   - 原因：List/Set/普通 class 默认不稳定 → 函数失去 skipping（强跳过后症状减轻，equals 开销仍在）。
+   - 修复：<code>@Immutable</code> 数据类 + PersistentList，或 stability_config.conf 白名单（见上文配置）。</p>
+</li>
+<li>
+<p><code>remember</code> 捕获外部变量但没带 key
+   - 症状：<code>val header = remember { fmt(query) }</code>，query 变了 UI 不变；多数版本无警告，靠症状识别。
+   - 修复：<code>remember(query) { fmt(query) }</code>。</p>
+</li>
+<li>
+<p>在组合期间写状态 → 无限重组/ANR
+   - 症状：页面卡死，重组计数每帧 +1。
+   - 原因：composable 体内直接赋值（<code>x++</code> 写在 body 而非回调）。
+   - 修复：移进 onClick / LaunchedEffect。口诀：<strong>读状态在 body，写状态在事件/副作用</strong>。</p>
+</li>
+<li>
+<p><code>LaunchedEffect(true)</code> 恒定 key + 闭包捕获外部变量
+   - 症状：首启正常，之后外部变量更新永不生效（捕获的是首次值）。
+   - 修复：把变量加进 key；协程长期运行又要最新值 → <code>rememberUpdatedState</code>。</p>
+</li>
+<li>
+<p><code>DisposableEffect</code> 缺 <code>onDispose</code>
+   - 后果：监听器/Receiver 泄漏，反复进出页面线性累积（内存曲线锯齿上升）。
+   - 修复：注册与反注册严格成对写在一个 DisposableEffect 里。</p>
+</li>
+<li>
+<p><code>AndroidView</code> 内嵌 View 不随状态更新
+   - 原因：把更新逻辑写在 factory（只执行一次）里，update 留空。
+   - 修复：factory 只建；一切"跟随状态"的配置进 update（见 5.1 代码）。</p>
+</li>
+</ol>
+<p>SwiftUI：</p>
+<ol start="8">
+<li>
+<p><code>Modifying state during view update, this will cause undefined behavior.</code>
+   - 原因：body 求值期间改了 @State/@Observable 属性（典型：在 List row 构造、属性 getter、onChange 联动链里同步写状态）。
+   - 修复：改到事件回调、<code>.task</code>，或把联动状态改成派生（computed property）；确需延迟一拍用主队列 async。</p>
+</li>
+<li>
+<p>身份丢失：if/else 切换后 @State 归零 / 输入框清空
+   - 原因：结构性身份 = 树位置 + 类型；分支切换 = 销毁重建。
+   - 修复：同视图用 <code>opacity/disabled</code> 控制显隐；确要重建用 <code>.id(x)</code> 显式声明；<code>ForEach</code> 永远给稳定 id。</p>
+</li>
+<li>
+<p>控制台警告 <code>ForEach(_:content:) should only be used for constant data…</code> + 行为异常</p>
+<ul>
+<li>原因：ForEach 作用于会变的数组且未提供 Identifiable/id。</li>
+<li>修复：<code>ForEach(items) { … }</code>（Identifiable）或 <code>ForEach(items, id: \.id)</code>。</li>
+</ul>
+</li>
+<li>
+<p><code>'onChange(of:perform:)' was deprecated in iOS 17.0</code>（提示改用 <code>onChange(of:initial:_:)</code>）</p>
+<ul>
+<li>修复对照：</li>
+</ul>
+</li>
+</ol>
+<pre><code class="language-swift">// 旧（iOS 14+，闭包收一个 newValue；iOS 17 起废弃警告）
+.onChange(of: query) { newValue in doSearch(newValue) }
+// 新（iOS 17+）：双参或零参闭包
+.onChange(of: query) { oldValue, newValue in doSearch(newValue) }
+.onChange(of: query) { doSearch(query) } // 零参：直接读属性即新值
+</code></pre>
+<pre><code>- 部署目标低于 iOS 17 时继续用旧签名（仅警告），或抽成 ViewModifier 内用 `if #available` 分支。
+</code></pre>
+<ol start="12">
+<li>
+<p>Task 未取消泄漏（<code>onAppear { Task { … } }</code> 模式）</p>
+<ul>
+<li>症状：页面退出后回调仍到、日志持续、旧任务写新状态（串台）；Instruments 网络长尾。</li>
+<li>修复：换 <code>.task</code> / <code>.task(id:)</code>（自动随生命周期取消）；自管时把句柄存 cancellables 并在 onDisappear 取消。</li>
+</ul>
+</li>
+<li>
+<p>运行时崩溃 <code>No observable object of type SessionModel found. A View.environment(_:) modifier may be missing…</code></p>
+<ul>
+<li>原因：<code>@Environment(Type.self)</code> 读取了未注入的类型（漏 <code>.environment(model)</code>，或注入点在读取点之外的分支）。</li>
+<li>修复：根节点统一注入；<code>#Preview { … .environment(PreviewModel()) }</code> 别忘。</li>
+</ul>
+</li>
+</ol>
+<h2 id="补充版本与-api-现状速览20242026写码前对表-">补充·版本与 API 现状速览（2024–2026，写码前对表） 📰</h2>
+<ul>
+<li>【基础】Compose 用 <strong>BOM</strong> 管版本（命名 YYYY.MM.DD，按月发布），2026 年已进入 2026.06/2026.08 线、主力模块 1.12 代——新项目只引 BOM，不逐库写版本。</li>
+<li>【基础】Kotlin 2.0 起 Compose 编译器随 Kotlin 发布（<code>org.jetbrains.kotlin.plugin.compose</code> 插件），不再单独挑 compose-compiler 版本；<strong>强跳过自 Kotlin 2.0.20 默认开启</strong>。</li>
+<li>【进阶】Navigation Compose 2.8+ 类型安全路由：<code>@Serializable</code> 数据类即路由，<code>composable&lt;Profile&gt;</code> 接、<code>toRoute&lt;Profile&gt;()</code> 取——字符串拼路由进入历史；Navigation 3 在 2025–2026 处于预览演进期，新项目选型前查最新稳定状态。</li>
+<li>【基础】SwiftUI：iOS 16 <code>NavigationStack</code>/<code>navigationDestination</code>；iOS 17 <code>@Observable</code>（Observation 框架）与 <code>onChange</code> 双参/零参新签名；<code>AnimatableModifier</code> 软废弃（用 <code>ViewModifier + Animatable</code>）。</li>
+<li>【演进】两平台共同趋势：路由类型化、状态粒度细化（属性级/函数级追踪越来越便宜）、调试工具内置化（重组计数、View Body 可视化）。</li>
+</ul>
+<h2 id="补充深度视角为什么两大平台在同一时期转向声明式-">补充·深度视角：为什么两大平台在同一时期转向声明式 💭</h2>
+<p><strong>一、三个动因：人才市场、复杂度、工具链。</strong>
+2019 与 2021，Apple 和 Google 先后把声明式扶正，时间上绝非巧合。
+动因之一是人才市场：React 已把"组件 + 状态 + 单向数据流"训练成
+全球前端工程师的公共语言，两大平台照此建模，等于直接接入一个庞大的现成人才池
+——会 React 的人能在一周内写出像样的 SwiftUI，反之亦然。
+动因之二是复杂度：命令式的同步边由人维护，成本随交互数超线性增长，
+上一章事故手册里近半条目本质都是"漏了一条同步边"；
+把同步责任收归框架，是把这类 bug 整类消灭，而不是逐个修补。
+动因之三是工具链：只有当 UI 是状态的纯函数，预览
+（Xcode Previews / Compose Preview）、快照测试、录制回放才能在框架层标准化
+——命令式世界里这些工具只能靠模拟整个生命周期，脆且贵。
+三个动因叠加，声明式从"更好的写法"升级成了"平台战略"。</p>
+<p><strong>二、UI = f(State)：把编译器请回应用层。</strong>
+声明式的深层本质，是给应用层装了一台小型"编译器 + 运行时"：
+Compose 的编译器插件改写每个 @Composable 的调用约定（注入 Composer、记 group），
+运行时拿 Slot Table 当"目标码"；SwiftUI 用宏与属性包装器登记依赖，
+AttributeGraph 当执行引擎。上一章说过命令式框架也是"状态到像素的编译器"，
+只是翻译工作散落在你的同步代码里；声明式把这个过程收拢成显式的三个 pass：
+执行 f 生成描述 → diff 对账 → 最小应用（图 5-5）。
+看穿这一点你就明白：重组/重求值不是新魔法，它就是这台编译器的"增量重编译"
+——性能优化的全部要义也回到编译器的老三样：
+减少重编译范围（拆小函数/body）、缓存中间结果（remember）、
+消除不必要的失效源（稳定性/依赖粒度）。</p>
+<p><strong>三、复杂度守恒：声明式转移了什么成本。</strong>
+面试时值得主动说破：声明式没有消灭复杂度，而是转移了它。
+同步 bug 消失的代价，是你必须理解框架的重执行模型——
+什么时候重组、哪些参数可跳过、副作用挂在哪个生命周期；
+SwiftUI 的结构性身份、Compose 的稳定性体系，都是这套心智模型的"税"。
+老手在命令式世界的优势（知道每条同步边在哪）部分清零，但底层功力完全复用：
+三大流程、失效范围、缓存复用、坐标变换，在声明式框架里换了名字继续存在
+（本章 3.3 对照表就是翻译词典）。正确的学习姿态不是"忘掉上一章"，
+而是拿上一章当显微镜，看声明式把哪些手工步骤自动化了、
+又引进哪些新概念来收税——这套对照能力，
+恰恰是"双平台 + 跨范式"工程师最稀缺的部分。</p>
+<h2 id="补充高频考点问答-">补充·高频考点问答 ❓</h2>
+<blockquote>
+<p>用法：先遮住答案自己说一遍再对照；答不出的回对应小节补课。口语体，可直接当面试答案。</p>
+</blockquote>
+<h3 id="q1进阶重组什么时候发生最小单位是什么为什么可被跳过">Q1【进阶】重组什么时候发生？最小单位是什么？为什么可被跳过？</h3>
+<p>答：触发条件就一条：某个可组合函数体内读过的快照状态
+（MutableState.value、collectAsState 的结果等）发生了写入。
+范围上，重组的最小单位是"可重启函数"——框架按函数为粒度定位到
+读取该状态的最近 restartable 函数，把整个函数体重新执行一遍，
+而不是精确到读状态的那一行。能不能跳过是另一套机制：
+如果这次重组时传给某可组合函数的参数都没变
+（changed 位全绿，前提是参数类型 stable），函数体可以直接 skip——只消费槽位不执行。
+所以"减少重组"和"让重组可跳过"是两手都要抓：
+前者靠状态下沉、derivedStateOf 收敛；后者靠稳定参数与 key。</p>
+<h3 id="q2进阶stability-的判定规则不稳定类型的后果">Q2【进阶】stability 的判定规则？不稳定类型的后果？</h3>
+<p>答：站在编译器视角记规则：基本类型、String、enum、全部属性为 stable 的
+data class 是 stable；接口、open 类、普通 class、集合类型（List/Map）默认 unstable
+——因为编译器无法证明其实例不可变（List 可能是可变实现，别的持有者随时能改）。
+@Immutable 注解是"向编译器担保"，kotlinx.collections.immutable 的
+PersistentList 是真担保。后果要讲透：unstable 参数让函数失去 skippable 资格，
+父那边任何风吹草动这个函数都得重跑——因为参数比较不被信任；
+强跳过模式放开为可按 equals 跳，但 List 的 equals 是逐元素比较，
+长列表反而更贵，所以数据层治本（PersistentList）仍是首选。
+症状在 Layout Inspector 里就是重组计数狂涨。</p>
+<p>追问：怎么快速找到不稳定元凶？——看编译器报告
+（性能调试实操第 3 条的 *-composables.txt），unstable 参数会逐个列名。</p>
+<h3 id="q3进阶remember-remembersaveable-derivedstateof-各解决什么问题用错的症状">Q3【进阶】remember / rememberSaveable / derivedStateOf 各解决什么问题？用错的症状？</h3>
+<p>答：remember 解决"重组是无情的重执行"——把对象与计算结果锚定到组合里，
+不随重组重建；忘用它的症状是每帧 new Paint/Formatter，GC 压力上升。
+rememberSaveable 再叠一层"跨配置变更与进程死亡存活"——数据进 Bundle 走 SIS；
+该用没用，旋转屏幕后状态丢；塞进不可序列化对象则崩溃或退化为不保存。
+derivedStateOf 解决"高频源派生低频结论"——滚动位置每像素变，
+但"是否过了头部"只在阈值处翻转；直接在使用处读高频状态，
+使用处每像素重组一次，包成 derivedStateOf 后只有结论变化才触发。
+一句话：remember 记对象、Saveable 记可存档状态、derived 记换算。</p>
+<h3 id="q4进阶launchedeffect-的-key-语义">Q4【进阶】LaunchedEffect 的 key 语义？</h3>
+<p>答：LaunchedEffect(key) 在进入组合时启动协程、离开组合自动取消
+——把"副作用生命周期"绑在"组合身份"上。key 的语义是"身份变化即取消重启"：
+key 变了，旧协程先 cancel 再起新协程，所以换 userId 拉新数据不会串台，
+这正是它比 onAppear + 裸 Task 安全的原因。
+用法对应三种 key 策略：一次性启动用 Unit/true（但要小心捕获变量过期，
+症状是"首启正常、之后外部变量更新永不生效"）；跟某个值走就把它当 key；
+长期运行的监听协程内用 rememberUpdatedState 拿最新值，而不是加 key 反复重启监听。
+iOS 侧的对应物是 .task / .task(id:)，语义几乎逐条对齐。</p>
+<p>追问：LaunchedEffect(true) 什么时候算 bug？——
+闭包捕获了会变的外部变量又不进 key 时；纯一次性、只读 remember 常量的场景不算。</p>
+<h3 id="q5进阶swiftui-为什么-ifelse-分支切换丢状态">Q5【进阶】SwiftUI 为什么 if/else 分支切换丢状态？</h3>
+<p>答：因为 SwiftUI 的身份是"结构性身份"——树位置加类型，而不是对象指针（图 5-2）。
+视图是值类型 struct，每次 body 求值都产生新值，
+框架对账靠"同一位置同一类型 = 同一身份"。
+if/else 两个分支是不同类型、占同一位置：条件翻转时框架判定旧身份销毁、
+新身份诞生，旧视图连同它的 @State 一起拆掉，新视图从零初始化
+——输入框清空、动画丢失都是这么来的。
+修法：只想切显示，用 opacity/hidden 等同类型手段保持结构稳定；
+确实要保留两套历史，给显式身份 .id()；列表永远用稳定业务 id。
+Compose 的 if 同样销毁 remember，但可以用 key() 保身份——两框架同题异解，对照着答是亮点。</p>
+<h3 id="q6进阶state-binding-observable-environment-的所有权边界">Q6【进阶】@State / @Binding / @Observable / @Environment 的所有权边界？</h3>
+<p>答：按"谁拥有、谁能写"记。@State 是当前视图私有拥有，
+只该在声明它的 view 里读写，值语义、随身份生灭；把 @State 传出去让子改是反模式。
+@Binding 不拥有，是"父状态的一把读写钥匙"——父传 $、子收 @Binding，
+写入最终落到父的存储上，对应 Compose 的 value+lambda 成对传递。
+@Observable 的 class 是引用类型的共享模型，所有权在持有它的根节点
+（App 或 screen 用 @State 持有即是所有），@Environment(Type.self)
+是按类型查找的依赖注入——只读、不算拥有。
+判边界一句话：拥有者负责生命周期，非拥有者通过 Binding/环境拿读写通道；
+所有权放错的症状是状态被意外重建或莫名共享。</p>
+<h3 id="q7进阶声明式为什么天然适合动画与预览">Q7【进阶】声明式为什么天然适合动画与预览？</h3>
+<p>答：动画的本质是"把状态变化插值成连续帧"。
+命令式里状态变化散落在各处 setText/setFrame，框架不知道"从哪到哪"，
+只能靠你手写 CAAnimation/ValueAnimator。声明式里任何状态变化都必然走
+"重新执行 f → diff → 最小应用"这条唯一通道，框架在通道上顺手记下前后两份描述，
+插值就有了完整信息——SwiftUI 的 withAnimation、animation(value:)
+只是给这趟 diff 打"要动画"的标记，animatableData 声明可插值通道
+（2.8 三个例子全是这个机制）。预览同理：UI 是纯函数，
+喂一组假状态就能在进程外渲染出结果，Xcode Previews 与 Compose Preview
+都建立在这上面；命令式框架做预览要模拟整个生命周期，脆且慢。</p>
+<h3 id="q8进阶与-uikitview-混编时update-高频回调怎么优化">Q8【进阶】与 UIKit/View 混编时，update 高频回调怎么优化？</h3>
+<p>答：核心是认清 make 与 update 的分工（图 5-7）：
+makeUIView/factory 只跑一次，负责创建加一次性配置；
+updateUIView/update 每次 diff 都来，必须便宜且幂等。优化三板斧：
+第一，update 里先比较再赋值——region 没变就别 setRegion，
+否则每次 body 重算都打断一次定位动画；
+第二，注册类副作用（delegate、监听器）放 make/Coordinator，绝不放 update，
+否则叠加注册、泄漏加重复回调；
+第三，反向事件走闭包上抛改状态，闭包经 Coordinator.parent
+或 rememberUpdatedState 刷新引用，防陈旧捕获。
+一句话总结：update 是"每帧可能都来的客人"，只做轻量同步；装修和安家具都在 make 里完成。</p>
+<h3 id="q9进阶compose-自定义布局的单遍测量是什么意思intrinsics-解决什么">Q9【进阶】Compose 自定义布局的单遍测量是什么意思？Intrinsics 解决什么？</h3>
+<p>答：Compose 的 Layout 阶段是单遍自顶向下：约束从父流向子，
+子 measure 一次就返回带最终尺寸的 Placeable，没有 View 体系
+"父探子、子报需求、父再裁定"的两轮协商
+（对照上一章 3.2 的 FlowLayout 与本章 3.7 的 FlowRow，同一算法两种协议）。
+代价是父必须先给约束才能测子，于是"子想先知道自己的可用宽度"这类需求
+要靠 Intrinsics：min/maxIntrinsicWidth 等接口让子"不正式测量"
+也能报告理想尺寸区间，典型场景是等宽多列、"以最宽文本定列宽"的表格。
+父也允许多次 measure 同一个子（先测一遍看看、超了收紧再测），
+但每次测量都有代价，能免则免。
+总结：单遍换来确定性与性能上限，复杂协商被折进 Intrinsics 这个可选通道。</p>
+<p>追问：那 BoxWithConstraints 这类"先知道约束再决定组合什么"怎么实现？——
+走 SubcomposeLayout（先拿约束、再组合内容），是单遍模型的官方逃生门。</p>
+<h3 id="q10演进声明式慢这个说法怎么辩证回答">Q10【演进】"声明式=慢"这个说法怎么辩证回答？</h3>
+<p>答：先承认再反驳。承认的部分：声明式多了 diff/对账与重执行的开销，
+冷启动要多建 Slot Table/属性图，长列表的逐项比较也不免费
+——同样页面手写 View/UIKit 精调到极致确实可能更快。
+反驳的部分：一，绝大多数性能问题不是范式税而是用法税——
+过度重组、unstable 参数、不拆函数，修完这些，
+Compose/SwiftUI 页面与手写版的差距进入噪声区；
+二，声明式的分阶段失效（只改绘制状态就只走 Drawing 阶段，图 5-5）
+让"默认正确"的性能结构比手工管理更容易维持；
+三，看官方大盘：两大平台自家系统级应用大量采用声明式，"慢到不可用"不成立。
+收尾定调：范式决定性能上限和达成成本的下限，工程决定你落在哪
+——这是"上限略降、均值大幅上升"的交易。</p>
+<h3 id="q11基础命令式与声明式的本质差异一句话说清">Q11【基础】命令式与声明式的本质差异，一句话说清？</h3>
+<p>答：同步责任的归属。命令式：框架持有视图树，状态变了由你找到每个受影响视图、
+逐个发命令改它——每条"状态到 UI"的同步边都是你的代码，漏一条就是 bug。
+声明式：你只声明"这个状态对应这样的 UI"，状态变化由框架重新执行描述函数、
+diff 出最小变更自动应用——同步边收归框架（图 5-1）。
+所以命令式写得好不好看"同步边维护得全不全"，
+声明式写得好不好看"f 是否纯、粒度是否小、副作用是否各归其位"。
+代价也随之转移：从防漏同步，变成理解重执行模型。</p>
+<h3 id="q12进阶compose-的-slot-table-到底存了什么">Q12【进阶】Compose 的 Slot Table 到底存了什么？</h3>
+<p>答：把"组合执行的结果"压平存进一个线性数组（图 5-4）：
+每个 @Composable 调用点对应一个 group（组），组里记锚（组合位置）、
+参数值与累计 changed 位、remember 的槽位，以及 if/循环这类控制流的结构。
+树的形态不需要显式存——组合执行本身就是深度优先的线性过程，
+数组顺序就是前序遍历。重组时 Composer 像持游标在数组上顺序走：
+参数没变就跳过执行直接挪游标，变了就重执行并写回槽位；
+if 分支翻转，对应组丢弃或重建。它的角色约等于
+"SwiftUI AttributeGraph 节点 + React fiber"的合体：
+既是 diff 的对照物，也是 remember 与状态的家。</p>
+<h3 id="q13进阶swiftui-的-attributegraph-与依赖追踪粒度">Q13【进阶】SwiftUI 的 AttributeGraph 与依赖追踪粒度？</h3>
+<p>答：AttributeGraph 是 SwiftUI 的 C++ 私有核心：节点是依赖计算单元
+（每个 view 的 body 是一个节点），边是数据流。
+追踪机制是"读写即登记"（图 5-3）：body 求值期间读到的每个状态属性，
+都会把当前节点注册为观察者；写入时沿反向边标脏，
+帧边界统一重算脏节点，再与 UIKit 后端对账。
+粒度是 body 级加属性级：body 里只读了一个属性，就只有这个属性的变化
+会触发它重算——所以 @Observable 的属性级追踪才这么值钱，
+也所以"拆小 view"是性能第一要诀（body 越小重算越便宜，依赖边越细爆炸半径越小）。
+调试时 Self._printChanges 打印的就是"本次因哪些依赖变了而重算"。</p>
+<p>追问：Compose 的对应物是什么？——Slot Table 的 changed 位 + 稳定性体系，
+粒度从"body/属性"换成"函数/参数"，见 Q1 与 3.3 对照表。</p>
+<h3 id="q14基础lazycolumn-的-key-与-contenttype-为什么重要">Q14【基础】LazyColumn 的 key 与 contentType 为什么重要？</h3>
+<p>答：key 是 item 的身份：复用、增删动画、item 内 remember 状态的锚定全靠它对号。
+不给 key 时以下标为身份，中间插一条数据，后面所有 item 身份平移
+——表现为 item 内状态串位（输入框内容跑到别的行）、动画整段乱闪。
+contentType 是复用池的分桶提示：混排列表里文本行和图片行互相挤占复用槽，
+分桶后滚动回来命中更快，语义对应 RecyclerView 的 viewType
+（上一章图 4-5 的第 ④ 层分桶）。这与 SwiftUI ForEach 的 id、
+UIKit diffable 的 Hashable 是同一个"身份"概念在三套框架的再现
+——身份必须跟数据走，不能跟位置走。</p>
+<h3 id="q15基础状态该放在哪状态提升规则">Q15【基础】状态该放在哪（状态提升规则）？</h3>
+<p>答：口诀是"放最低的共同祖先，不放全局"。判断三问：
+两个兄弟组件要读同一份状态？父要校验子的输入？子状态的变化要影响兄弟？
+任一成立就提升到共同父级，以 value + onChange（SwiftUI 里 @Binding）
+成对下传（3.4 的组件对模式，图 5-6）。
+两个极端都要避免：全塞 ViewModel/全局等于无限提升——无关页面跟着重组；
+全留在叶子等于不提升——无法共享、无法联动。
+Compose 的 state hoisting 与 SwiftUI 的 source of truth 下放是同一条规则：
+被提升的是"真相的存放点"，不是"使用的方便程度"。</p>
+<p>追问：ViewModel 算"全局"吗？——按页面/作用域界定的 ViewModel 是合理的"共同祖先"；
+说的是"把只有两个兄弟需要的状态塞进全局单例"那种过度提升。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>常见误解</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"声明式没有视图树，性能一定更好"</td>
+<td>内部仍有树/图（Slot Table、AttributeGraph）加真实后端；性能取决于重组范围与稳定性，不是范式自动加持（Q10）。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"重组 = 整个页面刷新"</td>
+<td>最小单位是读取该状态的 restartable 函数 / body，只重算依赖路径上的节点（图 5-3、图 5-4）。</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"remember 了就一劳永逸"</td>
+<td>无 key 的 remember 捕获外部变量 = 陈旧值；remember(query) 才随 query 重算（报错手册第 3 条）。</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"rememberSaveable 能存任意对象"</td>
+<td>走 Bundle/SIS，只接受可存档类型；自定义对象要配 Saver，否则崩溃或退化为不保存。</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"SwiftUI 的 View 是屏幕上的对象，改属性就能刷新"</td>
+<td>View 是值类型描述，求值即抛弃；"改"只能改 @State 等状态源，重新求值生成新描述。</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"if/else 只是把显示切一下，状态还在"</td>
+<td>分支切换 = 结构性身份销毁重建，@State 归零（图 5-2 情形 A）；要保状态需同类型显隐或稳定 .id。</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"derivedStateOf 是通用缓存注解"</td>
+<td>它只收敛"高频源 → 低频结论"的读取；普通计算缓存用 remember(key)，滥用 derived 反而多一层包装。</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"@State 哪里需要哪里加，传给子改就行"</td>
+<td>@State 私有于声明处；跨层读写用 @Binding/状态提升，或 @Observable 模型；外传存储本身是反模式（Q6）。</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"@Observable 出来后，ObservableObject 代码必须立刻全改"</td>
+<td>两代可长期并存；@Observable 是属性级粒度 + 去 Combine，按模块渐进迁移，注意同一模型别两套混挂。</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"Compose 函数里顺手开个协程/注册个监听没问题"</td>
+<td>组合可被任意多次、并发地重执行；副作用必须走 LaunchedEffect/DisposableEffect，否则泄漏 + 未定义行为。</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"updateUIView 不就是再配置一遍吗，写多点没事"</td>
+<td>每次 diff 都调；重活（建视图、注册监听、delegate 设置）放 make/Coordinator，update 只做幂等轻同步（图 5-7）。</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"学声明式后，三大流程/缓存复用这些老知识没用了"</td>
+<td>三阶段管线、失效范围、复用与身份、坐标变换在声明式框架换名续存（3.3 对照表、图 5-5），底层功力全复用。</td>
+</tr>
+</tbody>
+</table></div>
+<p>用法：每条误解都能在正文找到对应展开（Q 号/图号已标注）；
+把"误解原句 → 一句话纠偏"当答辩前的 checklist 过一遍，比再读一遍正文效率高。</p>
+<h2 id="6-lab-与下探-">6. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 5.1（D11）：用 Compose 重写 Lab 4.2 聊天列表（LazyColumn + 多类型 item + 图片占位 + 下拉刷新），并用 Layout Inspector 的重组计数（或 <code>recomposeHighlighter</code> 调试修饰符）观察：列表滚动时哪些 item 重组、滚动停止后是否归零。</li>
+<li>⌨ Lab 5.2（D12）：用 SwiftUI 重写同一列表（List + diffable data source 后端体会），实验：@State 与 @Observable 的依赖粒度差异（用 Self._printChanges()（SwiftUI 调试）vs Compose 的 recompose counts 对照）。</li>
+<li>⌨ Lab 5.3（D12）：双平台实现"计数器 + 偶数文案"，然后故意制造三类 bug：SwiftUI 的 if/else 分支状态丢失、Compose 的 unstable List 导致过度重组、compose 函数内修改全局变量导致的并发问题。修复并记录。</li>
+<li>🔬 下探 1：AS 查看编译后 Kotlin（Tools → Kotlin → Show Kotlin Bytecode / 反编译），找 @Composable 变换出的 Composer 参数与 group 调用。</li>
+<li>🔬 下探 2：SwiftUI 加 <code>Self._printChanges()</code> 打印每次 body 重算原因（哪个属性变了）。</li>
+<li>🔬 下探 3：给 Compose data class 里放 <code>List&lt;String&gt;</code>，用 compiler 报告（compose-compiler metrics）验证其 unstable，再分别用 @Immutable 与 PersistentList 修复，对比重组次数。</li>
+</ul>
+<h2 id="7-checkpointd12-答辩要点-">7. Checkpoint（D12 答辩要点） ✅</h2>
+<ol>
+<li>【基础】用自己的话说清命令式与声明式的本质差异（同步责任归属）。</li>
+<li>【进阶】Compose 的 Slot Table 存了什么？重组的最小单位是什么？</li>
+<li>【进阶】SwiftUI 的结构性身份是什么？分支切换为什么丢状态？怎么解决（.id/显式身份）？</li>
+<li>【进阶】Compose unstable 类型为什么导致无法 skip？三种修复手段？</li>
+<li>【进阶】对比两框架 diff 粒度（属性级 vs 函数级）与测量模型（两轮协商 vs 单遍）。</li>
+<li>【演进】@ObservableObject → @Observable 宏解决了什么问题？（粒度 + Combine 解耦）</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">← 上一页：阶段一 · 04 命令式 UI：View 体系与</a><a class="pn next" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">下一页：阶段一 · 06 组件、生命周期与应用架构 ≈8 →</a></nav>
+</main>
+</div>
+
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+</script>
+</body></html>

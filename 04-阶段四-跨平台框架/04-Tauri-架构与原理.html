@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉 · 移动端专家手册</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 轮迭代</span></div>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5）</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D2</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D3</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理</a></li>
+<li><a class=" cur" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） </a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套）</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="阶段四-04-tauri架构与原理-8hd46-">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</h1>
+<blockquote>
+<p><strong>先修</strong>：阶段四 01 章 + 阶段三 04 章（安全模型）
+学习目标：掌握 Tauri 2.x 的架构（Rust core + 系统 WebView + 前端任意框架）、移动端实现路径、安全模型（capability 系统）、与 Electron 的结构性对比。学完你能判断"什么团队/业务适合 Tauri 移动端"。</p>
+</blockquote>
+<hr>
+<h2 id="本章导读-">本章导读 🧭</h2>
+<p>本章的主线只有一个问题：<strong>当一个团队已经握有 Web 前端资产，又想要原生级的核心能力与安全边界时，Tauri 用什么结构兑现这份承诺、代价押在哪里。</strong> 全章按"定位 → 架构 → 安全 → 对比 → 工程画像"五步推进：</p>
+<ul>
+<li>第 1~2 节建立三层心智模型（前端视图 / Rust 核心 / 系统 WebView），落到 WRY、TAO 两个 crate 的分工与移动端窗口模型的转变——这是全章地基，图 1、图 2 都在服务它。</li>
+<li>第 3 节是 Tauri 真正的差异化：capability 把"前端能调什么"收口到页面粒度、默认拒绝。它防的重点不是黑客远程打你，而是你自己的前端依赖被投毒——答辩高频考点（图 4）。</li>
+<li>第 4 节把 Electron 对比翻译到移动端语境：移动端没有 Electron 对手，对手换成 Capacitor 与自建 Hybrid 容器之后，选型逻辑跟着变（图 5、图 6）。</li>
+<li>第 5 节是 2025-2026 的工程实况：WebView 碎片、调试手段、性能基线、插件三段式，直接服务 Lab 22（节末图 7 是全章总纲）。</li>
+<li>文末三篇深度讲解（回归系统 / 用架构规避通信 / 轻量哲学）供精读；高频考点问答与误解澄清用于自测与答辩冲刺。</li>
+</ul>
+<p>一个抓总的技巧：全章知识都挂在<strong>三条边界</strong>上——JS 与 Rust 之间的 IPC 边界（决定通信模型）、capability 的权限边界（决定安全模型）、WebView 的渲染边界（决定性能天花板）。先把三条边界记牢，再往上面挂结论，知识就不会散。</p>
+<p>自测节奏也一并给出：读完第 1~3 节做文末 Q1~Q8，读完第 4~5 节做 Q9~Q14；Lab 22 完成后整表再过一遍。
+误解澄清清单适合放在答辩前一晚看——纠正一个错误心智，往往比新学一个知识点更划算。</p>
+<hr>
+<h2 id="1-定位tauri-是什么-">1. 定位：Tauri 是什么 🌉</h2>
+<p>Tauri = <strong>"用系统自带的 WebView 渲染前端，用 Rust 写核心逻辑"的轻量跨平台方案</strong>（桌面 Windows/macOS/Linux + 移动 Android/iOS，移动端为 2.0 新增）。
+<strong>反 Electron 的三点宣言</strong>：①不捆绑 Chromium（用系统 WebView）②核心用 Rust（内存安全、无 GC 运行时）③安全模型内建（capability 权限系统，默认最小授权）。</p>
+<p><strong>一句话心智模型</strong>：<code>前端（任意框架）= 视图层；Rust = 逻辑/IO/安全层；系统 WebView = 渲染引擎</code>。它是阶段四 01 章分类学中"WebView 通道 × JS+Rust 语言栈 × IPC command 通信"的组合。</p>
+<h2 id="2-架构拆解-">2. 架构拆解 🏗️</h2>
+<h3 id="21-分层总图">2.1 分层总图</h3>
+<pre><code>┌────────────────────────────────────────────┐
+│  前端（React/Vue/Svelte/任意）跑在 WebView    │
+│  调用 invoke('cmd_name', args)              │
+├────────────── Tauri IPC ───────────────────┤
+│  @tauri-apps/api  ← 类型化命令调用            │
+├────────────────────────────────────────────┤
+│  Rust Core（tauri crate）                    │
+│   ├─ 命令系统（#[tauri::command] 函数）        │
+│   ├─ 插件系统（fs/http/notification/…）       │
+│   ├─ 事件系统（emit/listen 双向事件）           │
+│   └─ 窗口/WebView 管理（WRY/TAO 抽象层）       │
+├────────────────────────────────────────────┤
+│  平台层：                                     │
+│   桌面：WRY→系统 WebView（WebView2/WKWebView/webkitgtk）│
+│   移动 Android：WRY→ android.webkit.WebView（系统内核） │
+│         iOS：WRY→ WKWebView                  │
+│   窗口/事件：TAO（窗口ing/事件循环抽象，winit 系）      │
+└────────────────────────────────────────────┘
+</code></pre>
+<p>上面的分层图偏"目录视角"。下面这张总图换成<strong>运行时职责视角</strong>，把 IPC 边界与 WRY/TAO 的正交分工画透——本章后面所有时序图都以它为底图：</p>
+<pre><code class="language-text">图 1  Tauri 三层架构总图（运行时职责视角，含移动端分叉）
+
+┌────────────────────────────────────────────────────────────┐
+│ L1 视图层（WebView 内，与浏览器中完全同构）                     │
+│   React / Vue / Svelte / 原生 JS —— 只管 UI，不管系统能力      │
+│   @tauri-apps/api：invoke / listen / Channel 的 TS 门面        │
+└───────▲──────────────────────────────▲─────────────────────┘
+        │ ①消息级 IPC（JSON 序列化）     │ ②反向：事件 emit、
+        │   invoke('cmd', args)         │   Channel 进度回调
+┌───────┴──────────────────────────────┴─────────────────────┐
+│ L2 核心层（Rust）                                             │
+│   桌面形态：独立主进程      移动形态：编译为库，住进宿主进程       │
+│   ├─ 命令系统 #[tauri::command]（capability 鉴权在入口处）      │
+│   ├─ 插件系统 fs/http/barcode…（官方与自研共用一套骨架）          │
+│   ├─ 事件系统 + 状态容器（manage / State）                      │
+│   └─ 核心内部无序列化边界：重逻辑在此闭环                         │
+└───────▲──────────────────────────────────────────▲─────────┘
+        │ ③WRY：WebView 通道抽象        │ ④TAO：窗口与事件循环
+┌───────┴─────────────┐      ┌──────────────────────┴────────┐
+│ L3-a WRY（页面通道）  │      │ L3-b TAO（窗口归属，桌面主场）   │
+│  WebView2     (Win) │      │  Win32 / AppKit / GTK          │
+│  WKWebView (mac/iOS)│      │  移动端：让渡给宿主平台的生命周期   │
+│  webkitgtk  (Linux) │      │  （图 2 专门画这个转变）          │
+│  android.webkit     │      └────────────────────────────────┘
+│    WebView (Android) │
+└─────────────────────┘
+</code></pre>
+<p>读图三个要点：①L1 与 L2 之间<strong>只有消息级通道、没有共享堆内存</strong>——这是它与 RN 新架构最本质的差别，一切通信模型的讨论从这里出发；②WRY 与 TAO 是两个正交抽象，前者管"页面通道"、后者管"窗口归属"，移动端只有前者还在主场；③L2 这层 Rust 在桌面是独立主进程、在移动端是宿主进程里的库——同一套核心代码，两种进程形态，这是 2.2 节"移动端关键转变"的伏笔。</p>
+<h3 id="22-两个核心-crate必知">2.2 两个核心 crate（必知）</h3>
+<ul>
+<li><strong>WRY（WebView 抽象层）</strong>：统一各平台 WebView API（创建/加载/双向消息 <code>ipc_handler</code>）；移动端上 Android 封装原生 WebView+JavascriptInterface，iOS 封装 WKWebView+WKScriptMessageHandler——<strong>通信本质是各平台 WebView 的 JS 桥</strong>（回扣阶段二 IPC 章的 JSBridge 与阶段三 05 章 Hybrid 容器：Tauri 移动端=工业化的 Hybrid 容器 + Rust 后端）。</li>
+<li><strong>TAO（窗口与事件循环）</strong>：跨平台窗口/事件（桌面为主；移动端事件循环融入宿主 Activity/ViewController 生命周期——<strong>移动端 Tauri 不是"Tauri 起窗口"，而是"嵌入宿主平台的窗口体系"</strong>，这是理解 Tauri 移动端的关键转变）。</li>
+</ul>
+<p>把这个转变画成图——<strong>桌面是"Tauri 起窗口"，移动是"宿主收留 Tauri"</strong>，所有权方向整个反了过来：</p>
+<pre><code class="language-text">图 2  移动端宿主嵌入图：窗口与事件循环的所有权移交
+
+【桌面：Tauri 拥有一切】           【移动：宿主平台拥有一切】
+┌─ Tauri App（独立进程）──────┐    ┌─ 宿主进程（Android / iOS）──────┐
+│  TAO 事件循环 ← App 是主人    │    │  Activity / ViewController       │
+│   └─ 向 OS 申请窗口            │    │   ├─ 平台窗口+生命周期（主人）     │
+│       └─ WRY 把 WebView       │    │   ├─ View 树里嵌一个 WebView     │
+│           挂进窗口             │    │   │   （WRY 只封装这条通道，      │
+│  Rust core：主进程内常驻        │    │   │    不再拥有任何窗口）         │
+└──────────────────────────────┘    │   └─ Rust core：编译为库被宿主     │
+                                    │       加载（不再是有自己事件循环     │
+   系统 WebView（系统组件托管）       │        的可执行程序）              │
+                                    └──────────────────────────────────┘
+                                     iOS 另有独立的 WebContent 进程
+                                     承载页面内容（系统托管）
+</code></pre>
+<p>读图四个推论：①TAO 在移动端退居适配层——事件循环就是平台的 Looper/RunLoop，应用生命周期回调从"自己 run"变成搭宿主 onCreate/viewDidLoad 的链条，所以移动入口是 lib.rs 里的库函数而非 main；②"窗口"从此是平台概念而非 Tauri 概念，多窗口、托盘、全局快捷键这类桌面特权 API 在移动端天然无意义；③安全区、键盘、手势返回这些适配要按宿主平台的规则做——WRY 只承诺"WebView 通道"一致，不承诺"窗口行为"一致。
+④WebView 与原生 View 同屏共存也因此成为常态——需要局部原生控件（视频、地图）时可以混合排布，这是 Hybrid 容器的老本领，Tauri 移动端天然继承。</p>
+<h3 id="23-ipc-命令系统它的jsi-时刻">2.3 IPC 命令系统（它的"JSI 时刻"）</h3>
+<pre><code class="language-rust">#[tauri::command]
+fn greet(name: String) -&gt; String { format!(&quot;Hello {name}!&quot;) }
+// 注册：invoke_handler(tauri::generate_handler![greet])
+</code></pre>
+<pre><code class="language-ts">// 前端
+const r = await invoke&lt;string&gt;('greet', { name: 'guazi' });
+</code></pre>
+<ul>
+<li>特征：<strong>类型化（TS 定义 ↔ Rust 签名）</strong>、异步（Promise）、序列化走 JSON（大文件二进制走 <code>tauri-plugin-fs</code> 的分块/响应式流——工程上避免 base64 大包）。</li>
+<li>与 RN JSI 对照（答辩素材）：Tauri IPC 仍是消息级（WebView 桥的天花板）；<strong>它选择了"把重逻辑整体搬进 Rust"而不是"让 JS 与原生高频互调"</strong>——用架构规避通信瓶颈（Rust 内部无边界），这是它和 RN 的路线差异。</li>
+</ul>
+<p>把这条路线画成一次真实调用的时序——注意鉴权发生在执行之前：</p>
+<pre><code class="language-text">图 3  一次 invoke('read_config', { key: 'theme' }) 的完整时序
+
+  前端 JS            api 门面            WebView 桥(WRY)        Rust core
+    │                  │                     │                    │
+    │ invoke('read_    │                     │                    │
+    │  config', {...}) │                     │                    │
+    ├─────────────────▶│ 参数打包为 JSON      │                    │
+    │ 拿到 Promise      ├────────────────────▶│ 平台桥投递           │
+    │ （挂起等待）       │                     ├───────────────────▶│ ①capability 鉴权
+    │                  │                     │                    │   （入口闸门，先于执行；
+    │                  │                     │                    │    未授权→直接拒绝）
+    │                  │                     │                    │ ②反序列化+路由到 command
+    │                  │                     │                    │ ③执行（async 走 tokio，
+    │                  │                     │                    │    不阻塞其他调用）
+    │                  │                     │                    │ ④Ok/Er 序列化回传
+    │                  │◀────────────────────┼────────────────────┤
+    │◀─────────────────┤ resolve / reject    │                    │
+    │ await 拿到结果     │                     │                    │
+</code></pre>
+<p>读图五个要点：①整条链路 = 两次序列化 + 一次桥投递，小 payload 的耗时大头在序列化与跨界，不在 Rust 执行本身；②鉴权在 Rust 入口、业务函数之前——被拒的调用根本到不了你的代码，这也解释了 3.3 节"前端伪造不了权限"；③async command 由 tokio 调度，并发调用互不阻塞；④这条链路的优化方向不是"把每次调用变快"，而是"减少跨界次数"（把活儿下沉到 Rust 一次干完）——这正是深讲二的主题。
+⑤错误路径同样是结构化的：command 返回 Err 会原样 reject 前端的 Promise，配合错误类型的 Serialize 实现，前端 catch 到的就是结构化错误，不会陷入"裸字符串异常"的调试黑洞。</p>
+<h3 id="24-插件与权限生态">2.4 插件与权限生态</h3>
+<ul>
+<li>官方插件（fs/http/shell/notification/barcode/deep-link…）+ 社区插件；移动端能力（相机/推送等）以插件形式桥接（Android Kotlin/Swift 侧实现，Rust 侧接口）——<strong>三层插件结构：前端 API + Rust 核心 + 平台实现</strong>。</li>
+<li>桥接代码生成：<code>tauri android init / ios init</code> 生成可编辑的原生工程（android/ ios/ 目录进仓库）——<strong>移动端上它是"脚手架生成原生工程+嵌入式 WebView"，而非黑盒运行时</strong>（工程友好点）。</li>
+</ul>
+<h3 id="25-工程起步-cookbook基础">2.5 工程起步 cookbook【基础】</h3>
+<p><strong>版本现状（2026-09）</strong>：Tauri 稳定线为 <strong>2.x</strong>（2.0 于 2024-10 转 stable，当前 2.12.x），3.0 尚在 alpha——<strong>教程与插件一律以 2.x 文档为准</strong>；脚手架工具 create-tauri-app 独立发版（npm 上 4.x）。移动端（Android/iOS）自 2.0 起为一等公民。</p>
+<p><strong>第一步：装 CLI</strong>（任选其一）：</p>
+<pre><code class="language-bash"># 方式 A：Rust 工具链全局安装（与前端包管理器解耦）
+cargo install tauri-cli --version &quot;^2.0.0&quot; --locked
+
+# 方式 B：作为前端项目的 devDependency（推荐，版本随仓库走）
+npm install -D @tauri-apps/cli@^2        # 之后用 npx tauri &lt;cmd&gt; 或 npm script
+</code></pre>
+<p><strong>第二步：建项目</strong>（前端框架自选，此处以 React + TypeScript 为例，Vue/Svelte 流程完全一致）：</p>
+<pre><code class="language-bash">npm create tauri-app@latest guazi-tauri-demo
+# 交互选择：包管理器 npm / 前端 React（或 Vue/Svelte）/ 语言 TypeScript
+cd guazi-tauri-demo &amp;&amp; npm install &amp;&amp; npm run tauri dev
+</code></pre>
+<p><strong>第三步：目录结构注解</strong>（桌面起步阶段）：</p>
+<pre><code>guazi-tauri-demo/
+├─ src/                      # 前端源码（React/Vue/Svelte 任选，与普通 Web 工程无异）
+├─ src-tauri/                # Rust 侧（一个普通 Cargo 工程 + Tauri 扩展）
+│  ├─ src/main.rs            # 桌面入口：仅调 app_lib::run()——官方明确&quot;别改它&quot;
+│  ├─ src/lib.rs             # 真正的 Rust 逻辑 + 移动入口
+│  │                         #   （#[cfg_attr(mobile, tauri::mobile_entry_point)] 标记：
+│  │                         #     移动端把 App 编译成被平台框架加载的库，而非可执行文件）
+│  ├─ capabilities/          # 权限声明目录（3.3 节详讲，默认只有 default.json）
+│  ├─ icons/                 # tauri icon 命令生成的全套图标输出
+│  ├─ tauri.conf.json        # 核心配置（2.6 节逐字段注解）
+│  ├─ build.rs               # 构建脚本：调用 tauri_build::build()
+│  ├─ Cargo.toml / Cargo.lock# 建议一并入库以保证确定性构建；target/ 不入库
+│  └─ gen/                   # 移动端 init 后才出现（见下）
+</code></pre>
+<p><strong>第四步：命令速查表</strong>（桌面 + 移动全量）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tauri init</code></td>
+<td>在已有目录初始化 src-tauri</td>
+<td><code>--app-name</code> <code>--frontend-dist</code> <code>--dev-url</code></td>
+</tr>
+<tr>
+<td><code>tauri dev</code></td>
+<td>桌面开发模式（热重载）</td>
+<td><code>--port</code>（默认 1430）<code>--no-watch</code> <code>--target</code></td>
+</tr>
+<tr>
+<td><code>tauri build</code></td>
+<td>桌面生产构建 + 打安装包</td>
+<td><code>--debug</code> <code>--bundles deb/rpm/appimage/dmg/msi/nsis</code></td>
+</tr>
+<tr>
+<td><code>tauri android init</code></td>
+<td>生成 Android 原生工程</td>
+<td><code>--ci</code>（跳过交互）<code>--skip-targets-install</code></td>
+</tr>
+<tr>
+<td><code>tauri android dev</code></td>
+<td>跑到 Android 真机/模拟器</td>
+<td><code>-o/--open</code> 改为打开 Android Studio；<code>--host</code> 指定开发机 IP</td>
+</tr>
+<tr>
+<td><code>tauri android build</code></td>
+<td>产出 APK/AAB</td>
+<td><code>--apk</code> <code>--aab</code> <code>--split-per-abi</code>；<code>-t</code> 可选 aarch64/armv7/i686/x86_64</td>
+</tr>
+<tr>
+<td><code>tauri android run</code></td>
+<td>以生产模式运行</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>tauri ios init</code></td>
+<td>生成 iOS 原生工程（仅 macOS 宿主）</td>
+<td><code>-r/--reinstall-deps</code></td>
+</tr>
+<tr>
+<td><code>tauri ios dev</code></td>
+<td>跑到 iPhone/模拟器</td>
+<td><code>-o/--open</code> 打开 Xcode；真机需 <code>TAURI_DEV_HOST</code> 指向开发机局域网 IP</td>
+</tr>
+<tr>
+<td><code>tauri ios build</code></td>
+<td>产出 IPA</td>
+<td><code>-t aarch64/aarch64-sim/x86_64</code>；<code>--export-method app-store-connect/release-testing/debugging</code></td>
+</tr>
+<tr>
+<td><code>tauri add &lt;插件名&gt;</code></td>
+<td>一键接入官方插件</td>
+<td>自动改 Cargo.toml、注册、加默认权限</td>
+</tr>
+<tr>
+<td><code>tauri icon</code></td>
+<td>由一张 1024 图生成全平台图标</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>tauri info</code></td>
+<td>环境自诊断（排障第一步）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>移动端前置环境</strong>（init 之前必须就绪）：</p>
+<pre><code class="language-bash"># 共同前提：Rust 三/四架构目标
+# Android：
+rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+#   另需 Android Studio + SDK Platform + Platform-Tools + NDK(Side by side) + Build-Tools，
+#   并设 JAVA_HOME（指向 AS 自带 JBR）、ANDROID_HOME、NDK_HOME 三个环境变量
+# iOS：
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+#   另需完整版 Xcode（不是 Command Line Tools）+ brew install cocoapods
+</code></pre>
+<p><strong>移动工程生成后的 <code>gen/</code> 目录说明</strong>（对应 2.4 的"原生工程进仓库"）：</p>
+<ul>
+<li><code>src-tauri/gen/android/</code>：<strong>完整的 Gradle/Kotlin 工程</strong>（settings.gradle、app/build.gradle.kts、MainActivity.kt…），模板默认 <code>compileSdk</code>/<code>targetSdk</code> 为新 API 级、<code>minSdk</code> 取自 tauri.conf.json 的 <code>bundle.android.minSdkVersion</code>（默认 24）。<code>MainActivity</code> 仅十余行——继承 <code>TauriActivity</code> 并在 onCreate 里启用 edge-to-edge，<strong>要加原生界面/SDK 就直接改这里</strong>。</li>
+<li><code>src-tauri/gen/ios/</code>：<strong>Xcode 工程 + SwiftPM 依赖</strong>；Rust 侧通过一个"执行 Tauri CLI 编译 Rust 源"的 Xcode build phase 挂进构建（这正是报错手册第 12 条的来源）。</li>
+<li><strong>入库策略</strong>：两个模板自带的 .gitignore 只忽略构建产物与本地密钥（Android 侧忽略 <code>build/</code>、<code>.gradle</code>、<code>local.properties</code>、<code>key.properties</code>、<code>keystore.properties</code> 等；iOS 侧忽略 <code>xcuserdata/</code>、<code>build/</code>、<code>Externals/</code>）——<strong>即脚手架本身（含你对原生侧的定制）应提交进仓库</strong>，这与"生成物不入库"的直觉相反，是 Tauri 移动端的明确约定。</li>
+<li>改坏了可以用 init 重新生成，但会覆盖原生侧定制——先提交再重生成。</li>
+</ul>
+<h3 id="26-tauriconfjson-完整注解样例基础">2.6 tauri.conf.json 完整注解样例【基础】</h3>
+<pre><code class="language-jsonc">{
+  // 对用户展示的应用名（不能含 / \ : * ? &quot; &lt; &gt; | 等文件系统非法字符）
+  &quot;productName&quot;: &quot;瓜滋工具箱&quot;,
+  // 应用版本；也可填相对路径指向 package.json 由其接管
+  &quot;version&quot;: &quot;1.4.0&quot;,
+  // 反向域名唯一标识（必须改！默认的 com.tauri.dev 会被 build 直接拒绝）
+  // 它决定 iOS Bundle ID 与 Android applicationId，发布后不可轻易变更
+  &quot;identifier&quot;: &quot;com.guazi.toolbox&quot;,
+
+  &quot;build&quot;: {
+    // dev 模式先跑的前端命令（启动 Vite dev server 等）
+    &quot;beforeDevCommand&quot;: &quot;npm run dev&quot;,
+    // build 模式先跑的前端命令（产出静态资源）
+    &quot;beforeBuildCommand&quot;: &quot;npm run build&quot;,
+    // 开发态前端地址；省略则 CLI 用内置 dev server
+    &quot;devUrl&quot;: &quot;http://localhost:5173&quot;,
+    // 前端静态产物目录（相对 src-tauri），打包时嵌入二进制，运行如静态托管
+    &quot;frontendDist&quot;: &quot;../dist&quot;
+  },
+
+  &quot;app&quot;: {
+    // 窗口/WebView 声明；label 缺省为 &quot;main&quot;，capability 按它点名
+    &quot;windows&quot;: [
+      { &quot;label&quot;: &quot;main&quot;, &quot;title&quot;: &quot;瓜滋工具箱&quot;, &quot;width&quot;: 800, &quot;height&quot;: 600,
+        &quot;resizable&quot;: true, &quot;fullscreen&quot;: false }
+    ],
+    &quot;security&quot;: {
+      // 内容安全策略：管&quot;页面能加载什么资源&quot;（与 capability 管的&quot;能调什么命令&quot;正交）
+      // null=不注入；生产建议显式收紧；devCsp 可单独配开发态
+      &quot;csp&quot;: &quot;default-src 'self'; img-src 'self' asset: https://asset.localhost data:; style-src 'self' 'unsafe-inline'&quot;,
+      // 资产协议（自定义 asset:// 协议读本地文件的开关 + 路径范围）
+      &quot;assetProtocol&quot;: { &quot;enable&quot;: true, &quot;scope&quot;: [&quot;$DOCUMENT/**&quot;] },
+      // 隔离模式（isolation）或默认 brownfield；capability 也可在此按窗口挂载
+      &quot;pattern&quot;: { &quot;use&quot;: &quot;brownfield&quot; }
+    },
+    // 是否注入 window.__TAURI__（不用 npm 包时才需要，默认 false）
+    &quot;withGlobalTauri&quot;: false
+  },
+
+  &quot;bundle&quot;: {
+    // 是否产出安装包（桌面才有意义；移动端由各自的 build 产出 APK/IPA）
+    &quot;active&quot;: true,
+    // 目标格式；&quot;all&quot; 或列表
+    &quot;targets&quot;: [&quot;dmg&quot;, &quot;nsis&quot;, &quot;appimage&quot;],
+    &quot;icon&quot;: [&quot;icons/32x32.png&quot;, &quot;icons/128x128.png&quot;, &quot;icons/icon.icns&quot;, &quot;icons/icon.ico&quot;],
+    &quot;android&quot;: {
+      &quot;minSdkVersion&quot;: 24,          // 对应 gen/android 的 minSdk；也是 WebView 版本策略的锚点
+      &quot;versionCode&quot;: 14,            // Android 内部版本号（整数）
+      &quot;autoIncrementVersionCode&quot;: true
+    },
+    &quot;iOS&quot;: { &quot;minimumSystemVersion&quot;: &quot;15.0&quot; }  // 最低 iOS 版本，默认 15.0
+  },
+
+  // 各插件自己的配置节（key = 插件名），由插件定义 schema
+  &quot;plugins&quot;: {}
+}
+</code></pre>
+<p>补充三点：①该文件支持 JSON5/TOML（<code>Tauri.toml</code>）写法，且支持<strong>平台覆盖文件</strong>（如 <code>tauri.android.conf.json</code> 叠加合并）；②修改 <code>identifier</code> 要在 <code>android/ios init</code> <strong>之前</strong>——init 生成的原生工程会固化包名；③<code>bundle.icon</code> 的图标用 <code>tauri icon</code> 生成，别手抠。</p>
+<h3 id="27-command-完整样例参数错误状态事件大文件基础进阶">2.7 command 完整样例：参数、错误、状态、事件、大文件【基础→进阶】</h3>
+<p><strong>（1）带参数 + Result 错误映射</strong>（错误类型必须实现 Serialize，前端 catch 到的就是序列化结果）：</p>
+<pre><code class="language-rust">use serde::Serialize;
+
+// 统一错误枚举：thiserror 派生 + 手写 Serialize（前端拿到 { code, message }）
+#[derive(Debug, thiserror::Error)]
+enum AppError {
+    #[error(&quot;配置项不存在: {0}&quot;)]
+    ConfigMissing(String),
+    #[error(&quot;IO 失败: {0}&quot;)]
+    Io(#[from] std::io::Error),   // #[from] 让 io::Error 可用 ? 自动转换
+}
+
+impl Serialize for AppError {
+    fn serialize&lt;S: serde::Serializer&gt;(&amp;self, s: S) -&gt; Result&lt;S::Ok, S::Error&gt; {
+        s.serialize_str(&amp;self.to_string()) // 简单做法：直接序列化为消息字符串
+    }
+}
+
+#[tauri::command]
+async fn read_config(key: String) -&gt; Result&lt;String, AppError&gt; {  // async 直接支持
+    if key.is_empty() {
+        return Err(AppError::ConfigMissing(key));
+    }
+    let content = std::fs::read_to_string(format!(&quot;config/{key}.json&quot;))?;
+    Ok(content)
+}
+</code></pre>
+<pre><code class="language-ts">// 前端：参数名默认 camelCase；失败走 Promise reject
+import { invoke } from '@tauri-apps/api/core';
+try {
+  const cfg = await invoke&lt;string&gt;('read_config', { key: 'theme' });
+} catch (e) { /* e === &quot;配置项不存在: &quot; 等字符串 */ }
+</code></pre>
+<p><strong>（2）State 状态注入（Mutex 共享状态）</strong>——多个 command/多窗口共享的可变状态放 <code>manage</code>，而非全局变量：</p>
+<pre><code class="language-rust">use std::sync::Mutex;
+use tauri::{Manager, State};
+
+#[derive(Default)]
+struct AppState { upload_count: Mutex&lt;u32&gt; }
+
+#[tauri::command]
+fn report_upload(state: State&lt;'_, AppState&gt;) -&gt; u32 {   // 声明 State 参数即自动注入
+    let mut n = state.upload_count.lock().unwrap();     // 跨线程可变 → Mutex 包裹
+    *n += 1;
+    *n
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .manage(AppState::default())                    // 注册进应用状态容器
+        .invoke_handler(tauri::generate_handler![read_config, report_upload])
+        .run(tauri::generate_context!())
+        .expect(&quot;error while running tauri application&quot;);
+}
+</code></pre>
+<p>注意 <code>State&lt;'_, _&gt;</code> 的生命周期标注不能省（command 签名要求）； Mutex 锁跨 await 持有会编译报错（guard 不是 Send），长 IO 期间要用的数据先 clone 出来再锁外 await。</p>
+<p><strong>（3）事件双向</strong>（Rust → 前端用 <code>Emitter::emit</code>；前端 → Rust 用 <code>Listener::listen</code>）：</p>
+<pre><code class="language-rust">use tauri::{AppHandle, Emitter, Listener};
+
+#[derive(Clone, serde::Serialize)]
+struct Progress { page: u32, total: u32 }
+
+#[tauri::command]
+async fn crawl(app: AppHandle, url: String) -&gt; Result&lt;(), String&gt; {
+    for page in 1..=10 {
+        do_fetch(&amp;url, page).await.map_err(|e| e.to_string())?;
+        app.emit(&quot;crawl-progress&quot;, Progress { page, total: 10 }).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+// 前端 → Rust 方向：在 setup 里订阅
+tauri::Builder::default()
+    .setup(|app| {
+        app.listen(&quot;ui-ready&quot;, |event| {
+            println!(&quot;前端就绪，payload={:?}&quot;, event.payload());
+        });
+        Ok(())
+    })
+</code></pre>
+<pre><code class="language-ts">import { listen, emit } from '@tauri-apps/api/event';
+const unlisten = await listen&lt;{ page: number; total: number }&gt;('crawl-progress',
+  (e) =&gt; console.log(`${e.payload.page}/${e.payload.total}`));
+await emit('ui-ready', { screen: 'home' });   // 反向通知 Rust
+// 组件卸载时 unlisten()，否则监听器泄漏
+</code></pre>
+<p>事件系统权限随 <code>core:default</code>（含 <code>core:event:default</code>）下发；事件 payload 同样走 JSON 序列化——<strong>高频进度通知也别塞大对象</strong>。</p>
+<p><strong>（4）大文件传输：<code>tauri::ipc::Response</code> 原始字节通道 + <code>Channel</code> 进度回调</strong>（避免 base64/JSON 大包，这是 2.3 节"工程上避免 base64 大包"的落地）：</p>
+<pre><code class="language-rust">use tauri::ipc::{Channel, Response};
+
+#[derive(serde::Serialize)]
+struct ChunkInfo { received: u64 }
+
+// ① 二进制直返：Response 携带原始字节，绕过 JSON 序列化
+#[tauri::command]
+async fn read_avatar(path: String) -&gt; Result&lt;Response, std::io::Error&gt; {
+    let bytes = tokio::fs::read(&amp;path).await?;
+    Ok(Response::new(bytes))
+}
+
+// ② 分块流式 + 进度回调：Channel 是 Tauri 的&quot;命令内回调&quot;原语
+#[tauri::command]
+async fn sync_large_file(path: String, on_chunk: Channel&lt;ChunkInfo&gt;) -&gt; Result&lt;(), std::io::Error&gt; {
+    let file = tokio::fs::File::open(&amp;path).await?;
+    let mut reader = tokio::io::BufReader::new(file);
+    let mut buf = vec![0u8; 64 * 1024];
+    let mut received = 0u64;
+    loop {
+        use tokio::io::AsyncReadExt;
+        let n = reader.read(&amp;mut buf).await?;
+        if n == 0 { break }
+        received += n as u64;
+        on_chunk.send(ChunkInfo { received }).ok(); // 发给前端
+        // …按业务落盘/转发
+    }
+    Ok(())
+}
+</code></pre>
+<pre><code class="language-ts">import { invoke, Channel } from '@tauri-apps/api/core';
+const buf = await invoke&lt;ArrayBuffer&gt;('read_avatar', { path });  // 二进制直收
+const ch = new Channel&lt;{ received: number }&gt;();
+ch.onmessage = (p) =&gt; setProgress(p.received);
+await invoke('sync_large_file', { path, onChunk: ch });           // 注意参数名 camelCase
+</code></pre>
+<p>选型口诀：<strong>小结构化数据 → 普通 command；大二进制一次给全 → <code>Response</code>；边传边报进度 → <code>Channel</code>；真·大文件落盘 → 直接下沉 Rust 里做完，只回传结果</strong>。</p>
+<h3 id="28-rust-入门速成写给前端工程师基础">2.8 Rust 入门速成（写给前端工程师）【基础】</h3>
+<p>十条最小知识，每条配"对应的 TS 写法"：</p>
+<pre><code class="language-rust">// 1. 变量默认不可变（编译期强制），要可变必须显式 mut
+let x = 5;         // x = 6 报错：cannot assign twice to immutable variable
+let mut y = 6; y = 7;
+</code></pre>
+<pre><code class="language-ts">// TS 对应：const x = 5; let y = 6; —— 但 TS 的 let 只是&quot;允许重赋值&quot;，Rust 的 mut 还管&quot;允许取可变引用&quot;
+</code></pre>
+<pre><code class="language-rust">// 2. 所有权：值被 move 后原变量不可再用（编译期报错）
+let s1 = String::from(&quot;hi&quot;);
+let s2 = s1;                 // 所有权从 s1 移到 s2
+// println!(&quot;{s1}&quot;);         // 报错：borrow of moved value
+let s3 = s2.clone();         // 显式深拷贝才能两份
+</code></pre>
+<pre><code class="language-ts">// TS 对应：const s2 = s1 只是复制引用，两边都能用——Rust 用 move 在编译期消灭&quot;谁负责释放&quot;的歧义
+</code></pre>
+<pre><code class="language-rust">// 3. 借用：不拿所有权，只&quot;借&quot;（&amp; 只读引用）
+fn word_count(s: &amp;String) -&gt; usize { s.split_whitespace().count() }
+let text = String::from(&quot;a b c&quot;);
+let n = word_count(&amp;text);   // text 还能用
+</code></pre>
+<pre><code class="language-ts">// TS 对应：函数参数天生就是&quot;引用语义&quot;，没有这套标记——代价是 Rust 要求你显式想清楚每次是拷贝、借还是移
+</code></pre>
+<pre><code class="language-rust">// 4. 可变借用全局唯一：同一作用域 &amp;mut T 至多一个，且与 &amp;T 互斥（数据竞争在编译期消灭）
+fn push_word(s: &amp;mut String, w: &amp;str) { s.push(' '); s.push_str(w); }
+</code></pre>
+<pre><code class="language-ts">// TS 对应：无此约束，两个闭包同时改一个对象编译器不管，竞态要靠运行时排查
+</code></pre>
+<pre><code class="language-rust">// 5. Option&lt;T&gt;：没有 null，&quot;可能没有&quot;显式建模
+fn find_user(id: u32) -&gt; Option&lt;String&gt; {
+    if id == 1 { Some(&quot;guazi&quot;.into()) } else { None }
+}
+let name = find_user(2).unwrap_or_default();      // 必须显式处理 None 分支
+</code></pre>
+<pre><code class="language-ts">// TS 对应：function findUser(id: number): string | null —— 但 TS 不强制收窄就使用；Rust 不处理 None 编译不过
+</code></pre>
+<pre><code class="language-rust">// 6. Result&lt;T, E&gt; + ? 运算符：错误是返回值不是异常
+fn read_env(key: &amp;str) -&gt; Result&lt;String, std::io::Error&gt; {
+    let raw = std::fs::read_to_string(&quot;.env&quot;)?;   // ? 失败即提前 return Err
+    Ok(parse(&amp;raw, key))
+}
+</code></pre>
+<pre><code class="language-ts">// TS 对应：try { ... } catch —— 但 catch 不带类型；Rust 的错误类型是签名的一部分，调用方看得到
+</code></pre>
+<pre><code class="language-rust">// 7. match 穷尽匹配：漏分支编译不过
+enum LoadState { Idle, Loading, Done(String), Failed(String) }
+fn render(s: LoadState) -&gt; String {
+    match s {
+        LoadState::Idle =&gt; &quot;待机&quot;.into(),
+        LoadState::Loading =&gt; &quot;加载中&quot;.into(),
+        LoadState::Done(data) =&gt; data,
+        LoadState::Failed(msg) =&gt; format!(&quot;失败: {msg}&quot;),   // 分支可携带数据（代数类型）
+    }
+}
+</code></pre>
+<pre><code class="language-ts">// TS 对应：switch —— 不强制 default/穷尽（可用 never 技巧模拟）；枚举带数据要用判别联合类型
+</code></pre>
+<pre><code class="language-rust">// 8. 迭代器链：惰性求值，零成本抽象
+let evens: Vec&lt;i32&gt; = (1..=10).filter(|n| n % 2 == 0).map(|n| n * n).collect();
+</code></pre>
+<pre><code class="language-ts">// TS 对应：[...Array(10)].map().filter() —— 语义相近；Rust 迭代器编译为无中间数组的循环
+</code></pre>
+<pre><code class="language-rust">// 9. async/await：语法同形，模型不同（Future 惰性，不 await 不执行；无 JS 的&quot;颜色传染&quot;开销差异）
+async fn fetch_title(url: String) -&gt; Result&lt;String, String&gt; { /* … */ Ok(&quot;title&quot;.into()) }
+let (a, b) = tokio::join!(fetch_title(u1()), fetch_title(u2())); // 并发汇合点显式
+</code></pre>
+<pre><code class="language-ts">// TS 对应：Promise.all([f1(), f2()]) —— Tauri 的 async command 由 tokio 运行时驱动
+</code></pre>
+<pre><code class="language-rust">// 10. trait ≈ interface（+ 默认实现 + 泛型静态分发）
+trait Store { fn get(&amp;self, k: &amp;str) -&gt; Option&lt;String&gt;;
+              fn label(&amp;self) -&gt; String { &quot;store&quot;.into() } }   // 默认实现
+struct MemStore(std::collections::HashMap&lt;String, String&gt;);
+impl Store for MemStore { fn get(&amp;self, k: &amp;str) -&gt; Option&lt;String&gt; { self.0.get(k).cloned() } }
+</code></pre>
+<pre><code class="language-ts">// TS 对应：interface Store { get(k): string|null; label?(): string } —— Rust trait 实现在 impl 块，且可对第三方类型&quot;补实现&quot;
+</code></pre>
+<p><strong>serde 序列化要点</strong>（command/事件参数的编解码层，命名对不上是头号新手坑）：</p>
+<ul>
+<li>结构体标 <code>#[derive(serde::Serialize, serde::Deserialize)]</code> 即可进出两端；</li>
+<li><strong>命令参数名默认 camelCase</strong>：Rust 形参 <code>on_chunk</code> ↔ 前端键 <code>onChunk</code>；结构体字段用 <code>#[serde(rename_all = "camelCase")]</code> 保持两端一致；</li>
+<li>单字段改名：<code>#[serde(rename = "userName")]</code>；可选字段：<code>Option&lt;T&gt;</code> + <code>#[serde(default)]</code>（缺键不报错）；</li>
+<li>枚举默认"外部标签"表示（<code>{"Done": "data"}</code>），与 TS 判别联合的 <code>{ kind, data }</code> 不同，跨端枚举建议 <code>#[serde(tag = "kind")]</code>；</li>
+<li>反序列化未知字段的默认行为是<strong>忽略</strong>（后端加字段、前端缓存旧 schema 不会炸）——但命令<strong>参数</strong>结构不匹配时会报 <code>unknown field</code>；要显式拒绝未知字段才加 <code>#[serde(deny_unknown_fields)]</code>。</li>
+</ul>
+<h2 id="3-安全模型tauri-的差异化和卖点进阶-">3. 安全模型（Tauri 的差异化和卖点）【进阶】 🔐</h2>
+<h3 id="31-capability-系统20-核心">3.1 Capability 系统（2.0 核心）</h3>
+<ul>
+<li>权限单位 = <strong>capability</strong>（哪个窗口/页面可以用哪些插件权限），声明于 <code>capabilities/*.json</code>；细到单个命令级（如 <code>fs:allow-read-text-file</code> 限定具体路径 glob）。</li>
+<li><strong>默认最小授权</strong>：前端拿不到任何系统能力，除非显式授予——对照 Web 的同源模型与移动端的权限模型，Tauri 把权限收口到"前端页面粒度"（远程内容也可按页面授权——防止供应链攻击：一个被注入的前端库拿不到 fs）。</li>
+<li>CSP（Content-Security-Policy）模板内建；IPC 隔离（dangerousRemoteDomainIpcAccess 显式声明才放远程域调 command）。</li>
+</ul>
+<h3 id="32-与移动端安全的叠加">3.2 与移动端安全的叠加</h3>
+<ul>
+<li>Android WebView 开 JS 桥的安全面（addJavascriptInterface 历史漏洞 RCE 时代——4.2 前）→ 现代实现走 <code>@JavascriptInterface</code>+消息协议；iOS WKWebView 的 script message handler 面窄。</li>
+<li>Rust 核心无内存安全漏洞面（对照 C++ 写容器的风险）——Tauri 的安全叙事完整闭环：<strong>内存安全语言 + 最小权限 + CSP + 类型化 IPC</strong>。</li>
+</ul>
+<h3 id="33-capability-permission-完整样例与最小授权演示进阶">3.3 capability / permission 完整样例与最小授权演示【进阶】</h3>
+<p><code>src-tauri/capabilities/default.json</code> 逐字段注解（capability = "哪批权限，授给哪些窗口/页面"）：</p>
+<pre><code class="language-jsonc">{
+  // 该 capability 的唯一标识（允许 a-z0-9 与 -_./）；schema 引用由 CLI 生成，便于 IDE 补全
+  &quot;$schema&quot;: &quot;../gen/schemas/desktop-schema.json&quot;,
+  &quot;identifier&quot;: &quot;main-capability&quot;,
+  &quot;description&quot;: &quot;主窗口的最小能力集（能不用就不用）&quot;,
+
+  // 是否作用于本地内容（tauri:// 或自定义协议加载的前端）
+  &quot;local&quot;: true,
+
+  // 远程域 IPC：只有列出的 URL 模式内的页面才能使用本 capability 的权限。
+  // 这是 v1 dangerousRemoteDomainIpcAccess 的 v2 形态——把&quot;远程页面能不能调命令&quot;
+  // 从全局配置收口成 capability 的一等字段
+  &quot;remote&quot;: { &quot;urls&quot;: [&quot;https://app.guazi.example.com/*&quot;] },
+
+  // 授权目标：按窗口 label / webview label 点名（与 tauri.conf.json 的 windows[].label 对应）
+  &quot;windows&quot;: [&quot;main&quot;],
+  &quot;webviews&quot;: [&quot;main&quot;],
+
+  // 权限清单：字符串（裸授权）或对象（授权 + scope 收窄）
+  &quot;permissions&quot;: [
+    &quot;core:default&quot;,              // 核心默认集（含事件等基础 IPC）
+    &quot;core:event:default&quot;,        // 事件系统（emit/listen），随 core:default 已含，此处显式示意
+    &quot;notification:default&quot;,      // 通知插件默认集
+    &quot;barcode-scanner:allow-scan&quot;,// 细到单个命令的授权
+
+    // 对象形式：给 fs 读权限再叠 scope，把可读范围钉死到特定目录/文件
+    {
+      &quot;identifier&quot;: &quot;fs:allow-read-text-file&quot;,
+      &quot;allow&quot;: [{ &quot;path&quot;: &quot;$DATASTORE/**&quot; }],   // 允许读：应用数据目录任意文件
+      &quot;deny&quot;:   [{ &quot;path&quot;: &quot;$DATASTORE/secret.key&quot; }] // 再显式挖掉一个洞（deny 优先）
+    }
+  ]
+}
+</code></pre>
+<p>配套的权限定义（插件/自研插件的 <code>permissions/</code> 目录，构建期由 build.rs 从命令清单生成，也可手写 TOML）：</p>
+<pre><code class="language-toml"># permissions/toggle.toml：自研插件示例（见 5.1 的 flashlight）
+[[permission]]
+identifier = &quot;allow-toggle&quot;
+description = &quot;允许开关手电筒&quot;
+commands.allow = [&quot;toggle&quot;]
+
+# permissions/default.toml：default 集合 = 一组权限的别名
+[default]
+description = &quot;默认开放的能力&quot;
+permissions = [&quot;allow-toggle&quot;]
+</code></pre>
+<p><strong>与 CSP 的关系</strong>（面试常被混为一谈）：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>管辖层</th>
+<th>CSP（app.security.csp）</th>
+<th>capability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拦截对象</td>
+<td>页面能<strong>加载/连</strong>什么资源（script/img/xhr…）</td>
+<td>页面能<strong>调用</strong>什么 IPC 命令/插件</td>
+</tr>
+<tr>
+<td>防的攻击</td>
+<td>XSS 后外带数据、注入远程脚本</td>
+<td>被投毒的前端依赖调 fs/相机等系统能力</td>
+</tr>
+<tr>
+<td>生效位置</td>
+<td>注入到 WebView 的 HTTP 头/meta</td>
+<td>Rust core 的 IPC 入口鉴权</td>
+</tr>
+</tbody>
+</table></div>
+<p>两者正交都要配：CSP 漏了→脚本可外传数据；capability 漏了→脚本拿不到能力但资源面敞开。</p>
+<p><strong>最小授权演示</strong>（对应 Lab 22.2 的理论底座）：</p>
+<pre><code class="language-ts">// 前端（哪怕代码被供应链投毒）：
+import { readFileText } from '@tauri-apps/plugin-fs';
+await readFileText('/etc/passwd');
+// → 命令直接被拒：权限错误里会指明 fs:allow-read-text-file 未授权（或路径不在 scope）
+//   因为 default.json 只授了 $DATASTORE/**，且&quot;未列出的权限一律拒绝&quot;（默认拒绝，显式允许）
+
+await readFileText(`${appDataDir()}/cache.json`); // → 成功：落在 scope 内
+</code></pre>
+<p>三条工程纪律：①上线前用 <code>tauri permission ls</code> 对照清点；②权限粒度优先 <code>allow-&lt;command&gt;</code> 而非 <code>&lt;plugin&gt;:default</code> 全家桶；③远程内容必须单独开 capability 文件（如 <code>capabilities/remote.json</code>）且只给最小集——本地 UI 与远程页面永不同文件混授。</p>
+<p>把上面的文字规则画成一张判定流程图（全部步骤都发生在 Rust core 的 IPC 入口，前端无法绕过）：</p>
+<pre><code class="language-text">图 4  capability 权限判定流程（默认拒绝，显式允许）
+
+  前端 invoke('plugin:fs|read_text_file', { path })
+        │
+        ▼
+  ┌───────────────────┐  未注册  ┌────────────────────────────┐
+  │ 命令已注册？        ├────────▶│ 拒绝：unknown command        │
+  └───────┬───────────┘         └────────────────────────────┘
+          │ 已注册
+          ▼
+  ┌───────────────────┐         ┌────────────────────────────┐
+  │ 定位调用来源         │         │ local = true 命中本地内容     │
+  │ （窗口/webview label │────────▶│ remote.urls 列出才可能命中    │
+  │  + 本地/远程来源）    │         │ 远程页面（两者都未命中=拒）     │
+  └───────┬───────────┘         └──────────────┬─────────────┘
+          ▼                                    │
+  ┌───────────────────────────────┐            │
+  │ 遍历命中的 capability：         │◀───────────┘
+  │  permissions 是否含             │
+  │  allow-&lt;该命令&gt; 或 default 集？  │
+  └───────┬───────────────────────┘
+          │ 命中权限项
+          ▼
+  ┌───────────────────┐  命中 deny   ┌─────────────────────────┐
+  │ scope 校验         ├─────────────▶│ 拒绝（deny 优先于 allow）  │
+  │ （路径/域等参数级）  │              └─────────────────────────┘
+  └───────┬───────────┘
+          │ 通过
+          ▼
+  ┌───────────────────┐            ┌─────────────────────────┐
+  │ 执行命令            ├───────────▶│ 允许：结果按图 3 原路返回    │
+  └───────────────────┘            └─────────────────────────┘
+</code></pre>
+<p>读图四点：①判定全部在 Rust 侧完成，权限不是前端持有的令牌，而是入口处的闸门——所以"前端被投毒也拿不到能力"是结构保证，不是约定；②<strong>默认拒绝</strong>贯穿每一步：任何环节找不到显式允许，一律拒绝，这决定了供应链攻击的收益上限；③deny 优先于 allow 的叠加语义，让"给整个目录开读权限、再单独挖掉密钥文件"成为可表达的策略，这正是 3.3 样例里对 secret.key 的做法。
+④权限项是构建期由 build.rs 从命令清单生成、运行期按每次调用逐次判定的——所以新加权限或自研插件的 permissions TOML 要重启 dev 才生效（报错手册第 7 条的根源）。</p>
+<h2 id="4-与-electron-结构性对比桌面经验映射到移动-">4. 与 Electron 结构性对比（桌面经验映射到移动） ⚖️</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Electron</th>
+<th>Tauri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>渲染引擎</td>
+<td>自带 Chromium（每 App 一份）</td>
+<td>系统 WebView（共享系统组件）</td>
+</tr>
+<tr>
+<td>主进程</td>
+<td>Node.js</td>
+<td>Rust</td>
+</tr>
+<tr>
+<td>包体</td>
+<td>80-150MB 起</td>
+<td>桌面 ~3-10MB（Rust core + 资源）</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>高（V8×2 + Chromium）</td>
+<td>低（无 JS 后端运行时）</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>所有平台完全一致</td>
+<td><strong>取决于各系统 WebView 版本</strong>（一致性风险点！）</td>
+</tr>
+<tr>
+<td>生态</td>
+<td>10 年沉淀、超成熟</td>
+<td>快速成长期（2.x 移动端 2024 稳定）</td>
+</tr>
+<tr>
+<td>后端能力</td>
+<td>npm 全家桶</td>
+<td>Rust crate 生态</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>移动端视角的再审视</strong>：移动端没有 Electron 对手（移动上没有"自带 Chromium"的常规选项——除 Crosswalk 时代化石），所以 Tauri 移动端的真实对手是：Hybrid 容器（自建）与 Capacitor（Ionic 系，JS 后端）。选型差异点：<strong>要不要 Rust 核心</strong>（性能/安全诉求）与<strong>团队语言栈</strong>。</p>
+<p>对比表是"指标视角"，下面补一张"进程模型视角"的图——它一眼解释包体、内存、一致性三行差异从哪来：</p>
+<pre><code class="language-text">图 5  进程模型对比：Electron 每应用自带引擎 vs Tauri 全系统共享引擎
+
+【Electron：每个 App 背一套浏览器】
+┌─ App A ────────────────────────┐    ┌─ App B ─────────────────┐
+│ 主进程 Node.js(V8)              │    │ 主进程 Node.js(V8)        │
+│ 渲染进程×N：Chromium(V8)+页面     │    │ 渲染进程：Chromium(V8)     │
+│ （自带完整 Chromium 副本）        │    │ （又一份完整副本）          │
+└────────────────────────────────┘    └─────────────────────────┘
+  引擎版本随 App 发布而冻结 → 升级引擎 = 重新发版
+
+【Tauri：全系统共享一套引擎】
+┌─ App A ──────────┐  ┌─ App B ──────────┐   ┌─ 系统层 ────────────┐
+│ Rust core（瘦）    │  │ Rust core（瘦）    │──▶│ 系统 WebView          │
+│ 系统 WebView 实例  │  │ 系统 WebView 实例  │   │ （全系统共享一份，随     │
+└───────────────────┘  └───────────────────┘   │  系统/商店渠道更新）    │
+                                               └──────────────────────┘
+  引擎由系统渠道更新 → 安全补丁不归你管，一致性也不归你管
+</code></pre>
+<p>读图两层：①包体与内存的差异来自<strong>副本数量</strong>——Electron 的确定性是用"每 App 一份 Chromium"买来的，Tauri 把这份成本还给系统；②一致性的差异来自<strong>引擎版本由谁决定</strong>——Electron 锁死版本换来跨机一致，Tauri 让渡给系统换来轻量，两种治理模型没有单向优劣。
+顺带一提：Electron 自身也在做包体与进程优化，但"每 App 一份引擎"的结构性成本不会因此消失，这正是对比至今仍然成立的原因。
+而在移动端这道选择题根本不存在：平台不允许第三方 App 随意替换系统 WebView 内核（iOS 一向如此），"自带 Chromium"从来不是合法选项——所以移动端的对手变成同样复用系统 WebView 的 Capacitor 与自建 Hybrid 容器，比拼点转移到核心层语言、安全模型与插件生态。</p>
+<p>把这段"对手换人"画进一张更大的定位图——两根轴定住所有主流方案，Tauri 的差异化位置一目了然：</p>
+<pre><code class="language-text">图 6  跨平台方案定位图：渲染通道 × 核心层语言
+
+                渲染通道：系统 WebView │ 自带引擎 / 原生组件
+          ┌───────────────────────────┬───────────────────────────┐
+ 核心层=JS │  Capacitor                │  Electron（Chromium+Node） │
+          │  Cordova / 自建 Hybrid 容器 │  RN（原生组件 + JSI）       │
+          ├───────────────────────────┼───────────────────────────┤
+ 核心层=  │  ★ Tauri（Rust core）      │  Flutter（Dart + 自绘）     │
+ Rust/原生│  （当前独占此象限）          │                            │
+          └───────────────────────────┴───────────────────────────┘
+  移动端没有 Electron → Tauri 在移动端的邻居只剩左上象限（Capacitor/自建容器），
+  竞争焦点从&quot;渲染引擎要不要自带&quot;变成&quot;核心层放哪、安全怎么收口&quot;。
+</code></pre>
+<p>读图两个要点：①Tauri 占住的"系统 WebView × Rust 核心"象限目前没有同量级对手，这是它差异化的事实基础；②移动端的选型题其实被平台收窄成了左列的纵向比较——壳都一样，比的只是核心层语言与治理，这正是 Q9、Q13 的答题骨架。
+桌面上则是完整的四方竞争：Electron 与 Tauri 直接对话，RN 与 Flutter 以体验上限参战——两个市场的竞争格局不同，谈对比时先分清市场。</p>
+<h2 id="5-tauri-移动端的真实工程画像2025-2026-">5. Tauri 移动端的真实工程画像（2025-2026） 🌉</h2>
+<p><strong>适合</strong>：
+- 已有 Web 前端资产的团队扩展移动端（工具类/内容类/内部应用）。
+- 核心逻辑已经是 Rust 的团队（密码学/协议/算法库复用）。
+- 对包体/内存极敏感的轻工具 App。
+<strong>不适合</strong>：
+- 重交互体验（列表如丝般顺滑、复杂手势/动画）——WebView 渲染天花板。
+- 重原生能力的 App（相机美颜/地图深度集成/后台服务）——桥接层开发成本反噬。
+- 追求双端像素级一致性的品牌 App——系统 WebView 差异（Android 各厂商 WebView 内核碎片 vs iOS WKWebView）。</p>
+<p><strong>性能画像</strong>：启动≈WebView 初始化+前端资源加载（离线包化可优化）；滚动/动画=WebView 天花板（回扣阶段二渲染章：WebView 的合成器路径 vs 原生直通）；<strong>Rust 侧计算性能原生等价</strong>（JSON/加密/图片处理可下沉）。</p>
+<h3 id="51-插件开发三段式进阶">5.1 插件开发三段式【进阶】</h3>
+<p><strong>（1）官方插件现状速览（2.x，2026-09）</strong>：官方插件仓库维护 30 个左右插件，移动端可用的代表——</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>插件</th>
+<th>移动端支持</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通知/后台</td>
+<td>notification（本地+定时）、deep-link</td>
+<td>Android/iOS</td>
+</tr>
+<tr>
+<td>相机/传感</td>
+<td>barcode-scanner、geolocation、biometric、nfc、haptics</td>
+<td>Android/iOS（移动专属为主）</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>store、fs、sql</td>
+<td>双端（fs 桌面/移动语义一致）</td>
+</tr>
+<tr>
+<td>网络</td>
+<td>http、websocket、upload</td>
+<td>双端</td>
+</tr>
+<tr>
+<td>系统</td>
+<td>clipboard-manager、os、process、opener、log</td>
+<td>双端（个别命令桌面 only）</td>
+</tr>
+<tr>
+<td>更新</td>
+<td>updater、single-instance</td>
+<td>桌面 only（移动端走商店，见报错手册第 11 条）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>（2）官方插件接入示例：notification</strong>（四步，任何官方插件同套路）：</p>
+<pre><code class="language-bash"># 一步到位：改 Cargo.toml + package.json + 注册 + 加默认权限
+npx tauri add notification
+</code></pre>
+<pre><code class="language-rust">// src-tauri/src/lib.rs（若手动装：cargo add tauri-plugin-notification + npm add 前端包）
+tauri::Builder::default()
+    .plugin(tauri_plugin_notification::init())   // 插件注册链
+    .run(tauri::generate_context!())
+</code></pre>
+<pre><code class="language-jsonc">// capabilities/default.json 增补
+&quot;permissions&quot;: [&quot;notification:default&quot;]
+</code></pre>
+<pre><code class="language-ts">// 前端：权限是&quot;系统权限 + capability&quot;双重门槛
+import { isPermissionGranted, requestPermission, sendNotification }
+  from '@tauri-apps/plugin-notification';
+
+let granted = await isPermissionGranted();            // Android 13+ 还涉及 POST_NOTIFICATIONS
+if (!granted) granted = (await requestPermission()) === 'granted';
+if (granted) sendNotification({ title: '同步完成', body: '300 条记录已落盘' });
+</code></pre>
+<p><strong>移动专属插件示例：barcode-scanner</strong>（桌面调用会直接 unavailable，见报错手册第 9 条）：</p>
+<pre><code class="language-ts">import { scan, cancel, Format } from '@tauri-apps/plugin-barcode-scanner';
+const scanned = await scan({ windowed: true, formats: [Format.QRCode] });
+// scanned: { content, format, boundingBox }；用户关闭则 promise reject，可 cancel() 主动关
+</code></pre>
+<p><strong>（3）自研移动插件骨架</strong>（以"手电筒"为例；官方 <code>tauri plugin new</code> 脚手架会生成全套目录，下面是手工最小骨架，蓝本即官方 haptics 插件结构）：</p>
+<p><strong>Rust 段（核心定义 + 平台路由）</strong>：</p>
+<pre><code class="language-rust">// crates/tauri-plugin-flashlight/src/lib.rs —— 插件入口
+use tauri::{Manager, Runtime, plugin::{Builder, TauriPlugin}};
+
+mod commands;
+#[cfg(desktop)] mod desktop;   // 桌面实现（通常直接报&quot;不支持&quot;）
+#[cfg(mobile)]   mod mobile;   // 移动实现：注册原生类 + 转发调用
+
+// 两侧实现类型同名（各自由模块导出 Flashlight），上层代码无 cfg 感知——官方插件统一惯例
+#[cfg(desktop)] pub use desktop::Flashlight;
+#[cfg(mobile)]   pub use mobile::Flashlight;
+
+// Ext trait：让 AppHandle 获得 app.flashlight() 的入口
+pub trait FlashlightExt&lt;R: Runtime&gt; {
+  fn flashlight(&amp;self) -&gt; &amp;Flashlight&lt;R&gt;;
+}
+impl&lt;R: Runtime, T: Manager&lt;R&gt;&gt; FlashlightExt&lt;R&gt; for T {
+  fn flashlight(&amp;self) -&gt; &amp;Flashlight&lt;R&gt; { self.state::&lt;Flashlight&lt;R&gt;&gt;().inner() }
+}
+
+pub fn init&lt;R: Runtime&gt;() -&gt; TauriPlugin&lt;R&gt; {
+  Builder::new(&quot;flashlight&quot;)                                   // 插件名（前端 invoke 前缀）
+    .invoke_handler(tauri::generate_handler![commands::toggle]) // 暴露给前端的命令
+    .setup(|app, api| {
+        #[cfg(mobile)]   let fl = mobile::init(app, api)?;      // 按编译目标选实现
+        #[cfg(desktop)]  let fl = desktop::init(app, api)?;
+        app.manage(fl);                                        // 实例托管进状态容器
+        Ok(())
+    })
+    .build()
+}
+</code></pre>
+<pre><code class="language-rust">// src/mobile.rs —— 平台桥：把 Rust 调用路由到 Kotlin/Swift
+use serde::Serialize;
+use tauri::{AppHandle, Runtime, plugin::{PluginApi, PluginHandle}};
+
+#[cfg(target_os = &quot;android&quot;)]
+const PLUGIN_IDENTIFIER: &amp;str = &quot;com.guazi.flashlight&quot;;     // Kotlin 类所在包
+#[cfg(target_os = &quot;ios&quot;)]
+tauri::ios_plugin_binding!(init_plugin_flashlight);          // Swift 绑定宏
+
+pub fn init&lt;R: Runtime, C: serde::de::DeserializeOwned&gt;(
+  _app: &amp;AppHandle&lt;R&gt;, api: PluginApi&lt;R, C&gt;,
+) -&gt; crate::Result&lt;Flashlight&lt;R&gt;&gt; {
+  #[cfg(target_os = &quot;android&quot;)]
+  let handle = api.register_android_plugin(PLUGIN_IDENTIFIER, &quot;FlashlightPlugin&quot;)?;
+  #[cfg(target_os = &quot;ios&quot;)]
+  let handle = api.register_ios_plugin(init_plugin_flashlight)?;
+  Ok(Flashlight(handle))
+}
+
+pub struct Flashlight&lt;R: Runtime&gt;(PluginHandle&lt;R&gt;);
+
+#[derive(Serialize)]
+struct TogglePayload { enable: bool }
+
+impl&lt;R: Runtime&gt; Flashlight&lt;R&gt; {
+  pub fn toggle(&amp;self, enable: bool) -&gt; crate::Result&lt;()&gt; {
+    // 关键原语：run_mobile_plugin(命令名, JSON payload) → Kotlin @Command 方法 / Swift @objc 方法
+    self.0.run_mobile_plugin::&lt;serde_json::Value&gt;(&quot;toggle&quot;, TogglePayload { enable })
+        .map_err(Into::into)
+  }
+}
+</code></pre>
+<pre><code class="language-rust">// src/commands.rs —— 前端可调的命令壳（业务参数 → 平台调用）
+#[tauri::command]
+pub async fn toggle&lt;R: tauri::Runtime&gt;(app: tauri::AppHandle&lt;R&gt;, enable: bool) -&gt; crate::Result&lt;()&gt; {
+  use crate::FlashlightExt;
+  app.flashlight().toggle(enable)
+}
+</code></pre>
+<p><strong>Kotlin 段（Android 实现）</strong>：</p>
+<pre><code class="language-kotlin">// android/src/main/java/com/guazi/flashlight/FlashlightPlugin.kt
+package com.guazi.flashlight
+
+import android.app.Activity
+import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import app.tauri.annotation.Command        // Tauri android 运行库的注解
+import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Invoke
+import app.tauri.plugin.Plugin
+
+@InvokeArg
+class ToggleArgs { var enable: Boolean = false }   // 参数类：字段名与 Rust 端 payload 一致
+
+@TauriPlugin
+class FlashlightPlugin(private val activity: Activity) : Plugin(activity) {
+  @Command                                            // 标注为可被 run_mobile_plugin 调用
+  fun toggle(invoke: Invoke) {
+    val args = invoke.parseArgs(ToggleArgs::class.java)
+    try {
+      val cm = activity.applicationContext
+        .getSystemService(Context.CAMERA_SERVICE) as CameraManager
+      val id = cm.cameraIdList.first { cam -&gt;
+        cm.getCameraCharacteristics(cam)
+          .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
+      cm.setTorchMode(id, args.enable)
+      invoke.resolve()                                // 成功：无返回值也必须 resolve()
+    } catch (e: Exception) {
+      invoke.reject(e.message)                        // 失败：前端 invoke 的 Promise reject
+    }
+  }
+}
+</code></pre>
+<p><strong>Swift 段（iOS 实现）</strong>：</p>
+<pre><code class="language-swift">// ios/Sources/FlashlightPlugin.swift（SwiftPM 包内）
+import SwiftRs
+import Tauri
+import AVFoundation
+
+class ToggleOptions: Decodable { let enable: Bool }   // Decodable：字段名与 payload 一致
+
+class FlashlightPlugin: Plugin {
+  @objc public func toggle(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(ToggleOptions.self)
+    guard let device = AVCaptureDevice.default(for: .video),
+          device.hasTorch else {
+      invoke.reject(&quot;torch unavailable&quot;); return
+    }
+    try device.lockForConfiguration()
+    if args.enable { try device.setTorchModeOn(level: 1.0) }
+    else { device.torchMode = .off }
+    device.unlockForConfiguration()
+    invoke.resolve()
+  }
+}
+</code></pre>
+<p><strong>前端封装段（对外 API 门面）</strong>：</p>
+<pre><code class="language-ts">// guest-js/index.ts（发布为 npm 包 @guazi/plugin-flashlight）
+import { invoke } from '@tauri-apps/api/core';
+export async function toggleFlashlight(enable: boolean): Promise&lt;void&gt; {
+  // 命名约定：plugin:&lt;插件名&gt;|&lt;命令名&gt;——Rust Builder::new 的名字 + command 函数名
+  await invoke('plugin:flashlight|toggle', { enable });
+}
+</code></pre>
+<p>工程要点：①权限 TOML 必须有（见 3.3），否则命令默认拒绝；②脚手架 <code>npx tauri plugin new flashlight --android --ios</code> 生成 permissions/、android/、ios/、guest-js/ 全套再往里填肉；③<code>Cargo.toml</code> 里 <code>[package.metadata.platforms.support]</code> 声明各平台支持等级（full/partial/none）供生态检索；④移动插件想在桌面复用 API 面，就给 desktop.rs 返回明确错误而非编译失败（见报错手册第 9 条）。</p>
+<h3 id="52-移动端现实手册webview-碎片与调试系统层">5.2 移动端现实手册（WebView 碎片与调试）【系统层】</h3>
+<p><strong>Android WebView 版本碎片</strong>：</p>
+<ul>
+<li><strong>更新机制</strong>：Android 5.0 起 System WebView 是独立于 OS 的组件，经应用商店（Google Play）随 Chromium 节奏滚动更新（约四周一版）；Android 7.0 起甚至允许多个 WebView 提供者并存（Chrome 稳定/Beta/Dev 可切换）。<strong>因此"系统版本低"≠"内核旧"</strong>——一台老 Android 12 机器可能跑着比新机更新的 WebView，反之亦然。</li>
+<li><strong>碎片来源</strong>：①用户关掉商店自动更新 → 内核常年停留在出厂版本；②无 GMS 设备（国产 ROM 常见）的 WebView 提供者可能是厂商自研内核或旧版 Chromium Webview，行为/性能不可按 AOSP 假设；③Google 对 WebView 的安全维护窗口有限（仅近年版本持续收安全补丁），停更设备是"带已知漏洞的内核"。</li>
+<li><strong>工程基线</strong>：Tauri 的 <code>bundle.android.minSdkVersion</code> 默认 24（Android 7.0），这只约束 OS；<strong>团队要另定"最低内核版本"</strong>——由前端构建 target（ES 版本、CSS 特性）反推（如用了某个较新 CSS/JS 特性，则最低 Chromium 大版本随之抬高），并在运行时用 UA 中的 Chrome/x.y 探测 + 引导升级 WebView / 降级路径。</li>
+<li><strong>典型症状</strong>：低端机白屏（语法错误静默失败）、CSS 特性不生效、<code>position: sticky</code>/<code>backdrop-filter</code> 表现不一——先查内核版本再怀疑代码。</li>
+</ul>
+<p><strong>iOS WKWebView 差异清单</strong>（与 Android WebView 对比；各 5 条以上）：</p>
+<p><em>API 兼容差异</em>：①Web 通知/Service Worker 推送在 WKWebView 内基本不可用（通知须走 notification 插件的原生通道）；②剪贴板写 API 有系统弹窗/限制差异，读更是几乎要原生桥；③WebAuthn/passkey 依赖系统框架与版本，WKWebView 内行为与 Safari 不同；④<code>&lt;input type="file"&gt;</code> 的相机/相册唤起路径与 Android 不同（iOS 走 UIDocumentPicker + 权限弹窗文案必须预置）；⑤自定义 scheme（tauri://、asset://）的 fetch/CORS 处理与 Android WebView 不同（iOS 侧由 WKURLSchemeHandler 实现）。</p>
+<p><em>性能特征差异</em>：①iOS 是 WKWebView（Nitro JIT），单核 JS 执行通常快于中端 Android WebView；②滚动手感走 UIScrollView 惯性，长列表快速滚动比 Android 更"跟手"但依然不是原生直通；③WKWebView 内容跑在独立 WebContent 进程，内存峰值与回收时机不受 App 直接控制（内存告警时白屏重载是经典事故）；④CSS transform 动画 GPU 加速路径双端一致但层级爆炸时 iOS 先掉帧；⑤Android 侧低端机 WebView 进程易被系统杀，恢复逻辑要自己兜。</p>
+<p><em>已知行为差异（踩坑清单）</em>：①<code>100vh</code> 在 iOS 含地址栏语义、需用 <code>dvh</code>/安全区变量；②<code>position: fixed</code> 输入框聚焦时 iOS 会整体推页面，Android 表现不同；③双击缩放/长按选中在 WKWebView 默认行为更难抑制；④Cookie/存储与 Safari 完全隔离（WKWebsiteDataStore 独立），"App 里要登录态与 Safari 共享"做不到；⑤<code>momentum scrolling</code>、橡皮筋回弹仅 iOS 有；⑥输入法（IME）弹出时 visualViewport 事件时序双端不同——键盘适配是双端各自写。</p>
+<p><strong>移动端调试</strong>：</p>
+<ul>
+<li><strong>Android</strong>：debug 构建里 wry 会自动调 <code>WebView.setWebContentsDebuggingEnabled(true)</code>（源码级确认），桌面 Chrome 打开 <code>chrome://inspect</code> 即可看到设备上的 WebView 并附上完整 DevTools（断点/网络/性能面板全可用）。</li>
+<li><strong>iOS</strong>：真机"设置 → Safari → 高级 → Web Inspector"打开，Mac 的 Safari"开发"菜单选中设备即检（Xcode 模拟器同理）。Rust 侧日志用 <code>println!</code> 看 Xcode/AS 控制台，崩溃栈加 <code>RUST_BACKTRACE=1</code>。</li>
+<li><strong>兜底（无法连调试器的现场）</strong>：dev 构建注入 vConsole/Eruda 类网页调试面板，配合 log 插件把前端日志落到 Rust 侧文件带走；生产构建用构建开关摘除。</li>
+<li>桌面 devtools（右键 Inspect / <code>open_devtools</code>）在移动端不存在——<strong>别把桌面调试习惯带过去</strong>；macOS 生产开 devtools 特性还会被 App Store 拒审。</li>
+</ul>
+<p><strong>性能基线参考（"典型量级"表述，非精确承诺，随设备/版本浮动）</strong>：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>Tauri 移动端典型量级</th>
+<th>参照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>冷启动（首屏可见）</td>
+<td>低端机 1~2s 量级、新机几百 ms~1s（WebView 初始化 + 前端资源加载占大头，离线包/瘦身可压）</td>
+<td>原生通常几百 ms 内；Capacitor 同量级（同为 WebView）</td>
+</tr>
+<tr>
+<td>长列表滚动</td>
+<td>万级 DOM 必卡，千级条目虚拟化后中端机可稳；帧率与内存弱于 RN（原生渲染）与原生</td>
+<td>帧率天花板 = WebView 合成器路径</td>
+</tr>
+<tr>
+<td>空窗口内存</td>
+<td>几十 MB 量级（系统 WebView 进程 + Rust core，无第二个 JS 运行时）</td>
+<td>Electron 同场景上百 MB（桌面对照）</td>
+</tr>
+<tr>
+<td>Rust command 往返</td>
+<td>亚毫秒~毫秒级（小 payload JSON 序列化占主导）；大 payload 才需要 Response/Channel</td>
+<td>与 RN JSI 高频互调相比吞吐低，但"重逻辑下沉"后无往返</td>
+</tr>
+</tbody>
+</table></div>
+<p>全章收尾，把导读里"三条边界"的抓总技巧画成一张挂靠图——答辩前扫一遍，知识点各归其位：</p>
+<pre><code class="language-text">图 7  全章总纲：三条边界与知识挂靠图
+
+┌───────────── ① IPC 边界（JS ↔ Rust）─────────────┐
+│ 挂靠：图 3 时序 / Response 与 Channel / 深讲二     │
+│ 一句话：桥是消息级、平台定的；优化方向是减少跨界次数  │
+└─────────────────────────────────────────────────┘
+┌───────────── ② 权限边界（capability）────────────┐
+│ 挂靠：图 4 判定流程 / CSP 对照表 / Lab 22.2        │
+│ 一句话：Rust 入口默认拒绝，防的是供应链投毒与注入    │
+└─────────────────────────────────────────────────┘
+┌───────────── ③ 渲染边界（系统 WebView）──────────┐
+│ 挂靠：图 1 / 图 2 / 5.2 碎片与调试 / 性能基线表     │
+│ 一句话：UI 天花板由 WebView 管线决定，Rust 救不了绘制│
+└─────────────────────────────────────────────────┘
+ 选型=看主要矛盾落在哪条边界：碰③的慎入，①可下沉的适合，
+ ② 则是 Tauri 相对所有 WebView 壳方案的代差所在。
+</code></pre>
+<p>临场用法：被问到任何 Tauri 问题，先在心里定位它属于哪条边界，再从对应挂靠点取材——这个动作能避免大多数答非所问。</p>
+<h2 id="补充常见报错手册12-条按症状-原因-修复基础-">补充·常见报错手册（12 条，按"症状 → 原因 → 修复"）【基础】 🔧</h2>
+<ol>
+<li><strong>iOS 签名失败</strong>：<code>No signing certificate "iOS Distribution" found / No team</code>。原因：gen/ios 工程未配开发者团队。修复：Xcode 打开 <code>gen/ios</code>，TARGETS → Signing &amp; Capabilities 选 Team 与 Bundle ID（ID 不能与他撞）；命令行打包用 <code>--export-method</code> 匹配证书类型（开发调试选 debugging）。真机首次运行还需在设备上信任开发者证书。</li>
+<li><strong>iOS 依赖拉取失败</strong>：构建报 Pods/Externals 相关错误。原因：未装 CocoaPods 或网络失败。修复：<code>brew install cocoapods</code>；顽固问题 <code>tauri ios init --reinstall-deps</code> 重装依赖；<code>Externals/</code> 目录是可重建产物，删掉重拉。</li>
+<li><strong>Android SDK/NDK 缺失</strong>：<code>SDK location not found / NDK_HOME not set / No such file or directory: 'ndk'</code>。修复：Android Studio → SDK Manager 装 "NDK (Side by side)"、Platform-Tools、Build-Tools；导出 <code>ANDROID_HOME</code>、<code>NDK_HOME</code>（指到具体版本目录）、<code>JAVA_HOME</code>（指向 AS 自带 JBR）；改完<strong>重启终端/IDE</strong> 再 <code>tauri info</code> 验证。</li>
+<li><strong>Rust 交叉目标缺失</strong>：<code>linker 'aarch64-linux-android-...' was not found / can't find crate for std</code>。原因：rustup 未装对应 target。修复：<code>rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android</code>（iOS 对应 <code>aarch64-apple-ios</code> 等）；只补报错里那一个也行。</li>
+<li><strong>低端 Android 白屏</strong>：页面空白但无报错（或有 <code>SyntaxError</code> 静默失败）。原因：设备 WebView 内核过旧，不支持新 ES/CSS 语法（构建 target 过高）。修复：查 <code>chrome://inspect</code> 确认内核版本；前端构建 target 降到团队最低内核（如 ES2018 级别）+ polyfill；入口加 UA 内核检测与"请升级系统 WebView"引导页。</li>
+<li><strong>CSP 拦截资源</strong>：控制台 <code>Refused to load the script/style/img ... because it violates the following CSP directive</code>。原因：<code>app.security.csp</code> 未放行该源/协议。修复：按需补 directive（字体/图片/连接各自 img-src/style-src/connect-src）；用 asset 协议读本地文件时要加 <code>asset: https://asset.localhost</code>；开发态可用 <code>devCsp</code> 单独放宽而非全局放开。</li>
+<li><strong>capability 未授权</strong>：前端调用报权限类错误（文本形如 <code>... not allowed ... check the permissions/capabilities configuration</code> / <code>permission denied</code>，或事件/窗口 API 无响应）。原因：命令/插件权限未进 capabilities。修复：<code>capabilities/*.json</code> 的 permissions 里加对应项（如 <code>fs:allow-read-text-file</code>），scope 不够则补 <code>allow</code> 路径；自研插件确认 permissions TOML 已生成并重启 dev。</li>
+<li><strong>命令序列化错误（serde 命名）</strong>：<code>unknown field on_chunk, expected onChunk</code> 或 <code>unknown variant</code> / 前端传了参数 Rust 却收到默认值。原因：命令参数与 payload 字段名两端不一致（默认 camelCase 约定被打破）。修复：前端统一 camelCase；结构体加 <code>#[serde(rename_all = "camelCase")]</code>；确实想 snakeCase 时给 command 标 <code>#[tauri::command(rename_all = "snake_case")]</code> 并全工程统一。</li>
+<li><strong>移动插件在桌面报 unavailable</strong>：桌面运行时调用 <code>plugin:xxx|...</code> 报插件不存在/不支持，或桌面构建直接编译失败。原因：插件实现只在 <code>#[cfg(mobile)]</code>，桌面没注册。修复：给 desktop.rs 提供占位实现返回明确错误（如 <code>"此能力仅移动端可用"</code>）而非让命令缺失；前端封装层做平台判断（<code>@tauri-apps/api/core</code> 的 <code>platform()</code>）提前禁用入口 UI。</li>
+<li><strong>构建产物体积异常</strong>：APK/IPA 或桌面包比预期大数倍。原因排查序：①用了 debug 构建（含符号与 <code>debug_assertions</code>，Android debug 侧 Rust 动态库巨大）→ 用 <code>tauri android build</code>/<code>ios build</code> 出 release；②未拆 ABI → <code>--split-per-abi</code> 或单 <code>-t aarch64</code>；③资源没压（原图/字体全量进 bundle.resources）→ 走 assets 目录 + 按需下载；④iOS 的 dSYM/符号留在归档 → 检查导出选项。</li>
+<li><strong>热更新缺失的更新策略</strong>：<code>tauri-plugin-updater</code> 只支持桌面，移动端没有官方 OTA——误把 Web 思维带进来的团队会卡这里。修复策略：移动端前端层做"资源包差分更新"（前端产物走远端加载或自建资源包下载替换 + 版本校验），原生层更新走商店；要求安全时对资源包做签名校验，且<strong>能力授权仍受 capability 约束（远程内容要 remote capability）</strong>，别为了热更把权限开成全局。</li>
+<li><strong>Xcode 构建脚本阶段顺序问题</strong>：iOS 构建报 Rust 库缺失/链接了旧架构产物（如模拟器包里混入真机 slice）。原因：gen/ios 里 Tauri 依赖"build phase 调 Tauri CLI 编译 Rust"的阶段被手动挪动/复制，或 target 产物缓存脏。修复：勿手改 Xcode 里 Tauri 生成的 Run Script 顺序；清 DerivedData 与 <code>src-tauri/target</code> 后重建；损坏严重时备份原生定制 → 重新 <code>tauri ios init</code> → 回迁定制（再次印证 gen/ 目录要进版本库）。</li>
+</ol>
+<h2 id="补充深度讲解三篇-">补充·深度讲解（三篇） 💭</h2>
+<p>三篇都按散文而非要点清单来写，适合 Lab 做完后通读——它们回答"为什么这样设计"，而不是"怎么用"。
+建议按编号顺序读：先建立历史视角（钟摆），再看通信哲学（修路与搬厂），最后落到价值观（轻量的代价与收益）。
+三篇各自独立，时间紧时优先深讲二——它是答辩区分度最高的一篇。</p>
+<h3 id="深讲一-回归系统web-技术栈的一次钟摆">深讲一 · "回归系统"：Web 技术栈的一次钟摆</h3>
+<p>要看懂 Tauri 的定位，最好的镜头不是"它 vs Electron"，而是 Web 桌面化这二十年的钟摆。
+第一代网页包装器直接嵌系统浏览器组件（IE 控件、WebKitGTK），轻是真轻，但能力参差、API 匮乏，写出来的东西各机各态。
+于是 NW.js 与 Electron 把钟摆荡到另一头：<strong>捆绑一份 Chromium</strong>——用一百多 MB 的体积，换跨机一致的渲染和一整套 Node 后端能力。
+这个交换在那个年代无比正确，养活了 VS Code、Slack 们。</p>
+<p>十年之后，代价开始显性化。
+每个应用背一份浏览器，内存与包体在低端机上成为常态性痛点；
+引擎的安全补丁要等每个应用自己发版跟进，用户手里的"Electron Chromium"往往常年落后。
+而系统一侧，三大桌面的 WebView 通道陆续完成了常青化——Windows 的 WebView2 随 Edge 分发、macOS 的 WKWebView 随系统演进、Linux 的 webkitgtk 随发行版走，移动端更是从一开始就只有系统 WebView 一条路。
+<strong>当系统组件成熟到"值得共享"，捆绑的理由就塌了一半。</strong></p>
+<p>Tauri 代表的"回归系统"不是复古第一代，而是一次再平衡：
+把捆绑成本还给共享，把平台差异吸收进 WRY 抽象层，把原生能力与安全收口进 Rust core 和 capability。
+它赌的是"系统 WebView 已经好到值得信任"——这个赌注在桌面尚有争议（Linux webkitgtk 依旧是短板），
+在移动端则几乎不用辩：
+移动平台上第三方 App 本就换不了内核，"共享系统组件"不是选择题而是出厂设定，Tauri 只是把这件被迫的事做成了工程优势。</p>
+<p>钟摆也确实没有停摆。一致性诉求始终存在，Tauri 官方自己也在试验"自带引擎"的补充路线：
+2025 年公布过基于 Servo 的 Verso 实验性集成，2026 年的 3.0 alpha 线里则出现了 CEF 运行时的位置。
+这些信号说明官方承认"轻量 vs 一致"是持续张力而非已被解决的问题，未来大概率是"默认共享、按需捆绑"的双轨。
+面试里把这一点讲出来，比背"谁更轻"高一个层级：<strong>轻量与一致是一对可交换物，Tauri 的全部架构决策，都是在给这笔交换定价。</strong></p>
+<h3 id="深讲二-用架构规避通信与-rn-的两条路线">深讲二 · "用架构规避通信"：与 RN 的两条路线</h3>
+<p>RN 的历史是一部通信史。
+老架构的 Bridge 是异步、批量、JSON 化的独木桥，列表快速滚动时消息堆积是经典卡顿源；
+新架构干脆把桥拆了——JSI 让 JS 与 C++/原生侧共享对象引用、可同步调用，TurboModules 按需加载，代码生成替代运行时反射。
+这条路本质是<strong>修路</strong>：它接受"JS 与原生必须高频互调"这个前提，然后把路修得又宽又近。</p>
+<p>Tauri 的前提完全不同。
+WebView 的 JS 桥是平台给定的——iOS 走 WKScriptMessageHandler、Android 走 JS 注入接口、桌面走自定义协议——
+桥的形态由平台决定，Tauri 无权重造，消息级、需序列化的天花板绕不开。
+于是它选了另一条路：<strong>搬厂</strong>。
+既然跨界一次的代价是固定的，那就把整个车间搬到河对岸——重计算、文件 IO、加密、解析统统下沉到 Rust，在边界内闭环，跨界只发生在"下达任务"与"回传结果"两个时刻，次数从 N 次降到 1 次。
+Rust 内部没有序列化边界，tokio 并发与零成本抽象全部在场，所以 Lab 的下探 3 会看到：同样解析 1MB JSON，下沉后不止快在语言，更快在"根本不过桥"。</p>
+<p>两条路线没有胜负，只有前提匹配。
+UI 由密集原生组件构成、JS 与原生需要频繁协作（手势联动、原生列表回调）——RN 的修路更对口；界面是 Web 的、重逻辑可以整体打包下沉——Tauri 的搬厂更优雅。
+答辩时如果把"Tauri 为什么不做 JSI"答成"做不到所以摆烂"，就丢分了；
+准确的表述是：<strong>桥的形态由 WebView 平台决定，Tauri 能动的是逻辑的居住地——它优化的不是边界带宽，而是边界数量。</strong>
+这也是它能理直气壮保留 JSON IPC 的原因：通信模型上的"落后"，被架构上的"少通信"对冲了。</p>
+<h3 id="深讲三-轻量哲学在端侧的价值">深讲三 · 轻量哲学在端侧的价值</h3>
+<p>桌面时代，"轻"是锦上添花：省点磁盘和内存，用户无感。移动端上，"轻"是生存指标。
+包体直接进下载转化漏斗，商店分发场景下每多几 MB 都是实打实的流失；内存占用决定低端机上的存活率——后台回收优先杀大内存进程，WebView 再省也架不住核心层再背一个 JS 运行时；
+启动路径上省掉的每一 MB 引擎初始化，都直接折算成首屏时间。
+Tauri 的轻不是逐字节抠出来的优化，而是<strong>结构性的</strong>：没有第二份 Chromium、没有第二个常驻 JS 运行时当后端、Rust core 按需编译裁剪、前端产物静态嵌入按需加载。
+结构性的轻不需要持续投入工程精力去维护——这是它和"优化出来的轻"的本质区别。</p>
+<p>更深一层，轻还改写了更新与安全的经济学。
+引擎的安全补丁由系统渠道承担——Android WebView 随商店按 Chromium 节奏滚动、WKWebView 随 iOS 系统补丁走——你的发版只需要覆盖自己的业务代码与 Rust 依赖，安全运维面显著收窄。
+但这份让渡有对价：一致性也不归你管了，5.2 节整节的 WebView 碎片问题都是这张账单的明细。
+所以轻量哲学的完整表述是一组交易：<strong>用共享换资源，用结构换安全，用让渡换更新效率——三笔要一起签，只想挑便宜的部分（只要小包体、不想要内核碎片），这笔生意就做不成了。</strong></p>
+<p>最后补一段组织层面的观察：轻量还会改变团队的协作结构。
+Electron/Capacitor 世界里"前端全栈"是默认形态，而 Tauri 的核心层天然划出一条 JS/Rust 的分工线——少数人守 core、多数人写界面，边界即契约（command 签名）。
+这条线管理得好是隔离带（界面怎么折腾都不碰系统），管理不好就是断层（核心层无人能改）；所以选 Tauri 不只是技术选型，也是一次团队技能结构的投资决策。</p>
+<h2 id="补充高频考点问答14-问-">补充·高频考点问答（14 问） ❓</h2>
+<p>分级含义与用法：【基础】要求秒答；【进阶】要能展开两三分钟并主动讲出代价；【开放】考的是决策框架的完整性而非结论。
+自测建议：遮住答案看题、口头作答并录音回听——面试口语体就是这么练出来的。
+答案统一用第一人称口语写成，可以直接当作面试话术的底稿来用。</p>
+<p><strong>Q1【基础】Tauri 和 Electron 最核心的三点结构性差异是什么？</strong></p>
+<p>答：三点先报菜名：渲染引擎的来源、主进程的语言、安全模型的内建程度。
+Electron 是每个应用自带一份 Chromium、主进程跑 Node、安全靠进程隔离加开发者自觉；Tauri 是复用系统 WebView、核心用 Rust、权限系统直接做进 IPC 入口且默认拒绝。
+这三点会连锁出体质差异：没有引擎副本所以包小内存低，但渲染一致性取决于各平台 WebView 的版本。
+我一般会主动把代价也讲出来，说明我知道这笔交换押的是什么。</p>
+<p><strong>Q2【基础】WRY 和 TAO 分别抽象了什么？为什么是两个库？</strong></p>
+<p>答：WRY 抽象"WebView 通道"——各平台创建、加载页面、双向收发消息的 API 差异很大，WRY 统一成一套接口，移动端上它封装的就是原生 WebView 加 JS 桥。
+TAO 抽象"窗口与事件循环"——负责桌面上的 OS 窗口创建与事件分发。
+拆成两个库是因为两件事正交：页面通道和窗口归属可以独立演进，而且移动端只需要前者——事件循环让渡给宿主 Activity/ViewController 了。
+能讲出"移动端 TAO 退场"这一点，基本就把架构吃透了。</p>
+<p><strong>Q3【基础】为什么 Tauri 的包体和内存能比 Electron 小一个量级？</strong></p>
+<p>答：是结构性原因，不是优化原因。
+Electron 的包里有一份完整 Chromium 加 Node 运行时，内存里常驻两套 V8；Tauri 复用系统 WebView，自己只带 Rust core——编译型语言、无 GC、无运行时、按需链接。
+所以桌面包是几 MB 和上百 MB 的差别，空窗口内存是几十 MB 和上百 MB 的差别。
+要补一句：包小不等于启动快，冷启动大头在 WebView 初始化和前端资源加载，那是另一条优化战线。</p>
+<p><strong>Q4【进阶】Tauri 的 IPC 和 RN 的 JSI 差在哪？它怎么应对通信瓶颈？</strong></p>
+<p>答：形态上，Tauri IPC 是消息级的——JSON 序列化、走各平台 WebView 桥，一次调用两段序列化；RN 新架构的 JSI 是引用级的，JS 和原生共享宿主对象、可同步调用，没有序列化开销。
+但 Tauri 的应对不是把桥做快，而是减少过桥次数：把重逻辑整体下沉到 Rust 闭环执行，跨界只剩"派活"和"交结果"两个时刻。
+我把它总结成"RN 修路、Tauri 搬厂"——前提不同：RN 的桥自己可控所以值得修，WebView 的桥是平台定的，Tauri 只能也只需要优化边界数量。
+顺带能说出工程配套：小数据用普通 command，大二进制走 Response，流式进度走 Channel，真·大文件干脆整个下沉。</p>
+<p><strong>Q5【进阶】capability 模型防的是什么攻击面？为什么说是结构保证？</strong></p>
+<p>答：核心防的是前端供应链攻击——npm 依赖被投毒、页面被注入脚本之后，恶意代码拿到的不是"整台机器"，而是 capability 里显式列出的那点能力。
+因为判定发生在 Rust 侧 IPC 入口、默认拒绝、前端伪造不了，所以这是结构保证而不是开发约定。
+举个例子：前端依赖投毒想读敏感文件，但 fs 权限的 scope 只授了应用数据目录，调用直接被拒。
+和 CSP 正交：CSP 管页面能加载连什么资源，capability 管能调用什么命令，两个漏一个都出事。</p>
+<p><strong>Q6【进阶】系统 WebView 的碎片化风险怎么管？你们的一致性策略是什么？</strong></p>
+<p>答：风险两层：桌面三引擎（WebView2/WKWebView/webkitgtk）本身行为有差；Android 上内核随商店更新、版本离散，无 GMS 设备还可能是厂商内核。
+策略四件事：用构建 target 反推并锁定最低内核基线；UA 加特性检测做运行时探测与降级；避免冷门 CSS/JS 特性，关键页面在多内核矩阵跑 CI；留好引导升级或降级路径。
+关键认知是"系统版本低不等于内核旧"——Android 12 也可能跑着最新 WebView，要探测不要猜。</p>
+<p><strong>Q7【进阶】Tauri 移动端的性能天花板来自哪里？Rust 快为什么救不了它？</strong></p>
+<p>答：天花板在 WebView 的渲染管线：布局、样式、绘制都走 WebView 内核的进程和合成器路径，JS 主线程和渲染互相争抢，DOM 到几千上万的量级必卡。
+原生或 RN 的 UI 则是直接操作视图树和 GPU 的直通路径，这是结构性差距。
+Rust 再快也只加速逻辑层——计算、IO、加密可以下沉到原生等价速度，但画不到屏幕上的快就不算。
+所以判断业务适不适合先看交互密度：列表丝滑、复杂手势多的场景天花板先到；表单、内容、工具型场景根本碰不到天花板。</p>
+<p><strong>Q8【进阶】Rust 核心的价值只是性能吗？</strong></p>
+<p>答：性能只是最容易讲的一条。
+第二条是内存安全：整个核心层没有缓冲区溢出、悬垂指针这类漏洞面，对照 C++ 写容器的历史风险，这是安全叙事的地基——语言安全加最小权限加 CSP 加类型化 IPC 才成闭环。
+第三条是生态复用：解析、加密、协议、数据库这些轮子在 Rust crate 生态里都是工业级的，已有 Rust 核心资产的团队几乎零成本接入。
+第四条是工程性质：错误进类型签名、数据竞争编译期消灭，核心层的可预期性比动态语言强一档。</p>
+<p><strong>Q9【进阶】Tauri 和 Capacitor 怎么比？什么时候选谁？</strong></p>
+<p>答：相同点是壳：都是系统 WebView 加前端任意框架，原生工程都是生成后入库可改的模式。
+差异在核心层：Capacitor 的业务逻辑还是跑在 WebView 里的 JS，原生侧只是插件能力桥（Kotlin/Swift）；Tauri 提供一整层 Rust 后端，业务可以下沉。
+安全模型也是代差：capability 做到命令级、页面粒度、默认拒绝，Capacitor 没有等价的 IPC 入口鉴权。
+选型看两点：要不要 Rust 这层（性能、安全、复用现有资产），以及养不养得起 Rust——前端强、无 Rust、求快选 Capacitor 顺手；要下沉重逻辑或要强安全边界，Tauri 值得投入。</p>
+<p><strong>Q10【进阶】Tauri 插件的三段式结构是什么？为什么要三段？</strong></p>
+<p>答：三段是：前端 npm 门面（封装 invoke，命令名约定 plugin:名字|命令）、Rust 核心（Builder 注册命令、定义权限 TOML、按编译目标路由实现）、平台实现（Android 的 Kotlin @Command 方法、iOS 的 Swift 方法），
+Rust 与原生之间靠 JSON 协议衔接。
+拆三段是因为演进节奏不同：API 面向前端用户要稳定，权限与路由是核心治理，平台实现随 OS 频繁变化。
+另外桌面端给占位实现返回明确错误而不是编译失败，让同一套前端代码跨端可用——这是官方插件统一遵守的惯例。
+自研时用官方脚手架生成全套目录（permissions/、android/、ios/、guest-js/），照着官方 haptics 的结构填肉即可。</p>
+<p><strong>Q11【进阶】"移动端窗口模型的转变"指什么？带来哪些具体后果？</strong></p>
+<p>答：桌面上 TAO 拥有事件循环和窗口，App 是自己进程的主人；移动端整个反过来——Activity/ViewController 拥有窗口和生命周期，WebView 只是 View 树里的一个节点，Rust core 被编译成库被宿主加载。
+后果三个：应用入口从可执行文件的 main 变成库入口；多窗口、托盘、全局快捷键这些桌面特权 API 天然无意义；安全区、键盘、生命周期适配都得按宿主平台规则写。
+理解了这个转变，就不会拿桌面心智去用移动端 API，也能解释为什么移动入口标在 lib.rs 而官方叮嘱别改 main.rs。</p>
+<p><strong>Q12【进阶】capability、CSP、系统运行时权限，这三层什么关系？</strong></p>
+<p>答：三层正交，移动端常常三层叠加。
+capability 是 Rust 侧 IPC 入口鉴权，管"页面能调用什么命令"；CSP 是注入 WebView 的内容安全策略，管"页面能加载和连接什么资源"；系统权限是 OS 对应用整体的运行时授权，比如相机、Android 13 的通知。
+一次相机调用在移动端要三层全过：capability 授了命令、CSP 没拦住相关资源、用户也授权了。
+混为一谈是常见丢分点，尤其"capability 就是安卓权限"——完全不是一层东西。</p>
+<p><strong>Q13【开放】给出 Tauri 移动端适用与不适用各三个场景，并说判断依据。</strong></p>
+<p>答：适用三条：已有 Web 前端资产的工具、内容、内部应用（迁移成本低是主要收益）；核心逻辑本来就是 Rust 的团队（密码学、协议解析，资产直接复用）；
+对包体内存极敏感的轻工具（结构性轻量正打痛点）。
+不适用三条：重交互体验（长列表丝滑滚动、复杂手势动画，渲染天花板先到）；重原生能力（相机美颜、地图深度集成、后台服务，桥接成本反噬）；追求双端像素级一致的品牌应用（Android 内核碎片对上 WKWebView，一致性成本压不平）。
+判断依据一句话：把需求按三条边界拆开，看主要矛盾落在渲染边界还是 IPC 边界——落在渲染边界的不适合，落在 IPC 边界但能下沉的很适合。</p>
+<p><strong>Q14【开放】团队全是前端、没有 Rust 储备，还该考虑 Tauri 吗？</strong></p>
+<p>答：我会先算三笔账再回答。
+收益账：业务里有没有可下沉的重逻辑或强安全诉求，没有的话 Rust 层价值有限，Capacitor 更顺手。
+成本账：Rust 曲线陡，但 Tauri 场景下核心层代码量通常不大，可以让一两个人专职守 core、前端团队继续写 TS，"少数人守边界"的模式可行。
+风险账：招聘与长期维护——核心层没人看得懂是隐性单点。
+我的倾向：纯 CRUD 和表单内容类选 Capacitor 不纠结；一旦有算法、加密、大 IO 下沉需求或安全合规要求，Tauri 值得投入，且投入会随业务变重持续摊薄。</p>
+<h2 id="补充常见误解澄清-">补充·常见误解澄清 🚫</h2>
+<p>下面 15 条按"误解 → 澄清"组织，覆盖渲染、通信、权限、进程、工程约定五个层面。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>流传的说法</th>
+<th>澄清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>"Tauri 用 Rust 渲染界面，所以比 Electron 流畅"</td>
+<td>渲染始终由系统 WebView 完成，Rust 只负责逻辑层。UI 流畅度的天花板与渲染引擎路线绑定，Rust 加速的是计算与 IO，不是绘制。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"包小所以启动一定快"</td>
+<td>冷启动大头是 WebView 初始化加前端资源加载。包小省的是下载、安装与内存；启动优化要靠资源离线包化与前端瘦身另做。</td>
+</tr>
+<tr>
+<td>3</td>
+<td>"系统 WebView 就是旧内核"</td>
+<td>桌面三大平台 WebView 通道均已常青（WebView2 随 Edge、WKWebView 随系统、webkitgtk 随发行版），Android WebView 随商店按 Chromium 节奏滚动。"系统版本低"不等于"内核旧"，反之无 GMS 设备可能常年停在旧内核——要探测，不要猜。</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"capability 就是 Android/iOS 那套运行时权限"</td>
+<td>两层东西。capability 是 Rust 侧 IPC 入口鉴权（这个页面能调用什么命令），系统权限是 OS 对应用整体的授权（相机、通知等）。移动端是双重门槛，两层都过才通。</td>
+</tr>
+<tr>
+<td>5</td>
+<td>"装好默认就能读写文件、调相机"</td>
+<td>默认拒绝、显式允许。没写进 capabilities 的命令，前端调用会直接被入口拒绝——这是 3.3 节最小授权演示的前提。</td>
+</tr>
+<tr>
+<td>6</td>
+<td>"CSP 配严了就不用操心 capability"（或反过来）</td>
+<td>两者正交：CSP 管页面能加载/连接什么资源，capability 管页面能调用什么命令。一个防 XSS 外带数据，一个防投毒依赖调系统能力，漏任何一个都出事。</td>
+</tr>
+<tr>
+<td>7</td>
+<td>"Tauri 的 IPC 像 RN JSI 一样接近零开销"</td>
+<td>是消息级 JSON 桥，小 payload 的成本主要在两次序列化。大二进制走 Response/Channel 原始字节通道；高吞吐的正确姿势是下沉 Rust 减少跨界次数，不是指望桥变快。</td>
+</tr>
+<tr>
+<td>8</td>
+<td>"gen/ 目录是生成物，不该进版本库"</td>
+<td>官方约定相反：脚手架生成的原生工程连同你对 MainActivity/Xcode 工程的定制都应提交，模板自带的 .gitignore 只忽略构建产物与本地密钥。重新 init 会覆盖定制，所以更要入库留底。</td>
+</tr>
+<tr>
+<td>9</td>
+<td>"移动端也能用 updater 插件做热更新"</td>
+<td>updater 是桌面 only。移动端原生层更新走商店；前端层只能自建资源包差分更新，且远程内容要开 remote capability 并保持最小授权，别为了热更把权限放开。</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"Rust command 跑在独立的安全进程里"</td>
+<td>桌面上 command 就在主进程内执行，移动端 Rust core 编译为库跑在宿主进程内。隔离靠语言级内存安全加 capability 闸门，不靠进程边界——这与 Electron 的进程隔离思路不同。</td>
+</tr>
+<tr>
+<td>11</td>
+<td>"前端可用任意框架，嵌远程网页也一样方便"</td>
+<td>远程内容必须显式配置 remote 的 URL 命中范围才可能获得任何能力，且官方纪律是单独开 capability 文件、只给最小集。把权限开成全局等于给供应链攻击留门。</td>
+</tr>
+<tr>
+<td>12</td>
+<td>"选了 Tauri 就自动安全了"</td>
+<td>最小授权需要正确配置才成立。permissions 写成全家桶、scope 不收窄、远程和本地混授，模型再好也等于裸奔；上线前要用权限清单命令对照清点。</td>
+</tr>
+<tr>
+<td>13</td>
+<td>"移动端 Tauri 就是对标 Electron 的方案"</td>
+<td>移动端不存在"自带 Chromium"的常规对手，这句话在移动语境下不成立。真实对手是同样复用系统 WebView 的 Capacitor 与自建 Hybrid 容器，比拼点是核心层语言、安全模型与插件生态。</td>
+</tr>
+<tr>
+<td>14</td>
+<td>"移动端和桌面 API 完全一致，代码零改动"</td>
+<td>官方插件覆盖面按平台有差异（updater、single-instance 桌面 only），移动专属插件在桌面调用会 unavailable。跨端要靠平台判断加桌面占位实现，"一套代码"是有条件的。</td>
+</tr>
+<tr>
+<td>15</td>
+<td>"Rust 是跨平台的，编译一次到处运行"</td>
+<td>每个目标架构都要 rustup 装对应 target，并配齐 NDK/Xcode 环境；iOS 模拟器与真机还是不同 target（aarch64-sim 与 aarch64），产物混装正是报错手册第 12 条的来源。</td>
+</tr>
+</tbody>
+</table></div>
+<p>用法建议：把左列当成"钓饵问题"——面试官抛出一句似是而非的结论，看你接不接。
+能当场指出错在哪一层（渲染 / IPC / 权限 / 进程模型），比背出正确答案更能证明理解深度。</p>
+<h2 id="6-lab-与下探-">6. Lab 与下探 🧪</h2>
+<ul>
+<li>⌨ Lab 22.1（D46）：Tauri 2 移动端跑通：<code>tauri ios init</code> + Android 侧；写两个 command（同步计算 + 异步读文件），前端 invoke；用 Android Studio/Xcode 打开生成工程找到 WebView 桥实现位置（WRY 层）。</li>
+<li>⌨ Lab 22.2（D46）：安全实验：默认无 capability 时前端调 fs 被拒；授予特定路径读权限后成功；写"一个前端依赖被投毒也拿不到相机权限"的演示（模拟：恶意前端代码尝试 invoke 相机）。</li>
+<li>🔬 下探 1：对比实验：同一页列表滚动（1 万条）在 Tauri 移动端 vs Capacitor vs RN 的帧率与内存（真机），落进 P3 对比数据表。</li>
+<li>🔬 下探 2：读 WRY 源码（github）的 Android 实现：找 addJavascriptInterface/@JavascriptInterface 与消息序列化点；iOS 侧找 WKScriptMessageHandler 注册。</li>
+<li>🔬 下探 3：把一段纯计算（1MB JSON 解析）分别留在 JS 与下沉 Rust command，计时对比——验证"重逻辑下沉"策略。</li>
+</ul>
+<h2 id="7-checkpointd46-答辩要点-">7. Checkpoint（D46 答辩要点） ✅</h2>
+<ol>
+<li>【基础】Tauri 三层架构（前端/Rust core/WRY）与移动端的窗口模型转变。</li>
+<li>【进阶】Tauri IPC 与 RN JSI 的通信模型差异；Tauri 如何用架构规避通信瓶颈？</li>
+<li>【进阶】Capability 安全模型解决什么攻击面？与移动端权限体系的叠加关系？</li>
+<li>【进阶】Tauri vs Electron 的结构性差异在移动端如何重新表述（对手变成 Capacitor/自建 Hybrid）？</li>
+<li>【开放】给出"Tauri 移动端适用/不适用"各三个业务场景并说明判断依据。</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">← 上一页：阶段四 · 03 KMP（Kotlin Mult</a><a class="pn next" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">下一页：阶段四 · 05 框架横向对比与选型方法论 ≈8 →</a></nav>
+</main>
+</div>
+
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+</script>
+</body></html>

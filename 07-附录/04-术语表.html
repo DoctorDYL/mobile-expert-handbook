@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 · 04 术语表（130+ 条） 📖 · 移动端专家手册</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 轮迭代</span></div>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5）</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D2</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D3</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） </a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套）</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class="" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class=" cur" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="附录-04-术语表130-条-">附录 · 04 术语表（130+ 条） 📖</h1>
+<blockquote>
+<p>按主题分组；每条=术语（平台标注 A=Android i=iOS S=系统/通用）：一句话定义 + 手册出处。</p>
+</blockquote>
+<hr>
+<h2 id="渲染与图形s-">渲染与图形（S） 🎨</h2>
+<ul>
+<li><strong>VSync</strong>：垂直同步信号，帧提交的截止节拍（16.67ms@60Hz）。→ 阶段二 01</li>
+<li><strong>双缓冲/三缓冲</strong>：前后台缓冲切换消除撕裂；三缓冲并行化流水线。→ 阶段二 01</li>
+<li><strong>Jank / 掉帧</strong>：错过 VSync deadline 的帧。→ 阶段二 01</li>
+<li><strong>DisplayList</strong>（A）：Canvas 绘制命令的录制缓冲（硬件加速）。→ 阶段二 01</li>
+<li><strong>RenderNode</strong>（A）：View 的渲染属性与 DisplayList 载体。→ 阶段二 01</li>
+<li><strong>RenderThread</strong>（A）：独立渲染线程（API 21+）。→ 阶段二 01</li>
+<li><strong>SurfaceFlinger</strong>（A）：系统合成进程。→ 阶段二 01</li>
+<li><strong>HWC</strong>（A）：硬件合成器（DPU overlay）。→ 阶段二 01</li>
+<li><strong>BufferQueue / GraphicBuffer</strong>（A）：生产者消费者图形缓冲。→ 阶段二 01</li>
+<li><strong>Choreographer</strong>（A）：帧调度器（VSync 订阅+回调排序）。→ 阶段二 01</li>
+<li><strong>过度绘制</strong>：同像素多次绘制（A 检测选项）。→ 阶段三 02</li>
+<li><strong>CALayer</strong>（i）：UIKit 之下的视觉/动画模型层。→ 阶段二 01</li>
+<li><strong>CATransaction</strong>（i）：图层修改的批提交机制。→ 阶段二 01</li>
+<li><strong>Render Server / backboardd</strong>（i）：接收 CA 提交并驱动 GPU 的系统进程。→ 阶段二 01</li>
+<li><strong>离屏渲染</strong>（i）：需先渲染到离屏缓冲再合成（圆角/shadow/mask）。→ 阶段二 01</li>
+<li><strong>Blended Layer</strong>（i）：半透明层像素混合（≠过度绘制）。→ 阶段三 02</li>
+<li><strong>TBDR</strong>：移动 GPU tile-based 延迟渲染架构。→ 阶段二 01</li>
+<li><strong>Hitch</strong>（i）：MetricKit 的卡顿位移量口径。→ 阶段三 01</li>
+</ul>
+<h2 id="声明式-uis-">声明式 UI（S） ✨</h2>
+<ul>
+<li><strong>重组 Recomposition</strong>（A/Compose）：状态变化后重新执行可组合函数。→ 阶段一 05</li>
+<li><strong>Slot Table</strong>（Compose）：组合结构的框架记忆表。→ 阶段一 05</li>
+<li><strong>Stability/Skipping</strong>（Compose）：参数类型稳定性决定跳过能力。→ 阶段一 05</li>
+<li><strong>结构性身份</strong>（SwiftUI）：树位置决定的视图身份。→ 阶段一 05</li>
+<li><strong>AttributeGraph</strong>（SwiftUI）：属性依赖图（C++ 私有框架）。→ 阶段一 05</li>
+<li><strong>UDF</strong>：单向数据流（状态下行/事件上行）。→ 阶段一 05/阶段五 01</li>
+<li><strong>derivedStateOf</strong>（Compose）：推导状态收敛重组。→ 阶段一 05</li>
+</ul>
+<h2 id="内存s-">内存（S） 🧠</h2>
+<ul>
+<li><strong>ARC</strong>（i）：自动引用计数。→ 阶段二 02</li>
+<li><strong>GC</strong>（A）：追踪式垃圾回收。→ 阶段二 02</li>
+<li><strong>SideTable</strong>（i）：ObjC 引用计数+weak 表分片。→ 阶段二 02</li>
+<li><strong>autoreleasepool</strong>（i）：延迟释放池。→ 阶段二 02</li>
+<li><strong>PSS/USS</strong>（A）：按比例分摊/独占内存口径。→ 阶段二 02</li>
+<li><strong>phys_footprint</strong>（i）：物理足迹（含压缩内存）。→ 阶段二 02</li>
+<li><strong>Jetsam</strong>（i）：XNU 内存水位杀进程机制。→ 阶段二 02</li>
+<li><strong>LMKD</strong>（A）：低内存杀手守护。→ 阶段二 02</li>
+<li><strong>LargeObjectSpace</strong>（A）：ART 大对象区。→ 阶段二 02</li>
+<li><strong>可达性泄漏</strong>（A）：GC 语境的"仍有引用链"。→ 阶段二 02</li>
+<li><strong>Memory Graph</strong>（i）：Xcode 对象图调试器。→ 阶段二 02</li>
+</ul>
+<h2 id="并发s-">并发（S） 🧵</h2>
+<ul>
+<li><strong>Looper/MessageQueue/Handler</strong>（A）：消息循环三件套。→ 阶段二 03</li>
+<li><strong>同步屏障</strong>（A）：挡普通消息放行异步消息的机制。→ 阶段二 03</li>
+<li><strong>epoll</strong>（S）：Linux 就绪通知（MessageQueue 空闲挂起）。→ 阶段二 03</li>
+<li><strong>RunLoop</strong>（i）：iOS 消息循环（mode/source/timer/observer）。→ 阶段二 03</li>
+<li><strong>mach_msg</strong>（i）：Mach 消息收发原语（RunLoop 睡眠点）。→ 阶段二 03</li>
+<li><strong>CPS 变换</strong>：suspend 编译为续体传递的状态机。→ 阶段二 03</li>
+<li><strong>结构化并发</strong>：作用域树上的任务级联取消。→ 阶段二 03</li>
+<li><strong>actor</strong>（i/Swift）：编译器保证串行访问的隔离模型。→ 阶段二 03</li>
+<li><strong>Sendable</strong>（Swift）：并发安全的类型契约。→ 阶段二 03</li>
+<li><strong>线程爆炸</strong>：串行队列/线程滥用导致调度风暴。→ 阶段二 03</li>
+<li><strong>优先级反转</strong>：低优先级持锁阻塞高优先级。→ 阶段二 03</li>
+</ul>
+<h2 id="启动与执行s-">启动与执行（S） 🚀</h2>
+<ul>
+<li><strong>Zygote</strong>（A）：预热 VM 的母进程（fork 所有 App）。→ 阶段二 04</li>
+<li><strong>system_server</strong>（A）：系统服务宿主（AMS/WMS/PMS）。→ 阶段二 04/阶段五 04</li>
+<li><strong>dyld</strong>（i）：动态链接器。→ 阶段二 04</li>
+<li><strong>Mach-O</strong>（i）：可执行文件格式。→ 阶段二 04</li>
+<li><strong>pre-main</strong>（i）：main 之前的加载阶段。→ 阶段二 04</li>
+<li><strong>Rebase/Bind</strong>（i）：ASLR 修正/符号绑定。→ 阶段二 04</li>
+<li><strong>dyld shared cache</strong>（i）：系统库共享缓存。→ 阶段二 04</li>
+<li><strong>TTID/TTFD</strong>（A）：首帧显示/完全绘制指标。→ 阶段二 04</li>
+<li><strong>Baseline Profile</strong>（A）：开发者提供的 AOT 热点画像。→ 阶段二 04/阶段五 05</li>
+<li><strong>JIT/AOT/PGO</strong>：即时/提前/画像引导编译。→ 阶段五 05</li>
+<li><strong>deoptimization</strong>（A）：AOT 假设破坏时回落解释执行。→ 阶段五 05</li>
+<li><strong>DEX</strong>（A）：Dalvik 字节码格式。→ 阶段五 05</li>
+<li><strong>SIL</strong>（i）：Swift 中间语言。→ 阶段五 05</li>
+</ul>
+<h2 id="ipc-与系统s-">IPC 与系统（S） 📡</h2>
+<ul>
+<li><strong>Binder</strong>（A）：内核 IPC（一次拷贝）。→ 阶段二 05</li>
+<li><strong>servicemanager</strong>（A）：Binder 名字服务。→ 阶段二 05</li>
+<li><strong>AIDL</strong>（A）：接口定义语言（Proxy/Stub 生成）。→ 阶段二 05</li>
+<li><strong>oneway</strong>（A）：异步 Binder 调用。→ 阶段二 05</li>
+<li><strong>TransactionTooLargeException</strong>：Binder 事务超限（~1MB）。→ 阶段二 05</li>
+<li><strong>Mach port</strong>（i）：内核 IPC 端口（capability）。→ 阶段二 05</li>
+<li><strong>XPC</strong>（i）：用户态服务通信框架。→ 阶段二 05</li>
+<li><strong>SELinux</strong>（A）：强制访问控制。→ 阶段五 04</li>
+<li><strong>seatbelt</strong>（i）：内核沙盒策略。→ 阶段五 04</li>
+<li><strong>HAL/Treble/HIDL</strong>（A）：硬件抽象层/系统厂商解耦计划。→ 阶段五 04</li>
+<li><strong>launchd</strong>（i）：Darwin 1 号进程。→ 阶段五 04</li>
+<li><strong>SpringBoard</strong>（i）：桌面/生命周期协调进程。→ 阶段五 04</li>
+<li><strong>XNU</strong>（i）：Mach+BSD+IOKit 混合内核。→ 阶段五 04</li>
+<li><strong>objc_msgSend</strong>（i）：消息发送（缓存→方法表→父类→转发）。→ 阶段五 05</li>
+<li><strong>isa-swizzling</strong>（i）：isa 指针交换（KVO 实现）。→ 阶段五 05</li>
+<li><strong>method swizzling</strong>（i）：方法实现交换。→ 阶段五 05</li>
+</ul>
+<h2 id="稳定性s-">稳定性（S） 🛡️</h2>
+<ul>
+<li><strong>tombstone</strong>（A）：native 崩溃现场文件。→ 阶段三 03</li>
+<li><strong>.ips</strong>（i）：崩溃报告文件。→ 阶段三 03</li>
+<li><strong>Mach 异常/BSD 信号</strong>（i）：双层异常机制（先后关系）。→ 阶段三 03</li>
+<li><strong>ANR</strong>（A）：主线程关键消息超时（4 源）。→ 阶段三 03</li>
+<li><strong>Watchdog/0x8badf00d</strong>（i）：系统超时杀进程。→ 阶段三 03</li>
+<li><strong>符号化</strong>：地址→源码行号（dSYM/unstripped so/mapping）。→ 阶段三 03</li>
+<li><strong>R8 retrace</strong>（A）：混淆堆栈还原。→ 阶段三 03</li>
+<li><strong>NSZombie</strong>（i）：野指针诊断模式。→ 阶段三 03</li>
+<li><strong>async-signal-safe</strong>：信号处理可调用函数约束。→ 阶段三 03</li>
+</ul>
+<h2 id="安全s-">安全（S） 🔐</h2>
+<ul>
+<li><strong>APK 签名 v1/v2/v3/v4</strong>（A）：四代 APK 签名方案。→ 阶段一 07</li>
+<li><strong>Provisioning Profile</strong>（i）：证书+设备+entitlements 签证。→ 阶段一 07</li>
+<li><strong>entitlements</strong>（i）：签名级能力声明。→ 阶段一 07</li>
+<li><strong>Keystore</strong>（A）：硬件密钥库（TEE/StrongBox）。→ 阶段三 04</li>
+<li><strong>Keychain / Secure Enclave</strong>（i）：钥匙串/安全隔区。→ 阶段三 04</li>
+<li><strong>Certificate Pinning</strong>：证书锁定。→ 阶段三 04</li>
+<li><strong>加固/壳</strong>（A）：DEX 加密+运行时加载保护。→ 阶段三 04</li>
+<li><strong>ATS</strong>（i）：传输安全策略。→ 阶段二 06</li>
+<li><strong>ATT</strong>（i）：追踪透明度框架。→ 阶段三 04</li>
+<li><strong>Privacy Manifest</strong>（i）：隐私 API 使用声明。→ 阶段三 04</li>
+</ul>
+<h2 id="动态化与跨平台s-">动态化与跨平台（S） 🩹</h2>
+<ul>
+<li><strong>dexElements</strong>（A）：类加载查找数组（热修插队点）。→ 阶段三 05</li>
+<li><strong>Tinker</strong>（A）：微信系类替换热修框架。→ 阶段三 05</li>
+<li><strong>插件化</strong>（A）：功能模块 APK 化按需加载。→ 阶段三 05</li>
+<li><strong>JSI</strong>（RN）：JS 与原生直调的 C++ 接口层。→ 阶段四 02</li>
+<li><strong>Hermes</strong>（RN）：构建期预编译为字节码、运行期无 JIT 解释执行的 JS 引擎（启动快/省内存，换峰值性能）。→ 阶段四 02</li>
+<li><strong>TurboModules</strong>（RN）：强类型懒加载原生模块体系。→ 阶段四 02</li>
+<li><strong>Fabric</strong>（RN）：C++ Shadow Tree 渲染架构。→ 阶段四 02</li>
+<li><strong>Worklet</strong>（RN 生态）：JS 编译为 C++ 侧执行的单元。→ 阶段四 02</li>
+<li><strong>expect/actual</strong>（KMP）：平台能力声明/实现机制。→ 阶段四 03</li>
+<li><strong>Kotlin/Native</strong>：Kotlin→LLVM 原生二进制编译器。→ 阶段四 03</li>
+<li><strong>对象冻结</strong>（KMP 历史）：旧 K/N 跨线程只读模型（已废除）。→ 阶段四 03</li>
+<li><strong>Compose Multiplatform</strong>：Compose 的 Skia 自绘跨平台化。→ 阶段四 03</li>
+<li><strong>WRY/TAO</strong>（Tauri）：WebView 抽象/窗口事件抽象 crate。→ 阶段四 04</li>
+<li><strong>Capability</strong>（Tauri）：页面粒度权限声明系统。→ 阶段四 04</li>
+</ul>
+<h2 id="架构与工程s-">架构与工程（S） 🏗️</h2>
+<ul>
+<li><strong>MVP/MVVM/MVI</strong>：架构模式三代。→ 阶段五 01</li>
+<li><strong>组件化</strong>：业务模块物理拆分+路由通信。→ 阶段五 01</li>
+<li><strong>api/implementation</strong>（Gradle）：依赖传染性差异。→ 阶段五 01/02</li>
+<li><strong>Hilt/Dagger</strong>：编译期 DI 图。→ 阶段五 01</li>
+<li><strong>Configuration Cache</strong>（Gradle）：配置阶段结果复用。→ 阶段五 02</li>
+<li><strong>Build Cache</strong>：任务输出缓存（本地/远程）。→ 阶段五 02</li>
+<li><strong>SPM</strong>（i）：Swift 官方包管理器。→ 阶段五 02</li>
+<li><strong>Version Catalog</strong>（A）：依赖版本统一目录。→ 阶段五 02</li>
+<li><strong>APM</strong>：应用性能监控体系。→ 阶段五 03</li>
+<li><strong>灰度/门禁</strong>：分阶段发布+指标卡点。→ 阶段五 03</li>
+<li><strong>性能预算</strong>：把指标当资源管理的团队机制。→ 阶段三 01</li>
+</ul>
+<h2 id="系统能力s-">系统能力（S） 🎛️</h2>
+<ul>
+<li><strong>App Links / Universal Links</strong>：域名校验的深链（防 scheme 劫持）。→ 阶段二 05</li>
+<li><strong>Scoped Storage</strong>（A）：外部存储沙盒化（10+）。→ 阶段二 06</li>
+<li><strong>FGS</strong>（A）：前台服务（类型强制 14+）。→ 阶段一 06</li>
+<li><strong>BGTaskScheduler</strong>（i）：后台任务调度框架。→ 阶段一 06</li>
+<li><strong>Photo Picker / PHPicker</strong>：给数据不给权限的照片选择器。→ 阶段二 06</li>
+<li><strong>HttpDNS</strong>：绕过 LocalDNS 劫持的解析方案。→ 阶段二 06</li>
+<li><strong>WAL</strong>（SQLite）：写前日志并发模式。→ 阶段二 06</li>
+</ul>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../07-附录/03-历史代码库阅读指南.html">← 上一页：附录 · 03 历史代码库阅读指南：五个技术世代</a><span class="pn"></span></nav>
+</main>
+</div>
+
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+</script>
+</body></html>

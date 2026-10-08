@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️ · 移动端专家手册</title>
+<style>:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+  --accent:#0f62d6; --accent2:#e8f0fe; --line:#e5e7eb;
+  --code-bg:#f2f4f7; --pre-bg:#1e2430; --pre-ink:#dce3ed;
+  --mark:#fff3bf; --ok:#0c8a4d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14171c; --panel:#1c2027; --ink:#e6e9ef; --muted:#9aa3b2;
+         --accent:#6ea8ff; --accent2:#1d2b45; --line:#2c333d;
+         --code-bg:#242a34; --pre-bg:#10141b; --pre-ink:#d5dce8; --mark:#5c4d1a; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.35;font-weight:650}
+h1{font-size:1.65em;margin:.2em 0 .8em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+h2{font-size:1.32em;margin:1.8em 0 .7em;padding-left:.55em;border-left:5px solid var(--accent)}
+h3{font-size:1.12em;margin:1.4em 0 .5em}
+h4{font-size:1em;margin:1.1em 0 .4em;color:var(--muted)}
+p{margin:.7em 0}
+hr{border:0;border-top:1px dashed var(--line);margin:2em 0}
+blockquote{margin:1em 0;padding:.6em 1em;background:var(--accent2);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--ink)}
+blockquote p{margin:.3em 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--code-bg);padding:.15em .4em;border-radius:5px;font-size:.88em;word-break:break-word}
+pre{background:var(--pre-bg);color:var(--pre-ink);padding:14px 16px;border-radius:10px;
+  overflow-x:auto;line-height:1.5;font-size:13px;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+/* ASCII 图示：等宽、不换行、横向滚动 */
+pre.language-text, pre>code.language-text{font-size:12.5px;line-height:1.42}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent2);font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 92%, var(--accent2))}
+ul,ol{padding-left:1.6em} li{margin:.3em 0}
+img{max-width:100%}
+strong{color:var(--ink)}
+.md{word-wrap:break-word}
+
+/* 布局：侧边栏 + 正文 */
+.layout{display:flex;min-height:100vh}
+#side{width:295px;flex:0 0 295px;background:var(--panel);border-right:1px solid var(--line);
+  padding:16px 12px;overflow-y:auto;height:100vh;position:sticky;top:0;font-size:14px}
+.side-brand{font-weight:700;font-size:15px;margin-bottom:10px}
+.side-brand a{color:var(--ink)} .side-brand .v{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+#side details{margin:2px 0}
+#side summary{cursor:pointer;font-weight:600;padding:5px 6px;border-radius:6px;color:var(--ink)}
+#side details.cur-g>summary{background:var(--accent2)}
+#side ul{list-style:none;margin:2px 0 8px;padding-left:6px}
+#side li a{display:block;padding:4px 8px;border-radius:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side li a:hover{background:var(--accent2);text-decoration:none;color:var(--ink)}
+#side li a.cur{background:var(--accent);color:#fff}
+.side-foot{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+main{flex:1;min-width:0;padding:28px 34px 60px}
+article.md{max-width:880px;margin:0 auto}
+
+/* 首页 hero 与搜索 */
+.hero{text-align:center;margin:10px 0 26px;padding:26px 18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px}
+.hero h1{border:0;margin:0 0 6px}
+.hero .sub{color:var(--muted);margin:.2em 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats span{background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+.search-box{max-width:560px;margin:16px auto 0;text-align:left}
+#q{width:100%;padding:10px 14px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--accent)}
+#qr{max-height:340px;overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#qr .r{padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px}
+#qr .r b{color:var(--ink)} #qr .r .sec{color:var(--muted);font-size:12.5px;margin-left:6px}
+#qr .r:hover{background:var(--accent2)}
+#qr .empty{padding:12px;color:var(--muted)}
+
+/* 上一页/下一页 */
+.pagenav{display:flex;justify-content:space-between;gap:12px;max-width:880px;margin:34px auto 0}
+.pagenav .pn{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink)}
+.pagenav .pn.next{text-align:right}
+.pagenav .pn:hover{border-color:var(--accent);text-decoration:none}
+
+/* 回到顶部 */
+#top-btn{position:fixed;right:22px;bottom:26px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.25s}
+#top-btn.show{opacity:1;pointer-events:auto}
+
+/* 移动端 */
+#menu-btn{display:none}
+@media (max-width: 920px){
+  #side{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+  #menu-tgl:checked~.layout #side{transform:none}
+  #menu-btn{display:block;position:fixed;left:14px;top:12px;z-index:60;width:40px;height:40px;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:18px;text-align:center;line-height:38px;cursor:pointer;user-select:none}
+  main{padding:64px 16px 50px}
+}
+
+/* 打印：隐藏导航，全宽 */
+@media print{
+  #side,#menu-btn,#top-btn,.pagenav,.search-box{display:none!important}
+  body{background:#fff} .layout{display:block} main{padding:0}
+  pre{white-space:pre-wrap;border:1px solid #ddd;background:#f6f6f6;color:#111}
+  a{color:#111}
+}
+</style></head>
+<body>
+<input type="checkbox" id="menu-tgl">
+<label for="menu-tgl" id="menu-btn">☰</label>
+<div class="layout">
+<nav id="side"><div class="side-brand"><a href="../index.html">📱 移动端专家手册</a><span class="v">v1.2 · 12 轮迭代</span></div>
+<details open class="g"><summary>开篇</summary><ul>
+<li><a class="" href="../index.html">移动端研发专家养成手册（3 个月 / 双平台 / 跨平台） 📱</a></li>
+</ul></details>
+<details open class="g"><summary>00-总览</summary><ul>
+<li><a class="" href="../00-总览/01-手册使用指南.html">01 · 手册使用指南（新人 / 导师 / 经理三方视角） 📖</a></li>
+<li><a class="" href="../00-总览/02-三个月学习路线图.html">02 · 三个月学习路线图（12 周 / 60 天 / 480 有效学时） 🗺️</a></li>
+<li><a class="" href="../00-总览/03-能力模型与考核体系.html">03 · 能力模型与考核体系 🎯</a></li>
+<li><a class="" href="../00-总览/04-迭代日志.html">04 · 迭代日志（诚实版） 🧾</a></li>
+</ul></details>
+<details open class="g"><summary>01-阶段一-双平台基础</summary><ul>
+<li><a class="" href="../01-阶段一-双平台基础/01-开发环境与工具链.html">阶段一 · 01 开发环境与工具链 ≈16h（D1-D2） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/02-语言双轨-Kotlin与Swift.html">阶段一 · 02 语言双轨：Kotlin 与 Swift ≈24h（D3-D5）</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/03-历史语言-Java与Objective-C.html">阶段一 · 03 历史语言：Java 与 Objective-C（历史代码库阅读</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/04-命令式UI-View体系与UIKit.html">阶段一 · 04 命令式 UI：View 体系与 UIKit ≈24h（D8-D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/05-声明式UI-Compose与SwiftUI.html">阶段一 · 05 声明式 UI：Compose 与 SwiftUI ≈16h（D</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/06-组件-生命周期与应用架构.html">阶段一 · 06 组件、生命周期与应用架构 ≈8h（D13） 🧱</a></li>
+<li><a class="" href="../01-阶段一-双平台基础/07-构建-签名-发布流程.html">阶段一 · 07 构建、签名与发布流程 ≈8h（D14） 🧱</a></li>
+</ul></details>
+<details open class="g"><summary>02-阶段二-核心机制</summary><ul>
+<li><a class="" href="../02-阶段二-核心机制/01-渲染管线与绘制原理.html">阶段二 · 01 渲染管线与绘制原理 ≈24h（D16-D18） 🧱</a></li>
+<li><a class="" href="../02-阶段二-核心机制/02-内存管理-GC与ARC.html">阶段二 · 02 内存管理：GC 与 ARC ≈16h（D19-D20） ⚙️</a></li>
+<li><a class="" href="../02-阶段二-核心机制/03-并发模型-Handler-RunLoop与协程.html">阶段二 · 03 并发模型：消息循环、GCD 与协程 ≈32h（D21-D24）</a></li>
+<li><a class="" href="../02-阶段二-核心机制/04-进程模型与启动流程.html">阶段二 · 04 进程模型与启动流程 ≈16h（D25-D26） 🌉</a></li>
+<li><a class="" href="../02-阶段二-核心机制/05-IPC-Binder与Darwin消息.html">阶段二 · 05 IPC：Binder 与 Darwin 消息机制 ≈8h（D2</a></li>
+<li><a class="" href="../02-阶段二-核心机制/06-网络-存储-系统能力.html">阶段二 · 06 网络、存储与系统能力 ≈8h（D28） ⚙️</a></li>
+</ul></details>
+<details open class="g"><summary>03-阶段三-核心难点</summary><ul>
+<li><a class="" href="../03-阶段三-核心难点/01-性能优化体系总纲.html">阶段三 · 01 性能优化体系总纲 ≈8h（D31） 🧱</a></li>
+<li><a class="" href="../03-阶段三-核心难点/02-流畅性与卡顿治理.html">阶段三 · 02 流畅性、启动与内存专项优化 ≈16h（D32-D33） ⚙️</a></li>
+<li><a class="" href="../03-阶段三-核心难点/03-稳定性-Crash-ANR与治理.html">阶段三 · 03 稳定性：Crash、ANR 与治理体系 ≈16h（D34-D3</a></li>
+<li><a class="" href="../03-阶段三-核心难点/04-安全-签名与隐私.html">阶段三 · 04 安全：签名校验、加固与隐私合规 ≈8h（D36） 🌉</a></li>
+<li><a class="" href="../03-阶段三-核心难点/05-动态化与热修复.html">阶段三 · 05 动态化与热修复 ≈8h（D37） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>04-阶段四-跨平台框架</summary><ul>
+<li><a class="" href="../04-阶段四-跨平台框架/01-跨平台技术演进全景.html">阶段四 · 01 跨平台技术演进全景与分类学 ≈8h（D41） 🧱</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/02-React-Native-架构与原理.html">阶段四 · 02 React Native：架构与原理 ≈16h（D42-D43</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/03-KMP-架构与原理.html">阶段四 · 03 KMP（Kotlin Multiplatform）：架构与原理</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/04-Tauri-架构与原理.html">阶段四 · 04 Tauri：架构与原理 ≈8h（D46） 🌉</a></li>
+<li><a class="" href="../04-阶段四-跨平台框架/05-框架横向对比与选型.html">阶段四 · 05 框架横向对比与选型方法论 ≈8h（D47） 🧠</a></li>
+</ul></details>
+<details open class="g"><summary>05-阶段五-专家知识</summary><ul>
+<li><a class="" href="../05-阶段五-专家知识/01-架构演进与大型工程.html">阶段五 · 01 架构演进与大型工程治理 ≈16h（D51-D52） 🧱</a></li>
+<li><a class="" href="../05-阶段五-专家知识/02-构建系统深度-Gradle与Xcode.html">阶段五 · 02 构建系统深度：Gradle 与 Xcode ≈8h（D53） </a></li>
+<li><a class="" href="../05-阶段五-专家知识/03-APM与质量保障体系.html">阶段五 · 03 APM 与质量保障体系 ≈8h（D54） 🔥</a></li>
+<li><a class="" href="../05-阶段五-专家知识/04-系统层原理-AOSP与Darwin.html">阶段五 · 04 系统层原理：AOSP 与 Darwin ≈8h（D55） 🌉</a></li>
+<li><a class="" href="../05-阶段五-专家知识/05-运行时与编译-ART与LLVM.html">阶段五 · 05 运行时与编译：ART 与 Swift/ObjC Runtime</a></li>
+<li><a class="" href="../05-阶段五-专家知识/06-前沿技术与生态趋势.html">阶段五 · 06 前沿技术与生态趋势 ≈8h（D57，☆ 拓展）</a></li>
+</ul></details>
+<details open class="g"><summary>06-考核与实战</summary><ul>
+<li><a class="" href="../06-考核与实战/01-各阶段考核题库.html">考核与实战 · 01 各阶段考核题库（含每日一题 60 道 + 阶段卷 5 套）</a></li>
+<li><a class="" href="../06-考核与实战/02-实战项目清单.html">考核与实战 · 02 实战项目清单（P1/P2/P3 递进项目链） 🛠️</a></li>
+<li><a class="" href="../06-考核与实战/03-结业答辩与晋级标准.html">考核与实战 · 03 结业答辩与晋级标准 🎓</a></li>
+</ul></details>
+<details open class="g cur-g"><summary>07-附录</summary><ul>
+<li><a class="" href="../07-附录/01-双平台对照速查表.html">附录 · 01 双平台对照速查表（15 域大合集） 📚</a></li>
+<li><a class="" href="../07-附录/02-移动技术演进年表.html">附录 · 02 移动技术演进年表（2007-2026，双平台并行） 🕰️</a></li>
+<li><a class=" cur" href="../07-附录/03-历史代码库阅读指南.html">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</a></li>
+<li><a class="" href="../07-附录/04-术语表.html">附录 · 04 术语表（130+ 条） 📖</a></li>
+</ul></details>
+<div class="side-foot"><a href="../handbook-full.html">📄 全量单页版</a></div></nav>
+<main><article class="md">
+<h1 id="附录-03-历史代码库阅读指南五个技术世代的识别与攻略-">附录 · 03 历史代码库阅读指南：五个技术世代的识别与攻略 🏛️</h1>
+<blockquote>
+<p>场景：入职第一天拿到一个 8 年历史的 App。本指南给你"断代 → 定位 → 理解 → 迁移"的完整方法。</p>
+</blockquote>
+<hr>
+<h2 id="1-五步断代法30-分钟给陌生工程画像-">1. 五步断代法（30 分钟给陌生工程画像） 🔍</h2>
+<pre><code>第 1 步 看构建文件（最硬的证据）
+  Android: build.gradle 的 gradle 插件版本/依赖表/有无 viewBinding|compose/kotlin 比例
+  iOS: Podfile/Package.swift 的有无与内容、pbxproj 的 Swift 版本、有无 SPM
+第 2 步 看语言构成：.java vs .kt 文件数；.m/.h vs .swift 文件数
+第 3 步 看依赖化石（下表）：出现的库=世代的直接指纹
+第 4 步 看 UI 范式：XML/Storyboard 占比 vs Compose/SwiftUI
+第 5 步 看 git log 第一屏（首提交时间）+ 分支模型痕迹
+输出：《工程画像卡》：世代 + 混合程度 + 三个&quot;化石重灾区&quot;
+</code></pre>
+<h3 id="依赖化石速查表指纹库">依赖化石速查表（指纹库）</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>化石</th>
+<th>世代</th>
+<th>替代物</th>
+<th>迁移难度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ant build.xml / pom.xml</td>
+<td>G1（2010 前）</td>
+<td>Gradle</td>
+<td>高（构建重写）</td>
+</tr>
+<tr>
+<td>显式 retain/release</td>
+<td>G1 iOS</td>
+<td>ARC</td>
+<td>中（语义需理解）</td>
+</tr>
+<tr>
+<td>AsyncTask / Loader</td>
+<td>G1-G2</td>
+<td>协程</td>
+<td>中</td>
+</tr>
+<tr>
+<td>ButterKnife @BindView</td>
+<td>G2</td>
+<td>ViewBinding</td>
+<td>低（可脚本化）</td>
+</tr>
+<tr>
+<td>EventBus / Otto</td>
+<td>G2</td>
+<td>Flow/路由事件</td>
+<td>中（事件流追踪）</td>
+</tr>
+<tr>
+<td>MVP Contract 类族</td>
+<td>G2-G3</td>
+<td>MVVM/MVI</td>
+<td>中（架构改造）</td>
+</tr>
+<tr>
+<td>RxJava 全家桶</td>
+<td>G3</td>
+<td>Coroutines/Flow</td>
+<td>中（操作符映射表可查）</td>
+</tr>
+<tr>
+<td>DataLoader/DataBinding(双向)</td>
+<td>G3</td>
+<td>Compose 状态</td>
+<td>高（范式差异）</td>
+</tr>
+<tr>
+<td>AFNetworking / SDWebImage(OC)</td>
+<td>G2-G3 iOS</td>
+<td>URLSession+async / Swift 系库</td>
+<td>低-中</td>
+</tr>
+<tr>
+<td>Masonry/SnapKit 大量布局代码</td>
+<td>G2-G3 iOS</td>
+<td>SwiftUI/AutoLayout 原生</td>
+<td>中</td>
+</tr>
+<tr>
+<td>JSPatch/RN 老版本(bridge 时代)</td>
+<td>G3-G4</td>
+<td>新架构 RN/其他</td>
+<td>高（政策+技术双因）</td>
+</tr>
+<tr>
+<td>手写 AndroidJUnit runner MVP 测试</td>
+<td>G3</td>
+<td>现代测试栈</td>
+<td>低</td>
+</tr>
+<tr>
+<td>Kotlin synthetics（kotlinx.android.synthetic）</td>
+<td>G4 前段</td>
+<td>ViewBinding</td>
+<td>低（官方迁移工具）</td>
+</tr>
+<tr>
+<td>LiveData 深度耦合</td>
+<td>G4</td>
+<td>StateFlow</td>
+<td>中</td>
+</tr>
+<tr>
+<td>bitcode 开关</td>
+<td>≤G4 iOS</td>
+<td>已移除</td>
+<td>删配置即可</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-分世代攻略每代的心智包-">2. 分世代攻略（每代的"心智包"） 🗂️</h2>
+<h3 id="g1g2-世代2013-及更早的主流写法含年表-g1g2-年代">G1/G2 世代（2013 及更早的主流写法，含年表 G1/G2 年代）</h3>
+<ul>
+<li><strong>心智包</strong>：单线程思维（主线程干一切）+ 回调嵌套 + 内存手动敏感（iOS）。</li>
+<li><strong>常见陷阱</strong>：Handler 泄漏、StaticContext 持有、隐式 Intent 满天飞、AutoLayout 约束冲突堆积。</li>
+<li><strong>攻略顺序</strong>：先画"页面-数据流图"（回调链可视化），再读核心 Activity/VC（往往 2000+ 行 God 类），<strong>不要试图一次理解全部</strong>。</li>
+<li><strong>迁移原则</strong>：不动业务逻辑，先"外壳现代化"（语言转换/ViewBinding/网络层封装），获得可测性再动架构。</li>
+</ul>
+<h3 id="g3-世代2014-2016与年表-g3-一致">G3 世代（2014-2016，与年表 G3 一致）</h3>
+<ul>
+<li><strong>心智包</strong>：Rx 响应式思维（读懂 subscribe 线程切换）+ MVP 契约 + Dagger2 的注解魔法。</li>
+<li><strong>常见陷阱</strong>：RxDisposeBag 生命周期绑定缺失（iOS）；Dagger 作用域误用；Rx 操作符的隐式线程（observeOn 位置）。</li>
+<li><strong>攻略</strong>：Rx→Flow 的映射表在手（<code>flatMap→mapLatest/transform</code>、<code>Disposable→scope</code>），按页面逐个替换。</li>
+</ul>
+<h3 id="g4-世代2017-2022含年表-g4-与g5-前夜年代命令式末段响应式协程过渡">G4 世代（2017-2022，含年表 G4 与"G5 前夜"年代：命令式末段+响应式+协程过渡）</h3>
+<ul>
+<li><strong>心智包</strong>：ViewModel+LiveData/Combine、协程作用域、模块化中段。</li>
+<li><strong>常见陷阱</strong>：LiveData 的生命周期感知被误当"线程安全"；viewModelScope 里 fire-and-forget；Hilt 的作用域误解。</li>
+<li><strong>攻略</strong>：这是"最接近现代"的代码，重点转向<strong>架构边界</strong>（模块依赖图）与<strong>状态管理一致性</strong>。</li>
+</ul>
+<h3 id="g5-世代2023-声明式与结构化并发定型后的代码">G5 世代（2023-，声明式与结构化并发定型后的代码）</h3>
+<ul>
+<li><strong>心智包</strong>：声明式重组/重求值、结构化并发、UDF 状态流。</li>
+<li><strong>常见陷阱</strong>（当前高频评审项）：Compose 重组风暴、SwiftUI 身份误用、actor 隔离边界混乱、KMP 互操作映射坑。</li>
+</ul>
+<h2 id="3-考古实战技巧工具箱-">3. "考古"实战技巧（工具箱） 🧰</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>Android</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>这行代码为什么存在</td>
+<td><code>git blame</code> → <code>git log -S "关键字"</code> 找引入 commit</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>依赖的真实用途</td>
+<td><code>./gradlew :app:dependencies</code> 树</td>
+<td><code>pod dependencies</code> / Package.swift 解析</td>
+</tr>
+<tr>
+<td>谁在运行时调它</td>
+<td>Layout Inspector/Profiler 断点；<code>dumpsys</code></td>
+<td>Time Profiler 路径；View Debugger</td>
+</tr>
+<tr>
+<td>这个库还活着吗</td>
+<td>Maven Central 最后版本时间</td>
+<td>GitHub last commit + CocoaPods trunk 状态</td>
+</tr>
+<tr>
+<td>隐式耦合揭示</td>
+<td>lint 依赖报告 / IntelliJ callers 分析</td>
+<td>Xcode callers / Periphery（死代码）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>五问读码法</strong>（对任何陌生模块）：
+1. 数据从哪进（入口：网络/DB/Intent）？
+2. 状态放哪了（字段/单例/数据库）？
+3. 线程模型是什么（主线程假设？锁？）？
+4. 出口是什么（UI 更新点/回调链终点）？
+5. 谁依赖它、它依赖谁（改动爆炸半径）？</p>
+<h2 id="4-迁移策略不要重写-">4. 迁移策略（不要重写！） 🚚</h2>
+<p><strong>铁律：渐进式迁移，绞杀者模式（Strangler Fig）</strong>——新功能用新栈，旧模块按"改动频率×风险"排序逐个迁移；<strong>每次迁移必须带回归测试</strong>（迁移前先补测试锁行为）。</p>
+<pre><code>优先级公式（经验）：score = 业务改动频率 ×（1/现有测试覆盖）× 技术债密度
+先迁：高频改动的低测试模块（收益最快）
+后迁：稳定但高风险的底层（一旦迁对，一劳永逸）
+不迁：即将下线的模块（迁移=浪费）
+</code></pre>
+<p><strong>双端语言迁移的现实节奏</strong>（团队视角）：
+- ObjC→Swift：按文件在"触碰时迁移"（每次改动的顺手转换）+ 大版本专项（启动关键路径优先）。
+- Java→Kotlin：官方转换器起点+手工精修（转换器产出"Java 风格的 Kotlin"，要二次惯用化）。</p>
+<h2 id="5-实战作业结合路线图-d6-d7d58-">5. 实战作业（结合路线图 D6-D7/D58） ✏️</h2>
+<ol>
+<li>选一个 2015 年前后的开源 App（如旧版本 ownCloud 客户端、2016 年的 WordPress iOS），完成《工程画像卡》。</li>
+<li>找出它的五个"化石依赖"，写出各自的现代等价物与迁移 PR 描述（不要求真提 PR）。</li>
+<li>挑一个 God Activity，用五问读码法输出一页纸阅读笔记（给导师讲 10 分钟）。</li>
+</ol>
+<h2 id="6-面试答辩常见追问自测-">6. 面试/答辩常见追问（自测） 🎤</h2>
+<ol>
+<li>"你们代码库里最老的模块是什么世代？你怎么和它共事？"（考察：世代意识+协作策略）</li>
+<li>"为什么不建议大重写？"（重写冻结悖论：重写期间业务在旧代码继续跑，双轨成本、回归风险、机会成本）</li>
+<li>"git log -S 和 -L 的区别？"（-S 找字符串增删的提交；-L 跟踪行的演化）</li>
+</ol>
+</article>
+<nav class="pagenav"><a class="pn prev" href="../07-附录/02-移动技术演进年表.html">← 上一页：附录 · 02 移动技术演进年表（2007-20</a><a class="pn next" href="../07-附录/04-术语表.html">下一页：附录 · 04 术语表（130+ 条） 📖 →</a></nav>
+</main>
+</div>
+
+<button id="top-btn" title="回到顶部">▲</button>
+<script>(function () {
+  // 回到顶部
+  var topBtn = document.getElementById('top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('show', window.scrollY > 600);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  // 点击正文后自动收起移动端侧栏
+  var tgl = document.getElementById('menu-tgl');
+  if (tgl) {
+    document.querySelector('main')?.addEventListener('click', function () {
+      if (tgl.checked) tgl.checked = false;
+    });
+  }
+  // 快捷键：← → 翻页
+  var prev = document.querySelector('.pagenav .prev');
+  var next = document.querySelector('.pagenav .next');
+  if (prev || next) {
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft' && prev && !e.metaKey && !e.ctrlKey) prev.click();
+      if (e.key === 'ArrowRight' && next && !e.metaKey && !e.ctrlKey) next.click();
+    });
+  }
+  // 索引页搜索
+  var q = document.getElementById('q');
+  if (!q) return;
+  var box = document.getElementById('qr');
+  var data = window.__SEARCH__ || null;
+  if (!data) { fetch('assets/search.json').then(function (r) { return r.json(); }).then(function (d) { data = d; }); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  q.addEventListener('input', function () {
+    if (!data) return;
+    var kw = q.value.trim().toLowerCase();
+    box.innerHTML = '';
+    if (kw.length < 1) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var hits = [];
+    data.forEach(function (page) {
+      if (page.t.toLowerCase().indexOf(kw) >= 0) hits.push({ f: page.f, t: page.t, sec: '页面标题', id: '' });
+      page.h.forEach(function (h) {
+        if (h.n.toLowerCase().indexOf(kw) >= 0 && hits.length < 80) {
+          hits.push({ f: page.f, t: page.t, sec: h.n, id: h.id });
+        }
+      });
+    });
+    if (!hits.length) { box.innerHTML = '<div class="empty">无匹配结果</div>'; return; }
+    var frag = document.createDocumentFragment();
+    hits.slice(0, 60).forEach(function (h) {
+      var d = document.createElement('a');
+      d.className = 'r'; d.href = h.f + (h.id ? '#' + h.id : '');
+      d.innerHTML = '<b>' + esc(h.t) + '</b><span class="sec">› ' + esc(h.sec) + '</span>';
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  });
+})();
+</script>
+</body></html>
