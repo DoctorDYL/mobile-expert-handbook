@@ -157,7 +157,7 @@ def sidebar(lang, current_out_rel):
     prefix = "../" if current_out_rel.count("/") >= 2 else ""  # zh/index.html 在语言根，无前缀；zh/<组>/<页> 才有
     s = STRINGS[lang]
     h = [f'<nav id="side"><div class="side-brand"><a href="{prefix}index.html">{s["brand"]}</a>'
-         f'<span class="v">v1.2 · 12 iterations</span></div>',
+         f'<span class="v">v1.3 · 13 iterations</span></div>',
          f'<a class="lang-sw" href="{counterpart(lang, current_out_rel)}">{s["switch"]}</a>']
     for gname, items in groups:
         label = ("开篇" if lang == "zh" else "Overview") if gname == "根" else (gname if lang == "zh" else EN_GROUPS.get(gname, gname))
