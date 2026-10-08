@@ -90,19 +90,6 @@ mobile-expert-handbook-html/
 
 每章统一结构：**本章导读 → 用法/原理/演进/系统层（穿插 ASCII 图）→ 补充节（命令 cookbook/报错手册）→ 高频考点问答 → 常见误解澄清 → Lab → Checkpoint**。
 
-## 🔧 从 Markdown 源重建
-
-本仓库的 `zh/` 与 `en/` 为构建产物；正文源文件位于仓库外的 `mobile-expert-handbook/`（Markdown）。更新流程：
-
-```bash
-# 1. 修改 Markdown 源
-# 2. 重跑构建（生成 zh/ en/ 与根入口；不会触碰 README/.git/.github 等）
-python3 build/build_html.py
-# 3. 提交
-git add -A && git commit -m "docs: update content"
-```
-
-站点特性：侧边栏目录树、页间上一页/下一页（支持 ← → 键）、客户端搜索、ASCII 图示等宽渲染、自动深色模式、打印友好、移动端自适应。
 
 ## 📈 维护与迭代
 
