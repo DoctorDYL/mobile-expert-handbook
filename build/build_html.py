@@ -2,7 +2,16 @@
 # -*- coding: utf-8 -*-
 """多语言版构建脚本：将 Markdown 手册构建为语言分区的静态站点。
 
-目录结构（仓库根 = OUT）：
+当前线上文档根就是本仓库，不再由本脚本覆盖：
+  index.html            书库首页（两本书入口，手工维护）
+  lang.html             手册语言选择（手工维护）
+  assets/               书库与手册共用样式
+  zh/ en/               手册
+  dsh/                  《DSH 源码解析》壳；reader/ 不入库
+本脚本仍把产物写到 mobile-expert-handbook-html/，且源 Markdown 不在本仓库。
+不要用它覆盖仓库根。阅读样式以 /assets/library.css 与 /assets/handbook.css 为准。
+
+目录结构（历史 OUT）：
   index.html            语言入口（自动检测 + 手动选择，localStorage 记忆）
   zh/                   中文完整站点（41 页 + 单页版 + 搜索）
   en/                   英文占位站点（同结构预留，未翻译，仅骨架页）
@@ -134,8 +143,15 @@ def counterpart(lang, out_rel):
     return "../" * depth + other + "/" + p
 
 # ---------------- 模板 ----------------
-CSS = open(os.path.join(SRC_ROOT, "html_assets", "style.css"), encoding="utf-8").read()
-JS = open(os.path.join(SRC_ROOT, "html_assets", "site.js"), encoding="utf-8").read()
+JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "html_assets", "site.js"), encoding="utf-8").read()
+CSS_LINKS = '<link rel="stylesheet" href="/assets/library.css">\n<link rel="stylesheet" href="/assets/handbook.css">'
+LIBBAR = '''<header id="libbar">
+  <a class="lib-brand" href="/">移动研发知识站</a>
+  <span class="lib-sep" aria-hidden="true">/</span>
+  <a class="lib-book" href="/{lang}/">移动端研发专家养成手册</a>
+  <nav class="lib-nav" aria-label="切换书籍"><a href="/dsh/">DSH 源码解析</a></nav>
+</header>'''
+ICP = '<footer class="site-icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026179804号-1</a></footer>'
 
 def rel_of(out_rel):
     """zh/<path>.html → 对应 FILES 条目（.md）"""
@@ -186,12 +202,14 @@ def render_page(lang, out_rel, title, body):
         return prefix + "index.html" if r == "README.md" else prefix + r[:-3] + ".html"
     nav = [f'<a class="pn prev" href="{page_href(prev)}">{s["prev"]}{html.escape(t[prev][:24])}</a>' if prev else '<span class="pn"></span>',
            f'<a class="pn next" href="{page_href(nxt)}">{s["next"]}{html.escape(t[nxt][:24])} →</a>' if nxt else '<span class="pn"></span>']
+    icp = ICP if out_rel.endswith("/index.html") else ""
     return f"""<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · Mobile Expert Handbook</title>
-<style>{CSS}</style></head>
+{CSS_LINKS}</head>
 <body>
+{LIBBAR.format(lang=lang)}
 <input type="checkbox" id="menu-tgl">
 <label for="menu-tgl" id="menu-btn">☰</label>
 <div class="layout">
@@ -200,6 +218,7 @@ def render_page(lang, out_rel, title, body):
 {body}
 </article>
 <nav class="pagenav">{''.join(nav)}</nav>
+{icp}
 </main>
 </div>
 <button id="top-btn" title="{s["top"]}">▲</button>
@@ -286,8 +305,8 @@ for i, rel in enumerate(FILES, 1):
     parts.append(f'<section class="doc-sep" id="doc-{i}"><h1>【{i}/{len(FILES)}】{html.escape(ZH_TITLES[rel])}</h1>{body}</section>')
 full_page = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>移动端专家手册 · 全量单页版</title><style>{CSS}</style></head>
-<body><div class="layout"><main style="margin:0 auto"><article class="md">{''.join(parts)}</article></main></div>
+<title>移动端专家手册 · 全量单页版</title>{CSS_LINKS}</head>
+<body>{LIBBAR.format(lang="zh")}<div class="layout"><main style="margin:0 auto"><article class="md">{''.join(parts)}</article></main></div>
 <button id="top-btn">▲</button><script>{JS}</script></body></html>"""
 open(os.path.join(zh_dir, "handbook-full.html"), "w", encoding="utf-8").write(full_page)
 
@@ -303,71 +322,8 @@ for lang, cfg in LANGS.items():
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(render_page(lang, lang + "/" + out_rel, EN_TITLES_FULL[rel], placeholder_body(lang + "/" + out_rel, rel)))
 
-# --- 根入口：默认中文首页（链接重写至 zh/）；语言选择页保留在 lang.html ---
-zh_index_html = open(os.path.join(zh_dir, "index.html"), encoding="utf-8").read()
-
-def rewrite_root_href(m):
-    h = m.group(1)
-    if h.startswith(("http", "#", "mailto")):
-        return m.group(0)
-    if h == "index.html":
-        return 'href="index.html"'
-    if h.startswith("../en/"):
-        return 'href="' + h[3:] + '"'
-    return 'href="zh/' + h.lstrip('./') + '"'
-
-root_html = re.sub(r'href="([^"]+)"', rewrite_root_href, zh_index_html)
-root_html = root_html.replace("fetch('assets/search.json')", "fetch('zh/assets/search.json')")
-root_html = root_html.replace(
-    '<div class="side-foot"><a href="zh/handbook-full.html">',
-    '<div class="side-foot"><a href="lang.html">🌐 语言 · Language</a> · <a href="zh/handbook-full.html">')
-open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(root_html)
-
-# --- 语言选择页（保留备用，供未来多语言启用时切回默认入口） ---
-landing = """<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>移动端专家手册 · Mobile Expert Handbook</title>
-<style>
-:root{--bg:#f7f8fa;--panel:#fff;--ink:#1f2430;--muted:#6b7280;--accent:#0f62d6;--accent2:#e8f0fe;--line:#e5e7eb}
-@media (prefers-color-scheme: dark){:root{--bg:#14171c;--panel:#1c2027;--ink:#e6e9ef;--muted:#9aa3b2;--accent:#6ea8ff;--accent2:#1d2b45;--line:#2c333d}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
- background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.card{max-width:640px;width:92%;text-align:center;padding:48px 36px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
-h1{margin:0 0 6px;font-size:1.6em}.sub{color:var(--muted);margin:.2em 0 1.6em}
-.langs{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.lbtn{flex:1;min-width:220px;display:block;padding:22px 18px;border:1.5px solid var(--line);border-radius:12px;
- color:var(--ink);text-decoration:none;transition:.15s}
-.lbtn:hover{border-color:var(--accent);transform:translateY(-2px);text-decoration:none}
-.lbtn b{display:block;font-size:1.15em;margin-bottom:4px}
-.lbtn span{color:var(--muted);font-size:.85em}
-.lbtn .ok{color:#0c8a4d;font-weight:600}.lbtn .soon{color:#b58900;font-weight:600}
-.hint{margin-top:18px;color:var(--muted);font-size:.85em}
-</style></head><body>
-<div class="card">
-<h1>📱 移动端专家手册</h1>
-<p class="sub">Mobile Expert Handbook · 3 Months · iOS/Android · RN/KMP/Tauri · v1.2</p>
-<div class="langs">
-<a class="lbtn" href="zh/index.html" onclick="localStorage.setItem('hb-lang','zh')"><b>简体中文</b><span class="ok">✓ 完整版（41 章 · 3.5 万行）</span></a>
-<a class="lbtn" href="en/index.html" onclick="localStorage.setItem('hb-lang','en')"><b>English</b><span class="soon">🚧 Coming soon（结构已预留）</span></a>
-</div>
-<p class="hint" id="hint">检测语言中… / Detecting language…</p>
-</div>
-<script>
-(function(){
-  var saved = null; try { saved = localStorage.getItem('hb-lang'); } catch(e){}
-  var isZh = (navigator.language || 'zh').toLowerCase().indexOf('zh') === 0;
-  var target = saved || (isZh ? 'zh' : null);
-  var hint = document.getElementById('hint');
-  if (target === 'zh') {
-    hint.textContent = '正在进入中文版… Entering Chinese version…';
-    setTimeout(function(){ location.replace('zh/index.html'); }, 700);
-  } else {
-    hint.textContent = '请选择语言 / Please choose a language';
-  }
-})();
-</script>
-</body></html>"""
-open(os.path.join(OUT, "lang.html"), "w", encoding="utf-8").write(landing)
+# 仓库根的 index.html / lang.html 是书库门户，由手工页面维护。
+# 本脚本只把手册写到 OUT/zh 与 OUT/en，不再生成站点根首页。
 
 print(f"完成：{OUT}")
 for lang, cfg in LANGS.items():

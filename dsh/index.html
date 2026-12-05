@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首页 · DSH 源码解析</title>
+<meta name="description" content="DSH 源码解析教程网站首页">
+<meta http-equiv="Cache-Control" content="no-store">
+<link rel="stylesheet" href="assets/style.css?v=1794973616">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>
+</head>
+<body class="home">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5v-15Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 2v20M12 7h5M12 11h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 3l9 8.5M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3 13 9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="10" y="10" width="4" height="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a4.5 4.5 0 0 0-6 6L3 18l3 3 5.5-5.5a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.5-3.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M3 15h18M10 10v10" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-diagram" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.5 6h9" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7 9 3 3-3 3M13 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="15" y="4" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="9" y="15" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 6.5h3a2 2 0 0 1 2 2V15M15 6.5h-2a2 2 0 0 0-2 2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-seq" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 7.5V20M18 7.5V20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5"/><path d="M7 11h9M7 15h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header id="topbar">
+  <button id="menu-btn" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a id="lib-back" class="lib-back" href="/">书库</a>
+  <a class="brand" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>DSH 源码解析</span></a>
+  <nav><a href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>首页</span></a><a href="reader/index.html"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg><span>源码</span></a><a href="diagrams.html"><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg><span>图解中心</span></a><a href="modules.html"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg><span>模块库</span></a><a href="events.html"><svg class="icon" aria-hidden="true"><use href="#i-flow"></use></svg><span>事件总表</span></a><a href="glossary.html"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg><span>术语表</span></a><a href="deps.html"><svg class="icon" aria-hidden="true"><use href="#i-seq"></use></svg><span>依赖图</span></a><a class="lib-peer" href="/zh/">手册</a></nav>
+  <div id="search-wrap"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input id="global-search" type="search" placeholder="搜索章节 / 小节…" autocomplete="off"><div id="search-results"></div></div>
+  
+</header>
+<div id="progress"><i></i></div>
+<div id="overlay"></div>
+<aside id="sidebar"><ol id="toc-root" style="list-style:none;margin:0;padding:0"></ol></aside>
+<main id="content">
+
+<section class="hero"><div class="hero-inner">
+  <span class="tagline"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>DeepSeek Harness · developer preview · 基线 commit 39163dd3</span>
+  <h1>DSH 源码解析</h1>
+  <p class="sub">插件化 Agent Harness 完全指南——<b>以注解式源码阅读为主线</b>：每个模块给出定位、功能、接口与流程导览，导读卡片逐段解读真实源码；架构图、时序图与章节讲解贯穿其中，帮你在 2 万文件的 monorepo 里精准定位每一行代码。</p>
+  <div class="ctas">
+    <a class="btn primary" href="reader/index.html"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg>进入源码阅读</a>
+    <a class="btn ghost" href="ch-00.html"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>从序言读起</a>
+    <a class="btn ghost" href="diagrams.html"><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg>先看图解</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num">23</div><div class="lbl"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>章节</div></div>
+    <div class="stat"><div class="num">382</div><div class="lbl"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg>npm 包</div></div>
+    <div class="stat"><div class="num">3171</div><div class="lbl"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg>源文件可浏览</div></div>
+    <div class="stat"><div class="num">14</div><div class="lbl"><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg>架构 / 模块 / 时序图</div></div>
+    <div class="stat"><div class="num">7</div><div class="lbl"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>部分</div></div>
+  </div>
+</div></section>
+
+<section class="home-section">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>整体架构一图速览</h2>
+  <p class="sec-sub">读全书前先记住这张图：没有特权内核，一切皆插件。</p>
+  <div class="mermaid">
+flowchart TB
+  EXT["你的插件 / cordis.patch.yml"] -.-> L2
+  subgraph L1["profile（web · headless · sdk · sdk-minimal · acp）"]
+  end
+  subgraph L2["bundle 栈（dsh-base → 模式 bundle）"]
+  end
+  subgraph L3["core 脊柱：ctx.sessions / systemPrompt / tools / agents / agentLoop / llm"]
+  end
+  subgraph L4["能力插件（60+ 包，一切皆插件）"]
+    direction LR
+    C1["执行环境<br/>shell / fs / sandbox / ssh / ptc"]
+    C2["模型工具<br/>web / skill / lsp / mcp / office"]
+    C3["协作<br/>subagent / team / jobs / workflow"]
+    C4["上下文<br/>compaction / spill / attachment"]
+    C5["平台服务<br/>settings / credentials / schedule / …"]
+  end
+  L1 --> L2 --> L3
+  L2 --> L4
+  L4 -- "ctx.* 接缝消费" --> L3
+</div>
+<p class="fig-title">图 0-1 · DSH 整体架构：profile 组合 bundle，bundle 挂载插件，插件经 ctx 键协作</p>
+</section>
+
+<section class="home-section">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>章节路线</h2>
+  <p class="sec-sub">七部分二十三章，由浅入深；每章末尾附"速查表"定位关键源码。</p>
+  <div class="part-grid"><div class="part-card">
+  <div class="pc-head"><div class="pc-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></div><h3>入门篇</h3></div>
+  <div class="pc-desc">建立 DSH 的整体认知：是什么、仓库怎么逛</div>
+  <ul><li><a href="ch-00.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>前言</a></li><li><a href="ch-01.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 1 章 · DSH 是什么</a></li><li><a href="ch-02.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 2 章 · 仓库全景地图</a></li></ul>
+</div><div class="part-card">
+  <div class="pc-head"><div class="pc-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></div><h3>架构篇</h3></div>
+  <div class="pc-desc">Cordis 插件框架与启动组合模型——一切的地基</div>
+  <ul><li><a href="ch-03.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 3 章 · Cordis 深入</a></li><li><a href="ch-04.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 4 章 · 启动与组合</a></li></ul>
+</div><div class="part-card">
+  <div class="pc-head"><div class="pc-icon"><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg></div><h3>核心篇</h3></div>
+  <div class="pc-desc">会话日志、AgentLoop、工具系统、LLM 接入的逐文件精读</div>
+  <ul><li><a href="ch-05.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 5 章 · 会话核心</a></li><li><a href="ch-06.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 6 章 · Agent 与 AgentLoop</a></li><li><a href="ch-07.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 7 章 · 系统提示词与上下文组装</a></li><li><a href="ch-08.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 8 章 · 工具系统</a></li><li><a href="ch-09.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 9 章 · LLM 接入层</a></li><li><a href="ch-10.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 10 章 · 插件与扩展机制</a></li></ul>
+</div><div class="part-card">
+  <div class="pc-head"><div class="pc-icon"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></div><h3>能力域篇</h3></div>
+  <div class="pc-desc">执行环境、模型工具、Agent 协作、上下文管理四大能力族</div>
+  <ul><li><a href="ch-11.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 11 章 · 执行环境</a></li><li><a href="ch-12.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 12 章 · 模型能力工具</a></li><li><a href="ch-13.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 13 章 · Agent 协作</a></li><li><a href="ch-14.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 14 章 · 上下文管理</a></li></ul>
+</div><div class="part-card">
+  <div class="pc-head"><div class="pc-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></div><h3>产品篇</h3></div>
+  <div class="pc-desc">平台服务、Web GUI 两半、Desktop 与外部集成</div>
+  <ul><li><a href="ch-15.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 15 章 · 平台服务</a></li><li><a href="ch-16.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 16 章 · 界面：Web GUI 与 Desktop</a></li><li><a href="ch-17.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 17 章 · 外部集成</a></li></ul>
+</div><div class="part-card">
+  <div class="pc-head"><div class="pc-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"></use></svg></div><h3>实战篇</h3></div>
+  <div class="pc-desc">把源码认知落地为自定义 Agent 编排的完整路径</div>
+  <ul><li><a href="ch-18.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>第 18 章 · 二次开发实战</a></li></ul>
+</div><div class="part-card">
+  <div class="pc-head"><div class="pc-icon"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg></div><h3>附录</h3></div>
+  <div class="pc-desc">382 包速查、依赖图、术语表、事件总表</div>
+  <ul><li><a href="app-a.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>附录 A · 模块速查表</a></li><li><a href="app-b.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>附录 B · 依赖关系图</a></li><li><a href="app-c.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>附录 C · 术语表</a></li><li><a href="app-d.html"><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg>附录 D · 事件总表</a></li></ul>
+</div></div>
+</section>
+
+<section class="home-section">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg>图解中心</h2>
+  <p class="sec-sub">架构图 · 模块图 · 执行时序图——能用图表达的，不用段落。</p>
+  <div class="diagram-gallery"><a class="diagram-card" href="diagrams.html#fig-arch">
+  <div class="dc-head"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>整体分层架构图</div>
+  <div class="dc-body">profile → bundle → core 脊柱 → 能力插件</div>
+</a><a class="diagram-card" href="diagrams.html#fig-core">
+  <div class="dc-head"><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg>核心包关系图</div>
+  <div class="dc-body">agent-loop / agent / tools / session / system-prompt 的装配关系</div>
+</a><a class="diagram-card" href="diagrams.html#fig-seq-turn">
+  <div class="dc-head"><svg class="icon" aria-hidden="true"><use href="#i-seq"></use></svg>turn/step 执行时序图</div>
+  <div class="dc-body">一次模型请求 + 工具批次的完整时序</div>
+</a><a class="diagram-card" href="diagrams.html#fig-seq-tool">
+  <div class="dc-head"><svg class="icon" aria-hidden="true"><use href="#i-seq"></use></svg>工具管线时序图</div>
+  <div class="dc-body">pre-execute 审批 → 派发 → post-execute 结算</div>
+</a><a class="diagram-card" href="diagrams.html#fig-world">
+  <div class="dc-head"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg>执行世界图</div>
+  <div class="dc-body">成对 provider：换一组，Bash/PTY/LSP 整体搬家</div>
+</a><a class="diagram-card" href="diagrams.html#fig-seq-req">
+  <div class="dc-head"><svg class="icon" aria-hidden="true"><use href="#i-seq"></use></svg>请求准备时序图</div>
+  <div class="dc-body">prepareCall 代际绑定与提示词准入分支</div>
+</a></div>
+</section>
+
+<section class="home-section">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>这套教程提供什么</h2>
+  <div class="feature-row"><div class="feature-card"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg>
+  <h4>注解式源码阅读</h4><p>3171 个源文件全覆盖浏览；1715 个已插入导读卡片，模块导览贯穿架构 / 流程 / 接口 / 功能</p>
+</div><div class="feature-card"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+  <h4>超链接直达源码</h4><p>全部代码引用指向基线 commit 的真实文件</p>
+</div><div class="feature-card"><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg>
+  <h4>12+ 架构与关系图</h4><p>架构图、模块图、执行时序图、决策树</p>
+</div><div class="feature-card"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg>
+  <h4>模块库检索</h4><p>382 个包按分组筛选、关键词搜索</p>
+</div><div class="feature-card"><svg class="icon" aria-hidden="true"><use href="#i-flow"></use></svg>
+  <h4>事件速查</h4><p>按分发模式（waterfall/serial/bail）筛选</p>
+</div><div class="feature-card"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg>
+  <h4>每章速查表</h4><p>关键文件与扩展点一页汇总</p>
+</div><div class="feature-card"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+  <h4>勘误基线</h4><p>基于 commit 39163dd3（v0.2.2-rc.3），链接经存在性校验</p>
+</div></div>
+</section>
+
+<footer class="site-foot">
+  <span>《DSH 源码解析》· 基于 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/39163dd30f703a79079e2d2446545cff3c453738/README.md">deepseek-ai/deepseek-harness</a> commit <code>39163dd3</code></span>
+  <span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>所有内部链接与源码路径经构建期勘误校验</span>
+  <a href="https://github.com/deepseek-ai/deepseek-harness/blob/39163dd30f703a79079e2d2446545cff3c453738"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>GitHub 仓库</a>
+<a class="lib-icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026179804号-1</a>
+</footer>
+</main>
+
+<button id="top-btn" title="回到顶部">↑</button>
+<script>window.SITE_ROOT="";</script>
+
+<script src="assets/search-index.js?v=1794973616"></script>
+<script src="assets/app.js?v=1794973616"></script>
+
+</body>
+</html>

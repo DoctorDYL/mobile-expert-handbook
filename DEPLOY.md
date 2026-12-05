@@ -1,0 +1,48 @@
+# 部署说明 · wowagents.cn 书库
+
+站点是纯静态文件，由现有 nginx 直接提供。文档根即本仓库检出目录。
+
+## 路径
+
+| URL | 内容 | 来源 |
+|---|---|---|
+| `/` | 书库首页（两本书的入口） | 本仓库 `index.html` |
+| `/zh/` | 《移动端研发专家养成手册》中文全文 | 本仓库 `zh/`。原站根首页的正文在 `/zh/index.html`，`/zh/…` 与 `/en/…` 章节地址不变 |
+| `/en/` | 手册英文占位（同路径，未翻译） | 本仓库 `en/` |
+| `/lang.html` | 手册语言选择 | 本仓库 |
+| `/dsh/` | 《DSH 源码解析》书根（首页、章节、图解、模块库） | 本仓库提供带书库顶栏的壳；完整构建从 DSH 站点拷入 |
+| `/dsh/reader/` | 源码阅读页（约 3562 个 HTML，约 1.3GB） | **不要提交到 GitHub。** 只放在这台 nginx 上 |
+
+ICP 页脚（`粤ICP备2026179804号-1` → `https://beian.miit.gov.cn/`）在书库首页、手册首页 `/zh/`、以及 DSH 书首页。
+
+## 建议顺序
+
+不要对本目录做带 `--delete` 的 rsync。`/dsh/reader/` 和 DSH 章节不在 Git 里，`--delete` 会把它们删掉。
+
+1. 将本仓库同步到 nginx 文档根（保留服务器上已有的 `/dsh/reader/` 与 DSH 章节）：
+
+   ```bash
+   rsync -a --exclude '.git' ./ /path/to/nginx/root/
+   ```
+
+2. 把 DSH 完整构建拷到 `/dsh/`，使阅读器落在 `/dsh/reader/`。这一步会带来章节页、`diagrams.html`、`modules.html` 以及 `assets/search-index.js` 等。
+
+3. 拷贝完成后，用本仓库里的这两个文件盖回去（每页都引用它们，书库链接靠这里注入，不必改 3562 个阅读页）：
+
+   ```bash
+   cp assets-from-this-repo/dsh/assets/style.css  /path/to/nginx/root/dsh/assets/style.css
+   cp assets-from-this-repo/dsh/assets/app.js     /path/to/nginx/root/dsh/assets/app.js
+   ```
+
+   若第 2 步覆盖了 `/dsh/index.html`，再盖回本仓库的 `dsh/index.html`，书首页上的 ICP 与「书库」链接就是写在 HTML 里的。不盖也可以：`app.js` 会在 `body.home` 上补 ICP，并在顶栏加上「书库」和「手册」。
+
+本仓库自带的 `dsh/ch-00.html` 只是前言样章，方便在阅读器就位前核对版式。完整站点拷入后，保留构建产物里的 `ch-00.html`，不要用仓库里的样章覆盖更新过的正文。
+
+## 书库导航如何出现在 DSH 上
+
+DSH 页面已经引用 `/dsh/assets/app.js` 和 `style.css`。仓库里的 `app.js` 在原脚本之后插入顶栏链接：
+
+- 「书库」→ `/`
+- 「手册」→ `/zh/`
+
+因此阅读器、章节和工具页在盖回这两个静态文件后即可回到书库并切换到手册，无需改那些 HTML。
