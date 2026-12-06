@@ -7,6 +7,7 @@
 <meta name="description" content="DSH 源码解析教程网站首页">
 <meta http-equiv="Cache-Control" content="no-store">
 <link rel="stylesheet" href="assets/style.css?v=1794973616">
+<link rel="stylesheet" href="assets/guide.css?v=20261206">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>
 </head>
 <body class="home">
@@ -35,7 +36,7 @@
 <header id="topbar">
   <button id="menu-btn" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a id="lib-back" class="lib-back" href="/">书库</a>
   <a class="brand" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>DSH 源码解析</span></a>
-  <nav><a href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>首页</span></a><a href="reader/index.html"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg><span>源码</span></a><a href="diagrams.html"><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg><span>图解中心</span></a><a href="modules.html"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg><span>模块库</span></a><a href="events.html"><svg class="icon" aria-hidden="true"><use href="#i-flow"></use></svg><span>事件总表</span></a><a href="glossary.html"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg><span>术语表</span></a><a href="deps.html"><svg class="icon" aria-hidden="true"><use href="#i-seq"></use></svg><span>依赖图</span></a><a class="lib-peer" href="/zh/">手册</a></nav>
+  <nav><a href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>首页</span></a><a class="lib-guide" href="guide.html"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg><span>导读</span></a><a href="reader/index.html"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg><span>源码</span></a><a href="diagrams.html"><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg><span>图解中心</span></a><a href="modules.html"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg><span>模块库</span></a><a href="events.html"><svg class="icon" aria-hidden="true"><use href="#i-flow"></use></svg><span>事件总表</span></a><a href="glossary.html"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg><span>术语表</span></a><a href="deps.html"><svg class="icon" aria-hidden="true"><use href="#i-seq"></use></svg><span>依赖图</span></a><a class="lib-peer" href="/zh/">手册</a></nav>
   <div id="search-wrap"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input id="global-search" type="search" placeholder="搜索章节 / 小节…" autocomplete="off"><div id="search-results"></div></div>
   
 </header>
@@ -49,7 +50,7 @@
   <h1>DSH 源码解析</h1>
   <p class="sub">插件化 Agent Harness 完全指南——<b>以注解式源码阅读为主线</b>：每个模块给出定位、功能、接口与流程导览，导读卡片逐段解读真实源码；架构图、时序图与章节讲解贯穿其中，帮你在 2 万文件的 monorepo 里精准定位每一行代码。</p>
   <div class="ctas">
-    <a class="btn primary" href="reader/index.html"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg>进入源码阅读</a>
+    <a class="btn primary" href="guide.html"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>从整体看起</a>
     <a class="btn ghost" href="ch-00.html"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>从序言读起</a>
     <a class="btn ghost" href="diagrams.html"><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg>先看图解</a>
   </div>
@@ -62,9 +63,19 @@
   </div>
 </div></section>
 
+<section class="home-section start-path" id="start">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>第一次读，先走这条路</h2>
+  <p class="sec-sub">下面的架构图、章节目录和图解都还在。建议先用导读把整架和每块职责看完，再按核心向外打开某一章。源码阅读留到最后。</p>
+  <ol class="start-steps">
+    <li><a href="guide.html#shape"><strong>1 · 看整架</strong><span>profile、bundle、core 脊柱和能力插件怎么叠在一起</span></a></li>
+    <li><a href="guide.html#modules"><strong>2 · 认模块</strong><span>session、agent-loop、tools、llm 以及外围各块各负责什么</span></a></li>
+    <li><a href="guide.html#path"><strong>3 · 由核心向外</strong><span>按核心篇、能力域篇、产品篇的顺序读，然后再进源码</span></a></li>
+  </ol>
+</section>
+
 <section class="home-section">
   <h2><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>整体架构一图速览</h2>
-  <p class="sec-sub">读全书前先记住这张图：没有特权内核，一切皆插件。</p>
+  <p class="sec-sub">读全书前先记住这张图：没有特权内核，一切皆插件。分步讲解在 <a href="guide.html">导读</a>。</p>
   <div class="mermaid">
 flowchart TB
   EXT["你的插件 / cordis.patch.yml"] -.-> L2
@@ -178,7 +189,7 @@ flowchart TB
 <script>window.SITE_ROOT="";</script>
 
 <script src="assets/search-index.js?v=1794973616"></script>
-<script src="assets/app.js?v=1794973616"></script>
+<script src="assets/app.js?v=20261206"></script>
 
 </body>
 </html>

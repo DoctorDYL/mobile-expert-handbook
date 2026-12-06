@@ -33,7 +33,7 @@ index.html          书库首页：在《移动端研发专家养成手册》与
 lang.html           手册语言选择（中文完整 / 英文占位）
 ├── zh/             中文 · 完整站点（41 页 + 全量单页版 + 客户端搜索）
 ├── en/             English · 占位预留（41 个同路径骨架页，未翻译）
-├── dsh/            《DSH 源码解析》书根。阅读器 /dsh/reader/ 不入库，见 DEPLOY.md
+├── dsh/            《DSH 源码解析》书根。导读在 dsh/guide.html。阅读器 /dsh/reader/ 不入库，见 DEPLOY.md
 └── assets/         书库与手册共用的浅色样式
 ```
 

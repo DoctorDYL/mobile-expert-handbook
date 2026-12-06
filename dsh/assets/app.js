@@ -234,6 +234,26 @@
     else bar.insertBefore(back, bar.firstChild);
   }
   var nav = bar && bar.querySelector('nav');
+  if (nav && !nav.querySelector('a.lib-guide')) {
+    var guide = document.createElement('a');
+    guide.className = 'lib-guide';
+    guide.href = '/dsh/guide.html';
+    var icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('class', 'icon');
+    icon.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#i-layers');
+    icon.appendChild(use);
+    var label = document.createElement('span');
+    label.textContent = '导读';
+    guide.appendChild(icon);
+    guide.appendChild(label);
+    var here = location.pathname.split('/').pop() || 'index.html';
+    if (here === 'guide.html') guide.classList.add('active');
+    var home = nav.querySelector('a[href="index.html"], a[href="/dsh/index.html"], a[href="/dsh/"]');
+    if (home && home.nextSibling) nav.insertBefore(guide, home.nextSibling);
+    else nav.insertBefore(guide, nav.firstChild);
+  }
   if (nav && !nav.querySelector('a.lib-peer')) {
     var peer = document.createElement('a');
     peer.className = 'lib-peer';
@@ -251,5 +271,22 @@
     icp.textContent = '粤ICP备2026179804号-1';
     if (foot) foot.appendChild(icp);
     else document.body.appendChild(icp);
+  }
+  if (document.body.classList.contains('guide')) {
+    var links = document.querySelectorAll('#sidebar .toc-ch a[href^="#"]');
+    var mark = function () {
+      var current = links[0];
+      Array.prototype.forEach.call(links, function (a) {
+        var el = document.getElementById(a.getAttribute('href').slice(1));
+        if (el && el.getBoundingClientRect().top <= 90) current = a;
+      });
+      Array.prototype.forEach.call(links, function (a) {
+        a.classList.toggle('active', a === current);
+      });
+    };
+    if (links.length) {
+      window.addEventListener('scroll', mark, { passive: true });
+      mark();
+    }
   }
 })();
