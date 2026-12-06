@@ -1,0 +1,32 @@
+{
+  "book": {
+    "title": "DSH 源码解析",
+    "subtitle": "DeepSeek Harness 插件化 Agent Harness 完全指南"
+  },
+  "chapters": [
+    {"id": "ch-00", "file": "00-preface.html", "title": "前言", "part": "入门篇"},
+    {"id": "ch-01", "file": "01-what-is-dsh.html", "title": "第 1 章 · DSH 是什么", "part": "入门篇"},
+    {"id": "ch-02", "file": "02-repo-map.html", "title": "第 2 章 · 仓库全景地图", "part": "入门篇"},
+    {"id": "ch-03", "file": "03-cordis.html", "title": "第 3 章 · Cordis 深入", "part": "架构篇"},
+    {"id": "ch-04", "file": "04-boot.html", "title": "第 4 章 · 启动与组合", "part": "架构篇"},
+    {"id": "ch-05", "file": "05-session.html", "title": "第 5 章 · 会话核心", "part": "核心篇"},
+    {"id": "ch-06", "file": "06-agent-loop.html", "title": "第 6 章 · Agent 与 AgentLoop", "part": "核心篇"},
+    {"id": "ch-07", "file": "07-prompt.html", "title": "第 7 章 · 系统提示词与上下文组装", "part": "核心篇"},
+    {"id": "ch-08", "file": "08-tools.html", "title": "第 8 章 · 工具系统", "part": "核心篇"},
+    {"id": "ch-09", "file": "09-llm.html", "title": "第 9 章 · LLM 接入层", "part": "核心篇"},
+    {"id": "ch-10", "file": "10-extensions.html", "title": "第 10 章 · 插件与扩展机制", "part": "核心篇"},
+    {"id": "ch-11", "file": "11-exec-env.html", "title": "第 11 章 · 执行环境", "part": "能力域篇"},
+    {"id": "ch-12", "file": "12-model-tools.html", "title": "第 12 章 · 模型能力工具", "part": "能力域篇"},
+    {"id": "ch-13", "file": "13-collaboration.html", "title": "第 13 章 · Agent 协作", "part": "能力域篇"},
+    {"id": "ch-14", "file": "14-context.html", "title": "第 14 章 · 上下文管理", "part": "能力域篇"},
+    {"id": "ch-15", "file": "15-platform.html", "title": "第 15 章 · 平台服务", "part": "产品篇"},
+    {"id": "ch-16", "file": "16-ui.html", "title": "第 16 章 · 界面：Web GUI 与 Desktop", "part": "产品篇"},
+    {"id": "ch-17", "file": "17-integration.html", "title": "第 17 章 · 外部集成", "part": "产品篇"},
+    {"id": "ch-18", "file": "18-practice.html", "title": "第 18 章 · 二次开发实战", "part": "实战篇"},
+    {"id": "app-a", "file": "app-a.html", "title": "附录 A · 模块速查表", "part": "附录"},
+    {"id": "app-b", "file": "app-b.html", "title": "附录 B · 依赖关系图", "part": "附录"},
+    {"id": "app-c", "file": "app-c.html", "title": "附录 C · 术语表", "part": "附录"},
+    {"id": "app-d", "file": "app-d.html", "title": "附录 D · 事件总表", "part": "附录"}
+  ],
+  "planned": []
+}
