@@ -1,43 +1,26 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>移动端专家手册 · Mobile Expert Handbook</title>
-<style>
-:root{--bg:#f7f8fa;--panel:#fff;--ink:#1f2430;--muted:#6b7280;--accent:#0f62d6;--accent2:#e8f0fe;--line:#e5e7eb}
-@media (prefers-color-scheme: dark){:root{--bg:#14171c;--panel:#1c2027;--ink:#e6e9ef;--muted:#9aa3b2;--accent:#6ea8ff;--accent2:#1d2b45;--line:#2c333d}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
- background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.card{max-width:640px;width:92%;text-align:center;padding:48px 36px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
-h1{margin:0 0 6px;font-size:1.6em}.sub{color:var(--muted);margin:.2em 0 1.6em}
-.langs{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.lbtn{flex:1;min-width:220px;display:block;padding:22px 18px;border:1.5px solid var(--line);border-radius:12px;
- color:var(--ink);text-decoration:none;transition:.15s}
-.lbtn:hover{border-color:var(--accent);transform:translateY(-2px);text-decoration:none}
-.lbtn b{display:block;font-size:1.15em;margin-bottom:4px}
-.lbtn span{color:var(--muted);font-size:.85em}
-.lbtn .ok{color:#0c8a4d;font-weight:600}.lbtn .soon{color:#b58900;font-weight:600}
-.hint{margin-top:18px;color:var(--muted);font-size:.85em}
-</style></head><body>
-<div class="card">
-<h1>📱 移动端专家手册</h1>
-<p class="sub">Mobile Expert Handbook · 3 Months · iOS/Android · RN/KMP/Tauri · v1.2</p>
-<div class="langs">
-<a class="lbtn" href="zh/index.html" onclick="localStorage.setItem('hb-lang','zh')"><b>简体中文</b><span class="ok">✓ 完整版（41 章 · 3.5 万行）</span></a>
-<a class="lbtn" href="en/index.html" onclick="localStorage.setItem('hb-lang','en')"><b>English</b><span class="soon">🚧 Coming soon（结构已预留）</span></a>
-</div>
-<p class="hint" id="hint">检测语言中… / Detecting language…</p>
-</div>
-<script>
-(function(){
-  var saved = null; try { saved = localStorage.getItem('hb-lang'); } catch(e){}
-  var isZh = (navigator.language || 'zh').toLowerCase().indexOf('zh') === 0;
-  var target = saved || (isZh ? 'zh' : null);
-  var hint = document.getElementById('hint');
-  if (target === 'zh') {
-    hint.textContent = '正在进入中文版… Entering Chinese version…';
-    setTimeout(function(){ location.replace('zh/index.html'); }, 700);
-  } else {
-    hint.textContent = '请选择语言 / Please choose a language';
-  }
-})();
-</script>
-</body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手册语言 · 移动研发知识站</title>
+<link rel="stylesheet" href="/assets/library.css">
+</head>
+<body class="lang-page">
+<header id="libbar">
+  <a class="lib-brand" href="/">移动研发知识站</a>
+  <span class="lib-sep" aria-hidden="true">/</span>
+  <a class="lib-book" href="/zh/">移动端研发专家养成手册</a>
+  <nav class="lib-nav" aria-label="切换书籍"><a href="/dsh/">DSH 源码解析</a><a href="/t3/">T3 Code</a></nav>
+</header>
+<main class="lang-wrap">
+  <h1>选择手册语言</h1>
+  <p class="sub">中文版已完整。英文按同样的章节路径预留，尚未翻译。</p>
+  <div class="lang-grid">
+    <a class="lang-card" href="/zh/"><b>简体中文</b><span class="ok">完整版，41 章</span></a>
+    <a class="lang-card" href="/en/"><b>English</b><span>结构已预留，正文未翻译</span></a>
+  </div>
+  <a class="lang-back" href="/">返回书库</a>
+</main>
+</body>
+</html>
