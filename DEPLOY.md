@@ -26,7 +26,15 @@ ICP 页脚（`粤ICP备2026179804号-1` → `https://beian.miit.gov.cn/`）在�
    rsync -a --exclude '.git' --exclude 'dsh/ch-00.html' ./ /path/to/nginx/root/
    ```
 
-   这一步会带上整本 `/t3/`（`index.html`、各章 Markdown、`_sidebar.md`、`assets/` 里的两张图、`assets/book.css`、`vendor/` 里的 Docsify / Mermaid / Prism）。不要再从 jsDelivr 拉这些脚本。
+   这一步会带上整本 `/t3/`（`index.html`、各章 Markdown、`overview.md`、`_sidebar.md`、`assets/` 里的两张图、`assets/book.css`、`vendor/` 里的 Docsify / Mermaid / Prism）。不要再从 jsDelivr 拉这些脚本。
+
+   全书导览的文件名是 `t3/overview.md`，不是 `README.md`。这台 nginx 对 `README.md` / `readme.md` 直接 404（文件在磁盘上也不返回），所以 Docsify 首页和侧栏「全书导览与术语表」都请求 `/t3/overview.md`。`t3/README.md` 只留着同一份原文，站点不请求它。若书已经在线上，至少盖回这三个文件：
+
+   ```bash
+   cp assets-from-this-repo/t3/overview.md   /path/to/nginx/root/t3/overview.md
+   cp assets-from-this-repo/t3/index.html    /path/to/nginx/root/t3/index.html
+   cp assets-from-this-repo/t3/_sidebar.md   /path/to/nginx/root/t3/_sidebar.md
+   ```
 
 2. 把 DSH 完整构建拷到 `/dsh/`，使阅读器落在 `/dsh/reader/`。这一步会带来章节页、`diagrams.html`、`modules.html` 以及 `assets/search-index.js` 等。
 

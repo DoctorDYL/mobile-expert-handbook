@@ -31,7 +31,15 @@
     window.$docsify = {
       name: "T3 Code 源码架构精解",
       basePath: "/t3/",
-      homepage: "README.md",
+      homepage: "overview.md",
+      // nginx denies README.md / readme.md (404 even when the file is on disk).
+      // Old hashes and links still resolve, but the request is overview.md.
+      alias: {
+        "/README\\.md": "/overview.md",
+        "/readme\\.md": "/overview.md",
+        "/README": "/overview.md",
+        "/readme": "/overview.md",
+      },
       loadSidebar: true,
       subMaxLevel: 3,
       auto2top: true,

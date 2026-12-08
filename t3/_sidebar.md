@@ -1,4 +1,4 @@
-- [全书导览与术语表](README.md)
+- [全书导览与术语表](overview.md)
 - **基础与服务端核心**
   - [第 1 章：全局架构与边界划分](01-architecture-and-boundaries.md)
   - [第 2 章：事件溯源编排引擎](02-orchestration-and-event-sourcing.md)
