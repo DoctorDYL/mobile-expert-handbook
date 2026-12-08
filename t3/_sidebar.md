@@ -1,0 +1,13 @@
+- [全书导览与术语表](README.md)
+- **基础与服务端核心**
+  - [第 1 章：全局架构与边界划分](01-architecture-and-boundaries.md)
+  - [第 2 章：事件溯源编排引擎](02-orchestration-and-event-sourcing.md)
+  - [第 3 章：Effect 服务与热更新](03-effect-services-and-server-runtime.md)
+- **执行生态与远程安全**
+  - [第 4 章：Provider 适配层与 ACP](04-providers-and-acp.md)
+  - [第 5 章：Checkpoint、Worktree 与结算](05-checkpoints-git-and-settlement.md)
+  - [第 6 章：认证、远程环境与 T3 Connect](06-auth-remote-and-t3-connect.md)
+- **跨端客户端与工程治理**
+  - [第 7 章：强类型契约与 Client Runtime](07-contracts-and-client-runtime.md)
+  - [第 8 章：Web、Desktop 与 Mobile 三端](08-multi-surface-clients.md)
+  - [第 9 章：性能工程、测试与静态治理](09-performance-testing-and-engineering.md)

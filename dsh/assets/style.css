@@ -380,7 +380,7 @@ pre.line-numbers .line-numbers-rows span.sel { background: rgba(88,166,255,.18);
   white-space: nowrap;
 }
 #topbar .lib-back:hover { border-color: var(--accent); background: var(--accent-soft); text-decoration: none; }
-#topbar nav a.lib-peer { color: var(--accent-dark); font-weight: 650; }
+#topbar nav a.lib-peer, #topbar nav a.lib-t3 { color: var(--accent-dark); font-weight: 650; }
 .site-foot a.lib-icp { color: var(--ink-soft); text-decoration: none; }
 .site-foot a.lib-icp:hover { color: var(--accent-dark); }
 @media (max-width: 920px) {

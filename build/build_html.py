@@ -3,7 +3,7 @@
 """多语言版构建脚本：将 Markdown 手册构建为语言分区的静态站点。
 
 当前线上文档根就是本仓库，不再由本脚本覆盖：
-  index.html            书库首页（两本书入口，手工维护）
+  index.html            书库首页（三本书入口，手工维护）
   lang.html             手册语言选择（手工维护）
   assets/               书库与手册共用样式
   zh/ en/               手册
@@ -149,7 +149,7 @@ LIBBAR = '''<header id="libbar">
   <a class="lib-brand" href="/">移动研发知识站</a>
   <span class="lib-sep" aria-hidden="true">/</span>
   <a class="lib-book" href="/{lang}/">移动端研发专家养成手册</a>
-  <nav class="lib-nav" aria-label="切换书籍"><a href="/dsh/">DSH 源码解析</a></nav>
+  <nav class="lib-nav" aria-label="切换书籍"><a href="/dsh/">DSH 源码解析</a><a href="/t3/">T3 Code</a></nav>
 </header>'''
 ICP = '<footer class="site-icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026179804号-1</a></footer>'
 

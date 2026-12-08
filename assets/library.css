@@ -37,7 +37,7 @@ body {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-/* 顶栏：书库与两本书共用 */
+/* 顶栏：书库与各本书共用 */
 #libbar {
   position: fixed;
   inset: 0 0 auto 0;
@@ -114,7 +114,7 @@ body.portal { background: var(--bg-soft); }
   letter-spacing: .4px;
 }
 .portal-lead { margin: 0 0 32px; max-width: 640px; color: var(--ink-soft); font-size: 16.5px; }
-.book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.book-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .book-card {
   display: grid;
   grid-template-columns: 8px 1fr;
@@ -130,9 +130,10 @@ body.portal { background: var(--bg-soft); }
 .book-card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
 .book-card .spine { background: var(--accent); }
 .book-card.dsh .spine { background: #1f2328; }
+.book-card.t3 .spine { background: #1f4b99; }
 .book-body { padding: 26px 26px 22px; display: flex; flex-direction: column; min-width: 0; }
 .book-kicker { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; color: var(--accent-dark); font-weight: 650; }
-.book-card.dsh .book-kicker { color: var(--ink-soft); }
+.book-card.dsh .book-kicker, .book-card.t3 .book-kicker { color: var(--ink-soft); }
 .book-body h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.35; font-weight: 680; color: var(--ink); }
 .book-sub { margin: 0 0 10px; color: var(--ink); font-size: 14.5px; }
 .book-body p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
@@ -174,6 +175,7 @@ body.lang-page { background: var(--bg-soft); }
   .portal-main { padding: 32px 18px 12px; }
   .portal-main h1 { font-size: 30px; }
   .book-grid, .lang-grid { grid-template-columns: 1fr; }
+  .lib-nav a { padding: 4px 8px; font-size: 12px; }
   .book-card { min-height: 0; }
   .portal-foot { padding-left: 18px; padding-right: 18px; }
   #libbar { padding-left: 14px; padding-right: 12px; gap: 8px; }

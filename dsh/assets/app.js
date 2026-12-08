@@ -261,6 +261,15 @@
     peer.textContent = '手册';
     nav.appendChild(peer);
   }
+  if (nav && !nav.querySelector('a.lib-t3')) {
+    var t3 = document.createElement('a');
+    t3.className = 'lib-t3';
+    t3.href = '/t3/';
+    t3.textContent = 'T3 Code';
+    var peerLink = nav.querySelector('a.lib-peer');
+    if (peerLink) nav.insertBefore(t3, peerLink);
+    else nav.appendChild(t3);
+  }
   if (document.body.classList.contains('home') && !document.querySelector('a.lib-icp')) {
     var foot = document.querySelector('footer.site-foot');
     var icp = document.createElement('a');

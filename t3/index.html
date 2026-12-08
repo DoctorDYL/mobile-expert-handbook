@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T3 Code 源码架构精解</title>
+  <meta name="description" content="T3 Code 源码架构深度拆解中文技术书" />
+  <link rel="stylesheet" href="/assets/library.css" />
+  <!-- Docsify、Mermaid、Prism 与主题样式放在本目录，不请求 cdn.jsdelivr.net 或 fonts.googleapis.com。 -->
+  <link rel="stylesheet" href="vendor/vue.css" />
+  <link rel="stylesheet" href="assets/book.css" />
+</head>
+<body>
+  <header id="libbar">
+    <a class="lib-brand" href="/">移动研发知识站</a>
+    <span class="lib-sep" aria-hidden="true">/</span>
+    <a class="lib-book" href="/t3/">T3 Code 源码架构精解</a>
+    <nav class="lib-nav" aria-label="切换书籍"><a href="/zh/">手册</a><a href="/dsh/">DSH 源码解析</a></nav>
+  </header>
+  <div id="app">加载中...</div>
+
+  <script>
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.$docsify = {
+      name: "T3 Code 源码架构精解",
+      basePath: "/t3/",
+      homepage: "README.md",
+      loadSidebar: true,
+      subMaxLevel: 3,
+      auto2top: true,
+      relativePath: true,
+      search: {
+        paths: "auto",
+        placeholder: "搜索全文...",
+        noData: "未找到匹配内容",
+        depth: 4,
+      },
+      copyCode: {
+        buttonText: "复制",
+        errorText: "失败",
+        successText: "已复制",
+      },
+      pagination: {
+        previousText: "上一章",
+        nextText: "下一章",
+        crossChapter: true,
+        crossChapterText: true,
+      },
+      markdown: {
+        renderer: {
+          code: function (code, lang) {
+            if (lang === "mermaid") {
+              return '<div class="mermaid">' + escapeHtml(code) + "</div>";
+            }
+            return this.origin.code.apply(this, arguments);
+          },
+        },
+      },
+      plugins: [
+        function mermaidPlugin(hook) {
+          hook.init(function () {
+            if (window.mermaid) {
+              window.mermaid.initialize({
+                startOnLoad: false,
+                securityLevel: "loose",
+                theme: "neutral",
+                flowchart: { useMaxWidth: true, htmlLabels: true },
+                sequence: { useMaxWidth: true },
+              });
+            }
+          });
+          hook.doneEach(function () {
+            if (!window.mermaid) return;
+            var nodes = document.querySelectorAll(".mermaid:not([data-processed])");
+            nodes.forEach(function (node, index) {
+              var source = node.textContent || "";
+              node.setAttribute("data-processed", "true");
+              var id = "mermaid-diagram-" + Date.now() + "-" + index;
+              window.mermaid
+                .render(id, source)
+                .then(function (result) {
+                  node.innerHTML = result.svg;
+                })
+                .catch(function (err) {
+                  console.error("Mermaid render error:", err);
+                });
+            });
+          });
+        },
+        function libraryFooter(hook) {
+          hook.doneEach(function () {
+            var section = document.querySelector(".markdown-section");
+            if (!section || section.querySelector(".site-icp")) return;
+            var foot = document.createElement("footer");
+            foot.className = "site-icp";
+            var name = document.createElement("span");
+            name.textContent = "T3 Code 源码架构精解";
+            var icp = document.createElement("a");
+            icp.href = "https://beian.miit.gov.cn/";
+            icp.target = "_blank";
+            icp.rel = "noopener noreferrer";
+            icp.textContent = "粤ICP备2026179804号-1";
+            foot.appendChild(name);
+            foot.appendChild(icp);
+            section.appendChild(foot);
+          });
+        },
+      ],
+    };
+  </script>
+
+  <script src="vendor/mermaid.min.js"></script>
+  <script src="vendor/docsify.min.js"></script>
+  <script src="vendor/search.min.js"></script>
+  <script src="vendor/zoom-image.min.js"></script>
+  <script src="vendor/docsify-copy-code.min.js"></script>
+  <script src="vendor/docsify-pagination.min.js"></script>
+  <script src="vendor/prism-typescript.min.js"></script>
+  <script src="vendor/prism-sql.min.js"></script>
+  <script src="vendor/prism-bash.min.js"></script>
+  <script src="vendor/prism-json.min.js"></script>
+</body>
+</html>
