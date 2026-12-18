@@ -270,6 +270,15 @@
     if (peerLink) nav.insertBefore(t3, peerLink);
     else nav.appendChild(t3);
   }
+  if (nav && !nav.querySelector('a.lib-llm')) {
+    var llm = document.createElement('a');
+    llm.className = 'lib-llm';
+    llm.href = '/leanllm/';
+    llm.textContent = 'learn_llm';
+    var peerForLlm = nav.querySelector('a.lib-peer');
+    if (peerForLlm) nav.insertBefore(llm, peerForLlm);
+    else nav.appendChild(llm);
+  }
   if (document.body.classList.contains('home') && !document.querySelector('a.lib-icp')) {
     var foot = document.querySelector('footer.site-foot');
     var icp = document.createElement('a');
