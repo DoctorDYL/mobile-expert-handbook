@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导读 · DSH 源码解析</title>
+<meta name="description" content="从整体到局部：DSH 的框架、各模块职责，以及从核心向外的阅读顺序。">
+<meta http-equiv="Cache-Control" content="no-store">
+<link rel="stylesheet" href="assets/style.css?v=1794973616">
+<link rel="stylesheet" href="assets/guide.css?v=20261206">
+</head>
+<body class="guide">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5v-15Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 2v20M12 7h5M12 11h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 3l9 8.5M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3 13 9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="10" y="10" width="4" height="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M3 15h18M10 10v10" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-diagram" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.5 6h9" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7 9 3 3-3 3M13 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="15" y="4" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="9" y="15" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 6.5h3a2 2 0 0 1 2 2V15M15 6.5h-2a2 2 0 0 0-2 2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-seq" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 7.5V20M18 7.5V20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5"/><path d="M7 11h9M7 15h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<header id="topbar">
+  <button id="menu-btn" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a id="lib-back" class="lib-back" href="/">书库</a>
+  <a class="brand" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>DSH 源码解析</span></a>
+  <nav><a href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>首页</span></a><a class="lib-guide" href="guide.html"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg><span>导读</span></a><a href="reader/index.html"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg><span>源码</span></a><a href="diagrams.html"><svg class="icon" aria-hidden="true"><use href="#i-diagram"></use></svg><span>图解中心</span></a><a href="modules.html"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg><span>模块库</span></a><a href="events.html"><svg class="icon" aria-hidden="true"><use href="#i-flow"></use></svg><span>事件总表</span></a><a href="glossary.html"><svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg><span>术语表</span></a><a href="deps.html"><svg class="icon" aria-hidden="true"><use href="#i-seq"></use></svg><span>依赖图</span></a><a class="lib-peer" href="/zh/">手册</a></nav>
+  <div id="search-wrap"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input id="global-search" type="search" placeholder="搜索章节 / 小节…" autocomplete="off"><div id="search-results"></div></div>
+</header>
+<div id="progress"><i></i></div>
+<div id="overlay"></div>
+<aside id="sidebar">
+  <div class="toc-part">导读</div>
+  <ol class="toc-ch" style="list-style:none;margin:0;padding:0">
+    <li><a href="#shape">整架</a></li>
+    <li><a href="#modules">每块做什么</a></li>
+    <li><a href="#path">从核心向外</a></li>
+    <li><a href="#next">进入章节与源码</a></li>
+  </ol>
+</aside>
+<main id="content">
+
+<p class="g-k" style="letter-spacing:.08em;font-size:12px;font-weight:700;color:var(--accent-dark)">从整体到局部</p>
+<h1 class="g-h1">先看整架，再按核心向外读</h1>
+<p class="g-lead">这页不替换后面的章节、图解和模块库。它把书里已经画好的架构收成一条入口：先看系统长什么样、每一块负责什么，再按目录从核心篇走到产品篇，然后才打开某一章或源码。名词和关系以图解、术语表和各包说明为准（基线 commit <code>39163dd3</code>）。</p>
+
+<section class="home-section" id="shape">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>整架</h2>
+  <p class="sec-sub">没有特权内核，一切皆插件。一次启动先选定 profile，用 bundle 把插件叠进去；core 是会话、循环、工具、提示词和模型这根脊柱；其余能力都挂在 <code>ctx</code> 的接缝上。</p>
+
+  <div class="g-stack" aria-label="整体架构">
+    <div class="g-band">
+      <span class="g-name">补丁 · 写在 bundle 之上</span>
+      <p>你的插件，以及 <code>cordis.patch.yml</code>、<code>--patch</code>。同一插件后写的配置赢，patch 整行替换。</p>
+    </div>
+    <div class="g-band">
+      <span class="g-name">profile · 选一种运行形态</span>
+      <p>web · headless · sdk · sdk-minimal · acp。一个 profile 是一套命名组合：bundle 栈、自己的 patch、已安装的插件，放在 <code>$DSH_HOME/profiles</code>。</p>
+    </div>
+    <div class="g-band">
+      <span class="g-name">bundle 栈 · dsh-base 在最下，模式 bundle 叠在上面</span>
+      <p><code>dsh-base</code> 把共享核心插进空的 profile。<code>web-app</code>、<code>headless</code>、<code>sdk-app</code>、<code>sdk-minimal</code>、<code>acp-app</code> 是五种模式 bundle。bundle 只是配置行加代码的分发格式，插进去的东西仍可被上层 patch。</p>
+    </div>
+    <div class="g-band core">
+      <span class="g-name">core 脊柱</span>
+      <p><code>ctx.sessions</code> · <code>ctx.agents</code> · <code>ctx.agentLoop</code> · <code>ctx.systemPrompt</code> · <code>ctx.tools</code> · llm。产品 API 的主干都在 core 分组里，彼此只通过这些键协作。</p>
+    </div>
+    <div class="g-band">
+      <span class="g-name">能力插件 · 经 ctx.* 接缝接到脊柱上</span>
+      <div class="g-caps">
+        <div><strong>执行环境</strong>shell / fs / sandbox / ssh / ptc</div>
+        <div><strong>模型工具</strong>web / skill / lsp / mcp / office</div>
+        <div><strong>协作</strong>subagent / team / jobs / workflow</div>
+        <div><strong>上下文</strong>compaction / spill / attachment</div>
+        <div><strong>平台</strong>settings / credentials / schedule</div>
+      </div>
+    </div>
+  </div>
+  <p class="fig-title">与首页「整体架构一图速览」、<a href="diagrams.html#fig-arch">图解中心</a>是同一张分层。补丁四层见 <a href="diagrams.html#fig-layers">组合图层</a>，对应 <a href="ch-04.html">第 4 章</a>。</p>
+
+  <div class="g-card">
+    <span class="g-k">运行时</span>
+    <h3>Cordis · 插件框架，不是某一个 npm 分组</h3>
+    <p>Cordis 是 vendored 进来的插件框架：Context、Service、Fiber、Events。<code>ctx</code> 是 Context Proxy（extend / isolate / intercept）。服务用 <code>ctx.&lt;key&gt;</code> 认领稳定键。事件分发有 emit、waterfall、serial、bail、parallel。Fiber 的生命周期是 PENDING → ACTIVE → UNLOADING → DISPOSED，卸载时逆序执行 disposer。</p>
+    <p class="g-go"><a href="ch-03.html">第 3 章 · Cordis 深入</a><a href="diagrams.html#fig-cordis">组件关系图</a><a href="glossary.html#ac-a">术语表</a></p>
+  </div>
+</section>
+
+<section class="home-section" id="modules">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg>每块做什么</h2>
+  <p class="sec-sub">模块库里有 382 个包。下面只讲主图上的块，方便先建立职责，再去模块库按分组过滤。client 分组有 74 个包，那是浏览器界面，不是循环本身。</p>
+
+  <h3>核心脊柱</h3>
+  <div class="g-grid">
+    <article class="g-card">
+      <span class="g-k">ctx.sessions</span>
+      <h3>session · 只追加的事件日志</h3>
+      <p>会话日志只追加、不改写；要替换表面上的旧内容，用遮蔽（shadow）。模型消息、冷读视图（inbox、turnBoundary）和落盘，都从这份日志派生。铁律是：模型请求里的一切，必须能从会话日志重建。</p>
+      <p class="g-go"><a href="ch-05.html">第 5 章</a><a href="diagrams.html#fig-session">一个来源，三个派生</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">ctx.agents</span>
+      <h3>agent · 契约和注册表</h3>
+      <p>Agent 是会话支撑的身份，契约面很小（<code>id</code>），运行时会话由实现层补全。注册表还管 initiator：用 AsyncLocalStorage 带上这次调用的因果作用域。</p>
+      <p class="g-go"><a href="ch-06.html">第 6 章</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">ctx.agentLoop</span>
+      <h3>agent-loop · 一轮怎么跑完</h3>
+      <p>AgentLoop / ReactLoopAgent 是 AgentFactory 的默认实现，驱动 turn/step 状态机。step 是一次模型请求加上它的工具执行；turn 是零个或多个 step 组成的工作回合。输入放在两列 inbox：<code>next-turn</code> 和 <code>next-step</code>。</p>
+      <p class="g-go"><a href="ch-06.html">第 6 章</a><a href="diagrams.html#fig-seq-turn">turn / step 时序</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">ctx.systemPrompt</span>
+      <h3>system-prompt · 系统提示词组装</h3>
+      <p>各插件把提示词片段登记到这里，组装走瀑布。作用域隔离用 <code>ctx.isolate</code> 和 core/scope：每个 Agent 的注册可以隔开。</p>
+      <p class="g-go"><a href="ch-07.html">第 7 章</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">ctx.tools</span>
+      <h3>tools · 注册表和执行管线</h3>
+      <p>模型能调用的工具登记在这里，执行走同一条管线。两条执行器由 <code>setExecutor()</code> 接上：<code>tool-executor-native</code> 直接调用，<code>tool-executor-ptc</code> 走程序化工具调用（PTC）。管线会注入 <code>systemPrompt</code>。</p>
+      <p class="g-go"><a href="ch-08.html">第 8 章</a><a href="diagrams.html#fig-core">核心包装配图</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">llm</span>
+      <h3>llm · 与供应商无关的模型接口</h3>
+      <p><code>llm</code> 是接缝本身。<code>llm-deepseek</code> 是 DeepSeek Messages 适配器；认证分账号（<code>llm-deepseek-account</code>）和 api-key（<code>llm-deepseek-api-key</code>）。旁边还有重试策略和 <code>token-meter</code>（可重放的 token 计量）。</p>
+      <p class="g-go"><a href="ch-09.html">第 9 章 · LLM 接入层</a></p>
+    </article>
+  </div>
+  <p>这些包怎么接在一起，书里的核心包装配图写的是：</p>
+  <ul class="g-rel">
+    <li>agent-loop 实现 AgentFactory，用 <code>setFactory()</code> 接到 <code>ctx.agents</code>。</li>
+    <li>它向 session 追加事件，并用 <code>deriveMessages()</code> 取出模型消息。</li>
+    <li>一批工具交给 <code>ctx.tools</code> 执行；tools 再接到 native 与 ptc 两种执行器。</li>
+    <li>agent 的 turnBoundary 投影落在 session 上。</li>
+  </ul>
+
+  <h3>能力域</h3>
+  <div class="g-grid">
+    <article class="g-card">
+      <span class="g-k">第 11 章</span>
+      <h3>执行环境 · 成对的执行世界</h3>
+      <p>shell、文件系统和沙箱共享一个执行世界：<code>ctx.subprocess</code>、<code>ctx.fs</code>、<code>ctx.sandbox</code>。本地一组是 subprocess-local、fs-local、sandbox-local（bwrap / Seatbelt / ACL）；远程一组是 ssh、subprocess-ssh、fs-ssh、sandbox-ssh。换成远程时，三件套一起换。shell、持久 terminal、lsp-stdio 和进程外 subagent 都用这个世界；<code>ptc-runtime-node</code> 的 <code>run_code</code> 走 subprocess。</p>
+      <p class="g-go"><a href="ch-11.html">第 11 章</a><a href="diagrams.html#fig-world">执行世界</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">第 12 章</span>
+      <h3>模型能力工具</h3>
+      <p>给模型用的外部能力，各自一条接缝再加一个 tool 包。<code>ctx.web</code> 是搜索和抓取；skill 是技能登记与加载；<code>ctx.lsp</code> 是语言服务器；mcp-client 把 MCP 服务器上的工具登记进 <code>ctx.tools</code>。Office 不在单独的分组名里：<code>tool-office</code>、<code>office-kit</code> 在 document，<code>skill-office</code> 在 skill。</p>
+      <p class="g-go"><a href="ch-12.html">第 12 章</a><a href="modules.html">模块库</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">第 13 章</span>
+      <h3>协作 · 子 Agent、任务板、作业、工作流</h3>
+      <p>根 Agent 用 subagent 委派子 Agent，子 Agent 还可以再委派（delegationDepth 会留下来）。agent-team 是共享任务板。workflow 工具把编排脚本交给 workflow-ptc。jobs 是会话私有的后台作业（<code>ctx.jobs</code>）。</p>
+      <p class="g-go"><a href="ch-13.html">第 13 章</a><a href="diagrams.html#fig-collab">协作谱系</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">第 14 章</span>
+      <h3>上下文 · 四道防线，加上附件</h3>
+      <p>超大工具结果按 maxInlineTokens 先 spill 到外部，上下文里只留定位符。token 压力上来后，先修剪工具结果，再把老历史折成 compaction 摘要并做 surface replace，图像过大则用 image-offload 换成占位符。主图同一层里的 attachment 是另一件事：不可变附件的存储接缝。</p>
+      <p class="g-go"><a href="ch-14.html">第 14 章</a><a href="diagrams.html#fig-defense">四道防线</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">第 15 章</span>
+      <h3>平台 · 设置、凭证、日程</h3>
+      <p><code>ctx.settings</code> 是用户设置接缝。<code>ctx.credentials</code> 只在设置里放引用，秘密的值由 provider 持有；本地实现读 <code>$DSH_HOME/.env</code>。<code>schedule</code> 是宿主持有的持久提醒，可以送到已有会话或新会话。模块库里还有 storage、telemetry、identity 等分组，不在这张主图的五列里。</p>
+      <p class="g-go"><a href="ch-15.html">第 15 章 · 平台服务</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">第 10 章</span>
+      <h3>插件与扩展 · preset 和 Typert</h3>
+      <p>preset 用普通 cordis.yml 声明一套 Agent 能力组合，id 写在会话头里。Typert 是类型图驱动的 RPC，四个包：generator、registry、loader、protocol。extensions 分组里的 cordis-host-runner / cordis-client-runner 负责运行时动态包的两半。</p>
+      <p class="g-go"><a href="ch-10.html">第 10 章</a><a href="glossary.html#ac-d">preset</a><a href="glossary.html#ac-q">Typert</a></p>
+    </article>
+  </div>
+
+  <h3>产品壳</h3>
+  <div class="g-grid">
+    <article class="g-card">
+      <span class="g-k">第 16 章</span>
+      <h3>界面 · Host 与 Client 两半</h3>
+      <p>Web GUI 分成 Host（Node：webserver、静态前端、api/gateway）和 Client（同一份文档里的浏览器插件，ui-* 有六十多个）。Desktop 用 Electron 套同一套 Host，再用 Node IPC 做启动、就绪和关停。host 分组提供认证和目录选择；api 分组是 session、workspace、terminal、job 等 Remote 控制器。</p>
+      <p class="g-go"><a href="ch-16.html">第 16 章</a><a href="diagrams.html#fig-gui">两半与 Desktop</a></p>
+    </article>
+    <article class="g-card">
+      <span class="g-k">第 17 章</span>
+      <h3>外部集成 · 三条通道，同一套会话</h3>
+      <p>TypeScript 和 Python SDK 用 <code>dsh --profile sdk</code> 走进 sdk-jsonrpc-server。自动化用 <code>dsh --profile acp</code> 走进 acp server。Web 走 webserver 和 web-runtime。三条通道汇合到 <code>ctx.agents</code>、<code>ctx.sessions</code> 和全部能力插件。</p>
+      <p class="g-go"><a href="ch-17.html">第 17 章</a><a href="diagrams.html#fig-channels">三通道</a></p>
+    </article>
+  </div>
+</section>
+
+<section class="home-section" id="path">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-flow"></use></svg>从核心向外</h2>
+  <p class="sec-sub">顺序跟目录一致：核心篇，能力域篇，产品篇。不是按包的数量排的。附录 B 的依赖图是分组之间的 peer 依赖（要共享同一个实例），不是这条阅读顺序。</p>
+
+  <div class="g-rings" aria-label="核心到外围">
+    <div class="g-ring">
+      <span class="g-ring-label">外围 · 产品篇</span>
+      <div class="g-chips" style="margin-bottom:10px">
+        <a href="ch-15.html">平台服务</a>
+        <a href="ch-16.html">界面</a>
+        <a href="ch-17.html">SDK / ACP</a>
+      </div>
+      <div class="g-ring mid">
+        <span class="g-ring-label">能力域篇</span>
+        <div class="g-chips" style="margin-bottom:10px">
+          <a href="ch-11.html">执行环境</a>
+          <a href="ch-12.html">模型工具</a>
+          <a href="ch-13.html">协作</a>
+          <a href="ch-14.html">上下文</a>
+        </div>
+        <div class="g-ring core">
+          <span class="g-ring-label">核心篇</span>
+          <div class="g-chips">
+            <a href="ch-05.html">session</a>
+            <a href="ch-06.html">agent-loop</a>
+            <a href="ch-07.html">system-prompt</a>
+            <a href="ch-08.html">tools</a>
+            <a href="ch-09.html">llm</a>
+            <a href="ch-10.html">扩展</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="fig-title">profile、bundle 和 Cordis 是这三圈怎么被装进一次启动的方式，见上面的整架，不另算一圈重要性。</p>
+
+  <div class="g-note">如果 <code>ctx</code>、Fiber、bundle 这三个词还不稳，先读 <a href="ch-03.html">第 3 章</a> 和 <a href="ch-04.html">第 4 章</a>，再从第 5 章进入下面的路径。想先听作者把词汇铺开，从 <a href="ch-00.html">前言</a>、<a href="ch-01.html">第 1 章</a>、<a href="ch-02.html">第 2 章</a> 读起，随时可以回到这里。</div>
+
+  <ol class="g-path">
+    <li>
+      <span class="g-n">1</span>
+      <div>
+        <h3>会话是状态的来源</h3>
+        <p>后面所有视图都从 append-only 日志派生。先建立「模型看见的 ≡ 日志里写过的」。</p>
+        <p class="g-go"><a href="ch-05.html">第 5 章 · 会话核心</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">2</span>
+      <div>
+        <h3>谁在跑，一轮怎么结束</h3>
+        <p>agent 是契约，agent-loop 是 turn/step 状态机。工具批次、inbox 和请求序列都从这里看。</p>
+        <p class="g-go"><a href="ch-06.html">第 6 章 · Agent 与 AgentLoop</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">3</span>
+      <div>
+        <h3>系统提示词怎么拼出来</h3>
+        <p>片段登记在 <code>ctx.systemPrompt</code>，作用域用 scope 隔开。</p>
+        <p class="g-go"><a href="ch-07.html">第 7 章 · 系统提示词与上下文组装</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">4</span>
+      <div>
+        <h3>工具怎么登记、怎么执行</h3>
+        <p>注册表、执行管线、native 与 ptc 两种执行器。</p>
+        <p class="g-go"><a href="ch-08.html">第 8 章 · 工具系统</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">5</span>
+      <div>
+        <h3>请求怎么交给模型</h3>
+        <p>先看与供应商无关的 llm 接缝，再看 DeepSeek 适配器和两种认证。</p>
+        <p class="g-go"><a href="ch-09.html">第 9 章 · LLM 接入层</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">6</span>
+      <div>
+        <h3>能力怎么再挂到这根脊柱上</h3>
+        <p>preset 声明一套 Agent 能力，Typert 生成跨进程的类型化 RPC。到这里，核心篇的机制就齐了。</p>
+        <p class="g-go"><a href="ch-10.html">第 10 章 · 插件与扩展机制</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">7</span>
+      <div>
+        <h3>执行环境：命令、文件、沙箱</h3>
+        <p>本地和 ssh 是两套成对的 provider，喂给同一个执行世界。</p>
+        <p class="g-go"><a href="ch-11.html">第 11 章 · 执行环境</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">8</span>
+      <div>
+        <h3>模型能直接调用的外部能力</h3>
+        <p>web、skill、lsp、mcp，以及 document / skill 里的 Office。</p>
+        <p class="g-go"><a href="ch-12.html">第 12 章 · 模型能力工具</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">9</span>
+      <div>
+        <h3>一个 Agent 不够的时候</h3>
+        <p>subagent 委派、agent-team 任务板、jobs 后台作业、workflow 编排。</p>
+        <p class="g-go"><a href="ch-13.html">第 13 章 · Agent 协作</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">10</span>
+      <div>
+        <h3>上下文变长之后怎么收</h3>
+        <p>spill、修剪、compaction、image-offload。附件存储是旁边的 attachment 接缝。</p>
+        <p class="g-go"><a href="ch-14.html">第 14 章 · 上下文管理</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">11</span>
+      <div>
+        <h3>平台服务</h3>
+        <p>设置、凭证、日程。循环不依赖界面也能跑，这些是产品要长期留住的状态。</p>
+        <p class="g-go"><a href="ch-15.html">第 15 章 · 平台服务</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">12</span>
+      <div>
+        <h3>界面与宿主</h3>
+        <p>Web 的 Host / Client 两半，以及 Desktop。包很多，但是壳。</p>
+        <p class="g-go"><a href="ch-16.html">第 16 章 · 界面</a></p>
+      </div>
+    </li>
+    <li>
+      <span class="g-n">13</span>
+      <div>
+        <h3>从进程外接进来</h3>
+        <p>SDK 与 ACP 两条通道，加上 Web，汇合到同一套 agents 和 sessions。</p>
+        <p class="g-go"><a href="ch-17.html">第 17 章 · 外部集成</a></p>
+      </div>
+    </li>
+  </ol>
+  <div class="g-note">地图走完之后，<a href="ch-18.html">第 18 章</a>是二次开发的决策树：改的是策略、每 Agent 的能力集、生命周期本身，还是放到进程外用 SDK / ACP 编排。图在 <a href="diagrams.html#fig-tree">编排改造决策树</a>。</div>
+</section>
+
+<section class="home-section" id="next">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>然后进入章节或源码</h2>
+  <p class="sec-sub">每一章仍然是注解式的局部精读。导读只负责把你送到该看的那一章。</p>
+  <div class="g-next">
+    <a href="ch-05.html"><strong>从会话读起</strong><span>核心路径的第一站</span></a>
+    <a href="ch-00.html"><strong>从序言读起</strong><span>入门篇，先听作者怎么讲</span></a>
+    <a href="diagrams.html"><strong>图解中心</strong><span>架构、时序和决策树的原图</span></a>
+    <a href="modules.html"><strong>模块库</strong><span>382 个包，按分组过滤</span></a>
+    <a href="deps.html"><strong>依赖图</strong><span>分组之间的 peer 依赖</span></a>
+    <a href="events.html"><strong>事件总表</strong><span>按 waterfall / serial / bail 筛选</span></a>
+    <a href="glossary.html"><strong>术语表</strong><span>ctx、Fiber、spill、preset</span></a>
+    <a href="reader/index.html"><strong>源码阅读</strong><span>对着真实文件往下看</span></a>
+    <a href="index.html"><strong>返回首页</strong><span>全部章节目录仍在首页</span></a>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <span>《DSH 源码解析》· 基于 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/39163dd30f703a79079e2d2446545cff3c453738/README.md">deepseek-ai/deepseek-harness</a> commit <code>39163dd3</code></span>
+  <a class="lib-icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026179804号-1</a>
+</footer>
+</main>
+
+<button id="top-btn" title="回到顶部">↑</button>
+<script>window.SITE_ROOT="";</script>
+<script src="assets/search-index.js?v=1794973616"></script>
+<script src="assets/app.js?v=20261206"></script>
+</body>
+</html>

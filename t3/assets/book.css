@@ -1,0 +1,159 @@
+/* T3 Code 阅读页。Docsify 仍负责目录、搜索、分页、复制和 Mermaid。
+   顶栏与令牌跟书库一致，正文区下移到顶栏下面。 */
+
+:root {
+  --theme-color: var(--accent);
+  --sidebar-width: var(--sidebar-w);
+}
+
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.progress { top: var(--top-h); }
+
+.sidebar,
+body.sticky .sidebar {
+  top: var(--top-h);
+  bottom: 0;
+  border-right: 1px solid var(--line);
+  background: #fafbfc;
+}
+body.sticky .sidebar-toggle {
+  top: auto;
+  bottom: 0;
+}
+
+.sidebar { padding-top: 18px; }
+
+.content {
+  top: var(--top-h);
+  left: var(--sidebar-w);
+}
+
+.sidebar > h1 {
+  font-family: var(--font);
+  font-weight: 680;
+  font-size: 15px;
+  color: var(--ink);
+  padding: 0 18px;
+  text-align: left;
+}
+
+.sidebar ul li a { color: var(--ink-soft); }
+.sidebar ul li.active > a {
+  color: var(--accent-dark);
+  border-right-color: var(--accent);
+  font-weight: 650;
+}
+.sidebar li > p {
+  margin: 16px 16px 2px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--ink-soft);
+}
+
+.search input {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.markdown-section {
+  max-width: 880px;
+  padding: 2rem 2.25rem 4rem;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.markdown-section h1 {
+  font-size: 2rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.markdown-section h2 {
+  margin-top: 2.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--bg-soft);
+}
+
+.markdown-section a { color: var(--accent); }
+
+.markdown-section pre {
+  border-radius: 8px;
+  background-color: var(--pre-bg);
+  border: 0;
+}
+
+.markdown-section pre > code {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--pre-ink);
+  background-color: transparent;
+}
+
+.markdown-section code {
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  font-size: 0.875em;
+  color: var(--ink);
+  background-color: var(--code-bg);
+}
+
+.markdown-section pre code[class*="language-"],
+.markdown-section pre code {
+  color: var(--pre-ink);
+}
+.markdown-section pre .token.punctuation { color: #c9d1d9; }
+.markdown-section pre .token.comment,
+.markdown-section pre .token.prolog,
+.markdown-section pre .token.doctype,
+.markdown-section pre .token.cdata { color: #8b949e; }
+
+.markdown-section table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.94rem;
+}
+
+.markdown-section img {
+  display: block;
+  margin: 1.5rem auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+.mermaid {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.mermaid svg { max-width: 100%; height: auto; }
+
+.markdown-section .site-icp {
+  margin-top: 36px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+@media screen and (max-width: 768px) {
+  .sidebar { top: var(--top-h); }
+  .sidebar-toggle { top: var(--top-h); bottom: auto; height: auto; }
+  .content { left: 0; padding-top: 28px; }
+  .markdown-section { padding: 1.25rem 1rem 3rem; }
+}
