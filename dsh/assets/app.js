@@ -273,7 +273,7 @@
   if (nav && !nav.querySelector('a.lib-llm')) {
     var llm = document.createElement('a');
     llm.className = 'lib-llm';
-    llm.href = '/leanllm/';
+    llm.href = '/learnllm/';
     llm.textContent = 'learn_llm';
     var peerForLlm = nav.querySelector('a.lib-peer');
     if (peerForLlm) nav.insertBefore(llm, peerForLlm);
